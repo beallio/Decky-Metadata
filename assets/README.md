@@ -5,13 +5,22 @@ glyphs in the footer via `scripts/deck/screenshot.sh`, visually verified under
 `$TMPDIR/Decky-Metadata`, and then copied here. Keep the stable filenames so
 README links remain reproducible.
 
-- `decky-metadata-settings.png` — full-screen Settings page on the **Metadata** tab, showing the modern sidebar (including **Artwork**) and Steam Deck footer.
-- `decky-metadata-editor.png` — modern sidebar metadata editor for Wobbly Life on the **Game Match** tab.
+- `decky-metadata-settings.png` — full-screen Settings page on the **Metadata** tab, showing the modern sidebar (including **Artwork**, **Finished badges**, and **PlayTime**) and Steam Deck footer.
+- `decky-metadata-editor.png` — modern sidebar metadata editor for Wobbly Life on the **Game Match** tab (including **PlayTime** in the sidebar).
+- `decky-metadata-editor-details.png` — **Details** tab in Edit Metadata scrolled to **Store Categories** and the **Completion → Finished game** subsection.
 - `decky-metadata-gameinfo-top.png` — the **Game Info** page for Wobbly Life showing cover art, description, developer/publisher/release date, categories, SteamOS Compatibility, and quick-link buttons.
 - `decky-metadata-artwork-browser.png` — the built-in **Artwork** browser for Wobbly Life with auto-collapsed icon rail, `L1`/`R1` slot tabs, `OFFICIAL` badge, and SteamGridDB covers.
 - `decky-metadata-crop-modal.png` — the **Crop & fit** modal for a Hero background with live Steam Game View logo, HLTB guide, and Play bar guide overlays.
 - `decky-metadata-logo-positioner.png` — the **Logo position** editor with live Game View miniature, five snap anchor points, and overlay guides.
+- `decky-metadata-finished-badges.png` — Library cover grid showing Finished cover badges and Steam Deck footer buttons.
+- `decky-metadata-finished-settings.png` — **Settings → Finished badges** tab showing enable, context menu, and cover options.
 - `decky-metadata-hltb.png` — HowLongToBeat completion times on the Hades game page.
+- `decky-metadata-hltb-search.png` — **Edit Metadata → HowLongToBeat** showing manual search and the **Search filter** modifier dropdown.
+- `decky-metadata-playtime-settings.png` — **Settings → PlayTime** tab showing active account, enable toggle, context menu toggle, and Reports & tools.
+- `decky-metadata-playtime-reports.png` — PlayTime **Monthly** report showing playtime share, daily bar chart, and games list with Finished cover banner.
+- `decky-metadata-playtime-activity.png` — PlayTime **Game Activity** page showing hero cover, yearly breakdown, sessions, and active Finished button.
+- `decky-metadata-playtime-manage.png` — PlayTime **Manage playtime** page showing tracked games, **Add library game**, and **Clean up short sessions**.
+- `decky-metadata-playtime-folder-sync.png` — **Configure folder sync** modal showing condensed top instructions, sync folder path, and Choose folder.
 - `decky-metadata-trailers.webp` — animated: a Hades trailer plays in the header above the HLTB times and Play button.
 - `decky-metadata-mini-achievements.png` — Steam's native `ACHIEVEMENTS` progress row (`80/179`) beside Play Time on Brotato.
 - `decky-metadata-activity-news.png` — Steam Activity news for a matched shortcut.

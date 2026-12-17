@@ -16,6 +16,18 @@ type ControllerInternals = Pick<
   SteamInternals,
   "ControllerStore" | "controllerStore"
 >;
+type SteamUIControllerBoundary = {
+  MostRecentlyActiveController?: unknown;
+  ActiveControllerIndex?: unknown;
+  MostRecentlyActiveControllerIndex?: unknown;
+};
+export type ActiveControllerInternals = ControllerInternals & {
+  SteamUIStore?: SteamUIControllerBoundary;
+};
+export type ActiveControllerInfo = {
+  nControllerType: number;
+  nControllerStyle?: number;
+};
 
 const validControllerIndex = (value: unknown): value is number =>
   typeof value === "number" && Number.isInteger(value) && value >= 0;
@@ -63,6 +75,81 @@ const extractControllerIndex = (record: unknown): number | null => {
     if (record === null || typeof record !== "object") return null;
     const value = (record as SteamControllerRecord).nControllerIndex;
     return validControllerIndex(value) ? value : null;
+  } catch (_error) {
+    return null;
+  }
+};
+
+const extractControllerStyle = (record: unknown): number | undefined => {
+  try {
+    if (record === null || typeof record !== "object") return undefined;
+    const value = (record as SteamControllerRecord).eControllerStyle;
+    return validControllerType(value) ? value : undefined;
+  } catch (_error) {
+    return undefined;
+  }
+};
+
+const extractControllerInfo = (record: unknown): ActiveControllerInfo | null => {
+  const nControllerType = extractControllerType(record);
+  if (nControllerType === null) return null;
+  const nControllerStyle = extractControllerStyle(record);
+  return nControllerStyle === undefined ? { nControllerType } : { nControllerType, nControllerStyle };
+};
+
+const readSteamUIStore = (internals?: ActiveControllerInternals | null): SteamUIControllerBoundary | null => {
+  try {
+    const boundary = internals ?? (globalThis as unknown as ActiveControllerInternals);
+    const store = boundary.SteamUIStore;
+    return store && typeof store === "object" ? store : null;
+  } catch (_error) {
+    return null;
+  }
+};
+
+const readActiveControllerIndex = (store: SteamUIControllerBoundary | null): number | null => {
+  if (!store) return null;
+  try {
+    if (validControllerIndex(store.ActiveControllerIndex)) return store.ActiveControllerIndex;
+  } catch (_error) {
+    // Ignore restricted ActiveControllerIndex getter.
+  }
+  try {
+    if (validControllerIndex(store.MostRecentlyActiveControllerIndex)) return store.MostRecentlyActiveControllerIndex;
+  } catch (_error) {
+    // Ignore restricted MostRecentlyActiveControllerIndex getter.
+  }
+  return null;
+};
+
+export const getActiveControllerInfo = (
+  internals?: ActiveControllerInternals | null,
+): ActiveControllerInfo | null => {
+  try {
+    const uiStore = readSteamUIStore(internals);
+    if (uiStore) {
+      try {
+        const recent = extractControllerInfo(uiStore.MostRecentlyActiveController);
+        if (recent) return recent;
+      } catch (_error) {
+        // Fall through to ControllerStore lookup.
+      }
+    }
+    const controllers = extractControllers(readControllerStore(internals));
+    if (!controllers || controllers.length === 0) return null;
+    const activeIndex = readActiveControllerIndex(uiStore);
+    if (activeIndex !== null) {
+      for (const record of controllers) {
+        if (extractControllerIndex(record) !== activeIndex) continue;
+        const info = extractControllerInfo(record);
+        if (info) return info;
+      }
+    }
+    for (const record of controllers) {
+      const info = extractControllerInfo(record);
+      if (info) return info;
+    }
+    return null;
   } catch (_error) {
     return null;
   }

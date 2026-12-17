@@ -83,6 +83,29 @@ const hltb = vi.hoisted(() => ({
   effectiveEnabled: false,
 }));
 
+const finishedCtrl = vi.hoisted(() => ({
+  contextMenu: true,
+  getSnapshot: vi.fn(() => ({ settings: { contextMenu: finishedCtrl.contextMenu } })),
+  isGameFinished: vi.fn((_appId: number) => false),
+  toggleGameFinished: vi.fn((_appId: number, _title?: string) => Promise.resolve(true)),
+}));
+
+const playtimeCtrl = vi.hoisted(() => ({
+  settingsLoaded: false,
+  enabled: false,
+  contextMenu: true,
+  conflictPluginName: null as string | null,
+  currentUser: "76561198000000001" as string | null,
+  playedAppIds: new Set<number>([100, 200]),
+  getSnapshot: vi.fn(() => ({
+    settingsLoaded: playtimeCtrl.settingsLoaded,
+    settings: { enabled: playtimeCtrl.enabled, contextMenu: playtimeCtrl.contextMenu },
+    conflict: { pluginName: playtimeCtrl.conflictPluginName, detectionAvailable: true },
+    currentUser: playtimeCtrl.currentUser,
+  })),
+  hasRecordedPlaytime: vi.fn((appId: number) => playtimeCtrl.playedAppIds.has(appId)),
+}));
+
 vi.mock("@decky/ui", () => ({
   afterPatch: decky.afterPatch,
   fakeRenderComponent: decky.fakeRenderComponent,
@@ -110,6 +133,14 @@ vi.mock("./hltb/gameView", () => ({
   },
 }));
 
+vi.mock("./finished/controller", () => ({
+  finishedBadgeController: finishedCtrl,
+}));
+
+vi.mock("./playtime/controller", () => ({
+  playtimeController: playtimeCtrl,
+}));
+
 vi.mock("./log", () => ({ info: vi.fn(), warn: vi.fn() }));
 vi.mock("./backend", () => ({ frontendLog: vi.fn(() => Promise.resolve()) }));
 vi.mock("./i18n", () => ({ t: (key: string) => key }));
@@ -118,12 +149,14 @@ import { frontendLog } from "./backend";
 import contextMenuPatch, { resolveLibraryContextMenu, setContextMenuTraceEnabled } from "./contextMenuPatch";
 
 const ENTRY_KEY = "decky-metadata-edit";
+const FINISHED_KEY = "decky-metadata-finished";
+const PLAYTIME_ACTIVITY_KEY = "decky-metadata-playtime-activity";
 const LEGACY_COMPATIBILITY_ENTRY_KEY = "decky-metadata-compatibility";
 
 interface MenuRow {
   key: string;
   onSelected?: () => void;
-  props?: { onSelected?: () => void; children?: unknown };
+  props?: { onSelected?: () => void; disabled?: boolean; children?: unknown };
 }
 
 /**
@@ -185,6 +218,13 @@ describe("contextMenuPatch", () => {
     decky.navigate.mockClear();
     vi.mocked(frontendLog).mockClear();
     hltb.effectiveEnabled = false;
+    finishedCtrl.contextMenu = true;
+    playtimeCtrl.settingsLoaded = false;
+    playtimeCtrl.enabled = false;
+    playtimeCtrl.contextMenu = true;
+    playtimeCtrl.conflictPluginName = null;
+    playtimeCtrl.currentUser = "76561198000000001";
+    playtimeCtrl.playedAppIds = new Set([100, 200]);
     steam.getOverview.mockImplementation((appId: number) => ({ appid: appId, app_type: 1073741824, BIsShortcut: () => true }));
     steam.getNativeOverview.mockImplementation((appId: number) => ({ appid: appId, app_type: 1073741824, BIsShortcut: () => true }));
     steam.isNonSteamApp.mockImplementation((overview: any) => Number(overview?.app_type) === 1073741824);
@@ -222,8 +262,8 @@ describe("contextMenuPatch", () => {
     setContextMenuTraceEnabled(true);
 
     const items = new MenuBody().render().props.children[0];
-    expect(items.map((item) => item.key)).toEqual([ENTRY_KEY, "properties"]);
-    expect(items[0].props?.children).toBe("contextMenu.editMetadata");
+    expect(items.map((item) => item.key)).toEqual([FINISHED_KEY, ENTRY_KEY, "properties"]);
+    expect(items[1].props?.children).toBe("contextMenu.editMetadata");
     expect(injectedTarget(items)).toBe(`/decky-metadata/${ownerAppId || 200}`);
     expect(frontendLog).toHaveBeenCalledWith("trace", "context-menu", expect.objectContaining({
       isAppContextMenu: true,
@@ -245,7 +285,7 @@ describe("contextMenuPatch", () => {
     new LibraryContextMenu(100).render().type();
 
     const items = new MenuBody().render().props.children[0];
-    expect(items.map((item) => item.key)).toEqual([artwork.key, ENTRY_KEY, "divider", "properties"]);
+    expect(items.map((item) => item.key)).toEqual([artwork.key, FINISHED_KEY, ENTRY_KEY, "divider", "properties"]);
   });
 
   it.each([
@@ -261,7 +301,7 @@ describe("contextMenuPatch", () => {
     new LibraryContextMenu(100).render().type();
 
     const items = new MenuBody().render().props.children[0];
-    expect(items.map((item) => item.key)).toEqual(["launch", ENTRY_KEY, "properties", ...tail.map((item) => item.key)]);
+    expect(items.map((item) => item.key)).toEqual(["launch", FINISHED_KEY, ENTRY_KEY, "properties", ...tail.map((item) => item.key)]);
   });
 
   it("keeps one editor entry across repeated render and update passes", () => {
@@ -273,11 +313,11 @@ describe("contextMenuPatch", () => {
 
     for (let pass = 0; pass < 2; pass++) {
       body.render();
-      expect(items.map((item) => item.key)).toEqual([ENTRY_KEY, "properties"]);
+      expect(items.map((item) => item.key)).toEqual([FINISHED_KEY, ENTRY_KEY, "properties"]);
       body.shouldComponentUpdate({ children: items });
-      expect(items.map((item) => item.key)).toEqual([ENTRY_KEY, "properties"]);
+      expect(items.map((item) => item.key)).toEqual([FINISHED_KEY, ENTRY_KEY, "properties"]);
       new LibraryContextMenu(100).render();
-      expect(items.map((item) => item.key)).toEqual([ENTRY_KEY, "properties"]);
+      expect(items.map((item) => item.key)).toEqual([FINISHED_KEY, ENTRY_KEY, "properties"]);
     }
   });
 
@@ -337,6 +377,151 @@ describe("contextMenuPatch", () => {
 
     expect(items.filter((item: any) => item?.key === LEGACY_COMPATIBILITY_ENTRY_KEY)).toHaveLength(0);
     expect(items.filter((item: any) => item?.key === ENTRY_KEY)).toHaveLength(1);
+    expect(items.filter((item: any) => item?.key === "decky-metadata-finished")).toHaveLength(1);
+  });
+
+  it("injects Mark as Finished / Unmark Finished quick-toggle for eligible games", () => {
+    finishedCtrl.isGameFinished.mockReset();
+    finishedCtrl.toggleGameFinished.mockReset();
+    finishedCtrl.toggleGameFinished.mockResolvedValue(true);
+    finishedCtrl.isGameFinished.mockReturnValueOnce(false).mockReturnValueOnce(true);
+
+    const { LibraryContextMenu, MenuBody } = makeMenuStack();
+    contextMenuPatch(LibraryContextMenu);
+
+    new LibraryContextMenu(100).render().type();
+    const firstItems = new MenuBody().render().props.children[0];
+    const markEntry = firstItems.find((item: any) => item?.key === "decky-metadata-finished");
+    expect(markEntry.props.children).toBe("contextMenu.markFinished");
+    markEntry.props.onSelected();
+    expect(finishedCtrl.toggleGameFinished).toHaveBeenCalledWith(100, undefined);
+
+    const secondItems = new MenuBody().render().props.children[0];
+    const unmarkEntry = secondItems.find((item: any) => item?.key === "decky-metadata-finished");
+    expect(unmarkEntry.props.children).toBe("contextMenu.unmarkFinished");
+  });
+
+  it("omits Mark as Finished / Unmark Finished and strips stale entries when contextMenu setting is disabled", () => {
+    finishedCtrl.contextMenu = false;
+    const reusedItems = [
+      { key: "launch", props: { onSelected: () => "launchSource" } },
+      { key: FINISHED_KEY },
+      { key: "properties", onSelected: () => "AppProperties" },
+    ];
+    const { LibraryContextMenu, MenuBody } = makeMenuStack(reusedItems);
+    contextMenuPatch(LibraryContextMenu);
+
+    new LibraryContextMenu(100).render().type();
+    const items = new MenuBody().render().props.children[0];
+    expect(items.map((item: any) => item.key)).toEqual(["launch", ENTRY_KEY, "properties"]);
+  });
+
+  it("injects PlayTime Activity for eligible games when PlayTime is active and navigates to that game's activity route", () => {
+    playtimeCtrl.settingsLoaded = true;
+    playtimeCtrl.enabled = true;
+    playtimeCtrl.conflictPluginName = null;
+    playtimeCtrl.currentUser = "76561198000000001";
+
+    const { LibraryContextMenu, MenuBody } = makeMenuStack();
+    contextMenuPatch(LibraryContextMenu);
+
+    new LibraryContextMenu(100).render().type();
+    const firstItems = new MenuBody().render().props.children[0];
+    expect(firstItems.map((item: any) => item.key)).toEqual([
+      "launch",
+      FINISHED_KEY,
+      ENTRY_KEY,
+      PLAYTIME_ACTIVITY_KEY,
+      "properties",
+    ]);
+    const activityEntry = firstItems.find((item: any) => item?.key === PLAYTIME_ACTIVITY_KEY);
+    expect(activityEntry.props.children).toBe("contextMenu.playtimeActivity");
+    expect(activityEntry.props.disabled).toBe(false);
+    activityEntry.props.onSelected();
+    expect(decky.navigate).toHaveBeenCalledWith("/decky-metadata-playtime/game/100");
+
+    // Reusing the menu for another game updates the target appId.
+    decky.navigate.mockClear();
+    new LibraryContextMenu(200).render();
+    const secondItems = new MenuBody().render().props.children[0];
+    const secondActivity = secondItems.find((item: any) => item?.key === PLAYTIME_ACTIVITY_KEY);
+    expect(secondActivity.props.disabled).toBe(false);
+    secondActivity.props.onSelected();
+    expect(decky.navigate).toHaveBeenCalledWith("/decky-metadata-playtime/game/200");
+  });
+
+  it("disables PlayTime Activity in the context menu when the game has no recorded playtime", () => {
+    playtimeCtrl.settingsLoaded = true;
+    playtimeCtrl.enabled = true;
+    playtimeCtrl.conflictPluginName = null;
+    playtimeCtrl.currentUser = "76561198000000001";
+    playtimeCtrl.playedAppIds = new Set([100]);
+
+    const { LibraryContextMenu, MenuBody } = makeMenuStack();
+    contextMenuPatch(LibraryContextMenu);
+
+    new LibraryContextMenu(300).render().type();
+    const items = new MenuBody().render().props.children[0];
+    const activityEntry = items.find((item: any) => item?.key === PLAYTIME_ACTIVITY_KEY);
+    expect(activityEntry).toBeDefined();
+    expect(activityEntry.props.children).toBe("contextMenu.playtimeActivity");
+    expect(activityEntry.props.disabled).toBe(true);
+    expect(activityEntry.props.onSelected).toBeUndefined();
+    expect(decky.navigate).not.toHaveBeenCalled();
+  });
+
+  it("omits and strips PlayTime Activity when PlayTime is disabled, conflicted, or has no active user", () => {
+    const reusedItems = [
+      { key: "launch", props: { onSelected: () => "launchSource" } },
+      { key: PLAYTIME_ACTIVITY_KEY },
+      { key: "properties", onSelected: () => "AppProperties" },
+    ];
+    const { LibraryContextMenu, MenuBody } = makeMenuStack(reusedItems);
+    contextMenuPatch(LibraryContextMenu);
+
+    // Disabled
+    playtimeCtrl.settingsLoaded = true;
+    playtimeCtrl.enabled = false;
+    new LibraryContextMenu(100).render().type();
+    expect(new MenuBody().render().props.children[0].map((item: any) => item.key)).toEqual([
+      "launch",
+      FINISHED_KEY,
+      ENTRY_KEY,
+      "properties",
+    ]);
+
+    // Conflicted
+    playtimeCtrl.enabled = true;
+    playtimeCtrl.conflictPluginName = "SDH-PlayTime";
+    new LibraryContextMenu(100).render();
+    expect(new MenuBody().render().props.children[0].map((item: any) => item.key)).toEqual([
+      "launch",
+      FINISHED_KEY,
+      ENTRY_KEY,
+      "properties",
+    ]);
+
+    // No signed-in user
+    playtimeCtrl.conflictPluginName = null;
+    playtimeCtrl.currentUser = null;
+    new LibraryContextMenu(100).render();
+    expect(new MenuBody().render().props.children[0].map((item: any) => item.key)).toEqual([
+      "launch",
+      FINISHED_KEY,
+      ENTRY_KEY,
+      "properties",
+    ]);
+
+    // Context menu setting disabled
+    playtimeCtrl.currentUser = "76561198000000001";
+    playtimeCtrl.contextMenu = false;
+    new LibraryContextMenu(100).render();
+    expect(new MenuBody().render().props.children[0].map((item: any) => item.key)).toEqual([
+      "launch",
+      FINISHED_KEY,
+      ENTRY_KEY,
+      "properties",
+    ]);
   });
 
   it("removes the menu body patches on unpatch so a reload installs one fresh layer", () => {

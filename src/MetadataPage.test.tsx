@@ -80,6 +80,7 @@ const toast = vi.hoisted(() => ({
 
 // What the game page shows for this game; tests set it per case.
 const hltbMatch = vi.hoisted(() => ({ entry: null as HltbEntry | null, effectiveEnabled: true }));
+const playtimeMock = vi.hoisted(() => ({ available: true }));
 const state = vi.hoisted(() => ({ values: [] as any[], cursor: 0 }));
 const refs = vi.hoisted(() => ({ values: [] as any[], cursor: 0 }));
 type MockEffect = (() => unknown) & { deps: readonly unknown[] | undefined };
@@ -112,6 +113,10 @@ vi.mock("./artwork/controller", () => ({
 }));
 vi.mock("./components/editor/ArtworkEditorPage", () => ({
   ArtworkEditorPage: "ArtworkEditorPage",
+}));
+vi.mock("./playtime/components/PlayTimeEditorTab", () => ({
+  PlayTimeEditorTab: "PlayTimeEditorTab",
+  usePlaytimeEditorAvailability: () => playtimeMock.available,
 }));
 vi.mock("./steam", () => steam);
 vi.mock("./steam/gamepadTextArea", () => ({ getGamepadTextArea: () => textarea.component }));
@@ -567,11 +572,16 @@ describe("MetadataPage compatibility status", () => {
     expect(layout.pages.map(({ id }) => id)).toEqual(EDITOR_PAGE_ORDER);
     expect(layout.pages.every(({ icon }) => icon !== undefined)).toBe(true);
     expect(layout.pages.map(({ visible }) => visible)).toEqual(
-      EDITOR_PAGE_ORDER.map((id) => (nonSteam ? true : id === "artwork" || id === "hltb")),
+      EDITOR_PAGE_ORDER.map((id) => (nonSteam ? true : id === "details" || id === "artwork" || id === "hltb" || id === "playtime")),
     );
     expect(layout.pages.filter(({ separatorBefore }) => separatorBefore === true).map(({ id }) => id)).toEqual(
       nonSteam ? ["advanced"] : [],
     );
+
+    playtimeMock.available = false;
+    const disabledLayout = layoutProps(renderPage());
+    expect(disabledLayout.pages.find(({ id }) => id === "playtime")?.visible).toBe(false);
+    playtimeMock.available = true;
   });
 
   it("puts Steam App ID and shortcut-name actions on their own pages", () => {
@@ -1181,7 +1191,7 @@ describe("MetadataPage compatibility status", () => {
     const initialPage = renderPage();
     const initialLayout = layoutProps(initialPage);
     expect(initialLayout.page).toBe("artwork");
-    expect(initialLayout.pages.filter(({ visible }) => visible).map(({ id }) => id)).toEqual(["artwork", "hltb"]);
+    expect(initialLayout.pages.filter(({ visible }) => visible).map(({ id }) => id)).toEqual(["details", "artwork", "hltb", "playtime"]);
 
     const page = openPage("HowLongToBeat");
     const layout = layoutProps(page);
@@ -1211,16 +1221,52 @@ describe("MetadataPage compatibility status", () => {
     expect(backend.saveSteamOverride).toHaveBeenLastCalledWith(65540, { hltb_game_id: null });
   });
 
-  it("hides the Steam game HLTB page and shows only Artwork when HLTB times are off", () => {
+  it("hides the Steam game HLTB page when HLTB times are off and shows only Artwork when PlayTime is also off", () => {
     steam.isNonSteamApp.mockReturnValue(false);
     hltbMatch.effectiveEnabled = false;
     try {
       const layout = layoutProps(renderPage());
       expect(layout.page).toBe("artwork");
-      expect(layout.pages.filter(({ visible }) => visible).map(({ id }) => id)).toEqual(["artwork"]);
+      expect(layout.pages.filter(({ visible }) => visible).map(({ id }) => id)).toEqual(["details", "artwork", "playtime"]);
+
+      playtimeMock.available = false;
+      const layoutNoPlaytime = layoutProps(renderPage());
+      expect(layoutNoPlaytime.pages.filter(({ visible }) => visible).map(({ id }) => id)).toEqual(["details", "artwork"]);
     } finally {
       hltbMatch.effectiveEnabled = true;
+      playtimeMock.available = true;
     }
+  });
+
+  it("lets Steam games toggle and save Finished game via saveSteamOverride", async () => {
+    route.appid = "65540";
+    steam.isNonSteamApp.mockReturnValue(false);
+    steam.getOverview.mockReturnValue({ app_type: 1, BIsShortcut: () => false });
+    steam.appName.mockReturnValue("Gothic 1 - classic");
+    backend.getSteamOverride.mockResolvedValue({ hltb_game_id: 4031 });
+    backend.saveSteamOverride.mockResolvedValue({ hltb_game_id: 4031, finished: true });
+
+    effects.enabled = true;
+    renderPage();
+    for (const effect of effects.callbacks.splice(0)) effect();
+    await flushAsyncWork();
+    effects.enabled = false;
+
+    const details = openPage("Details");
+    const finishedToggle = walk(
+      details,
+      (node) => node.type === "ToggleField" && text(node.props.label).startsWith("Finished game"),
+    )[0];
+    expect(finishedToggle.props.checked).toBe(false);
+
+    finishedToggle.props.onChange(true);
+    const edited = renderPage();
+    expect(layoutProps(edited).saveDisabled).toBe(false);
+    saveButton(edited).props.onClick();
+    await flushAsyncWork();
+
+    expect(backend.saveSteamOverride).toHaveBeenCalledWith(65540, { hltb_game_id: 4031, finished: true });
+    expect(getSteamOverrideCached(65540)).toEqual({ hltb_game_id: 4031, finished: true });
   });
 
   it("keeps IGN Search disabled for blank queries and while busy", async () => {
@@ -2404,9 +2450,10 @@ describe("Steam information toggles", () => {
     steam.isNonSteamApp.mockReturnValue(true);
   });
 
-  it("labels each toggle, in StoreCategory order", () => {
+  it("labels each toggle, in StoreCategory order, with Finished game in its own subsection below Store Categories", () => {
+    const details = openPage("Details");
     // JS orders numeric keys ascending, so this is the display order too.
-    const labels = walk(openPage("Details"), (node) => node.type === "ToggleField")
+    const labels = walk(details, (node) => node.type === "ToggleField")
       .map((node) => text(node.props.label));
     expect(labels).toEqual([
       "Multiplayer",
@@ -2420,7 +2467,19 @@ describe("Steam information toggles", () => {
       "Local multiplayer",
       "Online co-op",
       "Local co-op",
+      "Finished game",
     ]);
+
+    const subheaders = walk(
+      details,
+      (node) => node.type === "div" && node.props?.className === "SettingsDialogSubHeader",
+    ).map((node) => text(node.props.children));
+    expect(subheaders).toEqual(["Store Categories", "Completion"]);
+
+    const topSection = walk(details, (node) => node.type === "DialogControlsSection")[0];
+    expect(walk(topSection, (node) => node.type === "ToggleField")).toEqual([]);
+    const topChildren = Array.isArray(topSection.props.children) ? topSection.props.children : [topSection.props.children];
+    expect(text(topChildren[0])).toContain("Title");
   });
 
   it("marks only the category whose toggle differs from the saved record", () => {

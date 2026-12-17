@@ -1,0 +1,160 @@
+{
+  "schema": 1,
+  "revision": 1797468000,
+  "versions": {
+    "stable": "1797451042",
+    "beta": "1797451042"
+  },
+  "classes": {
+    "9jzUK0EK_Header": [
+      "tBc3IiNaaho-"
+    ],
+    "9jzUK0EK_InnerContainer": [
+      "aqfOaplliDM-"
+    ],
+    "E9TkPRCA_Draggable": [
+      "E6FHi-jyiIw-"
+    ],
+    "E9TkPRCA_LibraryItemBox": [
+      "_8yMpZzQWXLQ-"
+    ],
+    "E9TkPRCA_LibraryItemIcons": [
+      "Hlk3M-NVptM-"
+    ],
+    "E9TkPRCA_LibraryItemOverlayInnerArea": [
+      "_2lU-ntI3l8M-"
+    ],
+    "ELzXGJn8_BottomCenter": [
+      "lc-HOHVK5w8-"
+    ],
+    "ELzXGJn8_BottomLeft": [
+      "-Es6N1qaYoU-"
+    ],
+    "ELzXGJn8_BoxSizer": [
+      "qmSsmzf9b4E-"
+    ],
+    "ELzXGJn8_BoxSizerContainer": [
+      "C-aKiFBaz1Q-"
+    ],
+    "ELzXGJn8_BoxSizerValidRegion": [
+      "nE-LwRJzvNM-"
+    ],
+    "ELzXGJn8_CenterCenter": [
+      "_1tt49wVUYGo-"
+    ],
+    "ELzXGJn8_FullscreenEnterActive": [
+      "i9nCLUP83y4-"
+    ],
+    "ELzXGJn8_FullscreenEnterDone": [
+      "h5Ihk5Z6UJM-"
+    ],
+    "ELzXGJn8_FullscreenEnterStart": [
+      "TsklQsuuuH0-"
+    ],
+    "ELzXGJn8_FullscreenExitActive": [
+      "Y8NCjbBXuK4-"
+    ],
+    "ELzXGJn8_FullscreenExitDone": [
+      "DII4zPcGweo-"
+    ],
+    "ELzXGJn8_FullscreenExitStart": [
+      "N7OpGIp-XYQ-"
+    ],
+    "ELzXGJn8_HeaderBackgroundImage": [
+      "rzNYjeGJ-u8-"
+    ],
+    "ELzXGJn8_ImgContainer": [
+      "_1SO3fzpXZMg-"
+    ],
+    "ELzXGJn8_ImgSrc": [
+      "oAbYPcN6xMk-"
+    ],
+    "ELzXGJn8_Loaded": [
+      "MP7DM-J-SM4-"
+    ],
+    "ELzXGJn8_TitleImageContainer": [
+      "hNHwGI-JZlg-"
+    ],
+    "ELzXGJn8_TitleLogo": [
+      "MDlRNe2WCnA-"
+    ],
+    "ELzXGJn8_TopCapsule": [
+      "i9KcRmbfbvg-"
+    ],
+    "ELzXGJn8_TopGradient": [
+      "xfGCvZ43jJQ-"
+    ],
+    "ELzXGJn8_UpperCenter": [
+      "-gpYK65-PO8-"
+    ],
+    "ELzXGJn8_UpperLeft": [
+      "RDOYLMLdjVY-"
+    ],
+    "L3jh3XgZ_AppActionButton": [
+      "_6zRTHazBDxM-"
+    ],
+    "L3jh3XgZ_AppButtons": [
+      "XsaXvMN2zqk-"
+    ],
+    "L3jh3XgZ_AppDetailsRoot": [
+      "FxbXgQP6ze4-"
+    ],
+    "L3jh3XgZ_GameInfoContainer": [
+      "pzBMdSbGpu7XfypZMU6PK"
+    ],
+    "L3jh3XgZ_GameInfoQuickLinks": [
+      "xc0Can-I23Y-"
+    ],
+    "L3jh3XgZ_PlaySection": [
+      "XzQVNZx-stM-"
+    ],
+    "cuOVbdpY_CloudStatusRow": [
+      "_705czaYU-Ik-"
+    ],
+    "cuOVbdpY_ControllerConfigButton": [
+      "a2fZdFfqFXY-"
+    ],
+    "cuOVbdpY_GameStatsSection": [
+      "DX26wbzR1iU-"
+    ],
+    "cuOVbdpY_MenuButton": [
+      "_9bDYflwE-1c-"
+    ],
+    "cuOVbdpY_PlayBar": [
+      "nXL8r1X8zLo-"
+    ],
+    "ss4TzIku_DeckVerifiedInfo": [
+      "-gmqfyWnoYk-"
+    ],
+    "ss4TzIku_Details": [
+      "fhlkN4HzGQc-"
+    ],
+    "ss4TzIku_Focused": [
+      "G2IDwnwNvx8-"
+    ],
+    "ss4TzIku_GameDescription": [
+      "xftA50eui60-"
+    ],
+    "ss4TzIku_InnerContainer": [
+      "cqJul5CqzuU-"
+    ],
+    "tjjBDocm_RecentGamesBackgroundContainer": [
+      "Ii-H-52Dzjw-"
+    ],
+    "tjjBDocm_RecentGamesBackgroundImage": [
+      "_--wf8MurgEk-"
+    ],
+    "tjjBDocm_RecentGamesBackgroundImages": [
+      "_30D-80Lg-Luy-KxOumBlaY"
+    ],
+    "tjjBDocm_RecentGamesContainer": [
+      "l3JGrIrMK00-"
+    ],
+    "wGpIi7EP_PlayButton": [
+      "KdVXoRuMVqo-"
+    ],
+    "wh08zlL9_AppGameInfoContainer": [
+      "_4kRDxEI2EMY-"
+    ]
+  }
+}

@@ -17,6 +17,26 @@ const LAYOUT_KEY: &str = "metadata_layout";
 const LAYOUT_FILES: &str = "files-v1";
 const TRAILER_QUALITIES: &[i64] = &[720, 1080, 1440, 2160];
 const PROTONDB_COVER_POSITIONS: &[&str] = &["bottom-left", "top-left", "top-right"];
+const FINISHED_BADGE_STYLES: &[&str] = &["medallion", "banner", "sash", "pill", "bookmark"];
+const FINISHED_BADGE_POSITIONS: &[&str] = &["top-left", "top-right"];
+const FINISHED_BADGE_ACCENTS: &[&str] = &["green", "gold", "blue", "platinum"];
+const FINISHED_BADGE_ICONS: &[&str] = &["check", "trophy", "star", "crown", "flag", "medal", "none"];
+const PLAYTIME_FINISHED_COVER_STYLES: &[&str] = &["off", "banner", "sash"];
+const PLAYTIME_FINISHED_ROW_TAGS: &[&str] = &["when_no_badge", "always", "off"];
+const FINISHED_BADGE_OPACITY_MIN: u64 = 20;
+const FINISHED_BADGE_OPACITY_MAX: u64 = 100;
+
+fn normalize_hex_color(value: &str) -> Option<String> {
+    let trimmed = value.trim();
+    if trimmed.len() == 7
+        && trimmed.starts_with('#')
+        && trimmed[1..].bytes().all(|b| b.is_ascii_hexdigit())
+    {
+        Some(trimmed.to_ascii_lowercase())
+    } else {
+        None
+    }
+}
 
 /// Settings file and records directory modification times, used to detect external changes.
 type Stamp = (Option<i128>, Option<i128>);
@@ -423,8 +443,10 @@ pub fn default_settings() -> Value {
         "game_trailers": default_trailer_settings(),
         "mini_achievements_enabled": false,
         "protondb_badges": default_protondb_badge_settings(),
+        "finished_badges": default_finished_badge_settings(),
         "editor_header": default_editor_header_settings(),
         "steam_artwork": default_artwork_settings(),
+        "playtime": default_playtime_settings(),
     })
 }
 
@@ -450,6 +472,24 @@ pub fn default_protondb_badge_settings() -> Value {
         "store": true,
         "focusOnly": false,
         "coverPosition": "bottom-left",
+    })
+}
+
+pub fn default_finished_badge_settings() -> Value {
+    json!({
+        "enabled": true,
+        "contextMenu": true,
+        "home": true,
+        "library": true,
+        "focusOnly": false,
+        "style": "medallion",
+        "coverPosition": "top-left",
+        "accent": "green",
+        "icon": "check",
+        "opacity": 100,
+        "customAccentColor": Value::Null,
+        "playtimeCoverStyle": "banner",
+        "playtimeRowTag": "when_no_badge",
     })
 }
 
@@ -561,9 +601,11 @@ fn normalize_settings_owned(saved: Option<Value>) -> Value {
     let compatibility = saved.remove("deck_compat_default");
     let mini_achievements = saved.remove("mini_achievements_enabled");
     let protondb = saved.remove("protondb_badges");
+    let finished_badges = saved.remove("finished_badges");
     let editor_header = saved.remove("editor_header");
     let steam_artwork = saved.remove("steam_artwork");
     let hltb = saved.remove("hltb");
+    let playtime = saved.remove("playtime");
     let has_scope = saved.contains_key("deck_compat_default_scope");
     let scope = saved.remove("deck_compat_default_scope");
     let legacy_scope = saved.remove("deck_compat_default_matched_only");
@@ -604,6 +646,14 @@ fn normalize_settings_owned(saved: Option<Value>) -> Value {
     } else {
         normalized.remove("protondb_badges");
     }
+    if let Some(value) = finished_badges {
+        normalized.insert(
+            "finished_badges".to_owned(),
+            normalize_finished_badge_settings(&value),
+        );
+    } else {
+        normalized.remove("finished_badges");
+    }
     if let Some(value) = editor_header {
         normalized.insert(
             "editor_header".to_owned(),
@@ -622,6 +672,9 @@ fn normalize_settings_owned(saved: Option<Value>) -> Value {
     }
     if let Some(value) = hltb {
         normalized.insert("hltb".to_owned(), normalize_hltb_settings(&value));
+    }
+    if let Some(value) = playtime {
+        normalized.insert("playtime".to_owned(), normalize_playtime_settings(&value));
     }
 
     if has_scope || has_legacy_scope {
@@ -710,6 +763,53 @@ pub fn normalize_protondb_badge_settings(value: &Value) -> Value {
             "coverPosition".to_owned(),
             Value::String(position.to_owned()),
         );
+    }
+    Value::Object(normalized)
+}
+
+pub fn normalize_finished_badge_settings(value: &Value) -> Value {
+    let source = value.as_object();
+    let mut normalized = default_finished_badge_settings()
+        .as_object()
+        .cloned()
+        .unwrap_or_default();
+    for key in ["enabled", "contextMenu", "home", "library", "focusOnly"] {
+        if let Some(value) = source
+            .and_then(|source| source.get(key))
+            .and_then(Value::as_bool)
+        {
+            normalized.insert(key.to_owned(), Value::Bool(value));
+        }
+    }
+    for (key, allowed) in [
+        ("style", FINISHED_BADGE_STYLES),
+        ("coverPosition", FINISHED_BADGE_POSITIONS),
+        ("accent", FINISHED_BADGE_ACCENTS),
+        ("icon", FINISHED_BADGE_ICONS),
+        ("playtimeCoverStyle", PLAYTIME_FINISHED_COVER_STYLES),
+        ("playtimeRowTag", PLAYTIME_FINISHED_ROW_TAGS),
+    ] {
+        if let Some(choice) = source
+            .and_then(|source| source.get(key))
+            .and_then(Value::as_str)
+            .filter(|choice| allowed.contains(choice))
+        {
+            normalized.insert(key.to_owned(), Value::String(choice.to_owned()));
+        }
+    }
+    if let Some(opacity) = source
+        .and_then(|source| source.get("opacity"))
+        .and_then(Value::as_u64)
+        .filter(|opacity| (FINISHED_BADGE_OPACITY_MIN..=FINISHED_BADGE_OPACITY_MAX).contains(opacity))
+    {
+        normalized.insert("opacity".to_owned(), json!(opacity));
+    }
+    if let Some(raw_color) = source.and_then(|source| source.get("customAccentColor")) {
+        if raw_color.is_null() {
+            normalized.insert("customAccentColor".to_owned(), Value::Null);
+        } else if let Some(hex) = raw_color.as_str().and_then(normalize_hex_color) {
+            normalized.insert("customAccentColor".to_owned(), Value::String(hex));
+        }
     }
     Value::Object(normalized)
 }
@@ -946,6 +1046,152 @@ pub fn validate_hltb_settings(value: &Value) -> Result<Value, String> {
     }
     Ok(normalize_hltb_settings(value))
 }
+const PLAYTIME_BREAK_INTERVALS: [i64; 5] = [-1, 15, 30, 60, 120];
+const PLAYTIME_WEEK_STARTS: [i64; 2] = [0, 1];
+const PLAYTIME_SORT_OPTIONS: [&str; 9] = [
+    "name",
+    "recentlyLaunched",
+    "firstPlaytime",
+    "mostPlayed",
+    "leastPlayed",
+    "mostLaunched",
+    "leastLaunched",
+    "mostAverageTimePlayed",
+    "leastAverageTimePlayed",
+];
+
+pub fn default_playtime_settings() -> Value {
+    json!({
+        "enabled": false,
+        "contextMenu": true,
+        "reminderToTakeBreaksInterval": -1,
+        "displayTime": {"showTimeInHours": true, "showSeconds": false},
+        "coverScale": 1,
+        "selectedSortByOption": "mostPlayed",
+        "isMergedPlaytimeEnabled": false,
+        "libraryBackground": false,
+        "skipEmptyDays": false,
+        "weekStartsOn": 1,
+        "scope": "all",
+        "import_settings_done": false
+    })
+}
+
+fn playtime_choice(value: Option<&Value>, choices: &[i64]) -> Option<i64> {
+    let value = value?.as_f64()?;
+    choices
+        .iter()
+        .copied()
+        .find(|choice| value == *choice as f64)
+}
+
+pub fn normalize_playtime_settings(value: &Value) -> Value {
+    let mut normalized = default_playtime_settings();
+    let Some(source) = value.as_object() else {
+        return normalized;
+    };
+    for key in [
+        "enabled",
+        "contextMenu",
+        "isMergedPlaytimeEnabled",
+        "libraryBackground",
+        "skipEmptyDays",
+        "import_settings_done",
+    ] {
+        if let Some(flag) = source.get(key).and_then(Value::as_bool) {
+            normalized[key] = Value::Bool(flag);
+        }
+    }
+    if let Some(interval) =
+        playtime_choice(source.get("reminderToTakeBreaksInterval"), &PLAYTIME_BREAK_INTERVALS)
+    {
+        normalized["reminderToTakeBreaksInterval"] = json!(interval);
+    }
+    if source
+        .get("coverScale")
+        .and_then(Value::as_f64)
+        .is_some_and(|scale| (0.5..=2.0).contains(&scale))
+    {
+        normalized["coverScale"] = source["coverScale"].clone();
+    }
+    if let Some(option) = source
+        .get("selectedSortByOption")
+        .and_then(Value::as_str)
+        .filter(|option| PLAYTIME_SORT_OPTIONS.contains(option))
+    {
+        normalized["selectedSortByOption"] = json!(option);
+    }
+    if let Some(day) = playtime_choice(source.get("weekStartsOn"), &PLAYTIME_WEEK_STARTS) {
+        normalized["weekStartsOn"] = json!(day);
+    }
+    if let Some(scope) = source
+        .get("scope")
+        .and_then(Value::as_str)
+        .filter(|scope| matches!(*scope, "device" | "all"))
+    {
+        normalized["scope"] = json!(scope);
+    }
+    if let Some(display_time) = source.get("displayTime").and_then(Value::as_object) {
+        for key in ["showTimeInHours", "showSeconds"] {
+            if let Some(flag) = display_time.get(key).and_then(Value::as_bool) {
+                normalized["displayTime"][key] = Value::Bool(flag);
+            }
+        }
+    }
+    normalized
+}
+
+pub fn validate_playtime_settings(value: &Value) -> Result<Value, String> {
+    let invalid = || "invalid PlayTime settings".to_owned();
+    let source = value.as_object().ok_or_else(invalid)?;
+    let defaults = default_playtime_settings();
+    let same_keys = |actual: &Map<String, Value>, expected: &Value| {
+        let expected = expected.as_object().expect("fixed PlayTime defaults");
+        actual.len() == expected.len() && expected.keys().all(|key| actual.contains_key(key))
+    };
+    let display_time = source
+        .get("displayTime")
+        .and_then(Value::as_object)
+        .ok_or_else(invalid)?;
+    if !same_keys(source, &defaults)
+        || !same_keys(display_time, &defaults["displayTime"])
+        || ![
+            "enabled",
+            "contextMenu",
+            "isMergedPlaytimeEnabled",
+            "libraryBackground",
+            "skipEmptyDays",
+            "import_settings_done",
+        ]
+        .iter()
+        .all(|key| source.get(*key).is_some_and(Value::is_boolean))
+        || !["showTimeInHours", "showSeconds"]
+            .iter()
+            .all(|key| display_time.get(*key).is_some_and(Value::is_boolean))
+        || playtime_choice(
+            source.get("reminderToTakeBreaksInterval"),
+            &PLAYTIME_BREAK_INTERVALS,
+        )
+        .is_none()
+        || !source
+            .get("coverScale")
+            .and_then(Value::as_f64)
+            .is_some_and(|scale| (0.5..=2.0).contains(&scale))
+        || !source
+            .get("selectedSortByOption")
+            .and_then(Value::as_str)
+            .is_some_and(|option| PLAYTIME_SORT_OPTIONS.contains(&option))
+        || playtime_choice(source.get("weekStartsOn"), &PLAYTIME_WEEK_STARTS).is_none()
+        || !source
+            .get("scope")
+            .and_then(Value::as_str)
+            .is_some_and(|scope| matches!(scope, "device" | "all"))
+    {
+        return Err(invalid());
+    }
+    Ok(normalize_playtime_settings(value))
+}
+
 
 pub fn compatibility_default(value: &Value) -> Option<i64> {
     if value.is_boolean() {
@@ -1039,6 +1285,58 @@ pub fn validate_protondb_badge_settings(value: &Value) -> Result<Value, String> 
         return Err("invalid ProtonDB badge settings".to_owned());
     }
     Ok(normalize_protondb_badge_settings(value))
+}
+
+pub fn validate_finished_badge_settings(value: &Value) -> Result<Value, String> {
+    let source = value
+        .as_object()
+        .ok_or_else(|| "invalid finished badge settings".to_owned())?;
+    let expected = default_finished_badge_settings()
+        .as_object()
+        .cloned()
+        .unwrap_or_default();
+    if source.len() != expected.len()
+        || expected.keys().any(|key| !source.contains_key(key))
+        || ["enabled", "contextMenu", "home", "library", "focusOnly"]
+            .iter()
+            .any(|key| !source.get(*key).is_some_and(Value::is_boolean))
+        || !source
+            .get("style")
+            .and_then(Value::as_str)
+            .is_some_and(|choice| FINISHED_BADGE_STYLES.contains(&choice))
+        || !source
+            .get("coverPosition")
+            .and_then(Value::as_str)
+            .is_some_and(|choice| FINISHED_BADGE_POSITIONS.contains(&choice))
+        || !source
+            .get("accent")
+            .and_then(Value::as_str)
+            .is_some_and(|choice| FINISHED_BADGE_ACCENTS.contains(&choice))
+        || !source
+            .get("icon")
+            .and_then(Value::as_str)
+            .is_some_and(|choice| FINISHED_BADGE_ICONS.contains(&choice))
+        || !source
+            .get("playtimeCoverStyle")
+            .and_then(Value::as_str)
+            .is_some_and(|choice| PLAYTIME_FINISHED_COVER_STYLES.contains(&choice))
+        || !source
+            .get("playtimeRowTag")
+            .and_then(Value::as_str)
+            .is_some_and(|choice| PLAYTIME_FINISHED_ROW_TAGS.contains(&choice))
+        || !source
+            .get("opacity")
+            .and_then(Value::as_u64)
+            .is_some_and(|opacity| {
+                (FINISHED_BADGE_OPACITY_MIN..=FINISHED_BADGE_OPACITY_MAX).contains(&opacity)
+            })
+        || !source.get("customAccentColor").is_some_and(|raw| {
+            raw.is_null() || raw.as_str().and_then(normalize_hex_color).is_some()
+        })
+    {
+        return Err("invalid finished badge settings".to_owned());
+    }
+    Ok(normalize_finished_badge_settings(value))
 }
 
 pub fn validate_mini_achievements_enabled(value: &Value) -> Result<bool, String> {
@@ -1252,6 +1550,16 @@ pub fn validate_steam_override(value: &Value) -> Result<Option<Value>, String> {
             let id = positive_steam_app_id(raw_hltb)
                 .ok_or_else(|| "invalid HowLongToBeat game ID".to_owned())?;
             normalized.insert("hltb_game_id".to_owned(), json!(id));
+        }
+    }
+    if let Some(raw_finished) = source.get("finished") {
+        if !raw_finished.is_null() {
+            let finished = raw_finished
+                .as_bool()
+                .ok_or_else(|| "invalid finished flag".to_owned())?;
+            if finished {
+                normalized.insert("finished".to_owned(), Value::Bool(true));
+            }
         }
     }
     if normalized.is_empty() {
@@ -2093,6 +2401,100 @@ mod tests {
         assert_eq!(normalize_hltb_settings(&Value::Null), defaults);
     }
 
+    #[test]
+    fn playtime_settings_default_disabled_and_validate_exactly() {
+        let defaults = default_playtime_settings();
+        assert_eq!(
+            defaults,
+            json!({
+                "enabled": false,
+                "contextMenu": true,
+                "reminderToTakeBreaksInterval": -1,
+                "displayTime": {"showTimeInHours": true, "showSeconds": false},
+                "coverScale": 1,
+                "selectedSortByOption": "mostPlayed",
+                "isMergedPlaytimeEnabled": false,
+                "libraryBackground": false,
+                "skipEmptyDays": false,
+                "weekStartsOn": 1,
+                "scope": "all",
+                "import_settings_done": false
+            })
+        );
+        assert_eq!(validate_playtime_settings(&defaults).unwrap(), defaults);
+        let mut old = defaults.clone();
+        old["isEnabledDetectionOfGamesByFileChecksum"] = json!(false);
+        assert!(
+            normalize_playtime_settings(&old)
+                .get("isEnabledDetectionOfGamesByFileChecksum")
+                .is_none()
+        );
+        let mut changed = defaults.clone();
+        changed["enabled"] = json!(true);
+        changed["contextMenu"] = json!(false);
+        changed["displayTime"]["showSeconds"] = json!(true);
+        changed["scope"] = json!("device");
+        changed["import_settings_done"] = json!(true);
+        changed["coverScale"] = json!(1.25);
+        changed["libraryBackground"] = json!(true);
+        changed["skipEmptyDays"] = json!(true);
+        assert_eq!(validate_playtime_settings(&changed).unwrap(), changed);
+        assert_eq!(
+            normalize_playtime_settings(&json!({"enabled": true, "scope": "bad"})),
+            json!({
+                "enabled": true,
+                "contextMenu": true,
+                "reminderToTakeBreaksInterval": -1,
+                "displayTime": {"showTimeInHours": true, "showSeconds": false},
+                "coverScale": 1,
+                "selectedSortByOption": "mostPlayed",
+                "isMergedPlaytimeEnabled": false,
+                "libraryBackground": false,
+                "skipEmptyDays": false,
+                "weekStartsOn": 1,
+                "scope": "all",
+                "import_settings_done": false
+            })
+        );
+        for invalid in [
+            Value::Null,
+            json!({}),
+            json!({"enabled": "false"}),
+            json!({"enabled": false, "extra": true}),
+            json!({"enabled": false, "scope": "unknown"}),
+            {
+                let mut value = defaults.clone();
+                value["contextMenu"] = json!("no");
+                value
+            },
+            {
+                let mut value = defaults.clone();
+                value["coverScale"] = json!(2.01);
+                value
+            },
+        ] {
+            assert!(validate_playtime_settings(&invalid).is_err());
+        }
+    }
+    #[tokio::test]
+    async fn old_playtime_settings_load_without_checksum_setting() {
+        let dir = TempDir::new();
+        let mut old = default_playtime_settings();
+        old["enabled"] = json!(true);
+        old["isEnabledDetectionOfGamesByFileChecksum"] = json!(false);
+        std::fs::write(
+            dir.0.join(SETTINGS_FILE_NAME),
+            serde_json::to_vec(&json!({"settings": {"playtime": old}})).unwrap(),
+        )
+        .unwrap();
+
+        let store = Storage::open(dir.0.clone()).await.unwrap();
+        let playtime = &store.data()["settings"]["playtime"];
+
+        assert_eq!(playtime["enabled"], true);
+        assert!(playtime.get("isEnabledDetectionOfGamesByFileChecksum").is_none());
+    }
+
     static NEXT_DIR: AtomicU64 = AtomicU64::new(0);
 
     struct TempDir(PathBuf);
@@ -2329,6 +2731,102 @@ mod tests {
             normalize_protondb_badge_settings(&json!({"enabled": "true", "focusOnly": true}))["enabled"],
             false
         );
+
+        let finished = default_finished_badge_settings();
+        assert_eq!(validate_finished_badge_settings(&finished).unwrap(), finished);
+        assert!(validate_finished_badge_settings(&json!({"enabled": true})).is_err());
+        assert!(validate_finished_badge_settings(&json!({
+            "enabled": true,
+            "home": true,
+            "library": true,
+            "focusOnly": false,
+            "style": "unknown",
+            "coverPosition": "top-left",
+            "accent": "green",
+            "icon": "check"
+        })).is_err());
+        assert_eq!(
+            normalize_finished_badge_settings(&json!({
+                "enabled": "false",
+                "style": "banner",
+                "coverPosition": "bottom-right",
+                "accent": "gold",
+                "icon": "none",
+                "opacity": 75,
+                "customAccentColor": "#FF8800"
+            })),
+            json!({
+                "enabled": true,
+                "contextMenu": true,
+                "home": true,
+                "library": true,
+                "focusOnly": false,
+                "style": "banner",
+                "coverPosition": "top-left",
+                "accent": "gold",
+                "icon": "none",
+                "opacity": 75,
+                "customAccentColor": "#ff8800",
+                "playtimeCoverStyle": "banner",
+                "playtimeRowTag": "when_no_badge"
+            })
+        );
+        assert_eq!(
+            normalize_finished_badge_settings(&json!({ "contextMenu": false }))["contextMenu"],
+            json!(false)
+        );
+        assert!(validate_finished_badge_settings(&json!({
+            "enabled": true,
+            "contextMenu": "no",
+            "home": true,
+            "library": true,
+            "focusOnly": false,
+            "style": "medallion",
+            "coverPosition": "top-left",
+            "accent": "green",
+            "icon": "check",
+            "opacity": 100,
+            "customAccentColor": null,
+            "playtimeCoverStyle": "banner",
+            "playtimeRowTag": "when_no_badge"
+        })).is_err());
+        assert!(validate_finished_badge_settings(&json!({
+            "enabled": true,
+            "home": true,
+            "library": true,
+            "focusOnly": false,
+            "style": "medallion",
+            "coverPosition": "top-left",
+            "accent": "green",
+            "icon": "check",
+            "opacity": 10,
+            "customAccentColor": null
+        })).is_err());
+        assert!(validate_finished_badge_settings(&json!({
+            "enabled": true,
+            "home": true,
+            "library": true,
+            "focusOnly": false,
+            "style": "medallion",
+            "coverPosition": "top-left",
+            "accent": "green",
+            "icon": "check",
+            "opacity": 100,
+            "customAccentColor": "not-a-hex"
+        })).is_err());
+        assert_eq!(
+            validate_steam_override(&json!({"hltb_game_id": 42, "finished": true})).unwrap(),
+            Some(json!({"hltb_game_id": 42, "finished": true}))
+        );
+        assert_eq!(
+            validate_steam_override(&json!({"finished": true})).unwrap(),
+            Some(json!({"finished": true}))
+        );
+        assert_eq!(
+            validate_steam_override(&json!({"finished": false})).unwrap(),
+            None
+        );
+        assert!(validate_steam_override(&json!({"finished": "yes"})).is_err());
     }
 
     #[test]

@@ -4,6 +4,107 @@ All notable changes to this project are documented here in Keep a Changelog form
 
 ## [Unreleased]
 
+### Fixed
+
+- **Steam Stable (Rolldown/Vite) recovery across mini achievements, trailers,
+  ProtonDB, editor OSK, controller tabs, and CSS class discovery.**
+  Added a bounded React fiber fallback in `miniAchievements` so the mini
+  achievements row still renders even when CSS class lookups are unavailable or
+  stale; replaced the CSS Loader–only class translation lookup with a
+  self-sufficient candidate resolver backed by a bundled snapshot, background
+  `steamui-watch` feed updates (`decky-css-classes.json`), optional CSS Loader
+  merging, and active `/css/` stylesheet matching; restored game detail trailer
+  discovery for Steam's `/clientassets/libraryhero/<appid>/<hash>` URLs;
+  restored the ProtonDB game-page button via `findModuleExport`/`findSteamVar`
+  tooltip lookup; restored the metadata editor's Steam OSK `<textarea>` via
+  Steam's prebuilt `forwardRef` export; added `findSteamVar` fallbacks for
+  Legion Go S controller chooser tab persistence and Steam's quick-link URL
+  builder; and added `DFL.Router` fallback in `currentRoutePath()`.
+
+### Added
+
+- **PlayTime backup, export, restore, and Folder sync.** Added **Settings →
+  PlayTime → Backup & export** with lossless `.zip` backup/restore (bundling a
+  `VACUUM INTO` `playtime.db` snapshot, finished flags, and preserved covers),
+  plain `.db` restore support with **Merge** (default) or **Replace** modes and
+  automatic pre-restore safety backups, and portable `.json` and `.csv` exports
+  saving to **Downloads** by default with an optional folder picker. Replaced
+  fragile Syncthing `config.xml`/REST auto-configuration with straightforward
+  **Folder sync** (default or custom folder, `.stignore` maintenance, honest
+  peer snapshot counts, **Turn off** action, and backwards compatibility with
+  existing Syncthing configs; works with Syncthing, Dropbox, Nextcloud, or
+  rclone) and removed false 24-hour "Out of date" warnings on idle synced
+  devices. Fixed Decky's native SteamOS file picker calls across PlayTime and
+  Artwork (`includeFolders = true`) so subdirectories are always visible and
+  navigable.
+
+- **Finished game tracking, cover badges, and PlayTime sync.** Players can mark
+  any Steam, non-Steam, or removed PlayTime game as **Finished** from **Edit
+  Metadata → Details**, the game's **Options (`☰`)** context menu, PlayTime
+  report rows (**Options `☰`**), or the **Game Activity** page header. Finished
+  flags sync across devices through PlayTime's Syncthing and Cloudflare R2
+  snapshots and can be filtered in PlayTime Reports (**All / Finished /
+  Unfinished**). Cover indicators display across the Home Recent Games carousel,
+  Library tabs, individual Library collections (also fixing ProtonDB badges in
+  individual collections), and PlayTime report thumbnails (Steam pill-width Top
+  banner or Corner sash, plus a 3-way inline row tag setting), configurable
+  under **Settings → Finished badges** with a **Show in context menu** toggle
+  (on by default), Home/Library toggles, focus-only
+  mode, 5 indicator styles (Corner medallion, floating Steam-native Top banner,
+  Corner sash, translucent Frosted pill, Award ribbon tab), Top-left / Top-right
+  corner placement, 6 icons + None, an opacity slider, an Advanced custom
+  accent color picker, automatic ProtonDB corner auto-swap, and
+  incremental frame-coalesced cover scanning with CSS containment and a
+  SteamOS scrolling performance guide (`docs/help/scroll-performance.md`).
+
+- **Clean up short sessions.** Manage playtime can now remove the brief sessions
+  accidental launches leave behind. A preview shows the session count and total
+  time before you confirm. Cleanup covers recorded sessions under 60 seconds on
+  every device, including linked, imported, and synced sessions; cleaning all
+  games also includes hidden and ignored games, manual corrections are kept, and
+  synced deletions cannot be undone.
+
+- **Manage playtime** now lets you search your library to add time to a game.
+  Hidden and ignored games no longer appear as games with no recorded time.
+
+- **Play-time tracking.** Added optional, per-Steam-account play-time tracking
+  for Steam and non-Steam games, with reports, per-game controls, an optional
+  **PlayTime Activity...** shortcut in each game's context menu (enabled by
+  default under **Settings → PlayTime**), import from
+  the separate PlayTime plugin, shared cover artwork caching for removed
+  non-Steam games across Reports and Game Activity, and device sync with
+  Syncthing or Cloudflare R2.
+
+- **Play-time editing and daily reports.** You can now edit or delete a single
+  play session from **Manage playtime**, **Game activity**, or the new
+  **Daily report**, and delete all play time for a game from **Manage
+  playtime**. Changes and deletions also apply to your other synced devices.
+  The Daily report shows a 24-hour timeline with each game's sessions, and the
+  Weekly and Monthly bars now show each game's share of the day. Edits keep the
+  exact recorded time and split a session that runs past midnight between the
+  two days.
+
+- **PlayTime on SteamOS.** PlayTime settings now use Steam's own sections and
+  controls, with direct links to manage playtime, tracking rules, and linked
+  games. Reports keep your place when you go back or close a dialog, selecting
+  a block in the Daily report timeline jumps to its session, and durations can
+  show exact seconds.
+
+- **Manage playtime.** The new screen lists tracked games with search and the
+  Sort shortcut. Open a game to correct its total, edit recorded sessions, or
+  remove corrections and history; deletions confirm first and sync to devices.
+
+### Fixed
+
+- **HowLongToBeat lookups for standalone episodes and mods.** Automatic HLTB
+  lookups now retry once without the `hide_dlc` search filter when the initial
+  base-game search finds no verified match (fixing standalone episodes and
+  updates/mods such as *Back to the Future* episodes and *Half-Life 2: Update*).
+  Manual HLTB search in **Edit Metadata → HowLongToBeat** still defaults to
+  base games (`hide_dlc`) and adds a **Search filter** selector for all HLTB
+  modifiers (**Base games**, **All**, **Only DLC**, **Only mods**, **Only
+  hacks**).
+
 ## [0.8.0] - 2026-12-11
 
 Add native ARM64 backend, matching Recent Games capsule, and IGN trailer fix

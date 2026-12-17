@@ -7,6 +7,7 @@ const native = vi.hoisted(() => ({
   document: undefined as unknown,
   documents: [] as unknown[],
   viteMode: false,
+  noTooltipBySource: false,
   enabled: true,
   listeners: [] as Array<() => void>,
 }));
@@ -14,25 +15,32 @@ vi.mock("@decky/api", () => ({ routerHook: {
   addPatch: (_route: string, patch: (props: unknown) => unknown) => patch,
   removePatch: vi.fn(),
 } }));
-vi.mock("@decky/ui", () => ({ afterPatch: (target: object, key: string,
-  handler: (args: unknown[], result: unknown) => unknown) => {
-  const original: unknown = Reflect.get(target, key);
-  if (typeof original !== "function") throw new Error("missing render");
-  Reflect.set(target, key, (...args: unknown[]) => handler(args, Reflect.apply(original, target, args)));
-  return { unpatch: () => Reflect.set(target, key, original) };
-} }));
+vi.mock("@decky/ui", () => ({
+  afterPatch: (target: object, key: string,
+    handler: (args: unknown[], result: unknown) => unknown) => {
+    const original: unknown = Reflect.get(target, key);
+    if (typeof original !== "function") throw new Error("missing render");
+    Reflect.set(target, key, (...args: unknown[]) => handler(args, Reflect.apply(original, target, args)));
+    return { unpatch: () => Reflect.set(target, key, original) };
+  },
+  findModuleExport: (predicate: (candidate: unknown) => boolean) =>
+    native.noTooltipBySource && predicate(NativeTooltip) ? NativeTooltip : undefined,
+}));
 vi.mock("react-dom", () => ({ flushSync: (render: () => void) => render() }));
 vi.mock("../log", () => ({ warn: vi.fn() }));
 vi.mock("../steam/core", () => ({
   GAME_DETAIL_ROUTES: ["/library/app/:appid"], currentRoutePath: () => native.route,
   isCurrentGameDetailRoute: (route: string, id: number) => route === `/library/app/${id}`,
 }));
-vi.mock("../steam/steamUiModules", () => ({ findSteamModulesBySource: (fragments: string[]) => {
-  if (fragments.includes("tool-tip-source")) return [{ Tooltip: NativeTooltip }];
-  if (native.viteMode) return [];
-  if (fragments.includes("ControllerConfigButton")) return [{ MenuButton: "menu", ControllerConfigButton: "controller-style" }];
-  return [{ AppButtons: "buttons", ActionButtonAndStatusPanel: "panel", PlaySection: "play" }];
-} }));
+vi.mock("../steam/steamUiModules", () => ({
+  findSteamModulesBySource: (fragments: string[]) => {
+    if (fragments.includes("tool-tip-source")) return native.noTooltipBySource ? [] : [{ Tooltip: NativeTooltip }];
+    if (native.viteMode) return [];
+    if (fragments.includes("ControllerConfigButton")) return [{ MenuButton: "menu", ControllerConfigButton: "controller-style" }];
+    return [{ AppButtons: "buttons", ActionButtonAndStatusPanel: "panel", PlaySection: "play" }];
+  },
+  findSteamVar: () => undefined,
+}));
 vi.mock("../steam/steamUiHost", () => ({ steamUiDocuments: () => native.documents }));
 vi.mock("./controller", () => ({ protonDbBadgeController: {
   getSnapshot: () => ({ effectiveEnabled: native.enabled }),
@@ -213,6 +221,54 @@ describe("private native action-row capture", () => {
       expect(React.isValidElement(children[0]) && children[0].type).toBe("ProtonDbGameButton");
     } finally {
       native.viteMode = false;
+      native.noTooltipBySource = false;
+      setNativeCssClasses(null);
+    }
+  });
+
+  it("resolves the native tooltip shell via findModuleExport when findSteamModulesBySource is empty on Rolldown", async () => {
+    const Lln = "XsaXvMN2zqk-";
+    const ViteRow = React.forwardRef<unknown, { overview: { appid: number }; details?: unknown }>(function ViteRow(props) {
+      const streaming = { bShowStreamingSelector: true, statusPanelType: 2 };
+      return React.createElement("div", { "data-streaming": streaming.bShowStreamingSelector },
+        React.createElement("div", { className: Lln },
+          React.createElement("button", { id: "controller" }, "Controller"),
+          React.createElement("button", { id: "settings" }, "Settings")),
+        React.createElement("span", null, props.overview.appid));
+    });
+    const { setNativeCssClasses } = await import("../steam/nativeCssClasses");
+    native.viteMode = true;
+    native.noTooltipBySource = true;
+    setNativeCssClasses({
+      appButtons: Lln,
+      menuButton: "_9bDYflwE-1c-",
+      controllerConfigButton: "a2fZdFfqFXY-",
+    });
+    const doc = {
+      body: {},
+      querySelector: () => ({ ownerDocument: native.document }),
+      querySelectorAll: () => [native.row],
+    };
+    native.document = doc;
+    native.documents = [doc];
+    native.row = {
+      ownerDocument: doc,
+      __reactFiber$fixture: {
+        type: "div",
+        return: { type: ViteRow, return: { type: OwnerType, stateNode: owner } },
+      },
+    };
+    try {
+      dispose = installProtonDbGameView();
+      await vi.advanceTimersByTimeAsync(0);
+      const render: unknown = Reflect.get(ViteRow, "render");
+      const result = Reflect.apply(render as (...a: unknown[]) => unknown, ViteRow, [{ overview: { appid: 1942280 } }, null]) as React.ReactElement<{ children: React.ReactNode[] }>;
+      const row = result.props.children[0] as React.ReactElement<{ children: React.ReactNode[] }>;
+      const children = React.Children.toArray(row.props.children);
+      expect(React.isValidElement(children[0]) && children[0].type).toBe("ProtonDbGameButton");
+    } finally {
+      native.viteMode = false;
+      native.noTooltipBySource = false;
       setNativeCssClasses(null);
     }
   });

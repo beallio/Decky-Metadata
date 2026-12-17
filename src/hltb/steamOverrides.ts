@@ -20,6 +20,23 @@ const notify = () => {
   }
 };
 
+const normalizeOverride = (value: SteamOverride | null | undefined): SteamOverride | null => {
+  if (!value || typeof value !== "object") return null;
+  const hltbId = validPositiveId(value.hltb_game_id);
+  const finished = value.finished === true;
+  if (hltbId === null && !finished) return null;
+  const normalized: SteamOverride = {};
+  if (hltbId !== null) normalized.hltb_game_id = hltbId;
+  if (finished) normalized.finished = true;
+  return normalized;
+};
+
+const sameOverride = (a: SteamOverride | undefined, b: SteamOverride | null): boolean => {
+  if (!a && !b) return true;
+  if (!a || !b) return false;
+  return (a.hltb_game_id ?? null) === (b.hltb_game_id ?? null) && Boolean(a.finished) === Boolean(b.finished);
+};
+
 export const getSteamOverrideCached = (appId: number): SteamOverride | undefined => {
   const id = validPositiveId(appId);
   return id === null ? undefined : overrides.get(id);
@@ -28,16 +45,19 @@ export const getSteamOverrideCached = (appId: number): SteamOverride | undefined
 export const getSteamHltbOverride = (appId: number): number | null =>
   validPositiveId(getSteamOverrideCached(appId)?.hltb_game_id);
 
+export const getSteamFinishedOverride = (appId: number): boolean =>
+  getSteamOverrideCached(appId)?.finished === true;
+
 export const setSteamOverrideCached = (appId: number, value: SteamOverride | null): void => {
   const id = validPositiveId(appId);
   if (id === null) return;
-  const hltbId = validPositiveId(value?.hltb_game_id);
-  if (hltbId === null) {
-    if (!overrides.delete(id)) return;
+  const normalized = normalizeOverride(value);
+  const previous = overrides.get(id);
+  if (sameOverride(previous, normalized)) return;
+  if (normalized === null) {
+    overrides.delete(id);
   } else {
-    const previous = overrides.get(id);
-    if (previous?.hltb_game_id === hltbId) return;
-    overrides.set(id, { hltb_game_id: hltbId });
+    overrides.set(id, normalized);
   }
   notify();
 };
@@ -47,9 +67,9 @@ export const replaceSteamOverrides = (entries: Record<string, SteamOverride> | n
   if (entries && typeof entries === "object") {
     for (const [key, entry] of Object.entries(entries)) {
       const appId = validPositiveId(key);
-      const hltbId = validPositiveId(entry?.hltb_game_id);
-      if (appId !== null && hltbId !== null) {
-        overrides.set(appId, { hltb_game_id: hltbId });
+      const normalized = normalizeOverride(entry);
+      if (appId !== null && normalized !== null) {
+        overrides.set(appId, normalized);
       }
     }
   }

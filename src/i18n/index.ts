@@ -203,12 +203,16 @@ type DateFormatOptions = Intl.DateTimeFormatOptions & {
 // dateStyle/timeStyle exist at runtime but not in this project's ES2020 Intl typings.
 const DEFAULT_DATE_TIME: DateFormatOptions = { dateStyle: "short", timeStyle: "short" };
 const DEFAULT_DATE: DateFormatOptions = { dateStyle: "medium" };
+const DEFAULT_TIME: DateFormatOptions = { timeStyle: "short" };
 
 export const formatDateTime = (value: Date | number, options?: Intl.DateTimeFormatOptions): string =>
   new Intl.DateTimeFormat(currentLocale(), options ?? DEFAULT_DATE_TIME).format(value);
 
 export const formatDate = (value: Date | number, options?: Intl.DateTimeFormatOptions): string =>
   new Intl.DateTimeFormat(currentLocale(), options ?? DEFAULT_DATE).format(value);
+
+export const formatTime = (value: Date | number, options?: Intl.DateTimeFormatOptions): string =>
+  new Intl.DateTimeFormat(currentLocale(), options ?? DEFAULT_TIME).format(value);
 
 export const formatHours = (hours: number): string =>
   t("common.hours", {

@@ -2,6 +2,7 @@ import { MetadataData } from "./types";
 import { parseSteamAppId, personsToText } from "./metadataForm";
 
 export type DraftFieldKey =
+  | "finished"
   | "title"
   | "description"
   | "developers"
@@ -25,6 +26,7 @@ export interface DraftFormState {
 }
 
 export const DRAFT_FIELD_ORDER: readonly DraftFieldKey[] = [
+  "finished",
   "title",
   "description",
   "developers",
@@ -40,6 +42,7 @@ export const DRAFT_FIELD_ORDER: readonly DraftFieldKey[] = [
 
 // Keys the editor shows or derives; everything else is Steam-owned persisted data.
 const HIDDEN_KEYS: Record<string, true> = {
+  finished: true,
   title: true,
   description: true,
   short_description: true,
@@ -114,6 +117,7 @@ export function changedDraftFields(
   const savedHltbText = saved.hltb_game_id == null ? "" : String(saved.hltb_game_id);
 
   const changed: Record<DraftFieldKey, boolean> = {
+    finished: Boolean(form.metadata.finished) !== Boolean(saved.finished),
     title: (form.metadata.title ?? "") !== (saved.title ?? ""),
     description:
       displayedDescription(form.metadata) !== displayedDescription(saved),
@@ -149,6 +153,7 @@ export function changedFormFields(before: DraftFormState, after: DraftFormState)
   const a = before.metadata;
   const b = after.metadata;
   const changed: Record<DraftFieldKey, boolean> = {
+    finished: Boolean(a.finished) !== Boolean(b.finished),
     title: (a.title ?? "") !== (b.title ?? ""),
     description: displayedDescription(a) !== displayedDescription(b),
     developers: before.developerText !== after.developerText,

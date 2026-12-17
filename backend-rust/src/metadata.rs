@@ -19,7 +19,8 @@ pub fn removed_by_user(data: &Value, key: &str) -> bool {
 
 pub async fn remove(state: &crate::state::AppState, app_id: &Value) -> Result<Value, String> {
     let key = py_string(app_id);
-    state
+    let key_for_playtime = key.clone();
+    let result = state
         .change(|transaction| {
             transaction.remove(&["metadata", &key])?;
             transaction.set(&[REMOVED, &key], now().into())?;
@@ -28,7 +29,15 @@ pub async fn remove(state: &crate::state::AppState, app_id: &Value) -> Result<Va
                 .cloned()
                 .unwrap_or_else(|| json!({})))
         })
-        .await
+        .await?;
+    let _ = state
+        .playtime
+        .db
+        .with_conn(move |connection| {
+            crate::playtime::db::identity::sync_metadata_record(connection, &key_for_playtime, None)
+        })
+        .await;
+    Ok(result)
 }
 
 pub fn integer(value: &Value) -> Option<i64> {
@@ -262,6 +271,10 @@ pub fn sanitize(value: &Value, index: &Value) -> Result<Value, String> {
     if let Some(id) = safe_int(&value["hltb_game_id"]).filter(|id| *id > 0) {
         result["hltb_game_id"] = json!(id);
     }
+    // Player-managed completion flag; omitted when false or absent.
+    if value.get("finished").and_then(Value::as_bool) == Some(true) {
+        result["finished"] = Value::Bool(true);
+    }
     Ok(result)
 }
 
@@ -289,6 +302,9 @@ pub fn merge_fetched(existing: &Value, fetched: Value) -> Value {
     }
     if let Some(choice) = existing.get("hltb_game_id") {
         merged["hltb_game_id"] = choice.clone();
+    }
+    if existing.get("finished").and_then(Value::as_bool) == Some(true) {
+        merged["finished"] = Value::Bool(true);
     }
     if safe_int(&existing["steam_appid"]).is_some_and(|id| id > 0) {
         for key in [
@@ -325,6 +341,11 @@ pub fn prepare_save(
         if let Some(choice) = existing.get("deck_compat_override") {
             value["deck_compat_override"] = choice.clone();
         }
+    }
+    if value.get("finished").is_none()
+        && existing.get("finished").and_then(Value::as_bool) == Some(true)
+    {
+        value["finished"] = Value::Bool(true);
     }
     // Only a Steam fetch that writes text sends this field (or an IGN fetch sends null).
     // A user save keeps the stored value that describes the text.
@@ -558,7 +579,7 @@ pub async fn save_guarded(
         return Err("backend stopping".into());
     }
     let index = state.delisted.lock().await.clone();
-    storage
+    let saved = storage
         .transaction(|transaction| {
             let existing = transaction.get(&["metadata", &key]).unwrap_or(&Value::Null);
             if expected.is_some_and(|expected| expected != existing) {
@@ -583,7 +604,277 @@ pub async fn save_guarded(
             }
             Ok(Some(cleaned))
         })
-        .await
+        .await?;
+    drop(storage);
+    if let Some(cleaned) = saved.as_ref() {
+        let key_for_playtime = key.clone();
+        let record_for_playtime = cleaned.clone();
+        let _ = state
+            .playtime
+            .db
+            .with_conn(move |connection| {
+                crate::playtime::db::identity::sync_metadata_record(
+                    connection,
+                    &key_for_playtime,
+                    Some(&record_for_playtime),
+                )
+            })
+            .await;
+        if expected.is_none() {
+            sync_finished_to_playtime(
+                state,
+                &key,
+                cleaned.get("finished").and_then(Value::as_bool) == Some(true),
+            )
+            .await;
+        }
+    }
+    Ok(saved)
+}
+
+pub async fn sync_finished_to_playtime(
+    state: &crate::state::AppState,
+    game_id: &str,
+    finished: bool,
+) {
+    let now_ms = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_millis() as i64;
+    let _ = state
+        .playtime
+        .db
+        .set_game_finished(game_id.to_owned(), finished, now_ms)
+        .await;
+}
+
+/// Reconciles `finished` flags between local `decky_metadata.json` (`metadata` and
+/// `steam_overrides`) and the active PlayTime SQLite `game_finished` table so
+/// PlayTime sync (Syncthing & Cloudflare R2) replicates finished games across devices.
+pub async fn reconcile_finished_with_playtime(
+    state: &crate::state::AppState,
+) -> Result<usize, String> {
+    if state.playtime.db.current_user().is_none() {
+        return Ok(0);
+    }
+    let local_finished = {
+        let store = state.store().await?;
+        let data = store.data();
+        let mut entries: Vec<(String, i64)> = Vec::new();
+        if let Some(metadata) = data["metadata"].as_object() {
+            for (key, record) in metadata {
+                if record.get("finished").and_then(Value::as_bool) == Some(true) {
+                    let ts = safe_int(&record["updated_at"]).unwrap_or(1).max(1) * 1000;
+                    entries.push((key.clone(), ts));
+                }
+            }
+        }
+        if let Some(overrides) = data["steam_overrides"].as_object() {
+            for (key, record) in overrides {
+                if record.get("finished").and_then(Value::as_bool) == Some(true) {
+                    entries.push((key.clone(), 1));
+                }
+            }
+        }
+        entries
+    };
+    let Some(synced_rows) = state
+        .playtime
+        .db
+        .seed_and_read_finished(local_finished)
+        .await?
+    else {
+        return Ok(0);
+    };
+    let index = state.delisted.lock().await.clone();
+    let updated_count = state
+        .change(move |transaction| {
+            let mut changed = 0usize;
+            for (game_id, finished, _updated_at) in synced_rows {
+                let Some(parsed_id) =
+                    crate::storage::positive_shortcut_app_id(&Value::String(game_id.clone()))
+                else {
+                    continue;
+                };
+                let key = parsed_id.to_string();
+                if parsed_id < 0x8000_0000 {
+                    let current = transaction
+                        .get(&["steam_overrides", &key])
+                        .and_then(Value::as_object)
+                        .cloned()
+                        .unwrap_or_default();
+                    let was_finished =
+                        current.get("finished").and_then(Value::as_bool) == Some(true);
+                    if was_finished == finished {
+                        continue;
+                    }
+                    let mut next = current;
+                    if finished {
+                        next.insert("finished".to_owned(), Value::Bool(true));
+                    } else {
+                        next.remove("finished");
+                    }
+                    let normalized =
+                        crate::storage::validate_steam_override(&Value::Object(next))?;
+                    match normalized {
+                        Some(entry) => {
+                            transaction.set(&["steam_overrides", &key], entry)?;
+                        }
+                        None => {
+                            transaction.remove(&["steam_overrides", &key])?;
+                        }
+                    }
+                    changed += 1;
+                } else {
+                    let existing = transaction
+                        .get(&["metadata", &key])
+                        .cloned()
+                        .unwrap_or(Value::Null);
+                    let was_finished =
+                        existing.get("finished").and_then(Value::as_bool) == Some(true);
+                    if was_finished == finished {
+                        continue;
+                    }
+                    let mut updated = match existing.as_object() {
+                        Some(object) => object.clone(),
+                        None => {
+                            if !finished {
+                                continue;
+                            }
+                            let mut created = Map::new();
+                            created.insert("title".to_owned(), Value::String(key.clone()));
+                            created.insert("source".to_owned(), Value::String("manual".to_owned()));
+                            created
+                        }
+                    };
+                    updated.insert("finished".to_owned(), Value::Bool(finished));
+                    let cleaned = prepare_save(
+                        &existing,
+                        Value::Object(updated),
+                        true,
+                        None,
+                        index.as_deref().unwrap_or(&Value::Null),
+                    )?;
+                    transaction.set(&["metadata", &key], cleaned)?;
+                    changed += 1;
+                }
+            }
+            Ok(changed)
+        })
+        .await?;
+    Ok(updated_count)
+}
+
+pub async fn set_finished(
+    state: &crate::state::AppState,
+    app_id: &Value,
+    finished: bool,
+    title_hint: Option<&str>,
+) -> Result<Value, String> {
+    let Some(parsed_id) = crate::storage::positive_shortcut_app_id(app_id) else {
+        let game_id = app_id
+            .as_str()
+            .map(str::trim)
+            .filter(|id| !id.is_empty() && id.len() <= 128)
+            .ok_or_else(|| "invalid_app_id".to_owned())?
+            .to_owned();
+        if state.playtime.db.current_user().is_none() {
+            return Err("playtime_user_unavailable".to_owned());
+        }
+        let now_ms = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_millis() as i64)
+            .unwrap_or(1)
+            .max(1);
+        state
+            .playtime
+            .db
+            .set_game_finished(game_id.clone(), finished, now_ms)
+            .await?;
+        return Ok(json!({
+            "kind": "playtime",
+            "finished": finished,
+            "game_id": game_id,
+        }));
+    };
+    let key = parsed_id.to_string();
+    if parsed_id < 0x8000_0000 {
+        let key_for_sync = key.clone();
+        let saved = state
+            .change(move |transaction| {
+                let mut next = transaction
+                    .get(&["steam_overrides", &key])
+                    .and_then(Value::as_object)
+                    .cloned()
+                    .unwrap_or_default();
+                if finished {
+                    next.insert("finished".to_owned(), Value::Bool(true));
+                } else {
+                    next.remove("finished");
+                }
+                let normalized = crate::storage::validate_steam_override(&Value::Object(next))?;
+                match &normalized {
+                    Some(entry) => {
+                        transaction.set(&["steam_overrides", &key], entry.clone())?;
+                    }
+                    None => {
+                        transaction.remove(&["steam_overrides", &key])?;
+                    }
+                }
+                Ok(normalized.unwrap_or(Value::Null))
+            })
+            .await?;
+        sync_finished_to_playtime(state, &key_for_sync, finished).await;
+        return Ok(json!({
+            "kind": "steam_override",
+            "finished": finished,
+            "steam_override": saved,
+        }));
+    }
+
+    let index = state.delisted.lock().await.clone();
+    let key_for_sync = key.clone();
+    let fallback_title = title_hint
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .unwrap_or(&key)
+        .to_owned();
+    let saved = state
+        .change(move |transaction| {
+            let existing = transaction
+                .get(&["metadata", &key])
+                .cloned()
+                .unwrap_or(Value::Null);
+            let mut updated = match existing.as_object() {
+                Some(object) => object.clone(),
+                None => {
+                    if !finished {
+                        return Ok(Value::Null);
+                    }
+                    let mut created = Map::new();
+                    created.insert("title".to_owned(), Value::String(fallback_title.clone()));
+                    created.insert("source".to_owned(), Value::String("manual".to_owned()));
+                    created
+                }
+            };
+            updated.insert("finished".to_owned(), Value::Bool(finished));
+            let cleaned = prepare_save(
+                &existing,
+                Value::Object(updated),
+                true,
+                None,
+                index.as_deref().unwrap_or(&Value::Null),
+            )?;
+            transaction.set(&["metadata", &key], cleaned.clone())?;
+            Ok(cleaned)
+        })
+        .await?;
+    sync_finished_to_playtime(state, &key_for_sync, finished).await;
+    Ok(json!({
+        "kind": "metadata",
+        "finished": finished,
+        "metadata": saved,
+    }))
 }
 
 pub async fn fetch(state: &crate::state::AppState, slug: &str) -> Result<Option<Value>, String> {
@@ -890,6 +1181,20 @@ mod tests {
         let existing = json!({"title":"Game","steam_appid":10,"hltb_game_id":42});
         let changed = prepare_save(&existing, json!({"title":"Game","steam_appid":20,"hltb_game_id":42}), false, None, &Value::Null).unwrap();
         assert_eq!(changed["hltb_game_id"], 42);
+    }
+
+    #[test]
+    fn finished_flag_survives_fetches_and_partial_saves_and_clears_explicitly() {
+        let saved = sanitize(&json!({"title":"Game","finished":true}), &Value::Null).unwrap();
+        assert_eq!(saved["finished"], true);
+        for unset in [json!(false), json!(null), json!("true"), json!(1)] {
+            assert!(sanitize(&json!({"title":"Game","finished":unset}), &Value::Null).unwrap().get("finished").is_none());
+        }
+        assert_eq!(merge_fetched(&saved, json!({"title":"Fetched"}))["finished"], true);
+        let preserved = prepare_save(&saved, json!({"title":"Game Updated"}), false, None, &Value::Null).unwrap();
+        assert_eq!(preserved["finished"], true);
+        let cleared = prepare_save(&saved, json!({"title":"Game","finished":false}), false, None, &Value::Null).unwrap();
+        assert!(cleared.get("finished").is_none());
     }
 
     #[test]

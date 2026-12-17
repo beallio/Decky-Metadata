@@ -2,6 +2,8 @@
 
 Decky Metadata can show trailers over a game's Library artwork or the Home background behind the carousel. It does not change your saved artwork. The original artwork stays visible when no suitable trailer is available.
 
+![Hades artwork giving way to a game trailer on Steam Deck](../../assets/decky-metadata-trailers.webp?cacheBuster=202610011846)
+
 ## Turn on trailers
 
 Open **Decky Metadata** from the Quick Access Menu. Open the **Game trailers** tab and turn on **Enable trailers**, the main switch for both views. It is off by default.

@@ -34,12 +34,14 @@ pub struct AppState {
     pub cef: crate::cef_bridge::BigPictureEvaluator,
     storage: OnceCell<Mutex<Storage>>,
     pub delisted: Mutex<Option<Arc<Value>>>,
+    pub css_classes_feed: Mutex<Option<crate::css_classes::CachedCssClassFeed>>,
     pub provider_cache: Mutex<crate::provider_cache::ProviderCache>,
     pub provider_cache_dirty: std::sync::atomic::AtomicBool,
     pub provider_cache_save_scheduled: std::sync::atomic::AtomicBool,
     /// Bumped by HLTB Clear cache and Remove metadata; a lookup that saw another value is not saved.
     pub hltb_epoch: std::sync::atomic::AtomicU64,
     pub hltb: crate::providers::hltb::HltbClient,
+    pub playtime: crate::playtime::Playtime,
     /// Per-app time before another HLTB lookup after a failure.
     pub hltb_retry: Mutex<std::collections::HashMap<u32, tokio::time::Instant>>,
     pub jobs: crate::scan_runner::Jobs,
@@ -52,6 +54,9 @@ impl AppState {
         let cancel = CancellationToken::new();
         let http = Http::new(cancel.clone())?;
         let cef = crate::cef_bridge::BigPictureEvaluator::new(cancel.child_token())?;
+        let runtime_dir = (!env.plugin_runtime_dir.as_os_str().is_empty())
+            .then(|| env.plugin_runtime_dir.clone());
+        let playtime = crate::playtime::Playtime::new(runtime_dir);
         Ok(Arc::new(Self {
             env,
             cancel,
@@ -59,11 +64,13 @@ impl AppState {
             cef,
             storage: OnceCell::new(),
             delisted: Mutex::new(None),
+            css_classes_feed: Mutex::new(None),
             provider_cache: Mutex::new(Default::default()),
             provider_cache_dirty: std::sync::atomic::AtomicBool::new(false),
             provider_cache_save_scheduled: std::sync::atomic::AtomicBool::new(false),
             hltb_epoch: std::sync::atomic::AtomicU64::new(0),
             hltb: crate::providers::hltb::HltbClient::default(),
+            playtime,
             hltb_retry: Mutex::new(std::collections::HashMap::new()),
             jobs: crate::scan_runner::Jobs::new(),
             artwork_asset_cache: Mutex::new(crate::artwork::AssetCache::default()),
@@ -229,6 +236,45 @@ impl AppState {
         .await
     }
 
+    pub async fn native_css_class_candidates(
+        &self,
+        refresh: bool,
+    ) -> Result<std::collections::BTreeMap<String, Vec<String>>, String> {
+        let mut current = self.css_classes_feed.lock().await.clone();
+        if current.is_none() {
+            let settings_dir = self.env.plugin_settings_dir.clone();
+            let loaded = tokio::task::spawn_blocking(move || {
+                crate::css_classes::read_cached_feed(&settings_dir)
+            })
+            .await
+            .map_err(|error| error.to_string())?;
+            if let Some(feed) = loaded {
+                *self.css_classes_feed.lock().await = Some(feed.clone());
+                current = Some(feed);
+            }
+        }
+        if refresh && !self.cancel.is_cancelled() {
+            let refreshed = crate::css_classes::refresh_feed(
+                &self.http,
+                current.as_ref(),
+                &self.env.plugin_settings_dir,
+                &self.cancel,
+            )
+            .await;
+            if let Some(feed) = refreshed {
+                *self.css_classes_feed.lock().await = Some(feed.clone());
+                current = Some(feed);
+            }
+        }
+        let decky_home = self.env.decky_home.clone();
+        let manifest = current.map(|entry| entry.manifest);
+        tokio::task::spawn_blocking(move || {
+            crate::css_classes::merge_candidate_lists(&decky_home, manifest.as_ref())
+        })
+        .await
+        .map_err(|error| error.to_string())
+    }
+
     pub async fn ensure_delisted_index(&self, force: bool) -> Option<Arc<Value>> {
         let current = self.delisted.lock().await.clone();
         if self.cancel.is_cancelled() {
@@ -285,6 +331,7 @@ impl AppState {
         self.cef.close().await;
         // A replacement already in progress must finish its atomic section.
         tokio::time::timeout(Duration::from_secs(4), async {
+            self.playtime.shutdown().await;
             self.jobs.drain().await;
             if let Some(storage) = self.storage.get() {
                 let _write = storage.lock().await;

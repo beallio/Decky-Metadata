@@ -1,4 +1,5 @@
-import { DialogControlsSection, DialogControlsSectionHeader, DropdownItem, Field, SliderField, ToggleField } from "@decky/ui";
+import { DialogControlsSection, DropdownItem, Field, SliderField, ToggleField } from "@decky/ui";
+import { SettingsSectionHeader } from "../SettingsSectionHeader";
 
 import { useT } from "../../i18n";
 import { inlineStatusStyle } from "../../styles";
@@ -100,7 +101,7 @@ export function GameTrailersBody({
         ) : null}
       </DialogControlsSection>
       <DialogControlsSection>
-        <DialogControlsSectionHeader>{t("qam.trailers.detailHeading")}</DialogControlsSectionHeader>
+        <SettingsSectionHeader>{t("qam.trailers.detailHeading")}</SettingsSectionHeader>
         <ToggleField
           label={t("qam.trailers.detailLabel")}
           description={t("qam.trailers.detailDescription")}
@@ -136,7 +137,7 @@ export function GameTrailersBody({
         />
       </DialogControlsSection>
       <DialogControlsSection>
-        <DialogControlsSectionHeader>{t("qam.trailers.homeHeading")}</DialogControlsSectionHeader>
+        <SettingsSectionHeader>{t("qam.trailers.homeHeading")}</SettingsSectionHeader>
         <ToggleField
           label={t("qam.trailers.homeLabel")}
           description={t("qam.trailers.homeDescription")}

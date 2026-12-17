@@ -40,6 +40,7 @@ import {
   metadataState,
   subscribeCompatibilityRevision,
 } from "./core";
+import { setPlaytimeOverviewProvider } from "../playtime/overviewProvider";
 import { refreshDeckyNativeActivityForApp } from "./activity";
 import {
   applyMetadata,
@@ -126,6 +127,7 @@ beforeEach(() => {
 
 afterEach(() => {
   unpatchers.splice(0).reverse().forEach((unpatch) => unpatch());
+  setPlaytimeOverviewProvider(null);
   Object.keys(metadataCache).forEach((key) => delete metadataCache[key]);
   metadataState.bypassCounter = 0;
   metadataState.routeShield = null;
@@ -406,7 +408,311 @@ describe("observable metadata screenshots", () => {
   });
 });
 
+describe("GetAppData PlayTime overview lookup", () => {
+  it("does not look up details without PlayTime entries and uses the native map when on", () => {
+    const appIds = [91003, 91004, 91005];
+    const unlistedAppId = 91006;
+    const overviews = new Map(appIds.map((appid) => [appid, { appid, app_type: 1073741824 }]));
+    const mapGet = vi.spyOn(overviews, "get");
+    let scans = 0;
+    const host = globalThis as Record<string, unknown>;
+    host.appStore = {
+      m_mapApps: overviews,
+      get allApps() {
+        scans++;
+        return [...overviews.values()];
+      },
+      GetAppOverviewByAppID: (appId: number) => overviews.get(appId) ?? null,
+    };
+    const detailsStore = { GetAppData: vi.fn((_appId: number) => ({ details: null })) };
+    host.appDetailsStore = detailsStore;
+    unpatchers = [];
+    installMetadataPatches(unpatchers);
+    scans = 0;
+
+    for (const appId of appIds) detailsStore.GetAppData(appId);
+    expect(scans).toBe(0);
+
+    setPlaytimeOverviewProvider({
+      get: () => undefined,
+      appIds: () => [unlistedAppId],
+      isMergedPlaytimeEnabled: () => false,
+    });
+    mapGet.mockClear();
+    for (const appId of [...appIds, unlistedAppId]) detailsStore.GetAppData(appId);
+    expect(scans).toBe(0);
+    expect(mapGet).not.toHaveBeenCalledWith(unlistedAppId);
+  });
+  it("uses the current overview when refreshing observed PlayTime details", () => {
+    const appId = 91006;
+    const initial = {
+      appid: appId,
+      app_type: 1073741824,
+      minutes_playtime_forever: 20,
+      BIsShortcut: () => true,
+      BIsModOrShortcut: () => true,
+    };
+    const details = { nPlaytimeForever: 8 };
+    const overviews = new Map([[appId, initial]]);
+    const detailsStore = Object.create({
+      GetAppData: vi.fn(() => ({ details })),
+    });
+    const host = globalThis as Record<string, unknown>;
+    host.appStore = { m_mapApps: overviews, allApps: [initial] };
+    host.appDetailsStore = detailsStore;
+    unpatchers = [];
+    installMetadataPatches(unpatchers);
+    detailsStore.GetAppData(appId);
+
+    const provider = {
+      get: (id: number) => id === appId
+        ? { secondsForever: 90, secondsLastTwoWeeks: 30, lastPlayedUnix: 1234, isMerged: false }
+        : undefined,
+      appIds: () => [appId],
+      isMergedPlaytimeEnabled: () => false,
+    };
+    setPlaytimeOverviewProvider(provider);
+    expect(details.nPlaytimeForever).toBe(2);
+
+    overviews.set(appId, {
+      appid: appId,
+      app_type: 1,
+      minutes_playtime_forever: 40,
+      BIsShortcut: () => false,
+      BIsModOrShortcut: () => false,
+    });
+    setPlaytimeOverviewProvider(provider);
+    expect(details.nPlaytimeForever).toBe(8);
+  });
+
+});
+
 describe("compatibility metadata application", () => {
+  it("reapplies PlayTime provider changes through native map publication and restores Steam's values", () => {
+    const appId = 91001;
+    class PlaytimeOverview {
+      appid: number;
+      app_type = 1073741824;
+      minutes_playtime_forever = 20;
+      minutes_playtime_last_two_weeks = 5;
+      rt_last_time_locally_played = 101;
+      rt_last_time_played = 102;
+      rt_last_time_played_or_installed = 103;
+
+      constructor(id: number) {
+        this.appid = id;
+      }
+
+      BIsShortcut() { return true; }
+      BIsModOrShortcut() { return true; }
+    }
+
+    const initial = new PlaytimeOverview(appId);
+    const overviews = new Map([[appId, initial]]);
+    const nativeSet = vi.fn((key: number, value: PlaytimeOverview) => {
+      Map.prototype.set.call(overviews, key, value);
+      return overviews;
+    });
+    const foreignSet = vi.fn((key: number, value: PlaytimeOverview) => {
+      Map.prototype.set.call(overviews, key, value);
+      return overviews;
+    });
+    Object.assign(overviews, { originalSet: nativeSet });
+    overviews.set = foreignSet;
+    const details = { nPlaytimeForever: 8 };
+    const detailsStore = Object.create({
+      GetAppData: vi.fn(() => ({ details })),
+    });
+    const appStore = {
+      allApps: [initial],
+      m_mapApps: overviews,
+      GetAppOverviewByAppID: (id: number) => overviews.get(id) ?? null,
+    };
+    const host = globalThis as Record<string, unknown>;
+    host.appStore = appStore;
+    host.appDetailsStore = detailsStore;
+    unpatchers = [];
+    installMetadataPatches(unpatchers);
+    detailsStore.GetAppData(appId);
+
+    let entry = { secondsForever: 90, secondsLastTwoWeeks: 30, lastPlayedUnix: 1234, isMerged: false };
+    const provider = {
+      get: (id: number) => id === appId ? entry : undefined,
+      appIds: () => [appId],
+      isMergedPlaytimeEnabled: () => false,
+    };
+    setPlaytimeOverviewProvider(provider);
+
+    let current = overviews.get(appId)!;
+    expect(current.minutes_playtime_forever).toBe(2);
+    expect(typeof current.minutes_playtime_forever).toBe("number");
+    expect(current.minutes_playtime_last_two_weeks).toBe(1);
+    expect(current.rt_last_time_played_or_installed).toBe(1234);
+    expect(details.nPlaytimeForever).toBe(2);
+    expect(foreignSet).not.toHaveBeenCalled();
+    expect(nativeSet).toHaveBeenCalled();
+
+    entry = { secondsForever: 180, secondsLastTwoWeeks: 60, lastPlayedUnix: 5678, isMerged: false };
+    setPlaytimeOverviewProvider(provider);
+    current = overviews.get(appId)!;
+    expect(current.minutes_playtime_forever).toBe(3);
+    expect(current.rt_last_time_locally_played).toBe(5678);
+    expect(details.nPlaytimeForever).toBe(3);
+
+    setPlaytimeOverviewProvider(null);
+    current = overviews.get(appId)!;
+    expect(current).toMatchObject({
+      minutes_playtime_forever: 20,
+      minutes_playtime_last_two_weeks: 5,
+      rt_last_time_locally_played: 101,
+      rt_last_time_played: 102,
+      rt_last_time_played_or_installed: 103,
+    });
+    expect(details.nPlaytimeForever).toBe(8);
+    expect(foreignSet).not.toHaveBeenCalled();
+  });
+
+  it("applies compatibility and PlayTime to each incoming overview", () => {
+    const appId = 91002;
+    const overview = installCompatibilityOverview(appId, 0);
+    metadataCache[String(appId)] = compatibilityMetadata(2, null);
+    let currentPacked = 0;
+    let detailsValue = 11;
+    const readDetailsValue = vi.fn(() => detailsValue);
+    const details = {
+      get nPlaytimeForever() { return readDetailsValue(); },
+      set nPlaytimeForever(value: number) { detailsValue = value; },
+    };
+    const detailsStore = Object.create({ GetAppData: vi.fn(() => ({ details })) });
+    const infoStore = { OnAppOverviewChange: vi.fn() };
+    const host = globalThis as Record<string, unknown>;
+    host.appDetailsStore = detailsStore;
+    host.appInfoStore = infoStore;
+    const appStore = host.appStore as { m_mapApps?: Map<number, typeof overview> };
+    appStore.m_mapApps = new Map([[appId, overview]]);
+    unpatchers = [];
+    installMetadataPatches(unpatchers);
+    detailsStore.GetAppData(appId);
+    setPlaytimeOverviewProvider({
+      get: (id) => id === appId
+        ? { secondsForever: 90, secondsLastTwoWeeks: 30, lastPlayedUnix: 4321, isMerged: false }
+        : undefined,
+      appIds: () => [appId],
+      isMergedPlaytimeEnabled: () => false,
+    });
+
+    const values: Record<string, number> = {
+      minutes_playtime_forever: 4,
+      minutes_playtime_last_two_weeks: 2,
+      rt_last_time_locally_played: 1,
+      rt_last_time_played: 2,
+      rt_last_time_played_or_installed: 3,
+    };
+    const incoming: Record<string, unknown> = {
+      appid: () => appId,
+      app_type: () => 1073741824,
+      steam_hw_compat_category_packed: () => currentPacked,
+      set_steam_hw_compat_category_packed: (value: number) => { currentPacked = value; },
+    };
+    for (const field of Object.keys(values)) {
+      incoming[field] = () => values[field];
+      incoming[`set_${field}`] = (value: number) => { values[field] = value; };
+    }
+    infoStore.OnAppOverviewChange([incoming]);
+
+    expect(currentPacked).not.toBe(0);
+    expect(values).toEqual({
+      minutes_playtime_forever: 2,
+      minutes_playtime_last_two_weeks: 1,
+      rt_last_time_locally_played: 4321,
+      rt_last_time_played: 4321,
+      rt_last_time_played_or_installed: 4321,
+    });
+    expect(typeof values.minutes_playtime_forever).toBe("number");
+    const readsAfterRefresh = readDetailsValue.mock.calls.length;
+    detailsStore.GetAppData(appId);
+    expect(readDetailsValue).toHaveBeenCalledTimes(readsAfterRefresh);
+    expect(details.nPlaytimeForever).toBe(2);
+  });
+
+  it("refreshes and restores only provider or snapshot app IDs", () => {
+    const appId = 91003;
+    class Overview {
+      appid = appId;
+      app_type = 1073741824;
+      minutes_playtime_forever = 20;
+      minutes_playtime_last_two_weeks = 5;
+      rt_last_time_locally_played = 101;
+      rt_last_time_played = 102;
+      rt_last_time_played_or_installed = 103;
+      BIsShortcut() { return true; }
+      BIsModOrShortcut() { return true; }
+    }
+    const initial = new Overview();
+    const unrelated = Object.assign(new Overview(), { appid: appId + 1 });
+    const overviews = new Map([[appId, initial], [appId + 1, unrelated]]);
+    const entries = vi.spyOn(overviews, "entries");
+    const get = vi.spyOn(overviews, "get");
+    const host = globalThis as Record<string, unknown>;
+    host.appStore = { allApps: [initial, unrelated], m_mapApps: overviews };
+    host.appDetailsStore = {};
+    host.appInfoStore = {};
+    unpatchers = [];
+    installMetadataPatches(unpatchers);
+    setPlaytimeOverviewProvider({
+      get: (id) => id === appId
+        ? { secondsForever: 60, secondsLastTwoWeeks: 30, lastPlayedUnix: 1234, isMerged: false }
+        : undefined,
+      appIds: () => [appId],
+      isMergedPlaytimeEnabled: () => false,
+    });
+    expect(overviews.get(appId)?.minutes_playtime_forever).toBe(1);
+
+    unpatchers.pop()?.();
+    expect(overviews.get(appId)?.minutes_playtime_forever).toBe(20);
+    expect(entries).not.toHaveBeenCalled();
+    expect(get).not.toHaveBeenCalledWith(appId + 1);
+  });
+
+  it("restores observed details when the app map is unavailable at unpatch", () => {
+    const appId = 91004;
+    class Overview {
+      appid = appId;
+      app_type = 1073741824;
+      minutes_playtime_forever = 20;
+      minutes_playtime_last_two_weeks = 5;
+      rt_last_time_locally_played = 101;
+      rt_last_time_played = 102;
+      rt_last_time_played_or_installed = 103;
+      BIsShortcut() { return true; }
+      BIsModOrShortcut() { return true; }
+    }
+    const overview = new Overview();
+    const details = { nPlaytimeForever: 8 };
+    const getAppData = vi.fn((_id: number) => ({ details }));
+    const detailsStore: { GetAppData: typeof getAppData } = Object.create({ GetAppData: getAppData });
+    const host = globalThis as Record<string, unknown>;
+    host.appStore = { allApps: [overview], m_mapApps: new Map([[appId, overview]]) };
+    host.appDetailsStore = detailsStore;
+    host.appInfoStore = {};
+    unpatchers = [];
+    installMetadataPatches(unpatchers);
+    detailsStore.GetAppData(appId);
+    setPlaytimeOverviewProvider({
+      get: (id) => id === appId
+        ? { secondsForever: 60, secondsLastTwoWeeks: 30, lastPlayedUnix: 1234, isMerged: false }
+        : undefined,
+      appIds: () => [appId],
+      isMergedPlaytimeEnabled: () => false,
+    });
+    expect(details.nPlaytimeForever).toBe(1);
+
+    const appStore = host.appStore as { m_mapApps?: Map<number, Overview> };
+    appStore.m_mapApps = undefined;
+    unpatchers.pop()?.();
+    expect(details.nPlaytimeForever).toBe(8);
+  });
+
   it("uses manual and Follow Valve choices before the global default and preserves explicit Unknown", () => {
     expect(effectiveCompatibilityCategory(compatibilityMetadata(3, 0) as any, 2)).toBe(0);
     expect(effectiveCompatibilityCategory(compatibilityMetadata(2, "valve") as any, 3)).toBe(2);

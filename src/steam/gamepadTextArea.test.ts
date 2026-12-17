@@ -1,7 +1,17 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ findModuleExport: vi.fn() }));
-vi.mock("@decky/ui", () => ({ findModuleExport: mocks.findModuleExport }));
+const mocks = vi.hoisted(() => ({
+  findModuleExport: vi.fn(),
+  fakeRenderComponent: vi.fn((fn: (props?: unknown) => unknown) => fn({})),
+  findSteamVar: vi.fn(),
+}));
+vi.mock("@decky/ui", () => ({
+  findModuleExport: mocks.findModuleExport,
+  fakeRenderComponent: mocks.fakeRenderComponent,
+}));
+vi.mock("./steamUiModules", () => ({
+  findSteamVar: mocks.findSteamVar,
+}));
 
 // gamepadTextArea caches its resolution at module scope, so reload the module
 // per test to exercise a fresh resolve.
@@ -12,6 +22,8 @@ async function loadFresh() {
 
 afterEach(() => {
   mocks.findModuleExport.mockReset();
+  mocks.findSteamVar.mockReset();
+  mocks.fakeRenderComponent.mockClear();
 });
 
 describe("getGamepadTextArea", () => {
@@ -83,6 +95,67 @@ describe("getGamepadTextArea", () => {
     const { getGamepadTextArea } = await loadFresh();
 
     expect(getGamepadTextArea()).toBeNull();
+  });
+
+  it("falls back to Steam's prebuilt textarea forwardRef on Rolldown builds", async () => {
+    const prebuiltInput = {
+      $$typeof: Symbol.for("react.forward_ref"),
+      render: function inputRender(props: unknown) {
+        void "virtualKeyboardProps refKeyboardHandle";
+        return { type: "input", props };
+      },
+    };
+    const prebuiltTextarea = {
+      $$typeof: Symbol.for("react.forward_ref"),
+      render: function textareaRender(props: unknown) {
+        void "virtualKeyboardProps refKeyboardHandle";
+        return { type: "textarea", props };
+      },
+    };
+    const exports = [prebuiltInput, prebuiltTextarea];
+    mocks.findModuleExport.mockImplementation((pred: (candidate: unknown) => boolean) =>
+      exports.find((item) => pred(item)),
+    );
+
+    const { getGamepadTextArea } = await loadFresh();
+
+    expect(getGamepadTextArea()).toBe(prebuiltTextarea);
+  });
+
+  it("isolates React 19 active dispatcher during prebuilt textarea probe", async () => {
+    const activeDispatcher = { name: "HooksDispatcherOnMount" };
+    const stubDispatcher = { name: "DeckyStubHooks" };
+    const modernInternals = { H: activeDispatcher as unknown };
+    const prevSpReact = (globalThis as { SP_REACT?: unknown }).SP_REACT;
+    (globalThis as { SP_REACT?: unknown }).SP_REACT = {
+      __CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE: modernInternals,
+    };
+    let observedDispatcher: unknown;
+    mocks.fakeRenderComponent.mockImplementation((fn: (hooks?: unknown) => unknown) => fn(stubDispatcher));
+    const prebuiltTextarea = {
+      $$typeof: Symbol.for("react.forward_ref"),
+      render: function textareaRender(props: unknown) {
+        void "virtualKeyboardProps refKeyboardHandle";
+        observedDispatcher = modernInternals.H;
+        return { type: "textarea", props };
+      },
+    };
+    mocks.findModuleExport.mockImplementation((pred: (candidate: unknown) => boolean) =>
+      pred(prebuiltTextarea) ? prebuiltTextarea : undefined,
+    );
+    try {
+      const { getGamepadTextArea } = await loadFresh();
+      expect(getGamepadTextArea()).toBe(prebuiltTextarea);
+      expect(observedDispatcher).toBe(stubDispatcher);
+      expect(modernInternals.H).toBe(activeDispatcher);
+    } finally {
+      if (prevSpReact === undefined) {
+        delete (globalThis as { SP_REACT?: unknown }).SP_REACT;
+      } else {
+        (globalThis as { SP_REACT?: unknown }).SP_REACT = prevSpReact;
+      }
+      mocks.fakeRenderComponent.mockImplementation((fn: (props?: unknown) => unknown) => fn({}));
+    }
   });
 
   it("returns null (never throws) when resolution fails", async () => {

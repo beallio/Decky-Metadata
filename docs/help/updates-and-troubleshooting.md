@@ -16,11 +16,11 @@ Version 0.6.0 changed how the plugin saves your game details. When you go back t
 
 ### Development ZIPs are not the same updater channel
 
-The rolling [`dev-build` prerelease](https://github.com/beallio/Decky-Metadata/releases/tag/dev-build) provides a development ZIP for manual sideload testing. That fixed tag is not an in-plugin updater source. **Receive development releases** instead includes versioned development prereleases (`vX.Y.Z-dev.g<sha>`). Both are testing builds and may be less stable than a stable release. The updater may not automatically install a development release over a local `+` build.
+The rolling [`dev-build` prerelease](https://github.com/beallio/Decky-Metadata/releases/tag/dev-build) provides a development ZIP for manual sideload testing. That fixed tag is not an in-plugin updater source. Switching **Update Channel** to **Development** instead offers versioned development prereleases. Both are testing builds and may be less stable than a stable release. The updater may not automatically install a development release over a local `+` build.
 
 ### Testing tab (pull request builds)
 
-Under **Updates → Developer**, turn on **Enable Testing tab** to add a **Testing** tab to Settings (off by default). The **Testing** tab lists open pull requests from `beallio/Decky-Metadata` and fork pull requests that carry the `test-build` label. For fork PRs, a maintainer must run **Publish PR Build** with `workflow_dispatch`, providing the PR number and exact head SHA; publication requires a successful CI `pull_request` run for that SHA. Selecting **Install** verifies the build published to the `pr-builds` GitHub prerelease against its manifest and SHA-256 checksum, then hands the direct GitHub Releases ZIP to Decky Loader to install. Because pull request builds are stamped as development versions (`X.Y.Z-dev.pr<number>.g<sha>`), you can return to a stable release afterward from **Updates**.
+Under **Updates → Developer**, turn on **Enable Testing tab** to add a **Testing** tab to Settings (off by default). The **Testing** tab lets you try open feature builds before they reach a release — pick a build and select **Install** to verify and install it through Decky Loader. Whenever you are done testing, open **Updates** to switch back to a stable release.
 
 ## Mini achievements
 
@@ -76,11 +76,14 @@ Decky UI Restored is disabled in Decky Loader.
 
 ## Other plugin conflicts
 
-Metadata also pauses ProtonDB badges while **ProtonDB Badges** is enabled and
-game trailers while **TrailerHero** is enabled. Only the overlapping feature is
-paused. The saved-choice and opt-out behavior described above applies to these
-features too. See [ProtonDB ratings](protondb-badges.md) and
-[game trailers](game-trailers.md#streaming-and-trailerhero).
+Metadata also pauses overlapping features if you already have a standalone plugin enabled for them:
+
+- **ProtonDB Badges** pauses Metadata's ProtonDB badges.
+- **HLTB for Deck** pauses Metadata's HowLongToBeat times.
+- **TrailerHero** pauses Metadata's game trailers.
+- **PlayTime** pauses Metadata's PlayTime tracking (so play time is never counted twice).
+
+Only the overlapping feature is paused; everything else in Decky Metadata keeps working. The saved-choice and opt-out behavior described above applies to these features too. See [ProtonDB ratings](protondb-badges.md), [HowLongToBeat times](hltb.md), [game trailers](game-trailers.md#streaming-and-trailerhero), and [PlayTime](playtime.md).
 
 If Metadata cannot check Loader's plugin list, the affected tab shows a
 warning instead of assuming there is a conflict. Check manually that only one

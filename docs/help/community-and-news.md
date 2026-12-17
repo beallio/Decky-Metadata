@@ -2,7 +2,11 @@
 
 When a non-Steam game has a saved match to a Steam game, its Community area can show posts from that game's Steam Community page. If Steam has no Community cards to show, Decky Metadata can show screenshots from the matched game's IGN listing instead. IGN screenshots are a fallback, not Steam Community posts.
 
+![Steam Community content for a matched non-Steam game](../../assets/decky-metadata-community.png?cacheBuster=202610011846)
+
 News and announcements from the matched Steam game can also appear in Steam's Activity area. Decky Metadata adds that news for the non-Steam game; it does not replace Steam's normal Activity area. The news follows your Steam language when the publisher wrote a translation. When the publisher did not, some news stays in English.
+
+![Steam Activity news for a matched non-Steam game](../../assets/decky-metadata-activity-news.png?cacheBuster=202610011846)
 
 To remove a game's saved metadata, open **Edit Metadata...** and go to
 **Advanced**. Select **Remove Metadata** and confirm. This also removes the

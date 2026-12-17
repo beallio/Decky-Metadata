@@ -335,6 +335,26 @@ describe("getNativeOverview", () => {
       else host.appStore = originalAppStore;
     }
   });
+
+  it("does not scan allApps when the native map has no entry", () => {
+    const host = globalThis as Record<string, unknown>;
+    const originalAppStore = host.appStore;
+    let scans = 0;
+    host.appStore = {
+      m_mapApps: new Map(),
+      get allApps() {
+        scans++;
+        return [{ appid: 55150 }];
+      },
+    };
+    try {
+      expect(core.getNativeOverview(55150)).toBeNull();
+      expect(scans).toBe(0);
+    } finally {
+      if (originalAppStore === undefined) delete host.appStore;
+      else host.appStore = originalAppStore;
+    }
+  });
 });
 
 describe("isNativeSteamGame", () => {

@@ -13,10 +13,11 @@ import {
 } from "@decky/ui";
 import type { ComponentProps, ComponentType, CSSProperties, ReactNode } from "react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { FaClock, FaCog, FaImage, FaInfoCircle, FaPencilAlt, FaSteam } from "react-icons/fa";
+import { FaChartBar, FaClock, FaCog, FaImage, FaInfoCircle, FaPencilAlt, FaSteam } from "react-icons/fa";
 import { SiSteamdeck } from "react-icons/si";
 import { artworkController } from "./artwork/controller";
 import { ArtworkEditorPage } from "./components/editor/ArtworkEditorPage";
+import { PlayTimeEditorTab, usePlaytimeEditorAvailability } from "./playtime/components/PlayTimeEditorTab";
 import {
   frontendLog,
   clearShortcutNameState,
@@ -151,6 +152,7 @@ const PAGE_LABEL_KEYS: Record<EditorPageId, string> = {
   hltb: "editor.page.hltb",
   compatibility: "editor.page.compatibility",
   "shortcut-name": "editor.page.shortcutName",
+  playtime: "editor.page.playtime",
   advanced: "editor.page.advanced",
 };
 const PAGE_ICONS: Record<EditorPageId, ReactNode> = {
@@ -160,6 +162,7 @@ const PAGE_ICONS: Record<EditorPageId, ReactNode> = {
   hltb: <FaClock size={20} />,
   compatibility: <SiSteamdeck size={20} />,
   "shortcut-name": <FaPencilAlt size={20} />,
+  playtime: <FaChartBar size={20} />,
   advanced: <FaCog size={20} />,
 };
 
@@ -585,7 +588,7 @@ export const MetadataPage = () => {
     const baselineSteamAppIdText = steamAppIdTextRef.current;
     if (!nonSteam) {
       recordShortcutSettled(requestedEntry, true);
-      let override: { hltb_game_id?: number | null } | null;
+      let override: { hltb_game_id?: number | null; finished?: boolean } | null;
       try {
         override = await getSteamOverride(appId);
       } catch {
@@ -610,6 +613,7 @@ export const MetadataPage = () => {
       const saved: MetadataData = {
         ...metadataTemplate(appName(appId)),
         hltb_game_id: override?.hltb_game_id ?? null,
+        finished: override?.finished === true ? true : undefined,
       };
       savedRecordRef.current = saved;
       previewedSteamAppIdRef.current = null;
@@ -862,6 +866,7 @@ export const MetadataPage = () => {
   // The HLTB game the game page shows, chosen or found automatically.
   const hltbSnapshot = useHltbSnapshot();
   const hltbMatch = useHltbMatch(appId, hltbSnapshot.effectiveEnabled).entry;
+  const playtimeAvailable = usePlaytimeEditorAvailability();
   // Declared after the other hooks so their slots stay unchanged.
   const mountedRef = useRef(true);
   // The form revision this entry began with: an edit typed before the record
@@ -1207,13 +1212,17 @@ export const MetadataPage = () => {
       if (formRevisionRef.current !== requestedRevision) return false;
       if (!nonSteam) {
         const nextHltbId = hltb ? hltb.id : (normalizedMetadata.hltb_game_id ?? null);
-        const savedOverride = await saveSteamOverride(appId, { hltb_game_id: nextHltbId });
+        const nextOverride = normalizedMetadata.finished === true
+          ? { hltb_game_id: nextHltbId, finished: true }
+          : { hltb_game_id: nextHltbId };
+        const savedOverride = await saveSteamOverride(appId, nextOverride);
         setSteamOverrideCached(appId, savedOverride);
         hltbStore.forget(appId);
         if (!isCurrentEditorEntry(requestedEntry)) return false;
         const saved: MetadataData = {
           ...metadataTemplate(appName(appId)),
           hltb_game_id: savedOverride?.hltb_game_id ?? null,
+          finished: savedOverride?.finished === true ? true : undefined,
         };
         savedRecordRef.current = saved;
         previewedSteamAppIdRef.current = null;
@@ -1710,16 +1719,29 @@ export const MetadataPage = () => {
   };
 
   function renderDetailsPage() {
+    const finishedToggle = (
+      <ToggleField
+        label={markedLabel("finished", "editor.field.finished")}
+        description={t("editor.field.finishedDescription")}
+        checked={Boolean(metadata.finished)}
+        disabled={entryBusy}
+        bottomSeparator="none"
+        onChange={(finished) => {
+          clearPreviewMarker("finished");
+          updateMetadata((prev) => ({ ...prev, finished }));
+        }}
+      />
+    );
+    if (!nonSteam) {
+      return (
+        <DialogControlsSection>
+          {finishedToggle}
+        </DialogControlsSection>
+      );
+    }
     return (
       <>
         <DialogControlsSection>
-          {!nonSteam ? (
-            <Field
-              focusable={false}
-              description={t("editor.nonSteamOnly")}
-              bottomSeparator="none"
-            />
-          ) : null}
           {stackedTextField(editorNativeInputFirstStyle, "title", "editor.field.title", metadata.title, (value) => {
             clearPreviewMarker("title");
             updateMetadata((prev) => ({ ...prev, title: value }));
@@ -1813,6 +1835,10 @@ export const MetadataPage = () => {
           </Field>
         </DialogControlsSection>
         {renderCategoriesSection()}
+        <div className="DialogControlsSection DialogLabelledControlsSection DialogSettingsSection">
+          <div className="SettingsDialogSubHeader">{t("editor.completionHeading")}</div>
+          {finishedToggle}
+        </div>
       </>
     );
   }
@@ -2102,17 +2128,18 @@ export const MetadataPage = () => {
     const formCategories = new Set(metadata.store_categories ?? []);
     const changedMarker = fieldMarker("categories");
     const unchangedMarker = { label: undefined, tag: null };
+    const categoryKeys = Object.keys(CATEGORY_LABELS);
     return (
       <div className="DialogControlsSection DialogLabelledControlsSection DialogSettingsSection">
         <div className="SettingsDialogSubHeader">{t("editor.page.storeCategories")}</div>
-        {Object.keys(CATEGORY_LABELS).map((key) => {
+        {categoryKeys.map((key, index) => {
           const category = Number(key);
           // Mark each toggle whose state differs from the stored record.
           const categoryChanged = saved !== null && savedCategories.has(category) !== formCategories.has(category);
           return (
             <ToggleField
               key={key}
-              bottomSeparator="standard"
+              bottomSeparator={index === categoryKeys.length - 1 ? "none" : "standard"}
               label={renderMarkedLabel(categoryChanged ? changedMarker : unchangedMarker, categoryLabel(category, t))}
               checked={formCategories.has(category)}
               onChange={(checked) => toggleCategory(category, checked)}
@@ -2268,6 +2295,17 @@ export const MetadataPage = () => {
     );
   }
 
+  function renderPlaytimePage() {
+    const effectiveSteamAppId = nonSteam ? savedSteamAppId : normalizedSteamAppId(appId);
+    return (
+      <PlayTimeEditorTab
+        appId={appId}
+        steamAppId={effectiveSteamAppId}
+        onOpenPlaytimeSettings={() => openSettings("playtime")}
+      />
+    );
+  }
+
   const renderPageContent = {
     details: renderDetailsPage,
     "steam-match": renderSteamMatchPage,
@@ -2275,12 +2313,16 @@ export const MetadataPage = () => {
     hltb: renderHltbPage,
     compatibility: renderCompatibilityPage,
     "shortcut-name": renderShortcutNamePage,
+    playtime: renderPlaytimePage,
     advanced: renderAdvancedPage,
   };
   const pages = EDITOR_PAGE_ORDER.map((id) => {
     const visible = nonSteam
-      ? true
-      : id === "artwork" || (hltbSnapshot.effectiveEnabled && id === "hltb");
+      ? (id === "playtime" ? playtimeAvailable : true)
+      : id === "details"
+        || id === "artwork"
+        || (hltbSnapshot.effectiveEnabled && id === "hltb")
+        || (playtimeAvailable && id === "playtime");
     return {
       id,
       label: t(PAGE_LABEL_KEYS[id]),
@@ -2293,10 +2335,14 @@ export const MetadataPage = () => {
     };
   });
   const activePage: EditorPageId = nonSteam
-    ? page
-    : page === "hltb" && hltbSnapshot.effectiveEnabled
-      ? "hltb"
-      : "artwork";
+    ? (page === "playtime" && !playtimeAvailable ? "details" : page)
+    : page === "details"
+      ? "details"
+      : page === "hltb" && hltbSnapshot.effectiveEnabled
+        ? "hltb"
+        : page === "playtime" && playtimeAvailable
+          ? "playtime"
+          : "artwork";
 
   return (
     <Focusable
