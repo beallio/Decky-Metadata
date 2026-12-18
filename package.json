@@ -26,7 +26,7 @@
   "license": "GPL-3.0-or-later",
   "devDependencies": {
     "@decky/rollup": "^1.0.1",
-    "@decky/ui": "^4.7.2",
+    "@decky/ui": "^4.15.1",
     "@types/node": "^25.9.2",
     "@types/react": "18.3.3",
     "@types/react-dom": "18.3.0",
@@ -36,6 +36,7 @@
     "vitest": "^4.1.12"
   },
   "dependencies": {
+    "@beallio/decky-extras": "https://github.com/beallio/steamui-watch/releases/download/decky-extras-v0.7.0/beallio-decky-extras-0.7.0.tgz",
     "@decky/api": "^1.1.2",
     "i18next": "^27.0.1",
     "react-i18next": "^18.0.0",

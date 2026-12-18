@@ -1,4 +1,4 @@
-import { Fragment, cloneElement, createElement, isValidElement, useEffect, useState } from "react";
+import { Fragment, cloneElement, createElement, isValidElement, memo, useEffect, useState } from "react";
 import type { ElementType, ReactElement, ReactNode } from "react";
 import type { CompatDisplayHook } from "./compatDisplay";
 import { findSteamCompatDisplayHook, makeOwnedCompatIndicator } from "./compatDisplay";
@@ -7,6 +7,7 @@ import type { MetadataData } from "../types";
 import type { CompatibilityDefaultScope, DeckCompatibilityCategory } from "../types";
 import {
   effectiveCompatibilityCategory,
+  hasEffectiveCompatibilityPolicy,
   refreshCompatibilitySurfaces,
 } from "./metadataPatch";
 import {
@@ -24,7 +25,9 @@ import {
   findLiveModuleChild,
   findSteamModuleBySource,
   findSteamModulesBySource,
+  findSteamVar,
 } from "./steamUiModules";
+import { resolveSteamCssClass } from "./nativeCssClasses";
 
 const DECK_DISPLAY = 1;
 
@@ -89,8 +92,10 @@ export type LibraryCompatibilityIndicatorDependencies = {
   findModuleChild: ModuleFinder;
   findModuleBySource: ModuleSourceFinder;
   findModulesBySource: ModuleSourceCandidatesFinder;
+  findSteamVar?: (filter: (value: unknown) => boolean) => unknown;
   patchHomeRenderer: (module: any, handler: (args: any[], output: any) => any) => Unpatch;
   patchGridRenderer: (component: any, handler: (args: any[], output: any) => any) => Unpatch;
+  patchGridContainer: (container: any, handler: (args: any[], output: any) => any) => Unpatch;
   refreshCompatibilitySurfaces: () => void;
   scheduleRetry: (callback: () => void, delayMs: number) => number;
   cancelRetry: (retryId: number) => void;
@@ -114,11 +119,14 @@ type HomeCompatibilityTargets = {
   carousel: any;
   indicator: ElementType;
   homeClassName: string;
+  gridIconsClassName?: string;
+  gridIndicatorClassName?: string;
   stable: boolean;
 };
 
 type GridCompatibilityTargets = {
-  grid: any;
+  grid?: any;
+  container?: any;
   indicator: ElementType;
   gridIconsClassName: string;
   gridIndicatorClassName: string;
@@ -306,6 +314,13 @@ const decorateGridIconRow = (
   });
 };
 
+const hasGridIconRow = (node: ReactNode, iconRowClassName: string, depth = 0): boolean => {
+  if (depth > 32 || !isValidElement<CompatibilityCardProps>(node)) return false;
+  if (node.props.className === iconRowClassName) return true;
+  if (node.props.children === undefined) return false;
+  return childrenOf(node).some((child) => hasGridIconRow(child, iconRowClassName, depth + 1));
+};
+
 export function decorateGridCompatibility(
   output: ReactElement<CompatibilityCardProps>,
   nativeIndicator: ElementType,
@@ -348,7 +363,12 @@ export function decorateGridCompatibility<T>(
 const resolveTargets = (
   dependencies: Pick<
     LibraryCompatibilityIndicatorDependencies,
-    "findModuleChild" | "findModuleBySource" | "findModulesBySource" | "getCardDocument" | "getSteamUiDocuments"
+    | "findModuleChild"
+    | "findModuleBySource"
+    | "findModulesBySource"
+    | "findSteamVar"
+    | "getCardDocument"
+    | "getSteamUiDocuments"
   >,
   discoverGrid: boolean,
   discoverHomeGrid: boolean,
@@ -356,6 +376,13 @@ const resolveTargets = (
   const findChild = (predicate: (module: any) => any) => {
     try {
       return dependencies.findModuleChild(predicate);
+    } catch {
+      return undefined;
+    }
+  };
+  const findVar = (predicate: (value: unknown) => boolean) => {
+    try {
+      return dependencies.findSteamVar?.(predicate);
     } catch {
       return undefined;
     }
@@ -401,7 +428,14 @@ const resolveTargets = (
     const descriptor = Object.getOwnPropertyDescriptor(target, methodName);
     return typeof descriptor?.value === "function" && descriptor.writable === true;
   };
-  const sourceOf = (value: unknown) => typeof value === "function" ? value.toString() : "";
+  const sourceOf = (value: unknown) => {
+    if (typeof value !== "function") return "";
+    try {
+      return value.toString();
+    } catch {
+      return "";
+    }
+  };
   const sourceOfMethod = (target: unknown, methodName: string) =>
     target && (typeof target === "object" || typeof target === "function")
       ? sourceOf(Reflect.get(target, methodName))
@@ -428,9 +462,14 @@ const resolveTargets = (
     typeof carouselModule?._ === "function" && isCarouselRenderer(carouselModule._)
       ? ["_", carouselModule._]
       : undefined;
-  const carouselEntry = carouselByName ?? findOneExport(carouselModule, (_key, value) =>
+  const moduleCarouselEntry = carouselByName ?? findOneExport(carouselModule, (_key, value) =>
     isCarouselRenderer(value)
   );
+  const standaloneCarousel = moduleCarouselEntry
+    ? undefined
+    : findVar(isCarouselRenderer);
+  const carouselEntry: [string, unknown] | undefined = moduleCarouselEntry ??
+    (isCarouselRenderer(standaloneCarousel) ? ["_", standaloneCarousel] : undefined);
   const isCompatIndicator = (value: unknown) => {
     const source = sourceOf(value);
     return source.includes("display") &&
@@ -442,11 +481,17 @@ const resolveTargets = (
       source.includes("steam_machine_compat_category") &&
       source.includes("steam_frame_compat_category");
   };
-  const indicator: unknown = carouselByName && typeof carouselModule?.g === "function"
+  const moduleIndicator: unknown = carouselByName && typeof carouselModule?.g === "function"
     ? carouselModule.g
     : findOneExport(carouselModule, (_key, value) => isCompatIndicator(value))?.[1];
+  const standaloneIndicator = moduleIndicator === undefined
+    ? findVar(isCompatIndicator)
+    : undefined;
+  const indicator: unknown = moduleIndicator !== undefined
+    ? moduleIndicator
+    : standaloneIndicator;
   const homeByName = homeModule?.Xd;
-  const home: unknown = hasWritableCallableMethod(homeByName, "render") &&
+  let home: unknown = hasWritableCallableMethod(homeByName, "render") &&
     sourceOfMethod(homeByName, "render").includes("VBC_")
     ? homeByName
     : findOneExport(homeModule, (_key, value) =>
@@ -464,16 +509,21 @@ const resolveTargets = (
         source.includes("LibraryItemBox");
     })?.[1];
   const gridStable = grid !== undefined;
-  if (!grid && (discoverGrid || discoverHomeGrid)) {
-    let document: any;
+  const needsDynamicGrid = !grid && (discoverGrid || discoverHomeGrid);
+  const needsDynamicHome = !home && discoverHomeGrid;
+  if (needsDynamicGrid || needsDynamicHome) {
+    let document: unknown;
     try {
       document = dependencies.getCardDocument();
     } catch {
       document = undefined;
     }
-    let cardRoots: any[] = [];
+    let cardRoots: unknown[] = [];
     try {
-      const cards = Array.from(document?.querySelectorAll?.("[data-id]") ?? []).slice(0, 64);
+      const cards = Array.from(
+        (document as { querySelectorAll?: (selector: string) => Iterable<unknown> } | undefined)
+          ?.querySelectorAll?.("[data-id]") ?? [],
+      ).slice(0, 64);
       cardRoots = cards.map(reactFiberFor).filter(Boolean);
     } catch {
       cardRoots = [];
@@ -488,19 +538,86 @@ const resolveTargets = (
         }
       });
     };
-    let otherModules: any[] = [];
-    let scannedOtherModules = false;
-    const isConfirmedGridExport = (candidate: unknown) => {
-      if (exported(carouselModule, candidate)) return true;
-      if (!scannedOtherModules) {
-        scannedOtherModules = true;
-        try {
-          otherModules = dependencies.findModulesBySource([]);
-        } catch {
-          otherModules = [];
+    const hasNearbyHomeGrid = (fiber: unknown) => {
+      try {
+        type FiberNode = {
+          stateNode?: { m_refGrid?: unknown } | null;
+          child?: FiberNode | null;
+          sibling?: FiberNode | null;
+          return?: FiberNode | null;
+        };
+        let current = fiber as FiberNode | null | undefined;
+        let depth = 0;
+        while (current && depth < 24) {
+          if (current.stateNode?.m_refGrid) return true;
+          current = current.return;
+          depth += 1;
+        }
+        const pending = (fiber as FiberNode | null | undefined)?.child ? [(fiber as FiberNode).child] : [];
+        const seen = new Set<FiberNode>();
+        let visited = 0;
+        while (pending.length > 0 && visited < 128) {
+          const node = pending.pop();
+          if (!node || seen.has(node)) continue;
+          seen.add(node);
+          visited += 1;
+          if (node.stateNode?.m_refGrid) return true;
+          if (node.child) pending.push(node.child);
+          if (node.sibling) pending.push(node.sibling);
+        }
+      } catch {
+        return false;
+      }
+      return false;
+    };
+    const findHomeTarget = (fiber: unknown) => {
+      try {
+        const node = fiber as {
+          memoizedProps?: unknown;
+          elementType?: unknown;
+          type?: unknown;
+        } | null | undefined;
+        if (!hasOwn(node?.memoizedProps, "fnItemRenderer")) return undefined;
+        for (const candidate of [node?.elementType, node?.type]) {
+          if (
+            !candidate ||
+            typeof candidate !== "object" ||
+            Array.isArray(candidate) ||
+            candidate === carouselEntry?.[1] ||
+            candidate === grid ||
+            !hasWritableCallableMethod(candidate, "render")
+          ) continue;
+          const source = sourceOfMethod(candidate, "render");
+          if (!source.includes("fnOnFocusedColumnChange") && !source.includes("VBC_")) continue;
+          if (!hasNearbyHomeGrid(node)) continue;
+          return candidate;
+        }
+      } catch {
+        // A stale fiber is ignored during this bounded discovery attempt.
+      }
+      return undefined;
+    };
+    const scanHomeTargets = (roots: unknown[], limit: number) => {
+      const seen = new Set<unknown>();
+      let visited = 0;
+      for (const root of roots) {
+        let fiber = root as { return?: unknown } | null | undefined;
+        let depth = 0;
+        while (fiber && depth < 64 && visited < limit) {
+          if (seen.has(fiber)) {
+            fiber = fiber.return as typeof fiber;
+            depth += 1;
+            continue;
+          }
+          seen.add(fiber);
+          visited += 1;
+          const candidate = findHomeTarget(fiber);
+          if (candidate) return candidate;
+          fiber = fiber.return as typeof fiber;
+          depth += 1;
         }
       }
-      return otherModules.some((module) => exported(module, candidate));
+      return undefined;
     };
     const findGridTarget = (fiber: any, includeHome: boolean) => {
       try {
@@ -515,7 +632,8 @@ const resolveTargets = (
           homeMemo &&
           typeof homeMemo === "object" &&
           hasWritableCallableMethod(homeMemo, "type") &&
-          exported(carouselModule, homeMemo)
+          (exported(carouselModule, homeMemo) ||
+            (carouselModule === undefined && carouselEntry !== undefined))
         ) {
           return homeMemo;
         }
@@ -524,8 +642,10 @@ const resolveTargets = (
           if (
             candidate &&
             typeof candidate === "object" &&
-            hasWritableCallableMethod(candidate, "type") &&
-            isConfirmedGridExport(candidate)
+            !Array.isArray(candidate) &&
+            candidate !== carouselEntry?.[1] &&
+            candidate !== home &&
+            hasWritableCallableMethod(candidate, "type")
           ) {
             return candidate;
           }
@@ -535,29 +655,50 @@ const resolveTargets = (
       }
       return undefined;
     };
-    const scanFibers = (roots: any[], limit: number, includeHome: boolean) => {
-      const pending = [...roots];
-      const seen = new Set<any>();
+    const scanFibers = (roots: unknown[], limit: number, includeHome: boolean) => {
+      const inspected = new Set<unknown>();
       let visited = 0;
-      while (pending.length > 0 && visited < limit) {
-        const fiber = pending.pop();
-        if (!fiber || seen.has(fiber)) continue;
-        seen.add(fiber);
+      const inspect = (fiber: unknown) => {
+        if (!fiber || inspected.has(fiber) || visited >= limit) return undefined;
+        inspected.add(fiber);
         visited += 1;
-        const candidate = findGridTarget(fiber, includeHome);
-        if (candidate) return candidate;
-        if (fiber.child) pending.push(fiber.child);
-        if (fiber.sibling) pending.push(fiber.sibling);
+        return findGridTarget(fiber, includeHome);
+      };
+      for (const root of roots) {
+        if (visited >= limit) break;
+        let ancestor = root as { return?: unknown } | null | undefined;
+        let depth = 0;
+        while (ancestor && depth < 64 && visited < limit) {
+          const candidate = inspect(ancestor);
+          if (candidate) return candidate;
+          ancestor = ancestor.return as typeof ancestor;
+          depth += 1;
+        }
+        const walked = new Set<unknown>();
+        const pending = [root];
+        while (pending.length > 0 && visited < limit) {
+          const fiber = pending.pop();
+          if (!fiber || walked.has(fiber)) continue;
+          walked.add(fiber);
+          const candidate = inspect(fiber);
+          if (candidate) return candidate;
+          const node = fiber as { child?: unknown; sibling?: unknown };
+          if (node.child) pending.push(node.child);
+          if (node.sibling) pending.push(node.sibling);
+        }
       }
       return undefined;
     };
-    grid = scanFibers(cardRoots, 512, discoverHomeGrid || discoverGrid);
-    if (!grid && discoverGrid) {
-      const roots = dependencies.getSteamUiDocuments()
-        .map(reactRootFor)
-        .filter(Boolean);
-      // shortcut: tiles mounted before a grid-route discovery keep the old renderer until they remount (scroll/revisit); Home-time discovery normally patches first.
-      grid = scanFibers(roots, 20000, false);
+    if (needsDynamicHome) home = scanHomeTargets(cardRoots, 512);
+    if (needsDynamicGrid) {
+      grid = scanFibers(cardRoots, 512, discoverHomeGrid || discoverGrid);
+      if (!grid && discoverGrid) {
+        const roots = dependencies.getSteamUiDocuments()
+          .map(reactRootFor)
+          .filter(Boolean);
+        // shortcut: tiles mounted before a grid-route discovery keep the old renderer until they remount (scroll/revisit); Home-time discovery normally patches first.
+        grid = scanFibers(roots, 20000, false);
+      }
     }
   }
   const homeStyles = findChild((module) =>
@@ -565,27 +706,53 @@ const resolveTargets = (
   ) ?? findOneSourceExport(dependencies.findModulesBySource(["DeckCompat", "GameCapsule"]), (module) =>
     typeof module?.DeckCompat === "string" && typeof module?.GameCapsule === "string"
   );
-  const gridStyles = findChild((module) =>
+  const isGridStyles = (value: unknown): value is { LibraryItemIcons: string; SteamDeckCompatIcon: string } => {
+    try {
+      if (!value || typeof value !== "object") return false;
+      if (!("LibraryItemIcons" in value) || !("SteamDeckCompatIcon" in value)) return false;
+      return typeof value.LibraryItemIcons === "string" && typeof value.SteamDeckCompatIcon === "string";
+    } catch {
+      return false;
+    }
+  };
+  const moduleGridStyles = findChild((module) =>
     typeof module?.LibraryItemIcons === "string" && typeof module?.SteamDeckCompatIcon === "string" ? module : undefined
   ) ?? findEquivalentSourceExport(
     dependencies.findModulesBySource(["LibraryItemIcons", "SteamDeckCompatIcon"]),
-    (module) => typeof module?.LibraryItemIcons === "string" && typeof module?.SteamDeckCompatIcon === "string",
+    isGridStyles,
     ["LibraryItemIcons", "SteamDeckCompatIcon"],
   );
+  const standaloneGridStyles = moduleGridStyles === undefined ? findVar(isGridStyles) : undefined;
+  const gridStyles = moduleGridStyles ??
+    (isGridStyles(standaloneGridStyles) ? standaloneGridStyles : undefined);
+  const gridContainer = findVar((value) => {
+    const source = sourceOf(value);
+    return typeof value === "function" &&
+      source.includes("m_elGrid") &&
+      source.includes("renderOutsideRows");
+  });
+  const gridContainerTarget =
+    gridContainer && typeof gridContainer === "function" &&
+    hasWritableCallableMethod(gridContainer.prototype, "render")
+      ? gridContainer
+      : undefined;
+  const deckCompat = resolveSteamCssClass(homeStyles?.DeckCompat, "deckCompat");
+  const gameCapsule = resolveSteamCssClass(homeStyles?.GameCapsule, "gameCapsule");
   const isElementType = (value: unknown): value is ElementType => typeof value === "function";
   const isNonEmptyString = (value: unknown): value is string =>
     typeof value === "string" && value.length > 0;
   const nativeIndicator = isElementType(indicator) ? indicator : undefined;
-  const commonResolved = Boolean(carouselModule && carouselEntry && nativeIndicator);
+  const commonResolved = Boolean(carouselEntry && nativeIndicator);
   const homeResolved = commonResolved &&
     !Array.isArray(homeModule) &&
     home !== grid &&
     hasWritableCallableMethod(home, "render") &&
-    isNonEmptyString(homeStyles?.DeckCompat) &&
-    isNonEmptyString(homeStyles?.GameCapsule);
+    isNonEmptyString(deckCompat) &&
+    isNonEmptyString(gameCapsule);
+  const gridTarget = hasWritableCallableMethod(grid, "type") ? grid : undefined;
   const gridResolved = commonResolved &&
     !Array.isArray(gridModule) &&
-    hasWritableCallableMethod(grid, "type") &&
+    (gridTarget || gridContainerTarget) &&
     isNonEmptyString(gridStyles?.LibraryItemIcons) &&
     isNonEmptyString(gridStyles?.SteamDeckCompatIcon);
   return {
@@ -593,11 +760,14 @@ const resolveTargets = (
       home,
       carousel: carouselEntry![1],
       indicator: nativeIndicator!,
-      homeClassName: homeStyles!.DeckCompat,
+      homeClassName: deckCompat,
+      gridIconsClassName: gridStyles?.LibraryItemIcons,
+      gridIndicatorClassName: gridStyles?.SteamDeckCompatIcon,
       stable: homeStable,
     } : undefined,
     grid: gridResolved ? {
-      grid,
+      grid: gridTarget,
+      container: gridContainerTarget,
       indicator: nativeIndicator!,
       gridIconsClassName: gridStyles!.LibraryItemIcons,
       gridIndicatorClassName: gridStyles!.SteamDeckCompatIcon,
@@ -610,8 +780,10 @@ const defaultDependencies: LibraryCompatibilityIndicatorDependencies = {
   findModuleChild: findLiveModuleChild,
   findModuleBySource: findSteamModuleBySource,
   findModulesBySource: findSteamModulesBySource,
+  findSteamVar,
   patchHomeRenderer: (component, handler) => safeAfterPatch(component, "render", handler).unpatch,
   patchGridRenderer: (component, handler) => safeAfterPatch(component, "type", handler).unpatch,
+  patchGridContainer: (container, handler) => safeAfterPatch(container.prototype, "render", handler).unpatch,
   refreshCompatibilitySurfaces,
   scheduleRetry: (callback, delayMs) => window.setTimeout(callback, delayMs),
   cancelRetry: (retryId) => window.clearTimeout(retryId),
@@ -692,6 +864,7 @@ export const installLibraryCompatibilityIndicators = (
   let active = true;
   let homeUnpatch: Unpatch | undefined;
   let gridUnpatch: Unpatch | undefined;
+  let gridContainerUnpatch: Unpatch | undefined;
   let homeRetryId: number | undefined;
   let gridRetryId: number | undefined;
   let routeRetryId: number | undefined;
@@ -707,8 +880,19 @@ export const installLibraryCompatibilityIndicators = (
   let gridResolutionAttempts = 0;
   let homeDiscoveryAttempts = 0;
   let gridRouteDiscoveryAttempts = 0;
-  let compatHookResolved = false;
   let compatHook: CompatDisplayHook | null = null;
+  const resolveCompatDisplayHook = () => {
+    if (compatHook) return true;
+    try {
+      const found = dependencies.findCompatDisplayHook
+        ? dependencies.findCompatDisplayHook()
+        : findSteamCompatDisplayHook(dependencies.findModulesBySource, dependencies.findSteamVar);
+      if (found) compatHook = found;
+    } catch {
+      compatHook = null;
+    }
+    return compatHook !== null;
+  };
   let lastObservedRoute = "";
   let reportedInstalled = false;
   let cleaned = false;
@@ -728,8 +912,10 @@ export const installLibraryCompatibilityIndicators = (
     }
     const homeCleanup = homeUnpatch;
     const gridCleanup = gridUnpatch;
+    const gridContainerCleanup = gridContainerUnpatch;
     homeUnpatch = undefined;
     gridUnpatch = undefined;
+    gridContainerUnpatch = undefined;
     const cacheCleanup = homeCacheUnsubscribe;
     homeCacheUnsubscribe = undefined;
     try {
@@ -769,6 +955,11 @@ export const installLibraryCompatibilityIndicators = (
     } catch {
       // The aggregate Steam cleanup continues after one target changed.
     }
+    try {
+      gridContainerCleanup?.();
+    } catch {
+      // The aggregate Steam cleanup continues after one target changed.
+    }
   };
   // Register before resolving lazy Library modules so dismount always cancels
   // an outstanding retry, even when no renderer has been patched yet.
@@ -792,7 +983,13 @@ export const installLibraryCompatibilityIndicators = (
     const installed = surface === "home" ? homeUnpatch !== undefined : gridUnpatch !== undefined;
     const attempts = surface === "home" ? homeResolutionAttempts : gridResolutionAttempts;
     const retryId = surface === "home" ? homeRetryId : gridRetryId;
-    if (!active || installed || retryId !== undefined || attempts >= dependencies.maxResolutionAttempts) return;
+    if (!active || installed || retryId !== undefined) return;
+    if (attempts >= dependencies.maxResolutionAttempts) {
+      if (surface === "home" && routeRetryId === undefined) {
+        routeRetryId = dependencies.scheduleRetry(() => checkLibraryRoute(), dependencies.retryIntervalMs);
+      }
+      return;
+    }
     const scheduled = dependencies.scheduleRetry(() => {
       if (surface === "home") homeRetryId = undefined;
       else gridRetryId = undefined;
@@ -833,24 +1030,30 @@ export const installLibraryCompatibilityIndicators = (
     }
     const homeTargets = targets.home;
     const gridTargets = targets.grid;
-    if (!compatHookResolved) {
-      compatHookResolved = true;
-      compatHook = dependencies.findCompatDisplayHook
-        ? dependencies.findCompatDisplayHook()
-        : findSteamCompatDisplayHook(dependencies.findModulesBySource);
-    }
+    const displayHookAvailable = resolveCompatDisplayHook();
     const sharedOwned = homeTargets && gridTargets && homeTargets.stable === gridTargets.stable
       ? makeOwnedCompatIndicator(
         homeTargets.indicator,
         compatHook,
         homeTargets.stable ? DECK_DISPLAY : null,
+        { fallbackToDeck: true },
       )
       : undefined;
     const homeOwned = homeTargets
-      ? sharedOwned ?? makeOwnedCompatIndicator(homeTargets.indicator, compatHook, homeTargets.stable ? DECK_DISPLAY : null)
+      ? sharedOwned ?? makeOwnedCompatIndicator(
+        homeTargets.indicator,
+        compatHook,
+        homeTargets.stable ? DECK_DISPLAY : null,
+        { fallbackToDeck: true },
+      )
       : undefined;
     const gridOwned = gridTargets
-      ? sharedOwned ?? makeOwnedCompatIndicator(gridTargets.indicator, compatHook, gridTargets.stable ? DECK_DISPLAY : null)
+      ? sharedOwned ?? makeOwnedCompatIndicator(
+        gridTargets.indicator,
+        compatHook,
+        gridTargets.stable ? DECK_DISPLAY : null,
+        { fallbackToDeck: true },
+      )
       : undefined;
     type IndicatorProps = {
       overview?: { appid?: unknown };
@@ -864,7 +1067,7 @@ export const installLibraryCompatibilityIndicators = (
       const metadata = dependencies.metadataForApp(appId);
       const eligible = Number(props.overview?.appid) === appId &&
         dependencies.isNativeNonSteamShortcut(props.overview) &&
-        effectiveCompatibilityCategory(metadata) !== null;
+        hasEffectiveCompatibilityPolicy(metadata);
       return eligible
         ? createElement(owned, {
           overview: props.overview,
@@ -898,11 +1101,116 @@ export const installLibraryCompatibilityIndicators = (
         : output;
     };
 
+    const homeCardWrappers = new WeakMap<object, any>();
+    let nestedHomeCardDecorated = false;
+    const getWrappedHomeCardComponent = (component: any) => {
+      if (component?.$$typeof !== Symbol.for("react.memo")) return undefined;
+      const inner = component.type;
+      if (typeof inner !== "function" || inner.prototype?.isReactComponent) return undefined;
+      const cached = homeCardWrappers.get(component);
+      if (cached) return cached;
+      const Decorated = function DeckyMetadataHomeCardContent(props: any) {
+        const rendered = inner(props);
+        if (!active) return rendered;
+        const appId = Number(props?.app?.appid ?? props?.appid);
+        const overview = dependencies.getOverview(appId);
+        const gridDecorated = decorateForApp(
+          appId,
+          rendered,
+          (card, resolvedOverview) => decorateGridCompatibility(
+            card,
+            homeTargets!.indicator,
+            HomeCompatibilityIndicator!,
+            homeTargets!.gridIconsClassName!,
+            homeTargets!.gridIndicatorClassName!,
+            resolvedOverview,
+          ),
+          overview,
+        );
+        if (gridDecorated !== rendered || hasGridIconRow(rendered, homeTargets!.gridIconsClassName!)) {
+          return gridDecorated;
+        }
+        return decorateForApp(
+          appId,
+          rendered,
+          (card, resolvedOverview) => decorateCarouselCompatibility(
+            card,
+            homeTargets!.indicator,
+            HomeCompatibilityIndicator!,
+            homeTargets!.homeClassName,
+            resolvedOverview,
+          ),
+          overview,
+        );
+      };
+      const wrapped = memo(Decorated, typeof component.compare === "function" ? component.compare : undefined);
+      homeCardWrappers.set(component, wrapped);
+      return wrapped;
+    };
+    const wrapNestedHomeCard = (node: ReactNode, depth = 0): ReactNode => {
+      if (
+        depth > 12 ||
+        !isValidElement<CompatibilityCardProps & { app?: { appid?: unknown }; bShortLayout?: unknown }>(node)
+      ) {
+        return node;
+      }
+      const props = node.props;
+      if (
+        typeof node.type !== "string" &&
+        props.app &&
+        typeof props.app === "object" &&
+        Number.isFinite(Number(props.app.appid)) &&
+        Number(props.app.appid) > 0 &&
+        hasOwn(props, "bShortLayout")
+      ) {
+        const wrapped = getWrappedHomeCardComponent(node.type);
+        if (wrapped) {
+          nestedHomeCardDecorated = true;
+          return createElement(wrapped as any, { ...props, key: node.key });
+        }
+      }
+      const originalChildren = props.children;
+      if (originalChildren === undefined) return node;
+      const children = childrenOf(node as ReactElement<CompatibilityCardProps>);
+      const next = children.map((child) => wrapNestedHomeCard(child, depth + 1));
+      if (next.every((child, index) => child === children[index])) return node;
+      return cloneElement(node as ReactElement<CompatibilityCardProps>, {
+        children: Array.isArray(originalChildren) ? next : next[0],
+      });
+    };
+
+    const homeCarouselRendererFor = (component: any): ((props: any) => any) | undefined => {
+      let current = component;
+      for (let depth = 0; current && depth < 8; depth += 1) {
+        if (typeof current === "function") {
+          if (current.prototype?.isReactComponent) return undefined;
+          return (props: any) => current(props);
+        }
+        if (typeof current !== "object") return undefined;
+        if (typeof current.render === "function") {
+          const forwardRef = current;
+          return (props: any) => forwardRef.render(props, null);
+        }
+        current = current.type;
+      }
+      return undefined;
+    };
+    const isTrackedMountedCarousel = (component: any) => {
+      let current = component;
+      for (let depth = 0; current && depth < 8; depth += 1) {
+        if (current === homeTargets?.carousel || mountedHomeCarouselTypes.has(current)) return true;
+        if (typeof current === "function") return false;
+        if (typeof current !== "object") return false;
+        current = typeof current.render === "function" ? current.render : current.type;
+      }
+      return false;
+    };
     const carouselWrapperFor = (carousel: any) => {
       const existing = mountedHomeCarouselWrappers.get(carousel);
       if (existing) return existing;
+      const render = homeCarouselRendererFor(carousel);
       const wrapper = (props: any) => {
-        const output = carousel(props);
+        const output = render ? render(props) : null;
         if (!active) return output;
         // Steam's live Home renderer passes the shortcut overview as `app`.
         // The top-level `appid` remains a supported fallback for the alternate
@@ -911,20 +1219,37 @@ export const installLibraryCompatibilityIndicators = (
         return decorateForApp(
           appId,
           output,
-          (card, overview) => decorateCarouselCompatibility(
-            card,
-            homeTargets!.indicator,
-            HomeCompatibilityIndicator!,
-            homeTargets!.homeClassName,
-            overview,
-          ),
+          (card, overview) => {
+            if (homeTargets?.gridIconsClassName && homeTargets.gridIndicatorClassName) {
+              nestedHomeCardDecorated = false;
+              const nested = wrapNestedHomeCard(card as ReactNode);
+              if (nestedHomeCardDecorated) return nested;
+            }
+            return decorateCarouselCompatibility(
+              card,
+              homeTargets!.indicator,
+              HomeCompatibilityIndicator!,
+              homeTargets!.homeClassName,
+              overview,
+            );
+          },
         );
       };
       mountedHomeCarouselWrappers.set(carousel, wrapper);
       return wrapper;
     };
+    const hasHomeCarouselRenderer = (component: any): boolean => {
+      let current = component;
+      for (let depth = 0; current && depth < 8; depth += 1) {
+        if (typeof current === "function") return !current.prototype?.isReactComponent;
+        if (typeof current !== "object") return false;
+        if (typeof current.render === "function") return true;
+        current = current.type;
+      }
+      return false;
+    };
     const isMountedHomeCarousel = (carousel: any) =>
-      carousel === homeTargets?.carousel || mountedHomeCarouselTypes.has(carousel);
+      isTrackedMountedCarousel(carousel) && hasHomeCarouselRenderer(carousel);
 
     const homeFiberFor = (element: any) => {
       try {
@@ -1100,6 +1425,31 @@ export const installLibraryCompatibilityIndicators = (
       }
       return false;
     };
+    const homeCardComponentCache = new WeakMap<object, boolean>();
+    const isHomeCardComponent = (component: any): boolean => {
+      if (typeof component === "function") {
+        const cached = homeCardComponentCache.get(component);
+        if (cached !== undefined) return cached;
+        let found = false;
+        try {
+          const source = component.toString();
+          found = source.includes("bShortLayout") ||
+            source.includes("gamepadgamecapsule") ||
+            source.includes("GameCapsule unable to render");
+        } catch {
+          found = false;
+        }
+        homeCardComponentCache.set(component, found);
+        return found;
+      }
+      if (!component || typeof component !== "object") return false;
+      const cached = homeCardComponentCache.get(component);
+      if (cached !== undefined) return cached;
+      homeCardComponentCache.set(component, false);
+      const found = isHomeCardComponent(component.type) || isHomeCardComponent(component.render);
+      homeCardComponentCache.set(component, found);
+      return found;
+    };
     const retainMountedHomeCarouselTypes = (root: any, cardAppId: number) => {
       const pending = [root];
       const seen = new Set<any>();
@@ -1117,7 +1467,7 @@ export const installLibraryCompatibilityIndicators = (
           (!hasCardIdentity || appId === cardAppId)
         ) {
           [fiber.type, fiber.elementType].forEach((component) => {
-            if (typeof component === "function") {
+            if (isHomeCardComponent(component)) {
               mountedHomeCarouselTypes.add(component);
             }
           });
@@ -1144,7 +1494,7 @@ export const installLibraryCompatibilityIndicators = (
               // generation than the cached module export. Retain its exact
               // app-bearing component identities for this bounded card renderer.
               [fiber.type, fiber.elementType].forEach((component) => {
-                if (typeof component === "function") {
+                if (isHomeCardComponent(component)) {
                   mountedHomeCarouselTypes.add(component);
                 }
               });
@@ -1238,7 +1588,7 @@ export const installLibraryCompatibilityIndicators = (
     };
 
     let didInstallTarget = false;
-    if (homeTargets && !homeUnpatch) {
+    if (homeTargets && !homeUnpatch && (homeTargets.stable || displayHookAvailable)) {
       try {
         const patch = dependencies.patchHomeRenderer(
           homeTargets.home,
@@ -1269,6 +1619,67 @@ export const installLibraryCompatibilityIndicators = (
         scheduleMountedHomeDiscoveryRetry();
       }
     }
+    const findGridCardElementType = (root: unknown) => {
+      const pending: unknown[] = [root];
+      const seen = new Set<unknown>();
+      let visited = 0;
+      while (pending.length > 0 && visited < 512) {
+        const node = pending.pop();
+        if (!node || typeof node !== "object" || seen.has(node)) continue;
+        seen.add(node);
+        visited += 1;
+        if (Array.isArray(node)) {
+          pending.push(...node.slice(0, 64));
+          continue;
+        }
+        if (!("$$typeof" in node) || !("type" in node)) continue;
+        const props = "props" in node && node.props && typeof node.props === "object"
+          ? node.props
+          : undefined;
+        const app = props && "app" in props && props.app && typeof props.app === "object"
+          ? props.app
+          : undefined;
+        const appId = app && "appid" in app ? Number(app.appid) : Number.NaN;
+        if (props && hasOwn(props, "eForceHWCompatDisplay") && Number.isFinite(appId) && appId > 0) {
+          const candidate = node.type;
+          if (candidate && typeof candidate === "object" && !Array.isArray(candidate)) {
+            const descriptor = Object.getOwnPropertyDescriptor(candidate, "type");
+            if (descriptor && typeof descriptor.value === "function" && descriptor.writable === true) {
+              return candidate;
+            }
+          }
+        }
+        if (props) {
+          if ("children" in props && props.children !== undefined) pending.push(props.children);
+          if ("childElements" in props && props.childElements !== undefined) pending.push(props.childElements);
+        }
+      }
+      return undefined;
+    };
+    const installGridRenderer = (component: any, requireHook = false, hookAvailable?: boolean) => {
+      if (!active || gridUnpatch || !gridTargets) return;
+      if (requireHook && !(hookAvailable ?? resolveCompatDisplayHook())) return;
+      try {
+        const patch = provided.patchGridRenderer
+          ? dependencies.patchGridRenderer(
+            component,
+            (args, output) => decorateGrid(args, output, GridCompatibilityIndicator!),
+          )
+          : installNativeGridCompatibilityDispatcher(component, {
+            patch: dependencies.patchGridRenderer,
+            decorate: decorateGrid,
+            render: renderGridIndicator,
+            subscribeRevision: subscribeCompatibilityRevision,
+          });
+        if (typeof patch === "function") {
+          gridUnpatch = patch;
+          didInstallTarget = true;
+          cancelResolutionRetry("grid");
+        }
+      } catch {
+        gridUnpatch = undefined;
+      }
+    };
     const decorateGrid = (args: any[], output: unknown, owned: ElementType) => {
       const props = args[0];
       return decorateForApp(
@@ -1286,25 +1697,28 @@ export const installLibraryCompatibilityIndicators = (
         props?.app,
       );
     };
-    if (gridTargets && !gridUnpatch) {
-      try {
-        const patch = provided.patchGridRenderer
-          ? dependencies.patchGridRenderer(
-            gridTargets.grid,
-            (args, output) => decorateGrid(args, output, GridCompatibilityIndicator!),
-          )
-          : installNativeGridCompatibilityDispatcher(gridTargets.grid, {
-            patch: dependencies.patchGridRenderer,
-            decorate: decorateGrid,
-            render: renderGridIndicator,
-            subscribeRevision: subscribeCompatibilityRevision,
-          });
-        if (typeof patch === "function") {
-          gridUnpatch = patch;
-          didInstallTarget = true;
+    if (gridTargets) {
+      if (gridTargets.grid && !gridUnpatch) {
+        installGridRenderer(gridTargets.grid, !gridTargets.stable, displayHookAvailable);
+      }
+      // Before the grid mounts, prepare its card component from the container's
+      // returned elements so React never caches an unpatched memo renderer.
+      if (gridTargets.container && !gridUnpatch && !gridContainerUnpatch && displayHookAvailable) {
+        try {
+          const patch = dependencies.patchGridContainer(
+            gridTargets.container,
+            (_args, output) => {
+              if (active && !gridUnpatch) {
+                const component = findGridCardElementType(output);
+                if (component) installGridRenderer(component, true);
+              }
+              return output;
+            },
+          );
+          if (typeof patch === "function") gridContainerUnpatch = patch;
+        } catch {
+          gridContainerUnpatch = undefined;
         }
-      } catch {
-        gridUnpatch = undefined;
       }
       if (gridUnpatch) cancelResolutionRetry("grid");
     }
@@ -1330,16 +1744,23 @@ export const installLibraryCompatibilityIndicators = (
     } catch {
       route = "";
     }
+    const gridRoute = isLibraryGridRoute(route);
     if (route !== lastObservedRoute) {
       lastObservedRoute = route;
-      if (isLibraryGridRoute(route) && !gridUnpatch) {
+      if (gridRoute && !gridUnpatch) {
         gridResolutionAttempts = 0;
         gridRouteDiscoveryAttempts = 0;
         cancelResolutionRetry("grid");
         installWhenTargetsResolve("grid");
+      } else if (!gridRoute && !homeUnpatch) {
+        homeResolutionAttempts = 0;
+        cancelResolutionRetry("home");
+        installWhenTargetsResolve("home");
       }
     }
-    if (active && !gridUnpatch) routeRetryId = dependencies.scheduleRetry(checkLibraryRoute, dependencies.retryIntervalMs);
+    if (active && routeRetryId === undefined && (!gridUnpatch || !homeUnpatch)) {
+      routeRetryId = dependencies.scheduleRetry(checkLibraryRoute, dependencies.retryIntervalMs);
+    }
   };
 
   try {
@@ -1348,7 +1769,13 @@ export const installLibraryCompatibilityIndicators = (
     lastObservedRoute = "";
   }
   installWhenTargetsResolve();
-  if (!gridUnpatch) routeRetryId = dependencies.scheduleRetry(checkLibraryRoute, dependencies.retryIntervalMs);
+  if (
+    active &&
+    routeRetryId === undefined &&
+    (!gridUnpatch || (!homeUnpatch && homeRetryId === undefined))
+  ) {
+    routeRetryId = dependencies.scheduleRetry(checkLibraryRoute, dependencies.retryIntervalMs);
+  }
 
 };
 type NativeGridDispatcherOptions = {

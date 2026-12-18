@@ -199,22 +199,28 @@ export const isCompatibilityDefaultEligible = (
   || (scope === "steam" && hasMatchedSteamAppId(metadata))
   || (scope === "no-steam" && metadata !== undefined && !hasMatchedSteamAppId(metadata));
 
+const resolvedUserCompatibilityCategory = (
+  metadata: CompatibilityMetadata | undefined,
+  globalDefault: DeckCompatibilityCategory | null,
+  scope: CompatibilityDefaultScope,
+): DeckCompatibilityCategory | null => {
+  if (isCompatibilityCategory(metadata?.deck_compat_override)) {
+    return metadata.deck_compat_override;
+  }
+  if (metadata?.deck_compat_override === "valve") return null;
+  if (isCompatibilityCategory(globalDefault) && isCompatibilityDefaultEligible(metadata, scope)) {
+    return globalDefault;
+  }
+  return null;
+};
+
 const resolvedCompatibilityCategory = (
   metadata: CompatibilityMetadata | undefined,
   globalDefault: DeckCompatibilityCategory | null,
   scope: CompatibilityDefaultScope,
 ): { category: DeckCompatibilityCategory; fromValve: boolean } | null => {
-  if (isCompatibilityCategory(metadata?.deck_compat_override)) {
-    return { category: metadata.deck_compat_override, fromValve: false };
-  }
-  if (metadata?.deck_compat_override === "valve") {
-    return isCompatibilityCategory(metadata.deck_compat_category)
-      ? { category: metadata.deck_compat_category, fromValve: true }
-      : null;
-  }
-  if (isCompatibilityCategory(globalDefault) && isCompatibilityDefaultEligible(metadata, scope)) {
-    return { category: globalDefault, fromValve: false };
-  }
+  const userChoice = resolvedUserCompatibilityCategory(metadata, globalDefault, scope);
+  if (userChoice !== null) return { category: userChoice, fromValve: false };
   if (isCompatibilityCategory(metadata?.deck_compat_category)) {
     return { category: metadata.deck_compat_category, fromValve: true };
   }
@@ -234,7 +240,8 @@ export const effectiveCompatibilityCategory = (
  * own bits stay. A legacy record without the SteamOS key uses the mapped Deck
  * category, but a missing Steam Machine or Frame key keeps Steam's own bits:
  * Valve can rate those devices below Deck, so inferring Deck claims a false
- * Verified. A user choice applies that one category to every Deck-style field.
+ * Verified. A user choice applies only to the Deck field; SteamOS, Machine and
+ * Frame keep their native categories.
  */
 const effectiveCompatibilityPacked = (
   metadata: CompatibilityMetadata | undefined,
@@ -242,11 +249,20 @@ const effectiveCompatibilityPacked = (
   scope: CompatibilityDefaultScope = metadataState.compatibilityDefaultScope,
   baselinePacked = 0,
 ): number | null => {
-  const resolved = resolvedCompatibilityCategory(metadata, globalDefault, scope);
-  if (!resolved) return null;
-  const deck = resolved.category;
+  const userChoice = resolvedUserCompatibilityCategory(metadata, globalDefault, scope);
+  if (userChoice !== null) {
+    return userChoice | (userChoice << 2) | (baselinePacked & 0x3f0);
+  }
+  const deckCategory = metadata?.deck_compat_category;
+  const deck = isCompatibilityCategory(deckCategory) ? deckCategory : null;
+  const hasDeviceCategories =
+    isSteamOsCompatibilityCategory(metadata?.steamos_compat_category) ||
+    isCompatibilityCategory(metadata?.steam_machine_compat_category) ||
+    isCompatibilityCategory(metadata?.steam_frame_compat_category);
+  if (deck === null && !hasDeviceCategories) return null;
+  const deckBits = deck !== null ? deck | (deck << 2) : baselinePacked & 0x0f;
   // SteamOS has no Verified value; Valve maps Deck Playable and Verified to Compatible.
-  const legacySteamos = deck >= 2 ? 2 : deck;
+  const legacySteamos = deck !== null ? (deck >= 2 ? 2 : deck) : null;
   const valveBits = (
     value: unknown,
     shift: number,
@@ -257,17 +273,22 @@ const effectiveCompatibilityPacked = (
       // Explicit null, an unreadable value or an absent Machine/Frame key:
       // keep Steam's own bits here.
       : baselinePacked & (3 << shift);
-  const steamos = !resolved.fromValve || metadata?.steamos_compat_category === undefined
-    ? legacySteamos << 4
+  const steamos = metadata?.steamos_compat_category === undefined
+    ? legacySteamos === null
+      ? baselinePacked & 0x30
+      : legacySteamos << 4
     : valveBits(metadata.steamos_compat_category, 4, isSteamOsCompatibilityCategory);
-  const machine = resolved.fromValve
-    ? valveBits(metadata?.steam_machine_compat_category, 6, isCompatibilityCategory)
-    : deck << 6;
-  const frame = resolved.fromValve
-    ? valveBits(metadata?.steam_frame_compat_category, 8, isCompatibilityCategory)
-    : deck << 8;
-  return deck | (deck << 2) | steamos | machine | frame;
+  const machine = valveBits(metadata?.steam_machine_compat_category, 6, isCompatibilityCategory);
+  const frame = valveBits(metadata?.steam_frame_compat_category, 8, isCompatibilityCategory);
+  return deckBits | steamos | machine | frame;
 };
+
+/** True when the effective metadata policy has any Deck or Valve device category to show. */
+export const hasEffectiveCompatibilityPolicy = (
+  metadata: CompatibilityMetadata | undefined,
+  globalDefault: DeckCompatibilityCategory | null = metadataState.compatibilityDefault,
+  scope: CompatibilityDefaultScope = metadataState.compatibilityDefaultScope,
+): boolean => effectiveCompatibilityPacked(metadata, globalDefault, scope) !== null;
 
 /** Packed compatibility fields live in bits 0-9; Steam owns every higher bit. */
 const COMPATIBILITY_BITS_MASK = 0x3ff;
@@ -892,8 +913,16 @@ export const refreshMetadataCache = async () => {
     ...Object.keys(metadataState.compatibilityBaselines),
   ]);
   const policyChanged = [...affectedAppIds].some((key) =>
-    effectiveCompatibilityCategory(previousMetadata[key], metadataState.compatibilityDefault) !==
-    effectiveCompatibilityCategory((all || {})[key], metadataState.compatibilityDefault)
+    effectiveCompatibilityPacked(
+      previousMetadata[key],
+      metadataState.compatibilityDefault,
+      metadataState.compatibilityDefaultScope,
+    ) !==
+    effectiveCompatibilityPacked(
+      (all || {})[key],
+      metadataState.compatibilityDefault,
+      metadataState.compatibilityDefaultScope,
+    )
   );
   replaceMetadataCacheEntries(all || {});
   metadataState.metadataLoaded = true;

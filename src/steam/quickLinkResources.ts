@@ -1,6 +1,5 @@
-import { findModuleChild } from "@decky/ui";
+import { findSteamValue } from "@beallio/decky-extras";
 import { t } from "../i18n";
-import { findSteamVar } from "./steamUiModules";
 import type { QuickLinkResources } from "./quickLinkPolicy";
 
 type SteamUrlBuilder = {
@@ -8,7 +7,7 @@ type SteamUrlBuilder = {
   BuildAppPointsShopURL: (steamAppid: number) => string;
 };
 
-let cachedSteamUrlBuilder: SteamUrlBuilder | null | undefined;
+let cachedSteamUrlBuilder: SteamUrlBuilder | undefined;
 
 const asSteamUrlBuilder = (candidate: any): SteamUrlBuilder | undefined => {
   if (
@@ -37,15 +36,14 @@ const asSteamUrlBuilder = (candidate: any): SteamUrlBuilder | undefined => {
 };
 
 const steamUrlBuilder = (): SteamUrlBuilder | null => {
-  if (cachedSteamUrlBuilder !== undefined) return cachedSteamUrlBuilder;
+  if (cachedSteamUrlBuilder) return cachedSteamUrlBuilder;
   try {
-    const viaModule = findModuleChild(asSteamUrlBuilder);
-    const viaVar = viaModule ? undefined : asSteamUrlBuilder(findSteamVar((candidate) => Boolean(asSteamUrlBuilder(candidate))));
-    cachedSteamUrlBuilder = viaModule || viaVar || null;
-  } catch (_error) {
-    cachedSteamUrlBuilder = null;
+    const resolved = asSteamUrlBuilder(findSteamValue("SteamUrlBuilder"));
+    if (resolved) cachedSteamUrlBuilder = resolved;
+  } catch {
+    // Steam may not have hydrated the value yet; retry on a later call.
   }
-  return cachedSteamUrlBuilder;
+  return cachedSteamUrlBuilder ?? null;
 };
 
 // Plugin-owned English fallbacks for the Steam tokens the quick links add.
@@ -71,27 +69,24 @@ const localizeSteamToken = (token: string, fallback: string): string => {
   return fallbackLabel(token, fallback);
 };
 
-export const resolveQuickLinkResources = (): QuickLinkResources => {
-  const builder = steamUrlBuilder();
-  return {
-    buildDlcUrl: (steamAppid) => {
-      try {
-        const url = builder?.BuildStoreAppDlcURL(steamAppid, "primarylinks");
-        if (typeof url === "string" && url) return url;
-      } catch (_error) {
-        // Fall back to the stable public Steam URL.
-      }
-      return `https://store.steampowered.com/dlc/${steamAppid}/`;
-    },
-    buildPointsShopUrl: (steamAppid) => {
-      try {
-        const url = builder?.BuildAppPointsShopURL(steamAppid);
-        if (typeof url === "string" && url) return url;
-      } catch (_error) {
-        // Fall back to the stable public Steam URL.
-      }
-      return `https://store.steampowered.com/points/shop/app/${steamAppid}`;
-    },
-    localize: localizeSteamToken,
-  };
-};
+export const resolveQuickLinkResources = (): QuickLinkResources => ({
+  buildDlcUrl: (steamAppid) => {
+    try {
+      const url = steamUrlBuilder()?.BuildStoreAppDlcURL(steamAppid, "primarylinks");
+      if (typeof url === "string" && url) return url;
+    } catch (_error) {
+      // Fall back to the stable public Steam URL.
+    }
+    return `https://store.steampowered.com/dlc/${steamAppid}/`;
+  },
+  buildPointsShopUrl: (steamAppid) => {
+    try {
+      const url = steamUrlBuilder()?.BuildAppPointsShopURL(steamAppid);
+      if (typeof url === "string" && url) return url;
+    } catch (_error) {
+      // Fall back to the stable public Steam URL.
+    }
+    return `https://store.steampowered.com/points/shop/app/${steamAppid}`;
+  },
+  localize: localizeSteamToken,
+});

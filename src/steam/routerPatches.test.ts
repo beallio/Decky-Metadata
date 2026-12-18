@@ -25,6 +25,8 @@ vi.mock("@decky/api", () => ({
 }));
 vi.mock("@decky/ui", () => ({
   afterPatch: mocks.afterPatch,
+  createModuleMapping: vi.fn(() => new Map()),
+  createScopeMapping: vi.fn(() => new Map()),
   findInReactTree: vi.fn((tree: unknown) => tree),
   findModuleChild: mocks.findModuleChild,
 }));
@@ -163,7 +165,7 @@ describe("router compatibility publication", () => {
       search: "?tab=Activity",
       hash: "#compatibility",
     });
-    expect(overview.steam_hw_compat_category_packed).toBe(0x3ef);
+    expect(overview.steam_hw_compat_category_packed).toBe(0x6f);
 
     shieldUnpatchers.reverse().forEach((unpatch) => unpatch());
     metadataUnpatchers.reverse().forEach((unpatch) => unpatch());

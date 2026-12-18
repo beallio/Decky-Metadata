@@ -1,5 +1,6 @@
 import { routerHook } from "@decky/api";
 import { definePlugin } from "@decky/ui";
+import { stopExtrasUpdates } from "@beallio/decky-extras";
 import { FaTags } from "react-icons/fa6";
 import { Content } from "./ContentPanel";
 import { MetadataPage } from "./MetadataPage";
@@ -179,6 +180,11 @@ export default definePlugin(() => {
       stopFinishedCovers();
       stopStoreInfoRow();
       stopProtonDbGameView();
+      try {
+        stopExtrasUpdates();
+      } catch (error) {
+        log.error("patch", "decky-extras runtime stop failed", error);
+      }
       protonDbBadgeController.stop();
       finishedBadgeController.stop();
       artworkController.stop();

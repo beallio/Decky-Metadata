@@ -22,6 +22,495 @@ const openFilePicker = api.openFilePicker;
 const executeInTab = api.executeInTab;
 const fetchNoCors = api.fetchNoCors;
 
+// packages/decky-extras/index.ts
+
+
+// packages/decky-extras/extras.json
+var extras_default = {
+  schema: 2,
+  revision: 8,
+  extras: {
+    RadioButton: { kind: "component", title: "Radio button", description: "One option of a radio group.", find: [[{ text: '"RadioButton"' }, { text: "`RadioButton`" }]] },
+    RadioGroup: { kind: "component", title: "Radio group", description: "Single choice from a few options, drawn as a segmented control.", find: [[{ text: '"Shared_Radio_Group"' }, { text: "`Shared_Radio_Group`" }]] },
+    TextButton: { kind: "component", title: "TextButton", description: "Low-emphasis text-only button.", find: [[{ text: '.className,"TextButton")' }, { text: ".className,`TextButton`)" }]] },
+    DialogSettingsSection: { kind: "component", title: "DialogSettingsSection", description: "Labelled settings group.", find: [[{ text: '"DialogSettingsSection"' }, { text: "`DialogSettingsSection`" }]] },
+    DialogRoundCheckboxField: { kind: "component", title: "DialogRoundCheckboxField", description: "Round checkbox row.", find: [[{ text: '"DialogRoundCheckboxField"' }, { text: "`DialogRoundCheckboxField`" }]] },
+    ToggleRow: { kind: "component", title: "ToggleRow", description: "Compact label and toggle row.", find: [[{ member: "ToggleRow" }, { text: "const{label:" }, { text: "let{label:" }], [{ member: "ToggleRow" }, { text: ",value:" }], [{ member: "ToggleRow" }, { text: ",onChange:" }], [{ member: "ToggleRow" }, { text: ",disabled:" }], [{ member: "ToggleRow" }, { text: ",className:" }], [{ member: "ToggleRow" }, { text: '("div",{className:' }, { text: "(`div`,{className:" }]] },
+    DiscreteSlider: { kind: "component", title: "Discrete-value slider", description: "Slider over a fixed list of values such as 1, 2, 4, 8.", find: [[{ text: "rValues:" }], [{ binding: "showBookendLabels" }]] },
+    PinInput: { kind: "component", title: "PIN input", description: "Fixed-length digit entry.", find: [[{ member: "PinDigit" }, { text: "digitClassName:" }], [{ member: "PinDigit" }, { text: "validateDigit:" }]] },
+    PasswordInput: { kind: "component", title: "Password input", description: "Text input with a show/hide button.", find: [[{ member: "TogglePasswordVisibilityBtn" }, { text: '"#Login_HidePassword"' }, { text: "`#Login_HidePassword`" }], [{ member: "TogglePasswordVisibilityBtn" }, { text: '"#Login_ShowPassword"' }, { text: "`#Login_ShowPassword`" }]] },
+    TextArea: { kind: "component", title: "TextArea", description: "Multi-line text input that grows.", find: [[{ text: "nMinHeight" }], [{ text: "CalculatePadding" }]] },
+    DialogHBar: { kind: "component", title: "DialogHBar", description: "Horizontal divider.", find: [[{ text: '"DialogHBar"' }, { text: "`DialogHBar`" }]] },
+    BottomButtons: { kind: "component", title: "Bottom button row", description: "Row of dialog buttons with standard padding.", find: [[{ member: "BottomButtons" }, { text: '.topPadding??"standard"' }, { text: ".topPadding??`standard`" }], [{ member: "BottomButtons" }, { text: 'spacing:"extra",bottomSeparator:"none"' }, { text: "spacing:`extra`,bottomSeparator:`none`" }]] },
+    StackedConfirmButtons: { kind: "component", title: "Stacked confirm buttons", description: "Primary and cancel buttons stacked.", find: [[{ text: '"Stacked"' }, { text: "`Stacked`" }], [{ text: "strPrimaryButtonText" }]] },
+    FieldDescription: { kind: "component", title: "Field description", description: "Description text in field style.", find: [[{ member: "FieldDescription" }, { text: "{accessibilityId:" }], [{ member: "FieldDescription" }, { text: ",className:" }], [{ member: "FieldDescription" }, { text: ",children:" }], [{ member: "FieldDescription" }, { text: "),id:" }]] },
+    LabelValueField: { kind: "component", title: "Label and value field", description: "Read-only label and value row, for example Version 1.2.3.", find: [[{ member: "LabelFieldValue" }, { text: "accessibilityId:null" }], [{ member: "LabelFieldValue" }, { text: 'spacingBetweenLabelAndChild:"none"' }, { text: "spacingBetweenLabelAndChild:`none`" }]] },
+    FieldSeparator: { kind: "component", title: "Field separator", description: "Standalone field separator line.", find: [[{ member: "StandaloneFieldSeparator" }, { text: '.className),role:"separator"' }, { text: ".className),role:`separator`" }]] },
+    LoadingThrobber: { kind: "component", title: "Loading throbber", description: "Circular loading indicator in several sizes.", find: [[{ text: "trackColor" }], [{ member: "Loading" }, { text: "borderLeftColor:" }]] },
+    WarningBox: { kind: "component", title: "Warning box", description: "Warning or error message box.", find: [[{ member: "WarningBox" }, { text: "rightColumn:" }], [{ member: "WarningBox" }, { text: '=="warning"' }, { text: "==`warning`" }], [{ member: "WarningBox" }, { text: '=="error"' }, { text: "==`error`" }]] },
+    SectionHeader: { kind: "component", title: "Section header", description: "Header with an optional rule.", find: [[{ member: "SectionHeader" }, { text: "noLeftPadding:" }], [{ text: "showRule" }]] },
+    SegmentedCharacterInput: { kind: "component", title: "Segmented character input", description: "Code entry with one box per character.", find: [[{ member: "SegmentedCharacterInput" }, { text: "backupCode:" }], [{ member: "SegmentedCharacterInput" }, { text: "allowCharacter:" }], [{ member: "SegmentedCharacterInput" }, { text: "previousElementSibling" }]] },
+    CalloutMessage: { kind: "component", title: "Callout message", description: "Attention callout.", find: [[{ member: "CalloutMessage" }]] },
+    CompoundSlider: { kind: "component", title: "Compound slider", description: "Multi-handle or grouped sub-slider control for range or paired settings.", find: [[{ text: '"CompoundSliderSubSliderUpper"' }, { text: "`CompoundSliderSubSliderUpper`" }]] },
+    DialogTwoButton: { kind: "component", title: "Dialog two-button bar", description: "Standard Steam OK and Cancel modal button row.", find: [[{ text: '"#Button_Confirm"' }, { text: "`#Button_Confirm`" }], [{ text: '"#Button_Cancel"' }, { text: "`#Button_Cancel`" }], [{ member: "className" }]] },
+    DialogThreeButton: { kind: "component", title: "Dialog three-button bar", description: "Three-action modal button row with Confirm, Update, and Cancel buttons.", find: [[{ text: '"#Button_Confirm"' }, { text: "`#Button_Confirm`" }], [{ text: '"#Button_Update"' }, { text: "`#Button_Update`" }], [{ text: '"#Button_Cancel"' }, { text: "`#Button_Cancel`" }]] },
+    DropDownControlButton: { kind: "component", title: "Dropdown control button", description: "Standalone Steam dropdown trigger button with animated down-arrow chevron.", find: [[{ text: '"DialogDropDown_CurrentDisplay"' }, { text: "`DialogDropDown_CurrentDisplay`" }], [{ text: "arrowClassName:" }]] },
+    DropDownLabelDescription: { kind: "component", title: "Dropdown label & description", description: "Rich two-line dropdown option layout with optional icon and upper/lower descriptions.", find: [[{ member: "upperDescriptionVisibility" }], [{ member: "iconVisibility" }]] },
+    DialogReorderableList: { kind: "component", title: "Dialog reorderable list", description: "Valve native drag-and-drop reorderable list container.", find: [[{ text: '"DialogReorderableList"' }, { text: "`DialogReorderableList`" }]] },
+    PagedSettings: { kind: "component", title: "Paged settings", description: "Multi-page Steam settings layout with left navigation list and optional bottom controls.", find: [[{ text: '"DialogContentTransition"' }, { text: "`DialogContentTransition`" }], [{ text: '"PageListColumn"' }, { text: "`PageListColumn`" }], [{ member: "startingPage" }]] },
+    GamepadPage: { kind: "component", title: "Gamepad page", description: "Full-screen Steam Deck page wrapper with header/footer padding and content max-width.", find: [[{ text: '"--gamepad-page-content-max-width"' }, { text: "`--gamepad-page-content-max-width`" }]] },
+    CollapsibleContent: { kind: "component", title: "Collapsible content", description: "Animated height-measuring expand/collapse container.", find: [[{ text: "onCollapseStarted()" }], [{ member: "suppressTransition" }], [{ text: "setBoxHeight()" }]] },
+    ExpandableOverflow: { kind: "component", title: "Expandable overflow box", description: "Overflow-clamped container with Show More / Show Less toggle button.", find: [[{ text: '"#OverflowBox_Action_Collapse"' }, { text: "`#OverflowBox_Action_Collapse`" }], [{ text: '"#OverflowBox_Action_Expand"' }, { text: "`#OverflowBox_Action_Expand`" }]] },
+    SquareActionButton: { kind: "component", title: "Square action button", description: "Versatile Steam action button supporting primary/secondary variants, square mode, and flex-grow.", find: [[{ text: "showFocusRing:" }], [{ text: "square:" }], [{ text: "grow:" }], [{ binding: "variant" }]] },
+    SteamAvatar: { kind: "component", title: "Steam avatar", description: "Native Steam user avatar frame with online/in-game status indicator.", find: [[{ text: '"avatarHolder"' }, { text: "`avatarHolder`" }], [{ text: '"avatarStatus"' }, { text: "`avatarStatus`" }], [{ text: "strAvatarURL:" }]] },
+    RouterHistoryStore: { kind: "object", title: "Router history store", description: "Steam's routing store. m_history is set after Gaming Mode renders its router.", find: [[{ key: "m_history" }], [{ key: "m_navigator" }], [{ key: "m_locationPathname" }]] },
+    ValveToastRenderer: { kind: "function", title: "Valve toast renderer", description: "Function component that draws a group of Steam notification toasts (props group and location). Decky Loader patches it to draw Decky toasts.", find: [[{ text: 'controller:"notification",method:' }, { text: "controller:`notification`,method:" }]] },
+    VRDashboardBarSmallButton: { kind: "component", title: "VR dashboard bar button", description: "Small button of the SteamVR dashboard bar.", find: [[{ text: "VRDashboardBarSmallButtonActive" }]] },
+    SteamIcons: { kind: "object", title: "Steam icons", description: "Steam's icon registry: one icon component per readable name, such as Clock, Settings or User.", find: [[{ key: "ABXYButton" }], [{ key: "Spinner" }], [{ key: "Settings" }]] },
+    TextTooltip: { kind: "component", title: "Text tooltip", description: "Focusable Steam tooltip wrapper (used for game-page play-bar action buttons and icon controls).", find: [[{ text: '"tool-tip-source"' }, { text: "`tool-tip-source`" }], [{ text: "bNavStop" }], [{ text: "toolTipContent:" }]] },
+    SteamUrlBuilder: { kind: "object", title: "Steam URL builder", description: "Steam store and community URL builder singleton (DLC, Points Shop, and store pages).", find: [[{ key: "BuildStoreAppDlcURL" }], [{ key: "BuildAppPointsShopURL" }], [{ key: "BuildSteamURL" }]] }
+  }
+};
+
+// packages/decky-extras/match.ts
+var ATOMS = {
+  component: ["text", "member", "binding"],
+  function: ["text", "member", "binding", "key"],
+  object: ["key"]
+};
+var object$1 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+var onlyKeys = (v, allowed) => Object.keys(v).every((k) => allowed.includes(k));
+var identifier = (v) => typeof v === "string" && /^[A-Za-z][A-Za-z0-9_]{0,79}$/.test(v) && !["constructor", "prototype", "__proto__"].includes(v);
+function checkEntry(name, entry, fields, atoms, negation) {
+  if (!identifier(name) || !/^[A-Z]/.test(name) || !object$1(entry) || !onlyKeys(entry, fields) || typeof entry.title !== "string" || !entry.title.length || entry.title.length > 120 || typeof entry.description !== "string" || entry.description.length > 500 || !Array.isArray(entry.find) || !entry.find.length || entry.find.length > 16)
+    throw new Error(`Invalid extra: ${name}`);
+  const atom = (a, inner = false) => {
+    if (!object$1(a) || Object.keys(a).length !== 1)
+      return false;
+    const [kind, value] = Object.entries(a)[0];
+    if (kind === "not")
+      return !inner && atom(value, true);
+    if (!atoms.includes(kind))
+      return false;
+    return kind === "text" ? typeof value === "string" && value.length > 0 && value.length <= 300 : identifier(value);
+  };
+  for (const clause of entry.find) {
+    if (!Array.isArray(clause) || !clause.length || clause.length > 16 || !clause.every((a) => atom(a)))
+      throw new Error(`Invalid finder clause: ${name}`);
+  }
+  if (!entry.find.some((clause) => clause.every((a) => !("not" in a))))
+    throw new Error(`Invalid finder clause: ${name}`);
+}
+function checkCount(entries) {
+  if (!entries.length || entries.length > 256)
+    throw new Error("Invalid extras entry count");
+}
+function parseManifest(value) {
+  if (!object$1(value) || !onlyKeys(value, ["schema", "revision", "extras"]) || value.schema !== 2 || !Number.isSafeInteger(value.revision) || value.revision < 1 || !object$1(value.extras))
+    throw new Error("Invalid extras manifest header");
+  const entries = Object.entries(value.extras);
+  checkCount(entries);
+  for (const [name, entry] of entries) {
+    if (!object$1(entry) || !Object.hasOwn(ATOMS, entry.kind))
+      throw new Error(`Invalid extra: ${name}`);
+    checkEntry(name, entry, ["kind", "title", "description", "find"], ATOMS[entry.kind]);
+  }
+  return value;
+}
+function componentsOf(manifest) {
+  return Object.fromEntries(Object.entries(manifest.extras).filter(([, extra]) => extra.kind === "component"));
+}
+function matchExtras(modules, manifest) {
+  const values = new Set;
+  const moduleObjects = new Set;
+  for (const [, module] of modules) {
+    if (!module || typeof module !== "object" && typeof module !== "function")
+      continue;
+    if (typeof module === "object")
+      moduleObjects.add(module);
+    for (const key of Object.keys(module)) {
+      try {
+        const value = module[key];
+        if (value && (typeof value === "object" || typeof value === "function"))
+          values.add(value);
+      } catch {}
+    }
+  }
+  const memo = new Map;
+  const facts = (v) => {
+    let f = memo.get(v);
+    if (!f)
+      memo.set(v, f = {});
+    return f;
+  };
+  const sourceOf = (v, kind) => {
+    const f = facts(v);
+    if (kind === "component") {
+      if (f.component === undefined) {
+        f.component = null;
+        try {
+          const fn = v.render ?? v.type ?? v;
+          if (typeof fn === "function")
+            f.component = Function.prototype.toString.call(fn);
+        } catch {}
+      }
+      return f.component;
+    }
+    if (f.source === undefined) {
+      f.source = null;
+      try {
+        if (typeof v === "function")
+          f.source = Function.prototype.toString.call(v);
+      } catch {}
+    }
+    return f.source;
+  };
+  const keysOf = (v) => {
+    const f = facts(v);
+    if (!f.keys) {
+      f.keys = new Set;
+      try {
+        for (let o = typeof v === "function" ? v.prototype : v;o && o !== Object.prototype; o = Object.getPrototypeOf(o)) {
+          for (const k of Object.getOwnPropertyNames(o))
+            f.keys.add(k);
+        }
+      } catch {}
+    }
+    return f.keys;
+  };
+  const candidate = (v, kind) => kind === "component" ? sourceOf(v, kind) !== null : kind === "function" ? typeof v === "function" : typeof v === "object";
+  const hits = (v, kind, atom) => {
+    if ("not" in atom)
+      return !hits(v, kind, atom.not);
+    if ("key" in atom)
+      return keysOf(v).has(atom.key);
+    const source = sourceOf(v, kind);
+    if (source === null)
+      return false;
+    if ("text" in atom)
+      return source.includes(atom.text);
+    if ("member" in atom) {
+      const text2 = "." + atom.member;
+      let at2 = source.indexOf(text2);
+      while (at2 !== -1) {
+        const next = source[at2 + text2.length];
+        if (!next || !/[\w$]/.test(next))
+          return true;
+        at2 = source.indexOf(text2, at2 + text2.length);
+      }
+      return false;
+    }
+    const text = atom.binding + ":";
+    let at = source.indexOf(text);
+    while (at !== -1) {
+      const start = at + text.length;
+      let end = start;
+      while (end < source.length && /[\w$]/.test(source[end]))
+        end++;
+      if (end > start && source[end] === "=")
+        return true;
+      at = source.indexOf(text, start);
+    }
+    return false;
+  };
+  const objects = [...values, ...[...moduleObjects].filter((m) => !values.has(m))];
+  const matches = {};
+  for (const [name, { kind, find }] of Object.entries(manifest.extras)) {
+    matches[name] = [];
+    for (const v of kind === "object" ? objects : values) {
+      if (candidate(v, kind) && find.every((clause) => clause.some((atom) => hits(v, kind, atom))))
+        matches[name].push(v);
+    }
+  }
+  return matches;
+}
+
+// packages/decky-extras/runtime.ts
+var EXTRAS_URL = "https://beallio.github.io/steamui-watch/decky-extras-v2.json";
+var CACHE_KEY = "beallio:decky-extras:v2";
+var MAX_MANIFEST_BYTES = 64 * 1024;
+var REQUEST_TIMEOUT_MS = 1e4;
+var RETRY_MS = 60000;
+var REFRESH_MS = 60 * 60 * 1000;
+function createExtrasRuntime(options) {
+  const bundled = parseManifest(options.bundled);
+  const fetcher = options.fetch ?? globalThis.fetch;
+  const getStorage = options.storage ?? (() => {
+    try {
+      return typeof window === "undefined" ? null : window.localStorage;
+    } catch {
+      return null;
+    }
+  });
+  const now = options.now ?? Date.now;
+  const setTimer = options.setTimer ?? ((callback, delay) => globalThis.setTimeout(callback, delay));
+  const clearTimer = options.clearTimer ?? ((timer) => globalThis.clearTimeout(timer));
+  let manifest = bundled;
+  let moduleEntries = [];
+  let resolutions = new Map;
+  let initialized = false;
+  let disposed = false;
+  let attempted = false;
+  let nextRefreshAt = 0;
+  let inFlight = null;
+  let refreshTimer;
+  let refreshTimerActive = false;
+  let requestTimer;
+  let requestTimerActive = false;
+  let requestController = null;
+  const subscribers = new Set;
+  const equalManifest = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const checkKinds = (next) => {
+    for (const [name, { kind }] of Object.entries(next.extras)) {
+      if (bundled.extras[name] && bundled.extras[name].kind !== kind)
+        throw new Error(`Extras update changes the kind of ${name}`);
+    }
+  };
+  function cachedManifest() {
+    try {
+      const raw = getStorage()?.getItem(CACHE_KEY);
+      if (!raw || raw.length > MAX_MANIFEST_BYTES || new TextEncoder().encode(raw).byteLength > MAX_MANIFEST_BYTES)
+        return null;
+      return parseManifest(JSON.parse(raw));
+    } catch {
+      return null;
+    }
+  }
+  function computeResolutions(next, previous, rejectLost = false) {
+    const matches = matchExtras(moduleEntries, next);
+    const result = new Map;
+    for (const name of options.names) {
+      const hits = matches[name];
+      if (hits?.length === 1)
+        result.set(name, hits[0]);
+      else if (previous.has(name)) {
+        if (rejectLost)
+          throw new Error(`Extras update loses the working ${name} finder`);
+        result.set(name, previous.get(name));
+      }
+    }
+    return result;
+  }
+  function initialize() {
+    if (initialized || disposed)
+      return;
+    initialized = true;
+    try {
+      moduleEntries = Array.from(options.modules());
+    } catch {
+      moduleEntries = [];
+    }
+    const baseline = computeResolutions(bundled, new Map);
+    const cached = cachedManifest();
+    if (cached && cached.revision > bundled.revision) {
+      try {
+        checkKinds(cached);
+        resolutions = computeResolutions(cached, baseline);
+        manifest = cached;
+        return;
+      } catch {}
+    }
+    resolutions = baseline;
+  }
+  function notify() {
+    for (const subscriber of subscribers) {
+      try {
+        subscriber();
+      } catch {}
+    }
+  }
+  function clearScheduledRefresh() {
+    if (!refreshTimerActive)
+      return;
+    clearTimer(refreshTimer);
+    refreshTimerActive = false;
+  }
+  function scheduleRefresh() {
+    if (disposed || !subscribers.size || refreshTimerActive || inFlight)
+      return;
+    const delay = Math.max(0, nextRefreshAt - now());
+    refreshTimerActive = true;
+    refreshTimer = setTimer(() => {
+      refreshTimerActive = false;
+      if (subscribers.size && !disposed)
+        refresh();
+    }, delay);
+  }
+  function start() {
+    if (disposed)
+      return;
+    initialize();
+    if (inFlight)
+      return;
+    if (!attempted || now() >= nextRefreshAt)
+      refresh();
+    else
+      scheduleRefresh();
+  }
+  async function download() {
+    const controller = new AbortController;
+    requestController = controller;
+    requestTimerActive = true;
+    requestTimer = setTimer(() => controller.abort(), REQUEST_TIMEOUT_MS);
+    let reader;
+    try {
+      const response = await fetcher(EXTRAS_URL, { cache: "no-cache", signal: controller.signal });
+      if (!response.ok)
+        throw new Error(`Extras download returned HTTP ${response.status}`);
+      const contentLength = response.headers.get("content-length");
+      if (contentLength !== null && Number(contentLength) > MAX_MANIFEST_BYTES)
+        throw new Error("Extras manifest exceeds 64 KiB");
+      if (!response.body)
+        throw new Error("Extras response has no readable body");
+      reader = response.body.getReader();
+      const decoder = new TextDecoder("utf-8", { fatal: true });
+      const text = [];
+      let size = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done)
+          break;
+        size += value.byteLength;
+        if (size > MAX_MANIFEST_BYTES)
+          throw new Error("Extras manifest exceeds 64 KiB");
+        text.push(decoder.decode(value, { stream: true }));
+      }
+      if (controller.signal.aborted || disposed)
+        throw new Error("Extras request was aborted");
+      text.push(decoder.decode());
+      const candidate = parseManifest(JSON.parse(text.join("")));
+      if (candidate.revision < manifest.revision)
+        throw new Error("Extras manifest revision is stale");
+      if (candidate.revision === manifest.revision && !equalManifest(candidate, manifest)) {
+        throw new Error("Extras manifest changed without a revision bump");
+      }
+      if (candidate.revision > manifest.revision) {
+        checkKinds(candidate);
+        const nextResolutions = computeResolutions(candidate, resolutions, true);
+        manifest = candidate;
+        resolutions = nextResolutions;
+        try {
+          getStorage()?.setItem(CACHE_KEY, JSON.stringify(candidate));
+        } catch {}
+        notify();
+      }
+    } catch (error) {
+      try {
+        reader?.cancel().catch(() => {});
+      } catch {}
+      throw error;
+    } finally {
+      if (requestTimerActive)
+        clearTimer(requestTimer);
+      requestTimerActive = false;
+      if (requestController === controller)
+        requestController = null;
+    }
+  }
+  function refresh() {
+    if (disposed)
+      return Promise.resolve(false);
+    initialize();
+    if (inFlight)
+      return inFlight;
+    clearScheduledRefresh();
+    attempted = true;
+    const request = download().then(() => {
+      nextRefreshAt = now() + REFRESH_MS;
+      return true;
+    }, () => {
+      nextRefreshAt = now() + RETRY_MS;
+      return false;
+    }).finally(() => {
+      inFlight = null;
+      if (subscribers.size)
+        scheduleRefresh();
+    });
+    inFlight = request;
+    return request;
+  }
+  return {
+    get(name) {
+      initialize();
+      return resolutions.get(name) ?? null;
+    },
+    start,
+    refresh,
+    subscribe(listener) {
+      if (disposed)
+        return () => {};
+      subscribers.add(listener);
+      initialize();
+      listener();
+      start();
+      return () => {
+        subscribers.delete(listener);
+        if (!subscribers.size)
+          clearScheduledRefresh();
+      };
+    },
+    dispose() {
+      if (disposed)
+        return;
+      disposed = true;
+      clearScheduledRefresh();
+      subscribers.clear();
+      if (requestTimerActive)
+        clearTimer(requestTimer);
+      requestTimerActive = false;
+      requestController?.abort();
+    }
+  };
+}
+Object.assign(Object.create(null), {
+  Arrow: true,
+  Carat: true,
+  DirectionalButton: true,
+  DoubleCarat: true
+});
+
+// packages/decky-extras/index.ts
+var names = Object.keys(extras_default.extras);
+var componentNames = Object.keys(componentsOf(extras_default));
+var createScopeMapping2 = DFL.createScopeMapping;
+var runtime$2 = createExtrasRuntime({
+  bundled: extras_default,
+  names,
+  modules: () => (createScopeMapping2 ?? DFL.createModuleMapping)(() => true)
+});
+var warned2 = Object.create(null);
+function warnMissing(name) {
+  if (warned2[name])
+    return;
+  warned2[name] = true;
+  console.warn(`[decky-extras] ${name} is unavailable or ambiguous in this Steam build.`);
+}
+function wrap(name) {
+  const Wrapped = SP_REACT.forwardRef((props, ref) => {
+    const [, setRevision] = SP_REACT.useState(0);
+    SP_REACT.useEffect(() => runtime$2.subscribe(() => setRevision((value) => value + 1)), []);
+    const Component2 = runtime$2.get(name);
+    if (!Component2) {
+      warnMissing(name);
+      return null;
+    }
+    return SP_REACT.createElement(Component2, ref == null ? props : { ...props, ref });
+  });
+  Wrapped.displayName = `DeckyExtra(${name})`;
+  return Wrapped;
+}
+var extras = Object.freeze(Object.fromEntries(componentNames.map((name) => [name, wrap(name)])));
+function findSteamValue(name) {
+  runtime$2.start();
+  const value = runtime$2.get(name);
+  if (value == null)
+    warnMissing(name);
+  return value;
+}
+function stopExtrasUpdates() {
+  runtime$2.dispose();
+}
+
 var DefaultContext = {
   color: undefined,
   size: undefined,
@@ -54907,55 +55396,57 @@ const isCompatibilityDefaultEligible = (metadata, scope) => scope === "all"
     || (scope === "metadata" && metadata !== undefined)
     || (scope === "steam" && hasMatchedSteamAppId(metadata))
     || (scope === "no-steam" && metadata !== undefined && !hasMatchedSteamAppId(metadata));
-const resolvedCompatibilityCategory = (metadata, globalDefault, scope) => {
+const resolvedUserCompatibilityCategory = (metadata, globalDefault, scope) => {
     if (isCompatibilityCategory$1(metadata?.deck_compat_override)) {
-        return { category: metadata.deck_compat_override, fromValve: false };
+        return metadata.deck_compat_override;
     }
-    if (metadata?.deck_compat_override === "valve") {
-        return isCompatibilityCategory$1(metadata.deck_compat_category)
-            ? { category: metadata.deck_compat_category, fromValve: true }
-            : null;
-    }
+    if (metadata?.deck_compat_override === "valve")
+        return null;
     if (isCompatibilityCategory$1(globalDefault) && isCompatibilityDefaultEligible(metadata, scope)) {
-        return { category: globalDefault, fromValve: false };
-    }
-    if (isCompatibilityCategory$1(metadata?.deck_compat_category)) {
-        return { category: metadata.deck_compat_category, fromValve: true };
+        return globalDefault;
     }
     return null;
 };
-const effectiveCompatibilityCategory = (metadata, globalDefault = metadataState.compatibilityDefault, scope = metadataState.compatibilityDefaultScope) => resolvedCompatibilityCategory(metadata, globalDefault, scope)?.category ?? null;
 /**
  * Packed bits 0-9 for the effective policy, else null to keep Steam's value.
  * A Valve number wins. An explicit null means Valve has no rating, so Steam's
  * own bits stay. A legacy record without the SteamOS key uses the mapped Deck
  * category, but a missing Steam Machine or Frame key keeps Steam's own bits:
  * Valve can rate those devices below Deck, so inferring Deck claims a false
- * Verified. A user choice applies that one category to every Deck-style field.
+ * Verified. A user choice applies only to the Deck field; SteamOS, Machine and
+ * Frame keep their native categories.
  */
 const effectiveCompatibilityPacked = (metadata, globalDefault = metadataState.compatibilityDefault, scope = metadataState.compatibilityDefaultScope, baselinePacked = 0) => {
-    const resolved = resolvedCompatibilityCategory(metadata, globalDefault, scope);
-    if (!resolved)
+    const userChoice = resolvedUserCompatibilityCategory(metadata, globalDefault, scope);
+    if (userChoice !== null) {
+        return userChoice | (userChoice << 2) | (baselinePacked & 0x3f0);
+    }
+    const deckCategory = metadata?.deck_compat_category;
+    const deck = isCompatibilityCategory$1(deckCategory) ? deckCategory : null;
+    const hasDeviceCategories = isSteamOsCompatibilityCategory(metadata?.steamos_compat_category) ||
+        isCompatibilityCategory$1(metadata?.steam_machine_compat_category) ||
+        isCompatibilityCategory$1(metadata?.steam_frame_compat_category);
+    if (deck === null && !hasDeviceCategories)
         return null;
-    const deck = resolved.category;
+    const deckBits = deck !== null ? deck | (deck << 2) : baselinePacked & 0x0f;
     // SteamOS has no Verified value; Valve maps Deck Playable and Verified to Compatible.
-    const legacySteamos = deck >= 2 ? 2 : deck;
+    const legacySteamos = deck !== null ? (deck >= 2 ? 2 : deck) : null;
     const valveBits = (value, shift, valid) => typeof value === "number" && valid(value)
         ? value << shift
         // Explicit null, an unreadable value or an absent Machine/Frame key:
         // keep Steam's own bits here.
         : baselinePacked & (3 << shift);
-    const steamos = !resolved.fromValve || metadata?.steamos_compat_category === undefined
-        ? legacySteamos << 4
+    const steamos = metadata?.steamos_compat_category === undefined
+        ? legacySteamos === null
+            ? baselinePacked & 0x30
+            : legacySteamos << 4
         : valveBits(metadata.steamos_compat_category, 4, isSteamOsCompatibilityCategory);
-    const machine = resolved.fromValve
-        ? valveBits(metadata?.steam_machine_compat_category, 6, isCompatibilityCategory$1)
-        : deck << 6;
-    const frame = resolved.fromValve
-        ? valveBits(metadata?.steam_frame_compat_category, 8, isCompatibilityCategory$1)
-        : deck << 8;
-    return deck | (deck << 2) | steamos | machine | frame;
+    const machine = valveBits(metadata?.steam_machine_compat_category, 6, isCompatibilityCategory$1);
+    const frame = valveBits(metadata?.steam_frame_compat_category, 8, isCompatibilityCategory$1);
+    return deckBits | steamos | machine | frame;
 };
+/** True when the effective metadata policy has any Deck or Valve device category to show. */
+const hasEffectiveCompatibilityPolicy = (metadata, globalDefault = metadataState.compatibilityDefault, scope = metadataState.compatibilityDefaultScope) => effectiveCompatibilityPacked(metadata, globalDefault, scope) !== null;
 /** Packed compatibility fields live in bits 0-9; Steam owns every higher bit. */
 const COMPATIBILITY_BITS_MASK = 0x3ff;
 const packedCompatibilityValue = (overview) => {
@@ -55536,8 +56027,8 @@ const refreshMetadataCache = async () => {
         // restore it without reverting to one whole-library scan per shortcut.
         ...Object.keys(metadataState.compatibilityBaselines),
     ]);
-    const policyChanged = [...affectedAppIds].some((key) => effectiveCompatibilityCategory(previousMetadata[key], metadataState.compatibilityDefault) !==
-        effectiveCompatibilityCategory((all || {})[key], metadataState.compatibilityDefault));
+    const policyChanged = [...affectedAppIds].some((key) => effectiveCompatibilityPacked(previousMetadata[key], metadataState.compatibilityDefault, metadataState.compatibilityDefaultScope) !==
+        effectiveCompatibilityPacked((all || {})[key], metadataState.compatibilityDefault, metadataState.compatibilityDefaultScope));
     replaceMetadataCacheEntries(all || {});
     metadataState.metadataLoaded = true;
     const compatibilityChanged = applyMetadataBatch(affectedAppIds);
@@ -57083,13 +57574,26 @@ const compatFieldForDisplay = (display) => {
     }
 };
 /** Find Steam's style hook by source fingerprints; null when absent. */
-const findSteamCompatDisplayHook = (findModulesBySource) => {
+const isCompatDisplayHook = (value) => {
+    if (typeof value !== "function")
+        return false;
+    try {
+        const source = value.toString();
+        return source.includes("bForceShowCompatInfo") &&
+            source.includes("FORCED_DISPLAY_MODE") &&
+            source.includes("steammachine");
+    }
+    catch {
+        return false;
+    }
+};
+const findSteamCompatDisplayHook = (findModulesBySource, findSteamVar) => {
     let candidates;
     try {
         candidates = findModulesBySource(["bForceShowCompatInfo", "FORCED_DISPLAY_MODE"]);
     }
     catch {
-        return null;
+        candidates = [];
     }
     const modules = Array.isArray(candidates) ? candidates : [candidates];
     const matches = new Set();
@@ -57111,23 +57615,35 @@ const findSteamCompatDisplayHook = (findModulesBySource) => {
             catch {
                 continue;
             }
-            if (typeof exported !== "function")
-                continue;
-            let source;
-            try {
-                source = exported.toString();
-            }
-            catch {
-                continue;
-            }
-            if (source.includes("bForceShowCompatInfo") && source.includes("FORCED_DISPLAY_MODE") && source.includes("steammachine")) {
+            if (isCompatDisplayHook(exported))
                 matches.add(exported);
-            }
         }
     }
-    return matches.size === 1 ? matches.values().next().value ?? null : null;
+    if (matches.size === 1)
+        return matches.values().next().value ?? null;
+    if (matches.size > 1 || !findSteamVar)
+        return null;
+    try {
+        const standalone = findSteamVar(isCompatDisplayHook);
+        return isCompatDisplayHook(standalone) ? standalone : null;
+    }
+    catch {
+        return null;
+    }
 };
-const makeOwnedCompatIndicator = (native, hook, fallbackDisplay) => {
+const compatCategoryFor = (overview, display) => {
+    const field = compatFieldForDisplay(display);
+    if (!field)
+        return 0;
+    try {
+        const category = Number(overview?.[field]);
+        return Number.isFinite(category) ? category : 0;
+    }
+    catch {
+        return 0;
+    }
+};
+const makeOwnedCompatIndicator = (native, hook, fallbackDisplay, options = {}) => {
     return function OwnedCompatIndicator({ overview, forcedDisplay, className }) {
         const hookResult = hook ? hook() : null;
         let show;
@@ -57145,18 +57661,17 @@ const makeOwnedCompatIndicator = (native, hook, fallbackDisplay) => {
         if (!show)
             return null;
         const override = typeof forcedDisplay === "number" && Number.isFinite(forcedDisplay) ? forcedDisplay : undefined;
-        const display = override ?? hookDisplay;
-        const field = compatFieldForDisplay(display);
-        if (!field)
-            return null;
-        try {
-            const category = Number(overview?.[field]);
-            if (!Number.isFinite(category) || category <= 0)
-                return null;
+        let display = override ?? hookDisplay;
+        let category = compatCategoryFor(overview, display);
+        if (options.fallbackToDeck && override === undefined && category <= 0 && display !== 1) {
+            const deckCategory = compatCategoryFor(overview, 1);
+            if (deckCategory > 0) {
+                display = 1;
+                category = deckCategory;
+            }
         }
-        catch {
+        if (!compatFieldForDisplay(display) || category <= 0)
             return null;
-        }
         return SP_REACT.createElement(native, { display, overview, className });
     };
 };
@@ -57299,6 +57814,15 @@ const decorateGridIconRow = (node, nativeIndicator, indicator, iconRowClassName,
         children: Array.isArray(originalChildren) ? decoratedChildren : decoratedChildren[0],
     });
 };
+const hasGridIconRow = (node, iconRowClassName, depth = 0) => {
+    if (depth > 32 || !SP_REACT.isValidElement(node))
+        return false;
+    if (node.props.className === iconRowClassName)
+        return true;
+    if (node.props.children === undefined)
+        return false;
+    return childrenOf(node).some((child) => hasGridIconRow(child, iconRowClassName, depth + 1));
+};
 function decorateGridCompatibility(output, nativeIndicator, indicator, iconRowClassName, indicatorClassName, overview, forcedDisplay) {
     const decorated = decorateGridIconRow(output, nativeIndicator, indicator, iconRowClassName, indicatorClassName, overview, forcedDisplay);
     return decorated;
@@ -57307,6 +57831,14 @@ const resolveTargets = (dependencies, discoverGrid, discoverHomeGrid) => {
     const findChild = (predicate) => {
         try {
             return dependencies.findModuleChild(predicate);
+        }
+        catch {
+            return undefined;
+        }
+    };
+    const findVar = (predicate) => {
+        try {
+            return dependencies.findSteamVar?.(predicate);
         }
         catch {
             return undefined;
@@ -57351,7 +57883,16 @@ const resolveTargets = (dependencies, discoverGrid, discoverHomeGrid) => {
         const descriptor = Object.getOwnPropertyDescriptor(target, methodName);
         return typeof descriptor?.value === "function" && descriptor.writable === true;
     };
-    const sourceOf = (value) => typeof value === "function" ? value.toString() : "";
+    const sourceOf = (value) => {
+        if (typeof value !== "function")
+            return "";
+        try {
+            return value.toString();
+        }
+        catch {
+            return "";
+        }
+    };
     const sourceOfMethod = (target, methodName) => target && (typeof target === "object" || typeof target === "function")
         ? sourceOf(Reflect.get(target, methodName))
         : "";
@@ -57379,7 +57920,12 @@ const resolveTargets = (dependencies, discoverGrid, discoverHomeGrid) => {
     const carouselByName = typeof carouselModule?._ === "function" && isCarouselRenderer(carouselModule._)
         ? ["_", carouselModule._]
         : undefined;
-    const carouselEntry = carouselByName ?? findOneExport(carouselModule, (_key, value) => isCarouselRenderer(value));
+    const moduleCarouselEntry = carouselByName ?? findOneExport(carouselModule, (_key, value) => isCarouselRenderer(value));
+    const standaloneCarousel = moduleCarouselEntry
+        ? undefined
+        : findVar(isCarouselRenderer);
+    const carouselEntry = moduleCarouselEntry ??
+        (isCarouselRenderer(standaloneCarousel) ? ["_", standaloneCarousel] : undefined);
     const isCompatIndicator = (value) => {
         const source = sourceOf(value);
         return source.includes("display") &&
@@ -57391,11 +57937,17 @@ const resolveTargets = (dependencies, discoverGrid, discoverHomeGrid) => {
             source.includes("steam_machine_compat_category") &&
             source.includes("steam_frame_compat_category");
     };
-    const indicator = carouselByName && typeof carouselModule?.g === "function"
+    const moduleIndicator = carouselByName && typeof carouselModule?.g === "function"
         ? carouselModule.g
         : findOneExport(carouselModule, (_key, value) => isCompatIndicator(value))?.[1];
+    const standaloneIndicator = moduleIndicator === undefined
+        ? findVar(isCompatIndicator)
+        : undefined;
+    const indicator = moduleIndicator !== undefined
+        ? moduleIndicator
+        : standaloneIndicator;
     const homeByName = homeModule?.Xd;
-    const home = hasWritableCallableMethod(homeByName, "render") &&
+    let home = hasWritableCallableMethod(homeByName, "render") &&
         sourceOfMethod(homeByName, "render").includes("VBC_")
         ? homeByName
         : findOneExport(homeModule, (_key, value) => hasWritableCallableMethod(value, "render") && sourceOfMethod(value, "render").includes("VBC_"))?.[1];
@@ -57411,7 +57963,9 @@ const resolveTargets = (dependencies, discoverGrid, discoverHomeGrid) => {
                 source.includes("LibraryItemBox");
         })?.[1];
     const gridStable = grid !== undefined;
-    if (!grid && (discoverGrid || discoverHomeGrid)) {
+    const needsDynamicGrid = !grid && (discoverGrid || discoverHomeGrid);
+    const needsDynamicHome = !home && discoverHomeGrid;
+    if (needsDynamicGrid || needsDynamicHome) {
         let document;
         try {
             document = dependencies.getCardDocument();
@@ -57421,7 +57975,8 @@ const resolveTargets = (dependencies, discoverGrid, discoverHomeGrid) => {
         }
         let cardRoots = [];
         try {
-            const cards = Array.from(document?.querySelectorAll?.("[data-id]") ?? []).slice(0, 64);
+            const cards = Array.from(document
+                ?.querySelectorAll?.("[data-id]") ?? []).slice(0, 64);
             cardRoots = cards.map(reactFiberFor).filter(Boolean);
         }
         catch {
@@ -57439,21 +57994,86 @@ const resolveTargets = (dependencies, discoverGrid, discoverHomeGrid) => {
                 }
             });
         };
-        let otherModules = [];
-        let scannedOtherModules = false;
-        const isConfirmedGridExport = (candidate) => {
-            if (exported(carouselModule, candidate))
-                return true;
-            if (!scannedOtherModules) {
-                scannedOtherModules = true;
-                try {
-                    otherModules = dependencies.findModulesBySource([]);
+        const hasNearbyHomeGrid = (fiber) => {
+            try {
+                let current = fiber;
+                let depth = 0;
+                while (current && depth < 24) {
+                    if (current.stateNode?.m_refGrid)
+                        return true;
+                    current = current.return;
+                    depth += 1;
                 }
-                catch {
-                    otherModules = [];
+                const pending = fiber?.child ? [fiber.child] : [];
+                const seen = new Set();
+                let visited = 0;
+                while (pending.length > 0 && visited < 128) {
+                    const node = pending.pop();
+                    if (!node || seen.has(node))
+                        continue;
+                    seen.add(node);
+                    visited += 1;
+                    if (node.stateNode?.m_refGrid)
+                        return true;
+                    if (node.child)
+                        pending.push(node.child);
+                    if (node.sibling)
+                        pending.push(node.sibling);
                 }
             }
-            return otherModules.some((module) => exported(module, candidate));
+            catch {
+                return false;
+            }
+            return false;
+        };
+        const findHomeTarget = (fiber) => {
+            try {
+                const node = fiber;
+                if (!hasOwn(node?.memoizedProps, "fnItemRenderer"))
+                    return undefined;
+                for (const candidate of [node?.elementType, node?.type]) {
+                    if (!candidate ||
+                        typeof candidate !== "object" ||
+                        Array.isArray(candidate) ||
+                        candidate === carouselEntry?.[1] ||
+                        candidate === grid ||
+                        !hasWritableCallableMethod(candidate, "render"))
+                        continue;
+                    const source = sourceOfMethod(candidate, "render");
+                    if (!source.includes("fnOnFocusedColumnChange") && !source.includes("VBC_"))
+                        continue;
+                    if (!hasNearbyHomeGrid(node))
+                        continue;
+                    return candidate;
+                }
+            }
+            catch {
+                // A stale fiber is ignored during this bounded discovery attempt.
+            }
+            return undefined;
+        };
+        const scanHomeTargets = (roots, limit) => {
+            const seen = new Set();
+            let visited = 0;
+            for (const root of roots) {
+                let fiber = root;
+                let depth = 0;
+                while (fiber && depth < 64 && visited < limit) {
+                    if (seen.has(fiber)) {
+                        fiber = fiber.return;
+                        depth += 1;
+                        continue;
+                    }
+                    seen.add(fiber);
+                    visited += 1;
+                    const candidate = findHomeTarget(fiber);
+                    if (candidate)
+                        return candidate;
+                    fiber = fiber.return;
+                    depth += 1;
+                }
+            }
+            return undefined;
         };
         const findGridTarget = (fiber, includeHome) => {
             try {
@@ -57468,7 +58088,8 @@ const resolveTargets = (dependencies, discoverGrid, discoverHomeGrid) => {
                     homeMemo &&
                     typeof homeMemo === "object" &&
                     hasWritableCallableMethod(homeMemo, "type") &&
-                    exported(carouselModule, homeMemo)) {
+                    (exported(carouselModule, homeMemo) ||
+                        (carouselModule === undefined && carouselEntry !== undefined))) {
                     return homeMemo;
                 }
                 if (!discoverGrid || !hasOwn(props, "eForceHWCompatDisplay"))
@@ -57476,8 +58097,10 @@ const resolveTargets = (dependencies, discoverGrid, discoverHomeGrid) => {
                 for (const candidate of [fiber.elementType, fiber.type]) {
                     if (candidate &&
                         typeof candidate === "object" &&
-                        hasWritableCallableMethod(candidate, "type") &&
-                        isConfirmedGridExport(candidate)) {
+                        !Array.isArray(candidate) &&
+                        candidate !== carouselEntry?.[1] &&
+                        candidate !== home &&
+                        hasWritableCallableMethod(candidate, "type")) {
                         return candidate;
                     }
                 }
@@ -57488,49 +58111,102 @@ const resolveTargets = (dependencies, discoverGrid, discoverHomeGrid) => {
             return undefined;
         };
         const scanFibers = (roots, limit, includeHome) => {
-            const pending = [...roots];
-            const seen = new Set();
+            const inspected = new Set();
             let visited = 0;
-            while (pending.length > 0 && visited < limit) {
-                const fiber = pending.pop();
-                if (!fiber || seen.has(fiber))
-                    continue;
-                seen.add(fiber);
+            const inspect = (fiber) => {
+                if (!fiber || inspected.has(fiber) || visited >= limit)
+                    return undefined;
+                inspected.add(fiber);
                 visited += 1;
-                const candidate = findGridTarget(fiber, includeHome);
-                if (candidate)
-                    return candidate;
-                if (fiber.child)
-                    pending.push(fiber.child);
-                if (fiber.sibling)
-                    pending.push(fiber.sibling);
+                return findGridTarget(fiber, includeHome);
+            };
+            for (const root of roots) {
+                if (visited >= limit)
+                    break;
+                let ancestor = root;
+                let depth = 0;
+                while (ancestor && depth < 64 && visited < limit) {
+                    const candidate = inspect(ancestor);
+                    if (candidate)
+                        return candidate;
+                    ancestor = ancestor.return;
+                    depth += 1;
+                }
+                const walked = new Set();
+                const pending = [root];
+                while (pending.length > 0 && visited < limit) {
+                    const fiber = pending.pop();
+                    if (!fiber || walked.has(fiber))
+                        continue;
+                    walked.add(fiber);
+                    const candidate = inspect(fiber);
+                    if (candidate)
+                        return candidate;
+                    const node = fiber;
+                    if (node.child)
+                        pending.push(node.child);
+                    if (node.sibling)
+                        pending.push(node.sibling);
+                }
             }
             return undefined;
         };
-        grid = scanFibers(cardRoots, 512, discoverHomeGrid || discoverGrid);
-        if (!grid && discoverGrid) {
-            const roots = dependencies.getSteamUiDocuments()
-                .map(reactRootFor)
-                .filter(Boolean);
-            // shortcut: tiles mounted before a grid-route discovery keep the old renderer until they remount (scroll/revisit); Home-time discovery normally patches first.
-            grid = scanFibers(roots, 20000, false);
+        if (needsDynamicHome)
+            home = scanHomeTargets(cardRoots, 512);
+        if (needsDynamicGrid) {
+            grid = scanFibers(cardRoots, 512, discoverHomeGrid || discoverGrid);
+            if (!grid && discoverGrid) {
+                const roots = dependencies.getSteamUiDocuments()
+                    .map(reactRootFor)
+                    .filter(Boolean);
+                // shortcut: tiles mounted before a grid-route discovery keep the old renderer until they remount (scroll/revisit); Home-time discovery normally patches first.
+                grid = scanFibers(roots, 20000, false);
+            }
         }
     }
     const homeStyles = findChild((module) => typeof module?.DeckCompat === "string" && typeof module?.GameCapsule === "string" ? module : undefined) ?? findOneSourceExport(dependencies.findModulesBySource(["DeckCompat", "GameCapsule"]), (module) => typeof module?.DeckCompat === "string" && typeof module?.GameCapsule === "string");
-    const gridStyles = findChild((module) => typeof module?.LibraryItemIcons === "string" && typeof module?.SteamDeckCompatIcon === "string" ? module : undefined) ?? findEquivalentSourceExport(dependencies.findModulesBySource(["LibraryItemIcons", "SteamDeckCompatIcon"]), (module) => typeof module?.LibraryItemIcons === "string" && typeof module?.SteamDeckCompatIcon === "string", ["LibraryItemIcons", "SteamDeckCompatIcon"]);
+    const isGridStyles = (value) => {
+        try {
+            if (!value || typeof value !== "object")
+                return false;
+            if (!("LibraryItemIcons" in value) || !("SteamDeckCompatIcon" in value))
+                return false;
+            return typeof value.LibraryItemIcons === "string" && typeof value.SteamDeckCompatIcon === "string";
+        }
+        catch {
+            return false;
+        }
+    };
+    const moduleGridStyles = findChild((module) => typeof module?.LibraryItemIcons === "string" && typeof module?.SteamDeckCompatIcon === "string" ? module : undefined) ?? findEquivalentSourceExport(dependencies.findModulesBySource(["LibraryItemIcons", "SteamDeckCompatIcon"]), isGridStyles, ["LibraryItemIcons", "SteamDeckCompatIcon"]);
+    const standaloneGridStyles = moduleGridStyles === undefined ? findVar(isGridStyles) : undefined;
+    const gridStyles = moduleGridStyles ??
+        (isGridStyles(standaloneGridStyles) ? standaloneGridStyles : undefined);
+    const gridContainer = findVar((value) => {
+        const source = sourceOf(value);
+        return typeof value === "function" &&
+            source.includes("m_elGrid") &&
+            source.includes("renderOutsideRows");
+    });
+    const gridContainerTarget = gridContainer && typeof gridContainer === "function" &&
+        hasWritableCallableMethod(gridContainer.prototype, "render")
+        ? gridContainer
+        : undefined;
+    const deckCompat = resolveSteamCssClass(homeStyles?.DeckCompat, "deckCompat");
+    const gameCapsule = resolveSteamCssClass(homeStyles?.GameCapsule, "gameCapsule");
     const isElementType = (value) => typeof value === "function";
     const isNonEmptyString = (value) => typeof value === "string" && value.length > 0;
     const nativeIndicator = isElementType(indicator) ? indicator : undefined;
-    const commonResolved = Boolean(carouselModule && carouselEntry && nativeIndicator);
+    const commonResolved = Boolean(carouselEntry && nativeIndicator);
     const homeResolved = commonResolved &&
         !Array.isArray(homeModule) &&
         home !== grid &&
         hasWritableCallableMethod(home, "render") &&
-        isNonEmptyString(homeStyles?.DeckCompat) &&
-        isNonEmptyString(homeStyles?.GameCapsule);
+        isNonEmptyString(deckCompat) &&
+        isNonEmptyString(gameCapsule);
+    const gridTarget = hasWritableCallableMethod(grid, "type") ? grid : undefined;
     const gridResolved = commonResolved &&
         !Array.isArray(gridModule) &&
-        hasWritableCallableMethod(grid, "type") &&
+        (gridTarget || gridContainerTarget) &&
         isNonEmptyString(gridStyles?.LibraryItemIcons) &&
         isNonEmptyString(gridStyles?.SteamDeckCompatIcon);
     return {
@@ -57538,11 +58214,14 @@ const resolveTargets = (dependencies, discoverGrid, discoverHomeGrid) => {
             home,
             carousel: carouselEntry[1],
             indicator: nativeIndicator,
-            homeClassName: homeStyles.DeckCompat,
+            homeClassName: deckCompat,
+            gridIconsClassName: gridStyles?.LibraryItemIcons,
+            gridIndicatorClassName: gridStyles?.SteamDeckCompatIcon,
             stable: homeStable,
         } : undefined,
         grid: gridResolved ? {
-            grid,
+            grid: gridTarget,
+            container: gridContainerTarget,
             indicator: nativeIndicator,
             gridIconsClassName: gridStyles.LibraryItemIcons,
             gridIndicatorClassName: gridStyles.SteamDeckCompatIcon,
@@ -57554,8 +58233,10 @@ const defaultDependencies = {
     findModuleChild: findLiveModuleChild,
     findModuleBySource: findSteamModuleBySource,
     findModulesBySource: findSteamModulesBySource,
+    findSteamVar,
     patchHomeRenderer: (component, handler) => safeAfterPatch(component, "render", handler).unpatch,
     patchGridRenderer: (component, handler) => safeAfterPatch(component, "type", handler).unpatch,
+    patchGridContainer: (container, handler) => safeAfterPatch(container.prototype, "render", handler).unpatch,
     refreshCompatibilitySurfaces,
     scheduleRetry: (callback, delayMs) => window.setTimeout(callback, delayMs),
     cancelRetry: (retryId) => window.clearTimeout(retryId),
@@ -57628,6 +58309,7 @@ const installLibraryCompatibilityIndicators = (unpatchers, provided = {}) => {
     let active = true;
     let homeUnpatch;
     let gridUnpatch;
+    let gridContainerUnpatch;
     let homeRetryId;
     let gridRetryId;
     let routeRetryId;
@@ -57643,8 +58325,22 @@ const installLibraryCompatibilityIndicators = (unpatchers, provided = {}) => {
     let gridResolutionAttempts = 0;
     let homeDiscoveryAttempts = 0;
     let gridRouteDiscoveryAttempts = 0;
-    let compatHookResolved = false;
     let compatHook = null;
+    const resolveCompatDisplayHook = () => {
+        if (compatHook)
+            return true;
+        try {
+            const found = dependencies.findCompatDisplayHook
+                ? dependencies.findCompatDisplayHook()
+                : findSteamCompatDisplayHook(dependencies.findModulesBySource, dependencies.findSteamVar);
+            if (found)
+                compatHook = found;
+        }
+        catch {
+            compatHook = null;
+        }
+        return compatHook !== null;
+    };
     let lastObservedRoute = "";
     let reportedInstalled = false;
     let cleaned = false;
@@ -57668,8 +58364,10 @@ const installLibraryCompatibilityIndicators = (unpatchers, provided = {}) => {
         }
         const homeCleanup = homeUnpatch;
         const gridCleanup = gridUnpatch;
+        const gridContainerCleanup = gridContainerUnpatch;
         homeUnpatch = undefined;
         gridUnpatch = undefined;
+        gridContainerUnpatch = undefined;
         const cacheCleanup = homeCacheUnsubscribe;
         homeCacheUnsubscribe = undefined;
         try {
@@ -57714,6 +58412,12 @@ const installLibraryCompatibilityIndicators = (unpatchers, provided = {}) => {
         catch {
             // The aggregate Steam cleanup continues after one target changed.
         }
+        try {
+            gridContainerCleanup?.();
+        }
+        catch {
+            // The aggregate Steam cleanup continues after one target changed.
+        }
     };
     // Register before resolving lazy Library modules so dismount always cancels
     // an outstanding retry, even when no renderer has been patched yet.
@@ -57739,8 +58443,14 @@ const installLibraryCompatibilityIndicators = (unpatchers, provided = {}) => {
         const installed = surface === "home" ? homeUnpatch !== undefined : gridUnpatch !== undefined;
         const attempts = surface === "home" ? homeResolutionAttempts : gridResolutionAttempts;
         const retryId = surface === "home" ? homeRetryId : gridRetryId;
-        if (!active || installed || retryId !== undefined || attempts >= dependencies.maxResolutionAttempts)
+        if (!active || installed || retryId !== undefined)
             return;
+        if (attempts >= dependencies.maxResolutionAttempts) {
+            if (surface === "home" && routeRetryId === undefined) {
+                routeRetryId = dependencies.scheduleRetry(() => checkLibraryRoute(), dependencies.retryIntervalMs);
+            }
+            return;
+        }
         const scheduled = dependencies.scheduleRetry(() => {
             if (surface === "home")
                 homeRetryId = undefined;
@@ -57794,20 +58504,15 @@ const installLibraryCompatibilityIndicators = (unpatchers, provided = {}) => {
         }
         const homeTargets = targets.home;
         const gridTargets = targets.grid;
-        if (!compatHookResolved) {
-            compatHookResolved = true;
-            compatHook = dependencies.findCompatDisplayHook
-                ? dependencies.findCompatDisplayHook()
-                : findSteamCompatDisplayHook(dependencies.findModulesBySource);
-        }
+        const displayHookAvailable = resolveCompatDisplayHook();
         const sharedOwned = homeTargets && gridTargets && homeTargets.stable === gridTargets.stable
-            ? makeOwnedCompatIndicator(homeTargets.indicator, compatHook, homeTargets.stable ? DECK_DISPLAY : null)
+            ? makeOwnedCompatIndicator(homeTargets.indicator, compatHook, homeTargets.stable ? DECK_DISPLAY : null, { fallbackToDeck: true })
             : undefined;
         const homeOwned = homeTargets
-            ? sharedOwned ?? makeOwnedCompatIndicator(homeTargets.indicator, compatHook, homeTargets.stable ? DECK_DISPLAY : null)
+            ? sharedOwned ?? makeOwnedCompatIndicator(homeTargets.indicator, compatHook, homeTargets.stable ? DECK_DISPLAY : null, { fallbackToDeck: true })
             : undefined;
         const gridOwned = gridTargets
-            ? sharedOwned ?? makeOwnedCompatIndicator(gridTargets.indicator, compatHook, gridTargets.stable ? DECK_DISPLAY : null)
+            ? sharedOwned ?? makeOwnedCompatIndicator(gridTargets.indicator, compatHook, gridTargets.stable ? DECK_DISPLAY : null, { fallbackToDeck: true })
             : undefined;
         const renderIndicator = (owned, props) => {
             if (!active)
@@ -57818,7 +58523,7 @@ const installLibraryCompatibilityIndicators = (unpatchers, provided = {}) => {
             const metadata = dependencies.metadataForApp(appId);
             const eligible = Number(props.overview?.appid) === appId &&
                 dependencies.isNativeNonSteamShortcut(props.overview) &&
-                effectiveCompatibilityCategory(metadata) !== null;
+                hasEffectiveCompatibilityPolicy(metadata);
             return eligible
                 ? SP_REACT.createElement(owned, {
                     overview: props.overview,
@@ -57846,24 +58551,133 @@ const installLibraryCompatibilityIndicators = (unpatchers, provided = {}) => {
                 ? decorate(output, overview)
                 : output;
         };
+        const homeCardWrappers = new WeakMap();
+        let nestedHomeCardDecorated = false;
+        const getWrappedHomeCardComponent = (component) => {
+            if (component?.$$typeof !== Symbol.for("react.memo"))
+                return undefined;
+            const inner = component.type;
+            if (typeof inner !== "function" || inner.prototype?.isReactComponent)
+                return undefined;
+            const cached = homeCardWrappers.get(component);
+            if (cached)
+                return cached;
+            const Decorated = function DeckyMetadataHomeCardContent(props) {
+                const rendered = inner(props);
+                if (!active)
+                    return rendered;
+                const appId = Number(props?.app?.appid ?? props?.appid);
+                const overview = dependencies.getOverview(appId);
+                const gridDecorated = decorateForApp(appId, rendered, (card, resolvedOverview) => decorateGridCompatibility(card, homeTargets.indicator, HomeCompatibilityIndicator, homeTargets.gridIconsClassName, homeTargets.gridIndicatorClassName, resolvedOverview), overview);
+                if (gridDecorated !== rendered || hasGridIconRow(rendered, homeTargets.gridIconsClassName)) {
+                    return gridDecorated;
+                }
+                return decorateForApp(appId, rendered, (card, resolvedOverview) => decorateCarouselCompatibility(card, homeTargets.indicator, HomeCompatibilityIndicator, homeTargets.homeClassName, resolvedOverview), overview);
+            };
+            const wrapped = SP_REACT.memo(Decorated, typeof component.compare === "function" ? component.compare : undefined);
+            homeCardWrappers.set(component, wrapped);
+            return wrapped;
+        };
+        const wrapNestedHomeCard = (node, depth = 0) => {
+            if (depth > 12 ||
+                !SP_REACT.isValidElement(node)) {
+                return node;
+            }
+            const props = node.props;
+            if (typeof node.type !== "string" &&
+                props.app &&
+                typeof props.app === "object" &&
+                Number.isFinite(Number(props.app.appid)) &&
+                Number(props.app.appid) > 0 &&
+                hasOwn(props, "bShortLayout")) {
+                const wrapped = getWrappedHomeCardComponent(node.type);
+                if (wrapped) {
+                    nestedHomeCardDecorated = true;
+                    return SP_REACT.createElement(wrapped, { ...props, key: node.key });
+                }
+            }
+            const originalChildren = props.children;
+            if (originalChildren === undefined)
+                return node;
+            const children = childrenOf(node);
+            const next = children.map((child) => wrapNestedHomeCard(child, depth + 1));
+            if (next.every((child, index) => child === children[index]))
+                return node;
+            return SP_REACT.cloneElement(node, {
+                children: Array.isArray(originalChildren) ? next : next[0],
+            });
+        };
+        const homeCarouselRendererFor = (component) => {
+            let current = component;
+            for (let depth = 0; current && depth < 8; depth += 1) {
+                if (typeof current === "function") {
+                    if (current.prototype?.isReactComponent)
+                        return undefined;
+                    return (props) => current(props);
+                }
+                if (typeof current !== "object")
+                    return undefined;
+                if (typeof current.render === "function") {
+                    const forwardRef = current;
+                    return (props) => forwardRef.render(props, null);
+                }
+                current = current.type;
+            }
+            return undefined;
+        };
+        const isTrackedMountedCarousel = (component) => {
+            let current = component;
+            for (let depth = 0; current && depth < 8; depth += 1) {
+                if (current === homeTargets?.carousel || mountedHomeCarouselTypes.has(current))
+                    return true;
+                if (typeof current === "function")
+                    return false;
+                if (typeof current !== "object")
+                    return false;
+                current = typeof current.render === "function" ? current.render : current.type;
+            }
+            return false;
+        };
         const carouselWrapperFor = (carousel) => {
             const existing = mountedHomeCarouselWrappers.get(carousel);
             if (existing)
                 return existing;
+            const render = homeCarouselRendererFor(carousel);
             const wrapper = (props) => {
-                const output = carousel(props);
+                const output = render ? render(props) : null;
                 if (!active)
                     return output;
                 // Steam's live Home renderer passes the shortcut overview as `app`.
                 // The top-level `appid` remains a supported fallback for the alternate
                 // renderer shape used by older clients.
                 const appId = Number(props?.appid ?? props?.app?.appid);
-                return decorateForApp(appId, output, (card, overview) => decorateCarouselCompatibility(card, homeTargets.indicator, HomeCompatibilityIndicator, homeTargets.homeClassName, overview));
+                return decorateForApp(appId, output, (card, overview) => {
+                    if (homeTargets?.gridIconsClassName && homeTargets.gridIndicatorClassName) {
+                        nestedHomeCardDecorated = false;
+                        const nested = wrapNestedHomeCard(card);
+                        if (nestedHomeCardDecorated)
+                            return nested;
+                    }
+                    return decorateCarouselCompatibility(card, homeTargets.indicator, HomeCompatibilityIndicator, homeTargets.homeClassName, overview);
+                });
             };
             mountedHomeCarouselWrappers.set(carousel, wrapper);
             return wrapper;
         };
-        const isMountedHomeCarousel = (carousel) => carousel === homeTargets?.carousel || mountedHomeCarouselTypes.has(carousel);
+        const hasHomeCarouselRenderer = (component) => {
+            let current = component;
+            for (let depth = 0; current && depth < 8; depth += 1) {
+                if (typeof current === "function")
+                    return !current.prototype?.isReactComponent;
+                if (typeof current !== "object")
+                    return false;
+                if (typeof current.render === "function")
+                    return true;
+                current = current.type;
+            }
+            return false;
+        };
+        const isMountedHomeCarousel = (carousel) => isTrackedMountedCarousel(carousel) && hasHomeCarouselRenderer(carousel);
         const homeFiberFor = (element) => {
             try {
                 const key = Object.keys(element).find((name) => name.startsWith("__reactFiber$") || name.startsWith("__reactInternalInstance$"));
@@ -58040,6 +58854,35 @@ const installLibraryCompatibilityIndicators = (unpatchers, provided = {}) => {
             }
             return false;
         };
+        const homeCardComponentCache = new WeakMap();
+        const isHomeCardComponent = (component) => {
+            if (typeof component === "function") {
+                const cached = homeCardComponentCache.get(component);
+                if (cached !== undefined)
+                    return cached;
+                let found = false;
+                try {
+                    const source = component.toString();
+                    found = source.includes("bShortLayout") ||
+                        source.includes("gamepadgamecapsule") ||
+                        source.includes("GameCapsule unable to render");
+                }
+                catch {
+                    found = false;
+                }
+                homeCardComponentCache.set(component, found);
+                return found;
+            }
+            if (!component || typeof component !== "object")
+                return false;
+            const cached = homeCardComponentCache.get(component);
+            if (cached !== undefined)
+                return cached;
+            homeCardComponentCache.set(component, false);
+            const found = isHomeCardComponent(component.type) || isHomeCardComponent(component.render);
+            homeCardComponentCache.set(component, found);
+            return found;
+        };
         const retainMountedHomeCarouselTypes = (root, cardAppId) => {
             const pending = [root];
             const seen = new Set();
@@ -58056,7 +58899,7 @@ const installLibraryCompatibilityIndicators = (unpatchers, provided = {}) => {
                     appId > 0 &&
                     (!hasCardIdentity || appId === cardAppId)) {
                     [fiber.type, fiber.elementType].forEach((component) => {
-                        if (typeof component === "function") {
+                        if (isHomeCardComponent(component)) {
                             mountedHomeCarouselTypes.add(component);
                         }
                     });
@@ -58087,7 +58930,7 @@ const installLibraryCompatibilityIndicators = (unpatchers, provided = {}) => {
                             // generation than the cached module export. Retain its exact
                             // app-bearing component identities for this bounded card renderer.
                             [fiber.type, fiber.elementType].forEach((component) => {
-                                if (typeof component === "function") {
+                                if (isHomeCardComponent(component)) {
                                     mountedHomeCarouselTypes.add(component);
                                 }
                             });
@@ -58181,7 +59024,7 @@ const installLibraryCompatibilityIndicators = (unpatchers, provided = {}) => {
             }, dependencies.homeDiscoveryIntervalMs);
         };
         let didInstallTarget = false;
-        if (homeTargets && !homeUnpatch) {
+        if (homeTargets && !homeUnpatch && (homeTargets.stable || displayHookAvailable)) {
             try {
                 const patch = dependencies.patchHomeRenderer(homeTargets.home, (_args, output) => {
                     const homeOutput = output;
@@ -58211,15 +59054,56 @@ const installLibraryCompatibilityIndicators = (unpatchers, provided = {}) => {
                 scheduleMountedHomeDiscoveryRetry();
             }
         }
-        const decorateGrid = (args, output, owned) => {
-            const props = args[0];
-            return decorateForApp(Number(props?.app?.appid), output, (card, overview) => decorateGridCompatibility(card, gridTargets.indicator, owned, gridTargets.gridIconsClassName, gridTargets.gridIndicatorClassName, overview, props?.eForceHWCompatDisplay), props?.app);
+        const findGridCardElementType = (root) => {
+            const pending = [root];
+            const seen = new Set();
+            let visited = 0;
+            while (pending.length > 0 && visited < 512) {
+                const node = pending.pop();
+                if (!node || typeof node !== "object" || seen.has(node))
+                    continue;
+                seen.add(node);
+                visited += 1;
+                if (Array.isArray(node)) {
+                    pending.push(...node.slice(0, 64));
+                    continue;
+                }
+                if (!("$$typeof" in node) || !("type" in node))
+                    continue;
+                const props = "props" in node && node.props && typeof node.props === "object"
+                    ? node.props
+                    : undefined;
+                const app = props && "app" in props && props.app && typeof props.app === "object"
+                    ? props.app
+                    : undefined;
+                const appId = app && "appid" in app ? Number(app.appid) : Number.NaN;
+                if (props && hasOwn(props, "eForceHWCompatDisplay") && Number.isFinite(appId) && appId > 0) {
+                    const candidate = node.type;
+                    if (candidate && typeof candidate === "object" && !Array.isArray(candidate)) {
+                        const descriptor = Object.getOwnPropertyDescriptor(candidate, "type");
+                        if (descriptor && typeof descriptor.value === "function" && descriptor.writable === true) {
+                            return candidate;
+                        }
+                    }
+                }
+                if (props) {
+                    if ("children" in props && props.children !== undefined)
+                        pending.push(props.children);
+                    if ("childElements" in props && props.childElements !== undefined)
+                        pending.push(props.childElements);
+                }
+            }
+            return undefined;
         };
-        if (gridTargets && !gridUnpatch) {
+        const installGridRenderer = (component, requireHook = false, hookAvailable) => {
+            if (!active || gridUnpatch || !gridTargets)
+                return;
+            if (requireHook && !(hookAvailable ?? resolveCompatDisplayHook()))
+                return;
             try {
                 const patch = provided.patchGridRenderer
-                    ? dependencies.patchGridRenderer(gridTargets.grid, (args, output) => decorateGrid(args, output, GridCompatibilityIndicator))
-                    : installNativeGridCompatibilityDispatcher(gridTargets.grid, {
+                    ? dependencies.patchGridRenderer(component, (args, output) => decorateGrid(args, output, GridCompatibilityIndicator))
+                    : installNativeGridCompatibilityDispatcher(component, {
                         patch: dependencies.patchGridRenderer,
                         decorate: decorateGrid,
                         render: renderGridIndicator,
@@ -58228,10 +59112,39 @@ const installLibraryCompatibilityIndicators = (unpatchers, provided = {}) => {
                 if (typeof patch === "function") {
                     gridUnpatch = patch;
                     didInstallTarget = true;
+                    cancelResolutionRetry("grid");
                 }
             }
             catch {
                 gridUnpatch = undefined;
+            }
+        };
+        const decorateGrid = (args, output, owned) => {
+            const props = args[0];
+            return decorateForApp(Number(props?.app?.appid), output, (card, overview) => decorateGridCompatibility(card, gridTargets.indicator, owned, gridTargets.gridIconsClassName, gridTargets.gridIndicatorClassName, overview, props?.eForceHWCompatDisplay), props?.app);
+        };
+        if (gridTargets) {
+            if (gridTargets.grid && !gridUnpatch) {
+                installGridRenderer(gridTargets.grid, !gridTargets.stable, displayHookAvailable);
+            }
+            // Before the grid mounts, prepare its card component from the container's
+            // returned elements so React never caches an unpatched memo renderer.
+            if (gridTargets.container && !gridUnpatch && !gridContainerUnpatch && displayHookAvailable) {
+                try {
+                    const patch = dependencies.patchGridContainer(gridTargets.container, (_args, output) => {
+                        if (active && !gridUnpatch) {
+                            const component = findGridCardElementType(output);
+                            if (component)
+                                installGridRenderer(component, true);
+                        }
+                        return output;
+                    });
+                    if (typeof patch === "function")
+                        gridContainerUnpatch = patch;
+                }
+                catch {
+                    gridContainerUnpatch = undefined;
+                }
             }
             if (gridUnpatch)
                 cancelResolutionRetry("grid");
@@ -58266,17 +59179,24 @@ const installLibraryCompatibilityIndicators = (unpatchers, provided = {}) => {
         catch {
             route = "";
         }
+        const gridRoute = isLibraryGridRoute(route);
         if (route !== lastObservedRoute) {
             lastObservedRoute = route;
-            if (isLibraryGridRoute(route) && !gridUnpatch) {
+            if (gridRoute && !gridUnpatch) {
                 gridResolutionAttempts = 0;
                 gridRouteDiscoveryAttempts = 0;
                 cancelResolutionRetry("grid");
                 installWhenTargetsResolve("grid");
             }
+            else if (!gridRoute && !homeUnpatch) {
+                homeResolutionAttempts = 0;
+                cancelResolutionRetry("home");
+                installWhenTargetsResolve("home");
+            }
         }
-        if (active && !gridUnpatch)
+        if (active && routeRetryId === undefined && (!gridUnpatch || !homeUnpatch)) {
             routeRetryId = dependencies.scheduleRetry(checkLibraryRoute, dependencies.retryIntervalMs);
+        }
     };
     try {
         lastObservedRoute = dependencies.getCurrentRoute();
@@ -58285,8 +59205,11 @@ const installLibraryCompatibilityIndicators = (unpatchers, provided = {}) => {
         lastObservedRoute = "";
     }
     installWhenTargetsResolve();
-    if (!gridUnpatch)
+    if (active &&
+        routeRetryId === undefined &&
+        (!gridUnpatch || (!homeUnpatch && homeRetryId === undefined))) {
         routeRetryId = dependencies.scheduleRetry(checkLibraryRoute, dependencies.retryIntervalMs);
+    }
 };
 /**
  * React retains a memo's resolved function in mounted cards. Keep its owned
@@ -59939,17 +60862,17 @@ const asSteamUrlBuilder = (candidate) => {
     return undefined;
 };
 const steamUrlBuilder = () => {
-    if (cachedSteamUrlBuilder !== undefined)
+    if (cachedSteamUrlBuilder)
         return cachedSteamUrlBuilder;
     try {
-        const viaModule = DFL.findModuleChild(asSteamUrlBuilder);
-        const viaVar = viaModule ? undefined : asSteamUrlBuilder(findSteamVar((candidate) => Boolean(asSteamUrlBuilder(candidate))));
-        cachedSteamUrlBuilder = viaModule || viaVar || null;
+        const resolved = asSteamUrlBuilder(findSteamValue("SteamUrlBuilder"));
+        if (resolved)
+            cachedSteamUrlBuilder = resolved;
     }
-    catch (_error) {
-        cachedSteamUrlBuilder = null;
+    catch {
+        // Steam may not have hydrated the value yet; retry on a later call.
     }
-    return cachedSteamUrlBuilder;
+    return cachedSteamUrlBuilder ?? null;
 };
 // Plugin-owned English fallbacks for the Steam tokens the quick links add.
 const fallbackLabel = (token, fallback) => {
@@ -59973,34 +60896,31 @@ const localizeSteamToken = (token, fallback) => {
     }
     return fallbackLabel(token, fallback);
 };
-const resolveQuickLinkResources = () => {
-    const builder = steamUrlBuilder();
-    return {
-        buildDlcUrl: (steamAppid) => {
-            try {
-                const url = builder?.BuildStoreAppDlcURL(steamAppid, "primarylinks");
-                if (typeof url === "string" && url)
-                    return url;
-            }
-            catch (_error) {
-                // Fall back to the stable public Steam URL.
-            }
-            return `https://store.steampowered.com/dlc/${steamAppid}/`;
-        },
-        buildPointsShopUrl: (steamAppid) => {
-            try {
-                const url = builder?.BuildAppPointsShopURL(steamAppid);
-                if (typeof url === "string" && url)
-                    return url;
-            }
-            catch (_error) {
-                // Fall back to the stable public Steam URL.
-            }
-            return `https://store.steampowered.com/points/shop/app/${steamAppid}`;
-        },
-        localize: localizeSteamToken,
-    };
-};
+const resolveQuickLinkResources = () => ({
+    buildDlcUrl: (steamAppid) => {
+        try {
+            const url = steamUrlBuilder()?.BuildStoreAppDlcURL(steamAppid, "primarylinks");
+            if (typeof url === "string" && url)
+                return url;
+        }
+        catch (_error) {
+            // Fall back to the stable public Steam URL.
+        }
+        return `https://store.steampowered.com/dlc/${steamAppid}/`;
+    },
+    buildPointsShopUrl: (steamAppid) => {
+        try {
+            const url = steamUrlBuilder()?.BuildAppPointsShopURL(steamAppid);
+            if (typeof url === "string" && url)
+                return url;
+        }
+        catch (_error) {
+            // Fall back to the stable public Steam URL.
+        }
+        return `https://store.steampowered.com/points/shop/app/${steamAppid}`;
+    },
+    localize: localizeSteamToken,
+});
 
 const isNeverOnSteam = (appId) => {
     try {
@@ -74462,54 +75382,18 @@ function moduleValues(fragments) {
     }
     return values;
 }
-const isNativeTooltipButton = (value) => {
-    if (typeof value !== "function")
-        return false;
-    try {
-        const source = Function.prototype.toString.call(value);
-        return ["tool-tip-source", "bNavStop", "toolTipContent:"].every(fragment => source.includes(fragment));
-    }
-    catch {
-        return false;
-    }
-};
-function resolveTooltipButton() {
-    const fromSource = moduleValues(["tool-tip-source", "bNavStop", "toolTipContent:"]).find(isNativeTooltipButton);
-    if (fromSource)
-        return fromSource;
-    try {
-        if (typeof DFL.findModuleExport === "function") {
-            const fromExport = DFL.findModuleExport(isNativeTooltipButton);
-            if (isNativeTooltipButton(fromExport))
-                return fromExport;
-        }
-    }
-    catch {
-        // Fall through to ESM scope lookup.
-    }
-    try {
-        const fromVar = findSteamVar(isNativeTooltipButton);
-        if (isNativeTooltipButton(fromVar))
-            return fromVar;
-    }
-    catch {
-        // Module may not be loaded yet.
-    }
-    return undefined;
-}
 function resolveNativeTargets() {
     const actionStyles = moduleValues(["AppButtons", "ActionButtonAndStatusPanel", "PlaySection"])
         .find(value => recordValue(value) && typeof value.AppButtons === "string");
     const controllerStyles = moduleValues(["MenuButton", "ControllerConfigButton"])
         .find(value => recordValue(value) && typeof value.MenuButton === "string" && typeof value.ControllerConfigButton === "string");
-    const tooltip = resolveTooltipButton();
     const appButtons = resolveSteamCssClass(recordValue(actionStyles) ? actionStyles.AppButtons : undefined, "appButtons");
     const menuButton = resolveSteamCssClass(recordValue(controllerStyles) ? controllerStyles.MenuButton : undefined, "menuButton");
     const controllerConfigButton = resolveSteamCssClass(recordValue(controllerStyles) ? controllerStyles.ControllerConfigButton : undefined, "controllerConfigButton");
-    if (!appButtons || !menuButton || !controllerConfigButton || typeof tooltip !== "function")
+    if (!appButtons || !menuButton || !controllerConfigButton)
         return;
-    // The fingerprinted native tooltip export supplies Steam's focusable button shell.
-    const Button = tooltip;
+    // Extras renders native tooltips or null when Steam lacks them; it owns discovery.
+    const Button = extras.TextTooltip;
     return { appButtons, buttonClass: `${menuButton} ${controllerConfigButton}`, Button };
 }
 function prependBadge(node, appButtonsClass, badge) {
@@ -83446,6 +84330,12 @@ var index = DFL.definePlugin(() => {
             stopFinishedCovers();
             stopStoreInfoRow();
             stopProtonDbGameView();
+            try {
+                stopExtrasUpdates();
+            }
+            catch (error$1) {
+                error("patch", "decky-extras runtime stop failed", error$1);
+            }
             protonDbBadgeController.stop();
             finishedBadgeController.stop();
             artworkController.stop();

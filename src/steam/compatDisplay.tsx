@@ -15,14 +15,27 @@ export const compatFieldForDisplay = (display: number) => {
 };
 
 /** Find Steam's style hook by source fingerprints; null when absent. */
+const isCompatDisplayHook = (value: unknown): value is CompatDisplayHook => {
+  if (typeof value !== "function") return false;
+  try {
+    const source = value.toString();
+    return source.includes("bForceShowCompatInfo") &&
+      source.includes("FORCED_DISPLAY_MODE") &&
+      source.includes("steammachine");
+  } catch {
+    return false;
+  }
+};
+
 export const findSteamCompatDisplayHook = (
   findModulesBySource: (fragments: string[]) => unknown[] | unknown,
+  findSteamVar?: (filter: (value: unknown) => boolean) => unknown,
 ): CompatDisplayHook | null => {
   let candidates: unknown;
   try {
     candidates = findModulesBySource(["bForceShowCompatInfo", "FORCED_DISPLAY_MODE"]);
   } catch {
-    return null;
+    candidates = [];
   }
   const modules = Array.isArray(candidates) ? candidates : [candidates];
   const matches = new Set<CompatDisplayHook>();
@@ -41,25 +54,44 @@ export const findSteamCompatDisplayHook = (
       } catch {
         continue;
       }
-      if (typeof exported !== "function") continue;
-      let source: string;
-      try {
-        source = exported.toString();
-      } catch {
-        continue;
-      }
-      if (source.includes("bForceShowCompatInfo") && source.includes("FORCED_DISPLAY_MODE") && source.includes("steammachine")) {
-        matches.add(exported as CompatDisplayHook);
-      }
+      if (isCompatDisplayHook(exported)) matches.add(exported);
     }
   }
-  return matches.size === 1 ? matches.values().next().value ?? null : null;
+  if (matches.size === 1) return matches.values().next().value ?? null;
+  if (matches.size > 1 || !findSteamVar) return null;
+  try {
+    const standalone = findSteamVar(isCompatDisplayHook);
+    return isCompatDisplayHook(standalone) ? standalone : null;
+  } catch {
+    return null;
+  }
+};
+
+const compatCategoryFor = (overview: any, display: number): number => {
+  const field = compatFieldForDisplay(display);
+  if (!field) return 0;
+  try {
+    const category = Number(overview?.[field]);
+    return Number.isFinite(category) ? category : 0;
+  } catch {
+    return 0;
+  }
+};
+
+export type OwnedCompatIndicatorOptions = {
+  /**
+   * Non-Steam shortcuts can have a Deck-only user override while SteamOS asks
+   * for another device row. Fall back to the Deck row only when that requested
+   * row has no category, keeping native per-device rows authoritative.
+   */
+  fallbackToDeck?: boolean;
 };
 
 export const makeOwnedCompatIndicator = (
   native: ElementType,
   hook: CompatDisplayHook | null,
   fallbackDisplay: number | null,
+  options: OwnedCompatIndicatorOptions = {},
 ): ComponentType<{ overview: any; forcedDisplay?: number; className?: string }> => {
   return function OwnedCompatIndicator({ overview, forcedDisplay, className }) {
     const hookResult: unknown = hook ? hook() : null;
@@ -77,15 +109,16 @@ export const makeOwnedCompatIndicator = (
     if (!show) return null;
 
     const override = typeof forcedDisplay === "number" && Number.isFinite(forcedDisplay) ? forcedDisplay : undefined;
-    const display = override ?? hookDisplay;
-    const field = compatFieldForDisplay(display);
-    if (!field) return null;
-    try {
-      const category = Number(overview?.[field]);
-      if (!Number.isFinite(category) || category <= 0) return null;
-    } catch {
-      return null;
+    let display = override ?? hookDisplay;
+    let category = compatCategoryFor(overview, display);
+    if (options.fallbackToDeck && override === undefined && category <= 0 && display !== 1) {
+      const deckCategory = compatCategoryFor(overview, 1);
+      if (deckCategory > 0) {
+        display = 1;
+        category = deckCategory;
+      }
     }
+    if (!compatFieldForDisplay(display) || category <= 0) return null;
     return createElement(native, { display, overview, className });
   };
 };
