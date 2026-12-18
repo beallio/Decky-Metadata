@@ -4,6 +4,8 @@ All notable changes to this project are documented here in Keep a Changelog form
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-17
+
 PlayTime, finished games, and fixes for the latest Steam update
 
 You can now keep track of how long you've played, mark games as finished, and
