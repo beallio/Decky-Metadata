@@ -13,7 +13,7 @@ use std::sync::Arc;
 
 pub const METHODS: &[&str] = &[
     "get_platform_capabilities",
-    "get_native_css_classes",
+    "get_native_css_class_candidates",
     "get_system_versions",
     "get_plugin_version",
     "get_plugin_logs",
@@ -30,6 +30,9 @@ pub const METHODS: &[&str] = &[
     "set_mini_achievements_enabled",
     "get_protondb_badge_settings",
     "set_protondb_badge_settings",
+    "get_finished_badge_settings",
+    "set_finished_badge_settings",
+    "set_game_finished",
     "get_editor_header_settings",
     "set_editor_header_settings",
     "get_artwork_settings",
@@ -57,6 +60,8 @@ pub const METHODS: &[&str] = &[
     "put_protondb_cache",
     "get_hltb_settings",
     "set_hltb_settings",
+    "get_playtime_settings",
+    "set_playtime_settings",
     "get_hltb_stats",
     "check_hltb_game_id",
     "search_hltb_games",
@@ -225,6 +230,23 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
             arity(&args, 1, 1)?;
             state.set_setting("hltb", storage::validate_hltb_settings(&args[0])?).await
         }
+        "get_playtime_settings" => {
+            arity(&args, 0, 0)?;
+            Ok(storage::normalize_playtime_settings(
+                &loaded_store(&state, "playtime_settings_unavailable")
+                    .await?
+                    .data()["settings"]["playtime"],
+            ))
+        }
+        "set_playtime_settings" => {
+            arity(&args, 1, 1)?;
+            let settings = storage::validate_playtime_settings(&args[0])?;
+            let saved = state.set_setting("playtime", settings).await?;
+            if !saved["enabled"].as_bool().unwrap_or(false) {
+                let _ = state.playtime.db.clear_current_user().await;
+            }
+            Ok(saved)
+        }
         "get_hltb_stats" => {
             arity(&args, 3, 4)?;
             crate::hltb::stats(&state, &args[0], &args[1], &args[2], args.get(3)).await
@@ -259,6 +281,12 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
                     Ok(normalized.clone().unwrap_or(Value::Null))
                 })
                 .await?;
+            let finished_flag = normalized
+                .as_ref()
+                .and_then(|entry| entry.get("finished"))
+                .and_then(Value::as_bool)
+                == Some(true);
+            metadata::sync_finished_to_playtime(&state, &app_id.to_string(), finished_flag).await;
             crate::hltb::forget(&state, &json!(app_id)).await;
             Ok(saved)
         }
@@ -267,8 +295,8 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
             crate::hltb::check_game_id(&state, &args[0]).await
         }
         "search_hltb_games" => {
-            arity(&args, 1, 1)?;
-            crate::hltb::search_games(&state, &args[0]).await
+            arity(&args, 1, 2)?;
+            crate::hltb::search_games(&state, &args[0], args.get(1)).await
         }
         "clear_hltb_cache" => {
             arity(&args, 0, 0)?;
@@ -280,14 +308,18 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
                 .await
                 .map_err(|error| error.to_string())
         }
-        "get_native_css_classes" => {
-            arity(&args, 0, 0)?;
-            let decky_home = state.env.decky_home.clone();
-            let resolved = tokio::task::spawn_blocking(move || {
-                crate::css_classes::resolve_translated_css_classes(&decky_home)
-            })
-            .await
-            .map_err(|error| error.to_string())?;
+        "get_native_css_class_candidates" => {
+            arity(&args, 0, 1)?;
+            let refresh = args
+                .first()
+                .map(|value| {
+                    value
+                        .as_bool()
+                        .ok_or_else(|| "refresh must be a boolean".to_owned())
+                })
+                .transpose()?
+                .unwrap_or(false);
+            let resolved = state.native_css_class_candidates(refresh).await?;
             serde_json::to_value(resolved).map_err(|error| error.to_string())
         }
         "get_system_versions" => {
@@ -542,6 +574,30 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
                     storage::validate_protondb_badge_settings(&args[0])?,
                 )
                 .await
+        }
+        "get_finished_badge_settings" => {
+            arity(&args, 0, 0)?;
+            Ok(storage::normalize_finished_badge_settings(
+                &loaded_store(&state, "finished_settings_unavailable").await?.data()["settings"]
+                    ["finished_badges"],
+            ))
+        }
+        "set_finished_badge_settings" => {
+            arity(&args, 1, 1)?;
+            state
+                .set_setting(
+                    "finished_badges",
+                    storage::validate_finished_badge_settings(&args[0])?,
+                )
+                .await
+        }
+        "set_game_finished" => {
+            arity(&args, 2, 3)?;
+            let finished = args[1]
+                .as_bool()
+                .ok_or_else(|| "invalid finished flag".to_owned())?;
+            let title_hint = args.get(2).and_then(Value::as_str);
+            metadata::set_finished(&state, &args[0], finished, title_hint).await
         }
         "remove_metadata" => {
             arity(&args, 1, 1)?;
@@ -1285,6 +1341,201 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn finished_badge_settings_and_quick_toggle_rpcs_work_for_steam_and_shortcuts() {
+        let (root, state) = test_state(None).await;
+        let call = |method: &'static str, args: Vec<Value>| dispatch(Arc::clone(&state), method, args);
+
+        let initial = call("get_finished_badge_settings", Vec::new()).await.unwrap();
+        assert_eq!(initial, storage::default_finished_badge_settings());
+
+        let updated = json!({
+            "enabled": true,
+            "contextMenu": false,
+            "home": true,
+            "library": false,
+            "focusOnly": true,
+            "style": "banner",
+            "coverPosition": "top-right",
+            "accent": "gold",
+            "icon": "none",
+            "opacity": 75,
+            "customAccentColor": "#e06c75",
+            "playtimeCoverStyle": "sash",
+            "playtimeRowTag": "always",
+        });
+        assert_eq!(call("set_finished_badge_settings", vec![updated.clone()]).await.unwrap(), updated);
+        assert_eq!(call("get_finished_badge_settings", Vec::new()).await.unwrap(), updated);
+
+        // Native Steam game: preserves existing hltb_game_id when toggling finished.
+        call("save_steam_override", vec![json!(65540), json!({"hltb_game_id": 4031})]).await.unwrap();
+        let marked_steam = call("set_game_finished", vec![json!(65540), json!(true)]).await.unwrap();
+        assert_eq!(marked_steam["kind"], "steam_override");
+        assert_eq!(marked_steam["finished"], true);
+        assert_eq!(marked_steam["steam_override"], json!({"hltb_game_id": 4031, "finished": true}));
+
+        let unmarked_steam = call("set_game_finished", vec![json!(65540), json!(false)]).await.unwrap();
+        assert_eq!(unmarked_steam["steam_override"], json!({"hltb_game_id": 4031}));
+
+        // Non-Steam shortcut without prior metadata creates a minimal manual record and updates cleanly.
+        let shortcut = 0x8000_0042u32;
+        let marked_shortcut = call(
+            "set_game_finished",
+            vec![json!(shortcut), json!(true), json!("Chrono Trigger")],
+        )
+        .await
+        .unwrap();
+        assert_eq!(marked_shortcut["kind"], "metadata");
+        assert_eq!(marked_shortcut["finished"], true);
+        assert_eq!(marked_shortcut["metadata"]["title"], "Chrono Trigger");
+        assert_eq!(marked_shortcut["metadata"]["finished"], true);
+
+        let unmarked_shortcut = call("set_game_finished", vec![json!(shortcut), json!(false)])
+            .await
+            .unwrap();
+        assert_eq!(unmarked_shortcut["finished"], false);
+        assert!(unmarked_shortcut["metadata"].get("finished").is_none());
+
+        // Non-numeric removed PlayTime game ID writes directly to PlayTime game_finished and reads back.
+        state.playtime.db.set_device_id("33333333333333333333333333333333");
+        state
+            .playtime
+            .db
+            .set_current_user(&state.playtime.runtime_root, "76561198000000099")
+            .await
+            .unwrap();
+        let marked_pt = call(
+            "set_game_finished",
+            vec![json!("snes_super_metroid"), json!(true), json!("Super Metroid")],
+        )
+        .await
+        .unwrap();
+        assert_eq!(marked_pt["kind"], "playtime");
+        assert_eq!(marked_pt["finished"], true);
+        let listed = crate::playtime::db::dispatch(
+            Arc::clone(&state),
+            "playtime_get_finished_games",
+            Vec::new(),
+        )
+        .await
+        .unwrap();
+        assert_eq!(listed["snes_super_metroid"], true);
+
+        let unmarked_pt = call("set_game_finished", vec![json!("snes_super_metroid"), json!(false)])
+            .await
+            .unwrap();
+        assert_eq!(unmarked_pt["finished"], false);
+        let listed_after = crate::playtime::db::dispatch(
+            Arc::clone(&state),
+            "playtime_get_finished_games",
+            Vec::new(),
+        )
+        .await
+        .unwrap();
+        assert!(listed_after.get("snes_super_metroid").is_none());
+
+        state.shutdown().await.unwrap();
+        let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[tokio::test]
+    async fn finished_flags_sync_through_playtime_snapshots_across_devices() {
+        let (root_a, state_a) = test_state(None).await;
+        let (root_b, state_b) = test_state(None).await;
+        let sync_dir = root_a.join("shared-sync");
+        std::fs::create_dir_all(&sync_dir).unwrap();
+
+        let dev_a = "11111111111111111111111111111111";
+        let dev_b = "22222222222222222222222222222222";
+        state_a.playtime.db.set_device_id(dev_a);
+        state_b.playtime.db.set_device_id(dev_b);
+
+        state_a
+            .playtime
+            .db
+            .set_current_user(&state_a.playtime.runtime_root, "76561198000000001")
+            .await
+            .unwrap();
+        state_b
+            .playtime
+            .db
+            .set_current_user(&state_b.playtime.runtime_root, "76561198000000001")
+            .await
+            .unwrap();
+
+        // Device A marks Steam game 65540 and shortcut 0x8000_0042 as finished.
+        dispatch(Arc::clone(&state_a), "set_game_finished", vec![json!(65540), json!(true)])
+            .await
+            .unwrap();
+        dispatch(
+            Arc::clone(&state_a),
+            "set_game_finished",
+            vec![json!(0x8000_0042u32), json!(true), json!("Chrono Trigger")],
+        )
+        .await
+        .unwrap();
+
+        // Publish snapshot from A and import into B.
+        let db_a = crate::playtime::db::db_path(&state_a.playtime.runtime_root, "76561198000000001");
+        crate::playtime::sync::snapshot::publish(&db_a, &sync_dir, dev_a).unwrap();
+        let sync_dir_b = sync_dir.clone();
+        state_b
+            .playtime
+            .db
+            .with_conn(move |conn| {
+                crate::playtime::sync::snapshot::import_peers(conn, &sync_dir_b, dev_b).map(|_| ())
+            })
+            .await
+            .unwrap();
+        crate::metadata::reconcile_finished_with_playtime(&state_b)
+            .await
+            .unwrap();
+
+        // Device B now sees both games as finished in decky_metadata.json.
+        let b_steam = dispatch(Arc::clone(&state_b), "get_steam_override", vec![json!(65540)])
+            .await
+            .unwrap();
+        assert_eq!(b_steam["finished"], true);
+        let b_shortcut = serde_json::from_str::<Value>(
+            dispatch_raw(&state_b, "get_metadata", &[json!(0x8000_0042u32)])
+                .await
+                .unwrap()
+                .get(),
+        )
+        .unwrap();
+        assert_eq!(b_shortcut["finished"], true);
+
+        // Device B unmarks Steam game 65540 (newer timestamp), publishes, and A imports.
+        tokio::time::sleep(std::time::Duration::from_millis(5)).await;
+        dispatch(Arc::clone(&state_b), "set_game_finished", vec![json!(65540), json!(false)])
+            .await
+            .unwrap();
+        let db_b = crate::playtime::db::db_path(&state_b.playtime.runtime_root, "76561198000000001");
+        crate::playtime::sync::snapshot::publish(&db_b, &sync_dir, dev_b).unwrap();
+        let sync_dir_a = sync_dir.clone();
+        state_a
+            .playtime
+            .db
+            .with_conn(move |conn| {
+                crate::playtime::sync::snapshot::import_peers(conn, &sync_dir_a, dev_a).map(|_| ())
+            })
+            .await
+            .unwrap();
+        crate::metadata::reconcile_finished_with_playtime(&state_a)
+            .await
+            .unwrap();
+
+        let a_steam_after = dispatch(Arc::clone(&state_a), "get_steam_override", vec![json!(65540)])
+            .await
+            .unwrap();
+        assert_eq!(a_steam_after, Value::Null);
+
+        state_a.shutdown().await.unwrap();
+        state_b.shutdown().await.unwrap();
+        let _ = std::fs::remove_dir_all(root_a);
+        let _ = std::fs::remove_dir_all(root_b);
+    }
+
+    #[tokio::test]
     async fn sgdb_settings_overrides_and_local_artwork_rpcs() {
         let (root, state) = test_state(None).await;
         let call = |method: &'static str, args: Vec<Value>| dispatch(Arc::clone(&state), method, args);
@@ -1376,6 +1627,79 @@ mod tests {
         .await
         .is_err());
 
+        state.shutdown().await.unwrap();
+        let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[tokio::test]
+    async fn playtime_settings_round_trip_and_calls_are_disabled_by_default() {
+        let (root, state) = test_state(None).await;
+        let defaults = storage::default_playtime_settings();
+        assert_eq!(
+            dispatch(
+                Arc::clone(&state),
+                "get_playtime_settings",
+                Vec::new(),
+            )
+            .await
+            .unwrap(),
+            defaults
+        );
+        assert_eq!(
+            crate::playtime::rpc::dispatch(
+                Arc::clone(&state),
+                "playtime_test_method",
+                Vec::new(),
+            )
+            .await,
+            Err("playtime_disabled".to_owned())
+        );
+        let mut settings = defaults;
+        settings["enabled"] = json!(true);
+        settings["displayTime"]["showSeconds"] = json!(true);
+        settings["scope"] = json!("device");
+        assert_eq!(
+            dispatch(
+                Arc::clone(&state),
+                "set_playtime_settings",
+                vec![settings.clone()],
+            )
+            .await
+            .unwrap(),
+            settings
+        );
+        assert_eq!(
+            dispatch(state.clone(), "get_playtime_settings", Vec::new())
+                .await
+                .unwrap(),
+            settings
+        );
+        state
+            .playtime
+            .db
+            .set_current_user(&state.playtime.runtime_root, "123")
+            .await
+            .unwrap();
+        assert_eq!(state.playtime.db.current_user().as_deref(), Some("123"));
+        let mut disabled_settings = settings.clone();
+        disabled_settings["enabled"] = json!(false);
+        dispatch(
+            Arc::clone(&state),
+            "set_playtime_settings",
+            vec![disabled_settings],
+        )
+        .await
+        .unwrap();
+        assert_eq!(state.playtime.db.current_user(), None);
+        assert_eq!(
+            crate::playtime::rpc::dispatch(
+                Arc::clone(&state),
+                "playtime_clear_current_user",
+                Vec::new(),
+            )
+            .await,
+            Ok(Value::Null)
+        );
         state.shutdown().await.unwrap();
         let _ = std::fs::remove_dir_all(root);
     }

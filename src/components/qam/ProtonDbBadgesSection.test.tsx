@@ -13,6 +13,7 @@ vi.mock("../../i18n", async (importOriginal) => {
   return { ...i18n, useT: () => i18n.t };
 });
 import type { ProtonDbBadgeSettings } from "../../types";
+import { SettingsSectionHeader } from "../SettingsSectionHeader";
 import { ProtonDbBadgesBody } from "./ProtonDbBadgesSection";
 
 function nodes(node: React.ReactNode): React.ReactElement<any>[] {
@@ -74,7 +75,7 @@ describe("ProtonDB badge controls", () => {
     const topLabels = nodes(sections[0]).filter(n => n.type === "ToggleField" || n.type === "DropdownItem").map(n => n.props.label);
     expect(topLabels).toEqual(["Enable ProtonDB badges", "Game view", "Store"]);
 
-    const header = nodes(sections[1]).find(n => n.type === "DialogControlsSectionHeader");
+    const header = nodes(sections[1]).find(n => n.type === SettingsSectionHeader);
     expect(header?.props.children).toBe("Game covers");
     const coverLabels = nodes(sections[1]).filter(n => n.type === "ToggleField" || n.type === "DropdownItem").map(n => n.props.label);
     expect(coverLabels).toEqual([

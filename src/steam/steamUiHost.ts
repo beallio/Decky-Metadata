@@ -1,4 +1,5 @@
-export type SteamUiDocument = Pick<Document, "querySelector" | "querySelectorAll" | "defaultView">;
+export type SteamUiDocument = Pick<Document, "querySelector" | "querySelectorAll" | "defaultView"> &
+  Partial<Pick<Document, "head" | "body" | "getElementById" | "styleSheets">>;
 
 export const steamUiWindow = () => {
   const candidates: any[] = [globalThis];

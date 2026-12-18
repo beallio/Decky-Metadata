@@ -10,6 +10,7 @@ import { categoryLabel, type MetadataData } from "./types";
 type TFunction = typeof t;
 
 const FIELD_LABEL_KEYS: Record<DraftFieldKey, string> = {
+  finished: "editor.field.finished",
   title: "editor.field.title",
   description: "editor.field.description",
   developers: "editor.field.developers",

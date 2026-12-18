@@ -11,6 +11,7 @@ use regex::Regex;
 use reqwest::Method;
 use serde_json::{Value, json};
 use std::{
+    collections::HashSet,
     sync::{Arc, LazyLock},
     time::{Duration, Instant},
 };
@@ -62,6 +63,39 @@ pub enum MatchVia {
     Pinned,
     SteamId,
     Title,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum SearchModifier {
+    #[default]
+    HideDlc,
+    IncludeDlc,
+    OnlyDlc,
+    OnlyMods,
+    OnlyHacks,
+}
+
+impl SearchModifier {
+    pub fn as_api_str(self) -> &'static str {
+        match self {
+            Self::HideDlc => "hide_dlc",
+            Self::IncludeDlc => "",
+            Self::OnlyDlc => "only_dlc",
+            Self::OnlyMods => "only_mods",
+            Self::OnlyHacks => "only_hacks",
+        }
+    }
+
+    pub fn parse(value: &str) -> Option<Self> {
+        match value {
+            "hide_dlc" => Some(Self::HideDlc),
+            "" => Some(Self::IncludeDlc),
+            "only_dlc" => Some(Self::OnlyDlc),
+            "only_mods" => Some(Self::OnlyMods),
+            "only_hacks" => Some(Self::OnlyHacks),
+            _ => None,
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -200,6 +234,20 @@ fn search_path_from_script(script: &str) -> Option<String> {
         first.get_or_insert(route);
     }
     first
+}
+
+fn search_body(terms: &[&str], modifier: SearchModifier, hp: Option<&(String, String)>) -> Value {
+    let mut body = json!({
+        "searchType": "games", "searchTerms": terms, "searchPage": 1, "size": 20,
+        "searchOptions": {"games": {"userId": 0, "platform": "", "sortCategory": "name",
+            "rangeCategory": "main", "rangeTime": {"min": 0, "max": 0},
+            "gameplay": {"perspective": "", "flow": "", "genre": "", "difficulty": ""},
+            "modifier": modifier.as_api_str()}, "users": {}, "filter": "", "sort": 0, "randomizer": 0}
+    });
+    if let Some((key, val)) = hp {
+        body[key.as_str()] = json!(val);
+    }
+    body
 }
 
 /// Search text for a store title. Marks become spaces so "ACE COMBAT™7" stays two words.
@@ -344,8 +392,18 @@ impl HltbClient {
         }
     }
 
-    /// Search HLTB by title. Searches are serialized and paced.
+    /// Search HLTB by title with default `hide_dlc` modifier. Searches are serialized and paced.
     pub async fn search(&self, http: &Http, title: &str) -> Result<Vec<SearchResult>, Error> {
+        self.search_with_modifier(http, title, SearchModifier::HideDlc).await
+    }
+
+    /// Search HLTB by title using the requested modifier. Searches are serialized and paced.
+    pub async fn search_with_modifier(
+        &self,
+        http: &Http,
+        title: &str,
+        modifier: SearchModifier,
+    ) -> Result<Vec<SearchResult>, Error> {
         let mut session = self.session.lock().await;
         Self::cooldown_of(&session)?;
         if let Some(last) = session.last_search {
@@ -359,13 +417,7 @@ impl HltbClient {
         let mut rediscovered = false;
         loop {
             let auth = self.token(http, &mut session, &mut rediscovered).await?;
-            let mut body = json!({
-                "searchType": "games", "searchTerms": terms, "searchPage": 1, "size": 20,
-                "searchOptions": {"games": {"userId": 0, "platform": "", "sortCategory": "name",
-                    "rangeCategory": "main", "rangeTime": {"min": 0, "max": 0},
-                    "gameplay": {"perspective": "", "flow": "", "genre": "", "difficulty": ""},
-                    "modifier": "hide_dlc"}, "users": {}, "filter": "", "sort": 0, "randomizer": 0}
-            });
+            let body = search_body(&terms, modifier, auth.hp.as_ref());
             let mut headers = vec![
                 ("Origin", BASE),
                 ("Referer", REFERER),
@@ -375,7 +427,6 @@ impl HltbClient {
             if let Some((key, val)) = &auth.hp {
                 headers.push(("x-hp-key", key));
                 headers.push(("x-hp-val", val));
-                body[key.as_str()] = json!(val);
             }
             let url = format!("{BASE}{}", session.search_path);
             session.last_search = Some(Instant::now());
@@ -424,6 +475,51 @@ impl HltbClient {
         }
     }
 
+    async fn match_results(
+        &self,
+        http: &Http,
+        title: &str,
+        steam_appid: Option<i64>,
+        results: &[SearchResult],
+        checked_ids: &mut HashSet<i64>,
+    ) -> Result<Option<LookupOutcome>, Error> {
+        if let Some(appid) = steam_appid {
+            let candidate_ids: Vec<i64> = rank_by_title(title, results)
+                .into_iter()
+                .map(|candidate| candidate.page.game_id)
+                .filter(|id| !checked_ids.contains(id))
+                .take(MAX_STEAM_CANDIDATES)
+                .collect();
+            for game_id in candidate_ids {
+                checked_ids.insert(game_id);
+                if let Some(page) = self.game_page(http, game_id).await? {
+                    if page.profile_steam == appid || page.profile_steam_alt == appid {
+                        return Ok(Some(LookupOutcome::Matched { page, via: MatchVia::SteamId }));
+                    }
+                }
+            }
+            return Ok(None);
+        }
+        // Search results already carry the times, so a title match needs no page request.
+        let query = matching::normalise_match_title(title);
+        let pick = results
+            .iter()
+            .find(|result| matching::normalise_match_title(&result.page.game_name) == query)
+            .or_else(|| {
+                results
+                    .iter()
+                    .filter(|result| matching::ign_title_acceptable(title, &result.page.game_name))
+                    .max_by_key(|result| result.comp_all_count)
+            })
+            // HLTB also searches other names, so its only result is the game, as in
+            // HLTB for Deck: "Minecraft Bedrock" finds only "Minecraft".
+            .or_else(|| match results {
+                [only] => Some(only),
+                _ => None,
+            });
+        Ok(pick.map(|result| LookupOutcome::Matched { page: result.page.clone(), via: MatchVia::Title }))
+    }
+
     /// Find the HLTB game for a library entry.
     pub async fn lookup(&self, http: &Http, input: LookupInput) -> Result<LookupOutcome, Error> {
         if let Some(pinned) = input.pinned_id.filter(|id| *id > 0) {
@@ -435,13 +531,17 @@ impl HltbClient {
         let original = search_title(&input.title);
         let mut title = original.clone();
         let steam_appid = input.steam_appid.filter(|id| *id > 0);
-        let mut results = if title.is_empty() { Vec::new() } else { self.search(http, &title).await? };
+        let mut results = if title.is_empty() {
+            Vec::new()
+        } else {
+            self.search_with_modifier(http, &title, SearchModifier::HideDlc).await?
+        };
         // HLTB finds nothing for store names such as "Batman: Arkham Asylum GOTY
         // Edition"; one more search without edition and region words often does.
         // Only for Latin titles: the simplifier drops every non-ASCII letter.
         let simpler = matching::normalise_match_title(&original);
         if results.is_empty() && original.is_ascii() && !simpler.is_empty() && simpler != original.to_lowercase() {
-            results = self.search(http, &simpler).await?;
+            results = self.search_with_modifier(http, &simpler, SearchModifier::HideDlc).await?;
         }
         if results.is_empty() && input.native_steam {
             if let Some(appid) = steam_appid {
@@ -450,43 +550,26 @@ impl HltbClient {
                     .and_then(|details| details["title"].as_str().map(matching::clean_game_title))
                     .filter(|english| !english.is_empty() && *english != title);
                 if let Some(english) = english {
-                    results = self.search(http, &english).await?;
+                    results = self.search_with_modifier(http, &english, SearchModifier::HideDlc).await?;
                     title = english;
                 }
             }
         }
-        let ranked = rank_by_title(&title, &results);
-        if let Some(appid) = steam_appid {
-            for candidate in ranked.into_iter().take(MAX_STEAM_CANDIDATES) {
-                if let Some(page) = self.game_page(http, candidate.page.game_id).await? {
-                    if page.profile_steam == appid || page.profile_steam_alt == appid {
-                        return Ok(LookupOutcome::Matched { page, via: MatchVia::SteamId });
-                    }
-                }
-            }
-            return Ok(LookupOutcome::NoMatch);
+        let mut checked_ids = HashSet::new();
+        if let Some(outcome) = self.match_results(http, &title, steam_appid, &results, &mut checked_ids).await? {
+            return Ok(outcome);
         }
-        // Search results already carry the times, so a title match needs no page request.
-        let query = matching::normalise_match_title(&title);
-        let pick = results
-            .iter()
-            .find(|result| matching::normalise_match_title(&result.page.game_name) == query)
-            .or_else(|| {
-                results
-                    .iter()
-                    .filter(|result| matching::ign_title_acceptable(&title, &result.page.game_name))
-                    .max_by_key(|result| result.comp_all_count)
-            })
-            // HLTB also searches other names, so its only result is the game, as in
-            // HLTB for Deck: "Minecraft Bedrock" finds only "Minecraft".
-            .or_else(|| match results.as_slice() {
-                [only] => Some(only),
-                _ => None,
-            });
-        Ok(match pick {
-            Some(result) => LookupOutcome::Matched { page: result.page.clone(), via: MatchVia::Title },
-            None => LookupOutcome::NoMatch,
-        })
+        // Standalone episodes, expansions, and mods (e.g. Back to the Future Ep. 2-5,
+        // Half-Life 2: Update) are classified as DLC on HLTB and excluded by `hide_dlc`.
+        // Retry once without `hide_dlc`; Steam ID verification still guards against
+        // matching DLC onto a base game, and `checked_ids` avoids re-fetching pages.
+        if !title.is_empty() {
+            let inclusive = self.search_with_modifier(http, &title, SearchModifier::IncludeDlc).await?;
+            if let Some(outcome) = self.match_results(http, &title, steam_appid, &inclusive, &mut checked_ids).await? {
+                return Ok(outcome);
+            }
+        }
+        Ok(LookupOutcome::NoMatch)
     }
 
     /// Reload a saved game with one page request.
@@ -586,11 +669,13 @@ mod tests {
     #[tokio::test]
     async fn unverified_steam_candidates_never_fall_back_to_the_title() {
         // Spider-Man: the exact title has no Steam ID (0); another lists a different ID.
+        // The inclusive retry sees the same already-checked IDs and still returns NoMatch without re-fetching pages.
         let http = Http::fixtures(vec![
             init(),
             search(vec![game(44852, "Marvel's Spider-Man", 0, 1), game(9, "Marvel's Spider-Man 2", 0, 1)]),
             page(44852, "Marvel's Spider-Man", 0, 0),
             page(9, "Marvel's Spider-Man 2", 2651280, 0),
+            search(vec![game(44852, "Marvel's Spider-Man", 0, 1), game(9, "Marvel's Spider-Man 2", 0, 1)]),
         ]);
         let outcome = client().lookup(&http, input(Some(1817070), "Marvel's Spider-Man")).await.unwrap();
         assert_eq!(outcome, LookupOutcome::NoMatch);
@@ -639,9 +724,83 @@ mod tests {
 
     #[tokio::test]
     async fn zero_results_without_a_steam_game_is_no_match() {
-        let http = Http::fixtures(vec![init(), search(vec![])]);
+        let http = Http::fixtures(vec![init(), search(vec![]), search(vec![])]);
         assert_eq!(client().lookup(&http, input(None, "Nothing Like This")).await.unwrap(), LookupOutcome::NoMatch);
         http.assert_drained();
+    }
+
+    #[tokio::test]
+    async fn standalone_episode_retries_without_hide_dlc_when_first_search_is_empty() {
+        let http = Http::fixtures(vec![
+            init(),
+            // hide_dlc returns nothing for the clean title and simplified title
+            search(vec![]),
+            search(vec![]),
+            // native Steam English check returns same title (no extra hide_dlc search)
+            Fixture::json(
+                "https://store.steampowered.com/api/appdetails?appids=31290&l=english",
+                json!({"31290": {"success": true, "data": {"name": "Back to the Future: Ep 2 - Get Tannen!"}}}),
+            ),
+            // Retry without hide_dlc finds the standalone episode and verifies its Steam ID
+            search(vec![game(780, "Back to the Future: The Game - Episode 2: Get Tannen!", 0, 420)]),
+            page(780, "Back to the Future: The Game - Episode 2: Get Tannen!", 31290, 0),
+        ]);
+        let outcome = client()
+            .lookup(&http, input(Some(31290), "Back to the Future: Ep 2 - Get Tannen!"))
+            .await
+            .unwrap();
+        assert_eq!(matched(outcome), (780, MatchVia::SteamId));
+        http.assert_drained();
+    }
+
+    #[tokio::test]
+    async fn standalone_mod_retries_without_hide_dlc_and_skips_already_checked_base_game() {
+        let http = Http::fixtures(vec![
+            init(),
+            // hide_dlc returns only base Half-Life 2 (Steam ID 220 != 290930)
+            search(vec![game(4248, "Half-Life 2", 0, 9000)]),
+            page(4248, "Half-Life 2", 220, 0),
+            // Retry without hide_dlc returns both base game and Half-Life 2: Update;
+            // page 4248 is NOT re-fetched, only 25474 is checked and matched.
+            search(vec![
+                game(4248, "Half-Life 2", 0, 9000),
+                game(25474, "Half-Life 2: Update", 0, 500),
+            ]),
+            page(25474, "Half-Life 2: Update", 290930, 0),
+        ]);
+        let outcome = client().lookup(&http, input(Some(290930), "Half-Life 2: Update")).await.unwrap();
+        assert_eq!(matched(outcome), (25474, MatchVia::SteamId));
+        http.assert_drained();
+    }
+
+    #[tokio::test]
+    async fn non_steam_dlc_or_episode_retries_without_hide_dlc() {
+        let http = Http::fixtures(vec![
+            init(),
+            search(vec![]),
+            search(vec![game(9876, "Minerva's Den", 0, 200)]),
+        ]);
+        let outcome = client().lookup(&http, input(None, "Minerva's Den")).await.unwrap();
+        assert_eq!(matched(outcome), (9876, MatchVia::Title));
+        http.assert_drained();
+    }
+
+    #[test]
+    fn search_modifiers_round_trip_and_serialize_into_search_body() {
+        let cases = [
+            (SearchModifier::HideDlc, "hide_dlc"),
+            (SearchModifier::IncludeDlc, ""),
+            (SearchModifier::OnlyDlc, "only_dlc"),
+            (SearchModifier::OnlyMods, "only_mods"),
+            (SearchModifier::OnlyHacks, "only_hacks"),
+        ];
+        for (modifier, wire) in cases {
+            assert_eq!(modifier.as_api_str(), wire);
+            assert_eq!(SearchModifier::parse(wire), Some(modifier));
+            let body = search_body(&["Half-Life", "2"], modifier, None);
+            assert_eq!(body["searchOptions"]["games"]["modifier"], wire);
+        }
+        assert_eq!(SearchModifier::parse("invalid"), None);
     }
 
     #[tokio::test]
@@ -660,8 +819,10 @@ mod tests {
         let http = Http::fixtures(vec![
             init(),
             search(vec![game(5, "Minecraft Dungeons", 0, 5), game(6, "Minecraft Legends", 0, 9)]),
+            search(vec![game(5, "Minecraft Dungeons", 0, 5), game(6, "Minecraft Legends", 0, 9)]),
         ]);
         assert_eq!(client().lookup(&http, input(None, "Minecraft Bedrock")).await.unwrap(), LookupOutcome::NoMatch);
+        http.assert_drained();
     }
 
     #[tokio::test]

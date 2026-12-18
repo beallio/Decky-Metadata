@@ -9,6 +9,7 @@ vi.mock("../../i18n", async (importOriginal) => {
 });
 import { DEFAULT_HLTB_SETTINGS } from "../../hltb/settings";
 import type { HltbSettings } from "../../hltb/settings";
+import { SettingsSectionHeader } from "../SettingsSectionHeader";
 import { HltbBody } from "./HltbSection";
 
 function nodes(node: React.ReactNode): React.ReactElement<any>[] {
@@ -137,7 +138,7 @@ describe("HLTB controls", () => {
     expect(sections).toHaveLength(5);
 
     const headerOf = (section: React.ReactElement<any>) =>
-      nodes(section).find(node => node.type === "DialogControlsSectionHeader")?.props.children ?? null;
+      nodes(section).find(node => node.type === SettingsSectionHeader)?.props.children ?? null;
     const labelsOf = (section: React.ReactElement<any>) =>
       nodes(section)
         .filter(node => ["ToggleField", "DropdownItem", "SliderField", "ButtonItem"].includes(String(node.type)))

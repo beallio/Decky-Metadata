@@ -1,16 +1,20 @@
-import { openFilePicker } from "@decky/api";
 import {
   ButtonItem,
   ConfirmModal,
   DialogButton,
   DialogControlsSection,
-  DialogControlsSectionHeader,
   Field,
   Focusable,
   showModal,
   ToggleField,
 } from "@decky/ui";
+import { SettingsSectionHeader } from "../../SettingsSectionHeader";
 import { artworkController } from "../../../artwork/controller";
+import {
+  DEFAULT_HOME_PATH,
+  FilePickerUnavailableError,
+  pickLocalFile,
+} from "../../../deckyFilePicker";
 import { translateBackendError, useT } from "../../../i18n";
 import {
   ARTWORK_SLOT_ORDER,
@@ -100,25 +104,10 @@ export function ArtworkManageTab({
 
   const handleLocalFile = async (slot: ArtworkSlot) => {
     try {
-      const picker =
-        typeof openFilePicker === "function"
-          ? openFilePicker
-          : (globalThis as { DeckyPluginLoader?: { openFilePicker?: typeof openFilePicker } })
-              .DeckyPluginLoader?.openFilePicker;
-      if (typeof picker !== "function") {
-        toastError(t("artwork.toast.failedTitle"), t("editor.artwork.filePickerUnavailable"));
-        return;
-      }
-      // FileSelectionType.FILE = 0
-      const selected = await picker(
-        0 as never,
-        "/home/deck",
-        true,
-        false,
-        undefined,
-        ["png", "jpg", "jpeg", "webp", "ico"],
-      );
-      const chosenPath = selected?.realpath || selected?.path;
+      const chosenPath = await pickLocalFile({
+        startPath: DEFAULT_HOME_PATH,
+        extensions: ["png", "jpg", "jpeg", "webp", "ico"],
+      });
       if (!chosenPath) return;
       await runAction(
         () => artworkController.applyLocalFile(appId, slot, chosenPath),
@@ -126,11 +115,11 @@ export function ArtworkManageTab({
         t("editor.artwork.appliedSlotBody", { slot: t(slotLabelKey(slot)), game: gameName }),
       );
     } catch (error) {
-      // User cancelling the file picker may reject without a backend error code.
-      const msg = error instanceof Error ? error.message : String(error ?? "");
-      if (msg && !/cancel/i.test(msg)) {
-        toastError(t("artwork.toast.failedTitle"), translateBackendError(error));
+      if (error instanceof FilePickerUnavailableError) {
+        toastError(t("artwork.toast.failedTitle"), t("editor.artwork.filePickerUnavailable"));
+        return;
       }
+      toastError(t("artwork.toast.failedTitle"), translateBackendError(error));
     }
   };
 
@@ -214,7 +203,7 @@ export function ArtworkManageTab({
       ) : null}
 
       <DialogControlsSection>
-        <DialogControlsSectionHeader>{t("editor.artwork.manageControlsHeading")}</DialogControlsSectionHeader>
+        <SettingsSectionHeader>{t("editor.artwork.manageControlsHeading")}</SettingsSectionHeader>
         <ToggleField
           label={t("editor.artwork.lockLabel")}
           description={t("editor.artwork.lockDescription")}
@@ -261,7 +250,7 @@ export function ArtworkManageTab({
       </DialogControlsSection>
 
       <DialogControlsSection>
-        <DialogControlsSectionHeader>{t("editor.artwork.slotsHeading")}</DialogControlsSectionHeader>
+        <SettingsSectionHeader>{t("editor.artwork.slotsHeading")}</SettingsSectionHeader>
         <div className={`${artworkBrowserClass}__manage-grid`}>
           {ARTWORK_SLOT_ORDER.map((slot) => {
             const slotState = state?.slots[slot];
@@ -341,7 +330,7 @@ export function ArtworkManageTab({
       </DialogControlsSection>
 
       <DialogControlsSection>
-        <DialogControlsSectionHeader>{t("editor.artwork.logoPositionHeading")}</DialogControlsSectionHeader>
+        <SettingsSectionHeader>{t("editor.artwork.logoPositionHeading")}</SettingsSectionHeader>
         {hasLogoPositionApi() ? (
           <>
             <ButtonItem

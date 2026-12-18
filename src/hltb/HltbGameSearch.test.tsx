@@ -13,7 +13,7 @@ vi.mock("react", () => ({
     return hooks.slots[index];
   },
 }));
-vi.mock("@decky/ui", () => ({ Field: "Field", TextField: "TextField" }));
+vi.mock("@decky/ui", () => ({ DropdownItem: "DropdownItem", Field: "Field", TextField: "TextField" }));
 vi.mock("../backend", () => ({ searchHltbGames: vi.fn() }));
 vi.mock("../i18n", () => ({
   formatHours: String,
@@ -65,5 +65,46 @@ describe("HltbGameSearch", () => {
     await Promise.resolve();
 
     expect(nodes(render()).some((node) => node.props?.label === "Old title")).toBe(false);
+  });
+
+  it("defaults to hide_dlc, offers all HLTB modifiers, and re-searches when changed after a search", async () => {
+    vi.mocked(searchHltbGames).mockReset();
+    hooks.slots = [];
+
+    const initial = nodes(render());
+    const dropdown = initial.find((node) => node.type === "DropdownItem")!;
+    expect(dropdown).toBeDefined();
+    expect(dropdown.props?.selectedOption).toBe("hide_dlc");
+    expect((dropdown.props?.rgOptions as Array<{ data: string }>).map((o) => o.data)).toEqual([
+      "hide_dlc",
+      "",
+      "only_dlc",
+      "only_mods",
+      "only_hacks",
+    ]);
+
+    // Changing modifier before searching updates state without firing a request.
+    (dropdown.props!.onChange as (opt: { data: string }) => void)({ data: "only_mods" });
+    expect(searchHltbGames).not.toHaveBeenCalled();
+
+    // Searching sends the selected modifier.
+    vi.mocked(searchHltbGames).mockResolvedValueOnce([]);
+    const afterSelect = nodes(render());
+    expect(afterSelect.find((node) => node.type === "DropdownItem")?.props?.selectedOption).toBe("only_mods");
+    await (afterSelect.find((node) => node.type === "FocusableButton")!.props!.onClick as () => Promise<void>)();
+    expect(searchHltbGames).toHaveBeenCalledWith("Old title", "only_mods");
+
+    // Changing modifier after a search immediately re-runs the search with the new modifier.
+    vi.mocked(searchHltbGames).mockResolvedValueOnce([
+      { game_id: 25474, game_name: "Half-Life 2: Update", main_seconds: 46800, count: 500 },
+    ]);
+    const afterEmpty = nodes(render());
+    const dropdownAfter = afterEmpty.find((node) => node.type === "DropdownItem")!;
+    (dropdownAfter.props!.onChange as (opt: { data: string }) => void)({ data: "" });
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(searchHltbGames).toHaveBeenLastCalledWith("Old title", "");
+    expect(nodes(render()).some((node) => node.props?.label === "Half-Life 2: Update")).toBe(true);
   });
 });

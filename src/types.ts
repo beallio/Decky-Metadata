@@ -154,6 +154,34 @@ export type ProtonDbBadgeSettings = {
   coverPosition: "bottom-left" | "top-left" | "top-right";
 };
 
+export type FinishedBadgeStyle = "medallion" | "banner" | "sash" | "pill" | "bookmark";
+export type FinishedBadgePosition = "top-left" | "top-right";
+export type FinishedBadgeAccent = "green" | "gold" | "blue" | "platinum";
+export type FinishedBadgeIcon = "check" | "trophy" | "star" | "crown" | "flag" | "medal" | "none";
+export type PlayTimeFinishedCoverStyle = "off" | "banner" | "sash";
+export type PlayTimeFinishedRowTag = "when_no_badge" | "always" | "off";
+
+export type FinishedBadgeSettings = {
+  enabled: boolean;
+  contextMenu: boolean;
+  home: boolean;
+  library: boolean;
+  focusOnly: boolean;
+  style: FinishedBadgeStyle;
+  coverPosition: FinishedBadgePosition;
+  accent: FinishedBadgeAccent;
+  icon: FinishedBadgeIcon;
+  opacity: number;
+  customAccentColor: string | null;
+  playtimeCoverStyle: PlayTimeFinishedCoverStyle;
+  playtimeRowTag: PlayTimeFinishedRowTag;
+};
+
+export type SetGameFinishedResult =
+  | { kind: "steam_override"; finished: boolean; steam_override: SteamOverride | null }
+  | { kind: "metadata"; finished: boolean; metadata: MetadataData | null }
+  | { kind: "playtime"; finished: boolean; game_id: string };
+
 /** QAM "Context menu" options for the Edit Metadata page header. */
 export type EditorHeaderSettings = {
   gameIcon: boolean;
@@ -317,6 +345,8 @@ export type DeckCompatibilityOverride = DeckCompatibilityCategory | "valve" | nu
 export type SteamOverride = {
   /** A HowLongToBeat game the user chose for this Steam game's Library page. */
   hltb_game_id?: number | null;
+  /** Whether the player has marked this Steam game as finished. */
+  finished?: boolean;
 };
 
 export type MetadataData = {
@@ -337,6 +367,8 @@ export type MetadataData = {
   steam_appid?: number | string | null;
   /** A HowLongToBeat game the user chose for this shortcut. */
   hltb_game_id?: number | null;
+  /** Whether the player has marked this game as finished. */
+  finished?: boolean;
   /** Steam's own cleaned display name, kept separate from editable title data. */
   steam_store_name?: string;
   /** Steam language of the stored Steam-sourced description/genres; absent means English. */

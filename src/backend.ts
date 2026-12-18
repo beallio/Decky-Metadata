@@ -23,6 +23,8 @@ import {
   UpdateSettings,
   TrailerSettings,
   ProtonDbBadgeSettings,
+  FinishedBadgeSettings,
+  SetGameFinishedResult,
   EditorHeaderSettings,
   ArtworkSettings,
   ArtworkSlot,
@@ -39,14 +41,17 @@ import {
   ProtonDbTier,
 } from "./types";
 import type { HltbSettings } from "./hltb/settings";
+import type { PlaytimeScope } from "./playtime/api";
+
 
 /** Every record, without non-empty `steam_news`; `getMetadata` returns the full record. */
 export const getAllMetadata = callable<[], Record<string, MetadataData>>(
   "get_all_metadata"
 );
-export const getNativeCssClasses = callable<[], Record<string, string>>(
-  "get_native_css_classes"
-);
+export const getNativeCssClassCandidates = callable<
+  [refresh?: boolean],
+  Record<string, string[]>
+>("get_native_css_class_candidates");
 export const getMetadata = callable<[appId: number], MetadataData | null>(
   "get_metadata"
 );
@@ -238,6 +243,20 @@ export const setProtonDbBadgeSettings = callable<
   [settings: ProtonDbBadgeSettings],
   ProtonDbBadgeSettings
 >("set_protondb_badge_settings");
+export const getFinishedBadgeSettings = callable<[], FinishedBadgeSettings>(
+  "get_finished_badge_settings"
+);
+export const setFinishedBadgeSettings = callable<
+  [settings: FinishedBadgeSettings],
+  FinishedBadgeSettings
+>("set_finished_badge_settings");
+export const setGameFinished = callable<
+  [appId: number | string, finished: boolean, titleHint?: string],
+  SetGameFinishedResult
+>("set_game_finished");
+export const getPlayTimeFinishedGames = callable<[], Record<string, boolean>>(
+  "playtime_get_finished_games"
+);
 export const getEditorHeaderSettings = callable<[], EditorHeaderSettings>(
   "get_editor_header_settings"
 );
@@ -361,6 +380,25 @@ export const saveSteamOverride = callable<
   SteamOverride | null
 >("save_steam_override");
 export const getHltbSettings = callable<[], HltbSettings>("get_hltb_settings");
+export type PlaytimeSettings = {
+  enabled: boolean;
+  contextMenu: boolean;
+  reminderToTakeBreaksInterval: -1 | 15 | 30 | 60 | 120;
+  displayTime: { showTimeInHours: boolean; showSeconds: boolean };
+  coverScale: number;
+  selectedSortByOption: string;
+  isMergedPlaytimeEnabled: boolean;
+  libraryBackground: boolean;
+  skipEmptyDays: boolean;
+  weekStartsOn: 0 | 1;
+  scope: PlaytimeScope;
+  import_settings_done: boolean;
+};
+export const getPlaytimeSettings = callable<[], PlaytimeSettings>("get_playtime_settings");
+export const setPlaytimeSettings = callable<
+  [settings: PlaytimeSettings],
+  PlaytimeSettings
+>("set_playtime_settings");
 export const setHltbSettings = callable<[settings: HltbSettings], HltbSettings>("set_hltb_settings");
 export const getHltbStats = callable<
   [appId: number, isShortcut: boolean, title: string, usePinned?: boolean],
@@ -370,8 +408,12 @@ export const checkHltbGameId = callable<
   [gameId: number],
   { found: true; game_id: number; game_name: string } | { found: false }
 >("check_hltb_game_id");
+export type HltbSearchModifier = "hide_dlc" | "" | "only_dlc" | "only_mods" | "only_hacks";
 export type HltbSearchResult = { game_id: number; game_name: string; main_seconds: number; count: number };
-export const searchHltbGames = callable<[query: string], HltbSearchResult[]>("search_hltb_games");
+export const searchHltbGames = callable<
+  [query: string, modifier?: HltbSearchModifier],
+  HltbSearchResult[]
+>("search_hltb_games");
 export const clearHltbCache = callable<[], { ok: boolean }>("clear_hltb_cache");
 export const findIgnTrailer = callable<
   [title: string, gameUrl?: string | null],

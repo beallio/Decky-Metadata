@@ -1,5 +1,6 @@
 import type { ComponentProps, ComponentType } from "react";
-import { ButtonItem, DialogControlsSection, DialogControlsSectionHeader, Field, PanelSectionRow, ProgressBarWithInfo } from "@decky/ui";
+import { ButtonItem, DialogControlsSection, Field, PanelSectionRow, ProgressBarWithInfo } from "@decky/ui";
+import { SettingsSectionHeader } from "../SettingsSectionHeader";
 
 import { ButtonLabel } from "../../styles";
 import { useT } from "../../i18n";
@@ -147,7 +148,7 @@ export function MetadataMaintenanceBody({
   return (
     <>
       <DialogControlsSection>
-        <DialogControlsSectionHeader>{t("qam.metadata.cacheHeading")}</DialogControlsSectionHeader>
+        <SettingsSectionHeader>{t("qam.metadata.cacheHeading")}</SettingsSectionHeader>
         <ButtonItem
           layout="inline"
           label={t("qam.metadata.clearCache")}
@@ -159,7 +160,7 @@ export function MetadataMaintenanceBody({
         </ButtonItem>
       </DialogControlsSection>
       <DialogControlsSection>
-        <DialogControlsSectionHeader>{t("qam.metadata.delistedHeading")}</DialogControlsSectionHeader>
+        <SettingsSectionHeader>{t("qam.metadata.delistedHeading")}</SettingsSectionHeader>
         <ButtonItem
           layout="inline"
           label={t("qam.metadata.refreshDelisted")}

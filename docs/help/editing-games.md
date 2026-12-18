@@ -6,10 +6,13 @@ either of these menus:
 - On the Library card, open **Options** or right-click the card.
 - On the game page, select the gear icon.
 
-For Steam games, **Edit Metadata...** opens to **Artwork** (and includes
-**HowLongToBeat** when **Show HowLongToBeat times** is enabled) so you can
-browse SteamGridDB and official Steam artwork, adjust logo positioning, or
-override HLTB matching.
+For Steam games, **Edit Metadata...** opens to **Artwork** and also includes
+**Details** (for marking a game as **Finished**), **HowLongToBeat** (when **Show
+HowLongToBeat times** is enabled), and **PlayTime** (when PlayTime is enabled)
+so you can browse artwork, adjust logo positioning, mark games finished, override
+HLTB matching, or check playtime right from the game.
+
+![Decky Metadata editor showing Game Match for Wobbly Life](../../assets/decky-metadata-editor.png?cacheBuster=20261216)
 
 **Edit Metadata...** is near the bottom of the menu, close to **Properties...**.
 If SteamGridDB is installed, it is next to SteamGridDB's **Change Artwork...**.
@@ -29,9 +32,11 @@ lose unsaved changes.
 Pages in the sidebar:
 
 - **Details**: Edit the title, description, developers, publishers, release
-  date, or rating. At the bottom of this page, under **Store Categories**, turn
-  any of the 11 Store categories on or off. A changed category shows **Edited**
-  until you select **Save**.
+  date, or rating for non-Steam games. Below that, under **Store Categories**,
+  turn any of the 11 Store categories on or off. At the bottom, under
+  **Completion**, toggle **Finished game** on or off (for both Steam and
+  non-Steam games). Any changed field shows **Edited** until you select
+  **Save**.
 - **Game Match**: Find a Steam game, load details for the current match, enter
   a Steam App ID, load Steam text in your language, or search IGN for details.
 - **Artwork**: Browse community artwork from SteamGridDB or apply official Steam
@@ -62,7 +67,19 @@ Pages in the sidebar:
   for a non-Steam game.
 - **Shortcut Name**: Use the Steam name, restore the original name, or forget
   the saved name history for a non-Steam game.
+- **PlayTime** (shown when PlayTime is enabled): View this game's total time,
+  session count, and last played date, jump straight to **Game activity** or
+  **Manual adjust**, or set a per-game tracking rule (**Track normally**,
+  **Pause**, **Hidden**, or **Ignore**).
 - **Advanced**: Remove saved metadata for this game.
+
+![Details tab scrolled to Store Categories and the Completion finished toggle](../../assets/decky-metadata-editor-details.png?cacheBuster=20261216)
+
+![Artwork browser showing Official Steam and SteamGridDB covers](../../assets/decky-metadata-artwork-browser.png?cacheBuster=20261203)
+
+![Crop & fit modal for a Hero background](../../assets/decky-metadata-crop-modal.png?cacheBuster=20261203)
+
+![Logo position editor with live Game View preview](../../assets/decky-metadata-logo-positioner.png?cacheBuster=20261203)
 
 ## Add or correct a Steam match
 
@@ -199,6 +216,8 @@ usable name or shortcut, if the name changed outside Decky Metadata, or if
 you have not saved a new match. The editor gives the reason.
 
 Your personal SteamGridDB artwork stays in place when Decky Metadata adds game details. The running game's icon also appears in the Steam Menu. Game Info can show links to the Steam store, DLC, and Points Shop when available; links that do not apply are left out.
+
+![Game Info page for a matched non-Steam game showing details, compatibility, and quick links](../../assets/decky-metadata-gameinfo-top.png?cacheBuster=20261203)
 
 ## Find missing game details or start again
 

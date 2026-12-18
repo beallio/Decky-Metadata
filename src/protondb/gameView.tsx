@@ -1,5 +1,6 @@
 import { routerHook } from "@decky/api";
 import { afterPatch } from "@decky/ui";
+import { extras } from "@beallio/decky-extras";
 import { cloneElement, createElement, isValidElement } from "react";
 import type { ComponentType, ReactElement, ReactNode } from "react";
 import { flushSync } from "react-dom";
@@ -43,18 +44,15 @@ function resolveNativeTargets(): NativeTargets | undefined {
     .find(value => recordValue(value) && typeof value.AppButtons === "string");
   const controllerStyles = moduleValues(["MenuButton", "ControllerConfigButton"])
     .find(value => recordValue(value) && typeof value.MenuButton === "string" && typeof value.ControllerConfigButton === "string");
-  const tooltip = moduleValues(["tool-tip-source", "bNavStop", "toolTipContent:"])
-    .find(value => typeof value === "function" &&
-      ["tool-tip-source", "bNavStop", "toolTipContent:"].every(fragment => value.toString().includes(fragment)));
   const appButtons = resolveSteamCssClass(recordValue(actionStyles) ? actionStyles.AppButtons : undefined, "appButtons");
   const menuButton = resolveSteamCssClass(recordValue(controllerStyles) ? controllerStyles.MenuButton : undefined, "menuButton");
   const controllerConfigButton = resolveSteamCssClass(
     recordValue(controllerStyles) ? controllerStyles.ControllerConfigButton : undefined,
     "controllerConfigButton",
   );
-  if (!appButtons || !menuButton || !controllerConfigButton || typeof tooltip !== "function") return;
-  // The fingerprinted native tooltip export supplies Steam's focusable button shell.
-  const Button = tooltip as unknown as ComponentType<NativeProtonDbButtonProps>;
+  if (!appButtons || !menuButton || !controllerConfigButton) return;
+  // Extras renders native tooltips or null when Steam lacks them; it owns discovery.
+  const Button = extras.TextTooltip as unknown as ComponentType<NativeProtonDbButtonProps>;
   return { appButtons, buttonClass: `${menuButton} ${controllerConfigButton}`, Button };
 }
 

@@ -1,6 +1,6 @@
 import { Focusable } from "@decky/ui";
-import { useEffect, useState, type ComponentProps } from "react";
-import { FaBars, FaClock, FaFileAlt, FaFlask, FaImage, FaInfoCircle, FaPlayCircle, FaSyncAlt, FaTrophy } from "react-icons/fa";
+import { useEffect, useRef, useState, type ComponentProps } from "react";
+import { FaBars, FaChartBar, FaCheckCircle, FaClock, FaFileAlt, FaFlask, FaImage, FaInfoCircle, FaPlayCircle, FaSyncAlt, FaTrophy } from "react-icons/fa";
 import { FaTags } from "react-icons/fa6";
 import { SiSteamdeck } from "react-icons/si";
 import { artworkController } from "./artwork/controller";
@@ -14,12 +14,19 @@ import { MetadataMaintenanceBody, MetadataScanBody } from "./components/qam/Meta
 import { MiniAchievementsBody } from "./components/qam/MiniAchievementsSection";
 import { PluginUpdateBody } from "./components/qam/PluginUpdateSection";
 import { ProtonDbBadgesBody } from "./components/qam/ProtonDbBadgesSection";
+import { FinishedBadgesBody } from "./components/qam/FinishedBadgesSection";
 import { TestingBody } from "./components/qam/TestingSection";
+import { PlayTimeSection } from "./playtime/settings/PlayTimeSection";
 import { VersionsBody } from "./components/qam/VersionsSection";
 import { hltbController } from "./hltb/gameView";
 import { currentSteamLanguage, refreshLanguage, useT } from "./i18n";
 import { metadataScanStore } from "./metadataScan";
 import { protonDbBadgeController } from "./protondb/controller";
+import { finishedBadgeController } from "./finished/controller";
+import {
+  autoSwapFinishedForProtonDbChange,
+  resolveFinishedChangeWithProtonDb,
+} from "./steam/badgeCorners";
 import { ProtonDbIcon } from "./protondb/Icon";
 import { useCompatibilityPolicy } from "./settings/useCompatibilityPolicy";
 import { useContextMenuSettings } from "./settings/useContextMenuSettings";
@@ -35,6 +42,7 @@ import {
   setActiveSettingsState,
 } from "./settingsRoute";
 import { miniAchievementsController } from "./steam/miniAchievementsController";
+import { nativeFocusedElement, takeNativeFocus } from "./steam/nativeFocus";
 import { trailerController } from "./trailers/controller";
 import { usePluginUpdateController } from "./updater/pluginUpdateController";
 
@@ -48,11 +56,13 @@ const icons = {
   artwork: <FaImage />,
   compat: <SiSteamdeck />,
   protondb: <ProtonDbIcon />,
+  finished: <FaCheckCircle />,
   hltb: <FaClock />,
   trailers: <FaPlayCircle />,
   miniAchievements: <FaTrophy />,
-  contextMenu: <FaBars />,
+  playtime: <FaChartBar />,
   logs: <FaFileAlt />,
+  contextMenu: <FaBars />,
   updates: <FaSyncAlt />,
   testing: <FaFlask />,
   versions: <FaInfoCircle />,
@@ -92,13 +102,49 @@ function ArtworkTab({ games, listReady }: { games: ReturnType<typeof useScanGame
 // The feature controllers are module singletons, so their state survives a tab switch without a page-level hook.
 function ProtonDbTab() {
   const protonDb = useStoreSnapshot(protonDbBadgeController);
+  const saveProtonDb = async (next: typeof protonDb.settings): Promise<boolean> => {
+    const saved = await protonDbBadgeController.setSettings(next);
+    if (saved) {
+      const nextEffective = next.enabled && !protonDbBadgeController.getSnapshot().conflict.pluginName;
+      const finishedSwap = autoSwapFinishedForProtonDbChange(
+        next,
+        nextEffective,
+        finishedBadgeController.getSnapshot().settings,
+      );
+      if (finishedSwap) void finishedBadgeController.setSettings(finishedSwap);
+    }
+    return saved;
+  };
   return (
     <ProtonDbBadgesBody
       snapshot={protonDb}
-      onSettingsChange={(update) => protonDbBadgeController.setSettings(update(protonDbBadgeController.getSnapshot().settings))}
-      onCoverPositionChange={(coverPosition) => protonDbBadgeController.setSettings({
+      onSettingsChange={(update) => saveProtonDb(update(protonDbBadgeController.getSnapshot().settings))}
+      onCoverPositionChange={(coverPosition) => saveProtonDb({
         ...protonDbBadgeController.getSnapshot().settings, coverPosition,
       })}
+    />
+  );
+}
+
+function FinishedTab() {
+  const finished = useStoreSnapshot(finishedBadgeController);
+  return (
+    <FinishedBadgesBody
+      snapshot={finished}
+      onSettingsChange={async (update) => {
+        const previous = finishedBadgeController.getSnapshot().settings;
+        const requested = update(previous);
+        const protonSnap = protonDbBadgeController.getSnapshot();
+        const { finished: nextFinished, protonSwap } = resolveFinishedChangeWithProtonDb(
+          previous,
+          requested,
+          protonSnap.settings,
+          protonSnap.effectiveEnabled,
+        );
+        const saved = await finishedBadgeController.setSettings(nextFinished);
+        if (saved && protonSwap) void protonDbBadgeController.setSettings(protonSwap);
+        return saved;
+      }}
     />
   );
 }
@@ -165,6 +211,8 @@ export function SettingsPage() {
   const [initialLaunch] = useState(() => consumeSettingsLaunchState());
   const [page, setPage] = useState(() => initialLaunch.tab ?? "metadata");
   const returnToQam = initialLaunch.returnToQam;
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const returnFocusRef = useRef<string | null>(initialLaunch.focusKey ?? null);
 
   // Hooks with page-local state run here, above the layout: the native layout mounts only the active page,
   // so state kept in a page body would reset on a tab switch.
@@ -186,6 +234,33 @@ export function SettingsPage() {
   }, [page, returnToQam]);
 
   const activePage = !testingTabEnabled && page === "testing" ? "updates" : page;
+
+  useEffect(() => {
+    const focusKey = returnFocusRef.current;
+    if (!focusKey) return;
+    if (initialLaunch.tab && activePage !== initialLaunch.tab) {
+      returnFocusRef.current = null;
+      return;
+    }
+    const restore = () => {
+      const root = rootRef.current;
+      if (!root || returnFocusRef.current !== focusKey) return;
+      const candidates = root.querySelectorAll<HTMLElement>("[data-settings-focus-key]");
+      const target = Array.from(candidates).find(
+        (candidate) => candidate.getAttribute("data-settings-focus-key") === focusKey,
+      ) ?? null;
+      if (!target) return;
+      returnFocusRef.current = null;
+      if (!target.isConnected) return;
+      const focused = nativeFocusedElement();
+      if (focused && !root.contains(focused)) return;
+      if (focused === target || target.contains(focused)) return;
+      takeNativeFocus(target);
+    };
+    // Run after Steam's FocusHistory restore window (~2ms) if native restore missed the opener control.
+    const timer = setTimeout(restore, 25);
+    return () => clearTimeout(timer);
+  }, [activePage, initialLaunch.tab]);
   // Each body renders its own Steam settings sections.
   const pages: SettingsLayoutPage[] = [
     {
@@ -215,6 +290,7 @@ export function SettingsPage() {
     },
     { id: "compat", label: t("qam.compat.title"), icon: icons.compat, content: <CompatibilityBody {...compatibility} /> },
     { id: "protondb", label: t("qam.protondb.title"), icon: icons.protondb, content: <ProtonDbTab /> },
+    { id: "finished", label: t("qam.finished.title"), icon: icons.finished, content: <FinishedTab /> },
     { id: "hltb", label: t("qam.hltb.title"), icon: icons.hltb, content: <HltbTab /> },
     { id: "trailers", label: t("qam.trailers.title"), icon: icons.trailers, content: <TrailersTab visible={activePage === "trailers"} /> },
     {
@@ -223,6 +299,7 @@ export function SettingsPage() {
       icon: icons.miniAchievements,
       content: <MiniAchievementsTab />,
     },
+    { id: "playtime", label: t("playtimeSetup.title"), icon: icons.playtime, content: <PlayTimeSection /> },
     { id: "contextMenu", label: t("qam.contextMenu.title"), icon: icons.contextMenu, content: <ContextMenuBody {...contextMenu} /> },
     { id: "logs", label: t("qam.logs.title"), icon: icons.logs, separatorBefore: true, content: <LogsBody {...logs} /> },
     { id: "updates", label: t("qam.update.title"), icon: icons.updates, content: <PluginUpdateBody /> },
@@ -232,7 +309,7 @@ export function SettingsPage() {
     { id: "versions", label: t("qam.versions.title"), icon: icons.versions, content: <VersionsTab {...versions} /> },
   ];
   return (
-    <Focusable className={rootClassName} onCancelButton={() => exitSettings(returnToQam)}>
+    <Focusable ref={rootRef} className={rootClassName} onCancelButton={() => exitSettings(returnToQam)}>
       <style>{css}</style>
       <SettingsLayout pages={pages} page={activePage} onPageRequested={setPage} />
     </Focusable>

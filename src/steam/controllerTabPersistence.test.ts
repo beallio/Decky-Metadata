@@ -404,4 +404,22 @@ describe("installControllerTabPersistence", () => {
     expect(Object.getOwnPropertyDescriptor(target.memo, "type")).toEqual(target.originalDescriptor);
     expect(control.isInstalled()).toBe(false);
   });
+
+  it("discovers the controller chooser memo via locateVar on Rolldown builds", () => {
+    const memo: Record<string, unknown> = {};
+    Object.defineProperty(memo, "type", {
+      value: chooserHeader,
+      writable: true,
+      configurable: true,
+      enumerable: false,
+    });
+    const originalDescriptor = Object.getOwnPropertyDescriptor(memo, "type")!;
+    const found = discoverControllerTabsTarget(
+      () => undefined,
+      undefined,
+      (pred) => (pred(memo) ? memo : undefined),
+    );
+    expect(found?.memo).toBe(memo);
+    expect(found?.descriptor).toEqual(originalDescriptor);
+  });
 });

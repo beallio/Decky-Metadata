@@ -1,4 +1,5 @@
 import { findModuleChild } from "@decky/ui";
+import { findSteamVar } from "./steamUiModules";
 import {
   autoFetchMetadata,
   fetchMetadata,
@@ -18,6 +19,15 @@ import { refreshNativeReleaseDateView } from "./releaseDateView";
 import { CompatibilityDefaultScope, DeckCompatibilityCategory, MetadataData, SteamOsCompatibilityCategory, SteamOverview } from "../types";
 import * as log from "../log";
 import {
+  applyPlaytimeToDetails,
+  applyPlaytimeToOverview,
+  clearPlaytimeSnapshots,
+  getPlaytimeOverviewAppIds,
+  restorePlaytimeDetails,
+  restorePlaytimeOverview,
+} from "../playtime/overviewBridge";
+import { getPlaytimeOverviewProvider, subscribePlaytimeOverview } from "../playtime/overviewProvider";
+import {
   NON_STEAM_APP_TYPE,
   type DeferredCompatibilityUpdate,
   Unpatch,
@@ -33,6 +43,7 @@ import {
   isCurrentGameInfoRoute,
   isNonSteamApp,
   isNativeNonSteamShortcut,
+  isNativeSteamGame,
   isNonSteamAppWithoutPatchedMethod,
   metadataCache,
   replaceMetadataCacheEntries,
@@ -188,22 +199,28 @@ export const isCompatibilityDefaultEligible = (
   || (scope === "steam" && hasMatchedSteamAppId(metadata))
   || (scope === "no-steam" && metadata !== undefined && !hasMatchedSteamAppId(metadata));
 
+const resolvedUserCompatibilityCategory = (
+  metadata: CompatibilityMetadata | undefined,
+  globalDefault: DeckCompatibilityCategory | null,
+  scope: CompatibilityDefaultScope,
+): DeckCompatibilityCategory | null => {
+  if (isCompatibilityCategory(metadata?.deck_compat_override)) {
+    return metadata.deck_compat_override;
+  }
+  if (metadata?.deck_compat_override === "valve") return null;
+  if (isCompatibilityCategory(globalDefault) && isCompatibilityDefaultEligible(metadata, scope)) {
+    return globalDefault;
+  }
+  return null;
+};
+
 const resolvedCompatibilityCategory = (
   metadata: CompatibilityMetadata | undefined,
   globalDefault: DeckCompatibilityCategory | null,
   scope: CompatibilityDefaultScope,
 ): { category: DeckCompatibilityCategory; fromValve: boolean } | null => {
-  if (isCompatibilityCategory(metadata?.deck_compat_override)) {
-    return { category: metadata.deck_compat_override, fromValve: false };
-  }
-  if (metadata?.deck_compat_override === "valve") {
-    return isCompatibilityCategory(metadata.deck_compat_category)
-      ? { category: metadata.deck_compat_category, fromValve: true }
-      : null;
-  }
-  if (isCompatibilityCategory(globalDefault) && isCompatibilityDefaultEligible(metadata, scope)) {
-    return { category: globalDefault, fromValve: false };
-  }
+  const userChoice = resolvedUserCompatibilityCategory(metadata, globalDefault, scope);
+  if (userChoice !== null) return { category: userChoice, fromValve: false };
   if (isCompatibilityCategory(metadata?.deck_compat_category)) {
     return { category: metadata.deck_compat_category, fromValve: true };
   }
@@ -223,7 +240,8 @@ export const effectiveCompatibilityCategory = (
  * own bits stay. A legacy record without the SteamOS key uses the mapped Deck
  * category, but a missing Steam Machine or Frame key keeps Steam's own bits:
  * Valve can rate those devices below Deck, so inferring Deck claims a false
- * Verified. A user choice applies that one category to every Deck-style field.
+ * Verified. A user choice applies only to the Deck field; SteamOS, Machine and
+ * Frame keep their native categories.
  */
 const effectiveCompatibilityPacked = (
   metadata: CompatibilityMetadata | undefined,
@@ -231,11 +249,20 @@ const effectiveCompatibilityPacked = (
   scope: CompatibilityDefaultScope = metadataState.compatibilityDefaultScope,
   baselinePacked = 0,
 ): number | null => {
-  const resolved = resolvedCompatibilityCategory(metadata, globalDefault, scope);
-  if (!resolved) return null;
-  const deck = resolved.category;
+  const userChoice = resolvedUserCompatibilityCategory(metadata, globalDefault, scope);
+  if (userChoice !== null) {
+    return userChoice | (userChoice << 2) | (baselinePacked & 0x3f0);
+  }
+  const deckCategory = metadata?.deck_compat_category;
+  const deck = isCompatibilityCategory(deckCategory) ? deckCategory : null;
+  const hasDeviceCategories =
+    isSteamOsCompatibilityCategory(metadata?.steamos_compat_category) ||
+    isCompatibilityCategory(metadata?.steam_machine_compat_category) ||
+    isCompatibilityCategory(metadata?.steam_frame_compat_category);
+  if (deck === null && !hasDeviceCategories) return null;
+  const deckBits = deck !== null ? deck | (deck << 2) : baselinePacked & 0x0f;
   // SteamOS has no Verified value; Valve maps Deck Playable and Verified to Compatible.
-  const legacySteamos = deck >= 2 ? 2 : deck;
+  const legacySteamos = deck !== null ? (deck >= 2 ? 2 : deck) : null;
   const valveBits = (
     value: unknown,
     shift: number,
@@ -246,17 +273,22 @@ const effectiveCompatibilityPacked = (
       // Explicit null, an unreadable value or an absent Machine/Frame key:
       // keep Steam's own bits here.
       : baselinePacked & (3 << shift);
-  const steamos = !resolved.fromValve || metadata?.steamos_compat_category === undefined
-    ? legacySteamos << 4
+  const steamos = metadata?.steamos_compat_category === undefined
+    ? legacySteamos === null
+      ? baselinePacked & 0x30
+      : legacySteamos << 4
     : valveBits(metadata.steamos_compat_category, 4, isSteamOsCompatibilityCategory);
-  const machine = resolved.fromValve
-    ? valveBits(metadata?.steam_machine_compat_category, 6, isCompatibilityCategory)
-    : deck << 6;
-  const frame = resolved.fromValve
-    ? valveBits(metadata?.steam_frame_compat_category, 8, isCompatibilityCategory)
-    : deck << 8;
-  return deck | (deck << 2) | steamos | machine | frame;
+  const machine = valveBits(metadata?.steam_machine_compat_category, 6, isCompatibilityCategory);
+  const frame = valveBits(metadata?.steam_frame_compat_category, 8, isCompatibilityCategory);
+  return deckBits | steamos | machine | frame;
 };
+
+/** True when the effective metadata policy has any Deck or Valve device category to show. */
+export const hasEffectiveCompatibilityPolicy = (
+  metadata: CompatibilityMetadata | undefined,
+  globalDefault: DeckCompatibilityCategory | null = metadataState.compatibilityDefault,
+  scope: CompatibilityDefaultScope = metadataState.compatibilityDefaultScope,
+): boolean => effectiveCompatibilityPacked(metadata, globalDefault, scope) !== null;
 
 /** Packed compatibility fields live in bits 0-9; Steam owns every higher bit. */
 const COMPATIBILITY_BITS_MASK = 0x3ff;
@@ -455,7 +487,7 @@ const applyCompatibilityToOverview = (
   return applyCompatibilityPacked(appId, overview, packed);
 };
 
-type CompatibilityPublication = { appId: number; overview: any };
+type CompatibilityPublication = { appId: number; overview: any; allowNativeSteamGame?: boolean };
 
 const RETAINED_COMPATIBILITY_BASELINES_KEY = "__deckyMetadataRetainedCompatibilityBaselines";
 
@@ -569,9 +601,12 @@ const publishCompatibilityReplacements = (updates: Iterable<CompatibilityPublica
   try {
     const overviews = appStore?.m_mapApps;
     if (!overviews || typeof overviews.get !== "function" || typeof overviews.set !== "function") return false;
-    for (const { appId, overview } of updates) {
-      // Never publish a stale entry, an alias, or an official Steam overview.
-      if (overviews.get(appId) !== overview || !isNativeNonSteamShortcut(overview)) continue;
+    for (const { appId, overview, allowNativeSteamGame } of updates) {
+      // Never publish a stale entry, an alias, or an ineligible Steam overview.
+      if (
+        overviews.get(appId) !== overview ||
+        (!isNativeNonSteamShortcut(overview) && !(allowNativeSteamGame && isNativeSteamGame(overview)))
+      ) continue;
       const replacement = createCompatibilityReplacement(overview);
       if (!replacement) continue;
       // Another plugin can decorate the observable map setter. This replacement
@@ -878,8 +913,16 @@ export const refreshMetadataCache = async () => {
     ...Object.keys(metadataState.compatibilityBaselines),
   ]);
   const policyChanged = [...affectedAppIds].some((key) =>
-    effectiveCompatibilityCategory(previousMetadata[key], metadataState.compatibilityDefault) !==
-    effectiveCompatibilityCategory((all || {})[key], metadataState.compatibilityDefault)
+    effectiveCompatibilityPacked(
+      previousMetadata[key],
+      metadataState.compatibilityDefault,
+      metadataState.compatibilityDefaultScope,
+    ) !==
+    effectiveCompatibilityPacked(
+      (all || {})[key],
+      metadataState.compatibilityDefault,
+      metadataState.compatibilityDefaultScope,
+    )
   );
   replaceMetadataCacheEntries(all || {});
   metadataState.metadataLoaded = true;
@@ -993,7 +1036,8 @@ const syncStoreCategories = (overview: any, categories: number[] | undefined) =>
 };
 
 const applyMetadataToOverview = (appId: number, overview: any) => {
-  if (!isNativeNonSteamShortcut(overview)) return false;
+  const playtimeChanged = overview ? applyPlaytimeToOverview(appId, overview) : false;
+  if (!isNativeNonSteamShortcut(overview)) return playtimeChanged;
   const metadata = metadataCache[String(appId)];
   // An unloaded news list (no `steam_news` key) is not "no news"; only a loaded empty one is.
   if (!metadata || (Array.isArray(metadata.steam_news) && !metadata.steam_news.length)) {
@@ -1006,7 +1050,7 @@ const applyMetadataToOverview = (appId: number, overview: any) => {
       // Steam objects are not always writable during early bootstrap.
     }
     const compatibilityChanged = applyCompatibilityToOverview(appId, overview);
-    return compatibilityChanged;
+    return playtimeChanged || compatibilityChanged;
   }
 
   let compatibilityChanged = false;
@@ -1024,7 +1068,7 @@ const applyMetadataToOverview = (appId: number, overview: any) => {
 
   const appData = appDetailsStore?.GetAppData?.(appId);
   if (!appData) {
-    return compatibilityChanged;
+    return playtimeChanged || compatibilityChanged;
   }
   ensureDetailsOverviewSafeFields(appId);
 
@@ -1060,7 +1104,7 @@ const applyMetadataToOverview = (appId: number, overview: any) => {
       // Cache writes can fail if the page has not finished creating app data.
     }
   }
-  return compatibilityChanged;
+  return playtimeChanged || compatibilityChanged;
 };
 
 /** Apply metadata records through one native-app lookup, never one full scan per record. */
@@ -1273,6 +1317,7 @@ export const installMetadataPatches = (unpatchers: Unpatch[]) => {
   const detailsProto = appDetailsStore?.__proto__;
   const infoStore = (globalThis as any).appInfoStore;
   if (!overviewProto || !detailsProto) return;
+  const knownPlaytimeDetails = new Map<number, unknown>();
 
   const settings = typeof SteamClient === "undefined" ? undefined : SteamClient.Settings;
   if (settings?.RegisterForTimeZoneChange) {
@@ -1290,7 +1335,7 @@ export const installMetadataPatches = (unpatchers: Unpatch[]) => {
     unpatchers.push(() => registration.unregister());
   }
 
-  let incomingCompatibilityChanged = false;
+  let incomingOverviewChanged = false;
   let updateOverviewPatched = false;
   let fallbackRevisionQueued = false;
   const publishFallbackCompatibilityRevision = () => {
@@ -1298,8 +1343,8 @@ export const installMetadataPatches = (unpatchers: Unpatch[]) => {
     fallbackRevisionQueued = true;
     queueMicrotask(() => {
       fallbackRevisionQueued = false;
-      if (!incomingCompatibilityChanged) return;
-      incomingCompatibilityChanged = false;
+      if (!incomingOverviewChanged) return;
+      incomingOverviewChanged = false;
       notifyCompatibilityRevision();
     });
   };
@@ -1307,15 +1352,16 @@ export const installMetadataPatches = (unpatchers: Unpatch[]) => {
     unpatchers.push(
       patchMethod(infoStore, "OnAppOverviewChange", (_thisValue, original, args) => {
         const incoming = Array.isArray(args[0]) ? args[0] : [];
-        incomingCompatibilityChanged = incoming.reduce(
-          (changed: boolean, overview: any) => applyCompatibilityToIncomingOverview(overview) || changed,
-          incomingCompatibilityChanged,
-        );
+        incomingOverviewChanged = incoming.reduce((changed: boolean, overview: any) => {
+          const compatibilityChanged = applyCompatibilityToIncomingOverview(overview);
+          const playtimeChanged = applyPlaytimeToOverview(Number(overview?.appid?.()), overview);
+          return compatibilityChanged || playtimeChanged || changed;
+        }, incomingOverviewChanged);
         const result = original(...args);
         // Some Steam builds expose UpdateAppOverview as a read-only native
         // method. Publish once in a microtask after this input batch instead
         // of allowing that optional lifecycle hook to abort every Steam patch.
-        if (!updateOverviewPatched && incomingCompatibilityChanged) {
+        if (!updateOverviewPatched && incomingOverviewChanged) {
           publishFallbackCompatibilityRevision();
         }
         return result;
@@ -1327,9 +1373,9 @@ export const installMetadataPatches = (unpatchers: Unpatch[]) => {
     try {
       unpatchers.push(
         patchMethod(appStore, "UpdateAppOverview", (_thisValue, original, args) => {
-          incomingCompatibilityChanged = false;
+          incomingOverviewChanged = false;
           const result = original(...args);
-          if (incomingCompatibilityChanged) notifyCompatibilityRevision();
+          if (incomingOverviewChanged) notifyCompatibilityRevision();
           return result;
         })
       );
@@ -1344,18 +1390,24 @@ export const installMetadataPatches = (unpatchers: Unpatch[]) => {
   // SteamUI caller can observe the transient shortcut-only version. The
   // identity guard keeps ordinary reads and renders allocation-free.
   if (detailsProto?.GetAppData) {
-    const observedDetails = new Map<number, any>();
     unpatchers.push(
       patchMethod(detailsProto, "GetAppData", (_thisValue, original, args) => {
         const appId = Number(args[0]);
         const appData = original(...args);
         const details = appData?.details;
-        if (!Number.isFinite(appId) || appId <= 0 || !details) {
-          if (Number.isFinite(appId)) observedDetails.delete(appId);
+        if (!Number.isFinite(appId) || appId <= 0) return appData;
+        const playtimeEnabled = !!getPlaytimeOverviewProvider();
+        if (!details) {
+          knownPlaytimeDetails.delete(appId);
+          restorePlaytimeDetails(appId);
           return appData;
         }
-        if (observedDetails.get(appId) === details) return appData;
-        observedDetails.set(appId, details);
+        const detailsWereObserved = knownPlaytimeDetails.get(appId) === details;
+        if (detailsWereObserved) return appData;
+        const hasPlaytimeEntry = !!getPlaytimeOverviewProvider()?.get(appId);
+        const nativeOverview = playtimeEnabled && hasPlaytimeEntry ? getNativeOverview(appId) : null;
+        knownPlaytimeDetails.set(appId, details);
+        applyPlaytimeToDetails(appId, details, nativeOverview);
 
         const metadata = metadataCache[String(appId)];
         const overview = getOverview(appId);
@@ -1567,11 +1619,14 @@ export const installMetadataPatches = (unpatchers: Unpatch[]) => {
   }
 
   try {
+    const isAppDetailsSectionsClass = (candidate: unknown): candidate is { prototype: { GetSections: Function } } =>
+      typeof candidate === "function" &&
+      typeof (candidate as { prototype?: { GetSections?: unknown } }).prototype?.GetSections === "function";
     const appDetailsSections = findModuleChild((module: any) => {
       if (typeof module !== "object") return undefined;
       for (const prop in module) {
         try {
-          if (typeof module[prop]?.prototype?.GetSections === "function") {
+          if (isAppDetailsSectionsClass(module[prop])) {
             return module[prop];
           }
         } catch (_error) {
@@ -1579,7 +1634,7 @@ export const installMetadataPatches = (unpatchers: Unpatch[]) => {
         }
       }
       return undefined;
-    });
+    }) ?? findSteamVar(isAppDetailsSectionsClass);
     if (appDetailsSections?.prototype?.GetSections) {
       unpatchers.push(
         safeAfterPatch(
@@ -1610,6 +1665,54 @@ export const installMetadataPatches = (unpatchers: Unpatch[]) => {
   } catch (error) {
     log.warn("patch", "app details sections patch skipped", error);
   }
+  const playtimeOverviewForId = (appId: number) => {
+    const overviews = appStore?.m_mapApps;
+    return typeof overviews?.get === "function"
+      ? overviews.get(appId) ?? null
+      : getNativeOverview(appId);
+  };
+  const refreshPlaytimeOverviews = () => {
+    const publications: CompatibilityPublication[] = [];
+    for (const appId of getPlaytimeOverviewAppIds()) {
+      const overview = playtimeOverviewForId(appId);
+      if (!overview) {
+        restorePlaytimeOverview(appId);
+        continue;
+      }
+      if (applyPlaytimeToOverview(appId, overview)) {
+        publications.push({ appId, overview, allowNativeSteamGame: true });
+      }
+    }
+    publishCompatibilityReplacements(publications);
+    for (const [appId, details] of knownPlaytimeDetails) {
+      const overview = getPlaytimeOverviewProvider()?.get(appId)
+        ? playtimeOverviewForId(appId)
+        : null;
+      applyPlaytimeToDetails(appId, details as Record<string, unknown>, overview ?? undefined);
+    }
+  };
+  const unsubscribePlaytimeOverview = subscribePlaytimeOverview(refreshPlaytimeOverviews);
+  refreshPlaytimeOverviews();
+  unpatchers.push(() => {
+    unsubscribePlaytimeOverview();
+    const publications: CompatibilityPublication[] = [];
+    for (const appId of getPlaytimeOverviewAppIds()) {
+      if (getPlaytimeOverviewProvider()?.get(appId)) {
+        const overview = playtimeOverviewForId(appId);
+        if (restorePlaytimeOverview(appId, overview ?? undefined) && overview) {
+          publications.push({ appId, overview, allowNativeSteamGame: true });
+        }
+      } else {
+        restorePlaytimeOverview(appId);
+      }
+    }
+    publishCompatibilityReplacements(publications);
+    for (const [appId, details] of knownPlaytimeDetails) {
+      restorePlaytimeDetails(appId, details as Record<string, unknown>);
+    }
+    knownPlaytimeDetails.clear();
+    clearPlaytimeSnapshots();
+  });
 };
 
 export const allNonSteamGames = async (): Promise<{ appid: number; name: string; exe?: string; start_dir?: string; launch_options?: string; shortcut_path?: string }[]> => {

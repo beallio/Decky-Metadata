@@ -5,7 +5,7 @@ use crate::{
     matching::safe_int,
     metadata,
     provider_cache::{self, HltbEntry, HltbStatus, HltbTimes},
-    providers::hltb::{Error, GamePage, LookupInput, LookupOutcome, RefreshOutcome, rank_by_title},
+    providers::hltb::{Error, GamePage, LookupInput, LookupOutcome, RefreshOutcome, SearchModifier, rank_by_title},
     state::AppState,
     storage,
 };
@@ -210,12 +210,20 @@ pub async fn check_game_id(state: &AppState, id: &Value) -> Result<Value, String
 }
 
 /// HowLongToBeat games for a user-entered name, best title matches first.
-pub async fn search_games(state: &AppState, query: &Value) -> Result<Value, String> {
+/// Optional `modifier` selects the HLTB search modifier (`hide_dlc` by default).
+pub async fn search_games(state: &AppState, query: &Value, modifier: Option<&Value>) -> Result<Value, String> {
     let query = query.as_str().ok_or("query must be a string")?.trim();
     if query.is_empty() || query.contains('\0') || query.chars().count() > MAX_TITLE_CHARS {
         return Err("invalid_search".into());
     }
-    let results = match state.hltb.search(&state.http, query).await {
+    let modifier = match modifier {
+        None | Some(Value::Null) => SearchModifier::HideDlc,
+        Some(value) => value
+            .as_str()
+            .and_then(SearchModifier::parse)
+            .ok_or_else(|| "invalid_search".to_owned())?,
+    };
+    let results = match state.hltb.search_with_modifier(&state.http, query, modifier).await {
         Ok(results) => results,
         Err(Error::RateLimited { .. }) => return Err("hltb_busy".into()),
         Err(Error::Transient(message)) => return Err(message),
@@ -490,6 +498,56 @@ mod tests {
             state.provider_cache_dirty.store(true, Ordering::SeqCst);
             assert!(clear(&state).await.is_err());
             assert!(state.provider_cache_dirty.load(Ordering::SeqCst));
+        }
+
+        #[tokio::test]
+        async fn search_games_accepts_optional_modifier_and_rejects_unknown_values() {
+            let (_root, state) = state(
+                vec![
+                    init(),
+                    search(25474, "Half-Life 2: Update"),
+                    search(25474, "Half-Life 2: Update"),
+                ],
+                true,
+            )
+            .await;
+
+            // Default (1 arg) and explicit modifier (2 args) both work through RPC dispatch.
+            let default_res = crate::rpc::dispatch(
+                Arc::clone(&state),
+                "search_hltb_games",
+                vec![json!("Half-Life 2: Update")],
+            )
+            .await
+            .unwrap();
+            assert_eq!(default_res[0]["game_id"], 25474);
+
+            let inclusive_res = crate::rpc::dispatch(
+                Arc::clone(&state),
+                "search_hltb_games",
+                vec![json!("Half-Life 2: Update"), json!("")],
+            )
+            .await
+            .unwrap();
+            assert_eq!(inclusive_res[0]["game_id"], 25474);
+
+            // Unknown or non-string modifier fails validation without sending a request.
+            assert!(crate::rpc::dispatch(
+                Arc::clone(&state),
+                "search_hltb_games",
+                vec![json!("Half-Life 2: Update"), json!("bogus")],
+            )
+            .await
+            .is_err());
+            assert!(crate::rpc::dispatch(
+                Arc::clone(&state),
+                "search_hltb_games",
+                vec![json!("Half-Life 2: Update"), json!(123)],
+            )
+            .await
+            .is_err());
+
+            state.http.assert_drained();
         }
     }
 }

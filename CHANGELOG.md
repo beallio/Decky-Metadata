@@ -4,6 +4,28 @@ All notable changes to this project are documented here in Keep a Changelog form
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-17
+
+PlayTime, finished games, and fixes for the latest Steam update
+
+You can now keep track of how long you've played, mark games as finished, and
+see your progress across your library. We've also fixed a few things that broke
+with the latest Steam update.
+
+### What's new
+
+- Track playtime for Steam and non-Steam games, with daily, weekly, and monthly reports.
+- Mark games as finished and customize how their badges look on your covers.
+- Back up, export, and sync your playtime across devices.
+- Edit play sessions and clean up accidental launches.
+
+### What's fixed
+
+- Mini achievements are back!
+- Compatibility badges appear on game covers again, including when you select a non-Steam game.
+- Trailers, ProtonDB buttons, and the on-screen keyboard work again.
+- Fixed several smaller issues caused by the latest Steam update.
+
 ## [0.8.0] - 2026-12-11
 
 Add native ARM64 backend, matching Recent Games capsule, and IGN trailer fix

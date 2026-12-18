@@ -24,11 +24,14 @@ not describe emulator performance.
 Steam shows more than one compatibility row. On a SteamOS device that is not a
 Steam Deck, such as a Lenovo Legion Go S, **Game Info** shows a **SteamOS
 Compatibility** row. Steam Machine and Steam Frame devices show their own
-rows. Decky Metadata sets each row from the same choice. SteamOS has only
-**Compatible**, **Unsupported**, and **Unknown**, with no Verified level, so
-**Verified** and **Playable** appear as **Compatible** there. When the choice
-follows Valve, each row uses the matched Steam game's own rating for that
-device when Steam has one.
+rows. A manual per-game choice or numeric global default applies only to the
+Deck row and Deck category; it never changes the SteamOS, Steam Machine, or
+Steam Frame rows, which keep their native status. There is no explicit
+per-device choice. When the effective Deck category comes from Valve, each
+row uses Valve's matched rating for that device when Steam has one. SteamOS
+has only **Compatible**, **Unsupported**, and **Unknown**, with no Verified
+level, so Valve ratings of **Verified** or **Playable** appear as
+**Compatible** there.
 
 Saving a default in **Settings > Compatibility status** saves it immediately,
 and eligible shortcuts update immediately. Opening Settings leaves a game's
@@ -112,8 +115,8 @@ same active-Game-Info deferral as any other default change.
 | S47 | Verified, Steam-matched games | An inheriting record loses its Steam ID | Valve category or Original; it leaves the scope. |
 | S48 | Verified, saved games without a Steam ID | A record gains a valid Steam ID | Valve category or Original; it leaves the scope. |
 | S49 | Automatic | Follow Valve on a non-Deck SteamOS device; Valve SteamOS Compatible | SteamOS row shows Compatible; Deck row shows the Valve Deck category. |
-| S50 | Verified | Fixed Verified on a SteamOS device | SteamOS row shows Compatible; Deck, Machine, and Frame rows show Verified. |
-| S51 | Unsupported | Fixed Unsupported on a SteamOS device | Every row shows Unsupported. |
+| S50 | Verified | Fixed Verified on a SteamOS device | Deck row shows Verified; SteamOS, Machine, and Frame rows keep their native status. |
+| S51 | Unsupported | Fixed Unsupported on a SteamOS device | Deck row shows Unsupported; SteamOS, Machine, and Frame rows keep their native status. |
 
 ## Technical contract
 
@@ -175,11 +178,12 @@ Valve has no rating for that device, so the row keeps the shortcut's original
 native bits from the baseline. When the key is absent, the record predates
 these fields: the SteamOS row falls back to map(Deck), and the Steam Machine
 and Steam Frame rows keep their native bits, because Valve rates those devices
-independently of the Deck. When the effective Deck category is a user choice,
-meaning a fixed per-game category or a numeric global default, the Deck, Steam
-Machine, and Steam Frame rows are that category and the SteamOS row is
-map(Deck). The map is 3 to 2, 2 to 2, 1 to 1, and 0 to 0. A null effective
-category restores the original baseline.
+independently of the Deck. The map is 3 to 2, 2 to 2, 1 to 1, and 0 to 0.
+When the effective Deck category is a user choice, meaning a fixed per-game
+category or a numeric global default, only Deck bits 0-3 change: the Deck row
+is that category and its duplicate copy, while the SteamOS, Steam Machine, and
+Steam Frame rows keep their native bits 4-9 from the baseline. There is no
+per-device choice. A null effective category restores the original baseline.
 
 The packed field uses bits 0-1 for Deck, bits 2-3 for a Deck copy with no
 native reader found, bits 4-5 for SteamOS, bits 6-7 for Steam Machine, and bits

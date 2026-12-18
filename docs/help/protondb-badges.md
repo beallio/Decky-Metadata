@@ -26,7 +26,7 @@ Turning the main switch off keeps your choices for each view.
 
 The four switches are independent. For example, you can keep game-page ratings on while hiding cover badges. On a Store page the ProtonDB box shares one row with the **How Long To Beat** box. If only one of them has data, its box fills the row.
 
-Under **Game covers**, **Covers only on focus or hover** and **Cover badge position** are enabled when **Home game covers** or **Library game covers** is turned on. **Covers only on focus or hover** limits Home and Library badges to the cover selected with your controller or under the pointer (it does not limit game-page badges or the Store row). **Cover badge position** offers **Bottom left**, **Top left**, and **Top right**.
+Under **Game covers**, **Covers only on focus or hover** and **Cover badge position** are enabled when **Home game covers** or **Library game covers** is turned on. **Covers only on focus or hover** limits Home and Library badges to the cover selected with your controller or under the pointer (it does not limit game-page badges or the Store row). **Cover badge position** offers **Bottom left**, **Top left**, and **Top right** — if you pick a top corner that **Finished badges** is already using, Decky Metadata automatically swaps them so the two badges never overlap.
 
 Cover badges are not separate controller buttons. They do not change how you select or launch a game. Select the game-page button or the Store box to open that game's ProtonDB page and read its reports. On a Store page you can move to the boxes with the D-pad.
 
@@ -64,6 +64,8 @@ The Store row needs Steam's remote browser debugging to be enabled:
 CEF is Steam's built-in browser. This debugging setting allows unauthenticated browser access from other devices on your network, so use it only on a trusted network. Follow any reload prompt from Decky; finish a running game before restarting Steam.
 
 The same setting also lets Metadata show the **How Long To Beat** box, when **Show HowLongToBeat times** is on and the **HLTB times** tab's **Store** switch is on.
+
+![Store info row showing ProtonDB rating and How Long To Beat times](../../assets/decky-metadata-store-row.png?cacheBuster=20261115)
 
 ## Use one badge plugin
 

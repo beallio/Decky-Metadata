@@ -106,6 +106,7 @@ type CompatibilityRuntime = {
   metadataState: CompatibilityMetadataState;
   revisionListeners: Set<() => void>;
   matchRevisionListeners: Set<(appId: number, revision: number) => void>;
+  finishedRevisionListeners: Set<(appId: number) => void>;
 };
 
 const COMPATIBILITY_RUNTIME_KEY = "__deckyMetadataCompatibilityRuntime";
@@ -176,6 +177,9 @@ const compatibilityRuntime = (): CompatibilityRuntime => {
     if (!(existing.matchRevisionListeners instanceof Set)) {
       existing.matchRevisionListeners = new Set();
     }
+    if (!(existing.finishedRevisionListeners instanceof Set)) {
+      existing.finishedRevisionListeners = new Set();
+    }
     return existing as CompatibilityRuntime;
   }
   const runtime: CompatibilityRuntime = {
@@ -183,6 +187,7 @@ const compatibilityRuntime = (): CompatibilityRuntime => {
     metadataState: newCompatibilityMetadataState(),
     revisionListeners: new Set<() => void>(),
     matchRevisionListeners: new Set<(appId: number, revision: number) => void>(),
+    finishedRevisionListeners: new Set<(appId: number) => void>(),
   };
   host[COMPATIBILITY_RUNTIME_KEY] = runtime;
   return runtime;
@@ -203,6 +208,19 @@ export const subscribeMetadataMatchChanges = (
   return () => metadataMatchRevisionListeners.delete(listener);
 };
 
+export const subscribeMetadataFinishedChanges = (
+  listener: (appId: number) => void,
+): Unpatch => {
+  metadataFinishedRevisionListeners.add(listener);
+  return () => metadataFinishedRevisionListeners.delete(listener);
+};
+
+export const notifyMetadataFinishedChanged = (appId: number) => {
+  metadataFinishedRevisionListeners.forEach((listener) => {
+    try { listener(appId); } catch { /* A finished-badge update cannot block metadata. */ }
+  });
+};
+
 const normalizedSavedSteamAppId = (value: unknown): number | null => {
   if (typeof value !== "number" && !(typeof value === "string" && /^\d{1,10}$/.test(value))) return null;
   const appId = Number(value);
@@ -220,9 +238,12 @@ export const notifyMetadataMatchChanged = (appId: number) => {
 export const setMetadataCacheEntry = (appId: number, value: MetadataData) => {
   const key = String(appId);
   const previousMatch = normalizedSavedSteamAppId(metadataCache[key]?.steam_appid);
+  const previousFinished = metadataCache[key]?.finished === true;
   metadataCache[key] = value;
   const nextMatch = normalizedSavedSteamAppId(value?.steam_appid);
+  const nextFinished = value?.finished === true;
   if (previousMatch !== nextMatch) notifyMetadataMatchChanged(appId);
+  if (previousFinished !== nextFinished) notifyMetadataFinishedChanged(appId);
 };
 
 // Plugin replies can arrive out of commit order, so a background result taken before a removal
@@ -236,15 +257,20 @@ const countRemoval = (key: string) => metadataRemovals.set(key, (metadataRemoval
 export const removeMetadataCacheEntry = (appId: number) => {
   const key = String(appId);
   const previousMatch = normalizedSavedSteamAppId(metadataCache[key]?.steam_appid);
+  const previousFinished = metadataCache[key]?.finished === true;
   delete metadataCache[key];
   countRemoval(key);
   if (previousMatch !== null) notifyMetadataMatchChanged(appId);
+  if (previousFinished) notifyMetadataFinishedChanged(appId);
 };
 
 export const replaceMetadataCacheEntries = (records: Record<string, MetadataData>) => {
   const nextRecords = records || {};
   const previous = new Map(
-    Object.entries(metadataCache).map(([key, value]) => [key, normalizedSavedSteamAppId(value?.steam_appid)]),
+    Object.entries(metadataCache).map(([key, value]) => [
+      key,
+      { match: normalizedSavedSteamAppId(value?.steam_appid), finished: value?.finished === true },
+    ]),
   );
   Object.keys(metadataCache).forEach((key) => {
     if (!(key in nextRecords)) countRemoval(key);
@@ -253,17 +279,22 @@ export const replaceMetadataCacheEntries = (records: Record<string, MetadataData
   Object.assign(metadataCache, nextRecords);
   const appIds = new Set([...previous.keys(), ...Object.keys(nextRecords)]);
   for (const key of appIds) {
-    const previousMatch = previous.get(key) ?? null;
+    const prev = previous.get(key);
+    const previousMatch = prev?.match ?? null;
+    const previousFinished = prev?.finished ?? false;
     const nextMatch = normalizedSavedSteamAppId(metadataCache[key]?.steam_appid);
-    if (previousMatch !== nextMatch) {
-      const appId = Number(key);
-      if (Number.isInteger(appId) && appId > 0) notifyMetadataMatchChanged(appId);
+    const nextFinished = metadataCache[key]?.finished === true;
+    const appId = Number(key);
+    if (Number.isInteger(appId) && appId > 0) {
+      if (previousMatch !== nextMatch) notifyMetadataMatchChanged(appId);
+      if (previousFinished !== nextFinished) notifyMetadataFinishedChanged(appId);
     }
   }
 };
 
 const compatibilityRevisionListeners = runtime.revisionListeners;
 const metadataMatchRevisionListeners = runtime.matchRevisionListeners;
+const metadataFinishedRevisionListeners = runtime.finishedRevisionListeners;
 
 export const compatibilityRevisionSnapshot = () =>
   metadataState.compatibilityRevision;
@@ -325,8 +356,12 @@ export const isNonSteamAppWithoutPatchedMethod = (overview: any): boolean => {
   return Number.isFinite(appId) && !!metadataCache[String(appId)];
 };
 
+let cachedRouteParts: Array<string | undefined> | null = null;
+let cachedRouteString = "";
+
 export const currentRoutePath = () => {
-  const steamRouter = steamInternals().Router;
+  const internals = steamInternals() as SteamInternals & { DFL?: { Router?: SteamInternals["Router"] } };
+  const steamRouter = internals.Router ?? internals.DFL?.Router;
   const location = steamRouter?.WindowStore?.GamepadUIMainWindowInstance?.m_history?.location;
   const windowLocation = steamInternals().window as {
     pathname?: string;
@@ -336,21 +371,41 @@ export const currentRoutePath = () => {
     location?: { pathname?: string; search?: string; hash?: string; href?: string };
   } | undefined;
   const browserLocation = windowLocation?.location;
-  return [
-    location?.pathname,
-    location?.search,
-    location?.hash,
-    windowLocation?.pathname,
-    windowLocation?.search,
-    windowLocation?.hash,
-    windowLocation?.href,
-    browserLocation?.pathname,
-    browserLocation?.search,
-    browserLocation?.hash,
-    browserLocation?.href,
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const p0 = location?.pathname;
+  const p1 = location?.search;
+  const p2 = location?.hash;
+  const p3 = windowLocation?.pathname;
+  const p4 = windowLocation?.search;
+  const p5 = windowLocation?.hash;
+  const p6 = windowLocation?.href;
+  const p7 = browserLocation?.pathname;
+  const p8 = browserLocation?.search;
+  const p9 = browserLocation?.hash;
+  const p10 = browserLocation?.href;
+  if (
+    cachedRouteParts &&
+    cachedRouteParts[0] === p0 &&
+    cachedRouteParts[1] === p1 &&
+    cachedRouteParts[2] === p2 &&
+    cachedRouteParts[3] === p3 &&
+    cachedRouteParts[4] === p4 &&
+    cachedRouteParts[5] === p5 &&
+    cachedRouteParts[6] === p6 &&
+    cachedRouteParts[7] === p7 &&
+    cachedRouteParts[8] === p8 &&
+    cachedRouteParts[9] === p9 &&
+    cachedRouteParts[10] === p10
+  ) {
+    return cachedRouteString;
+  }
+  cachedRouteParts = [p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10];
+  let joined = "";
+  for (let i = 0; i < 11; i += 1) {
+    const part = cachedRouteParts[i];
+    if (part) joined = joined ? `${joined} ${part}` : part;
+  }
+  cachedRouteString = joined;
+  return joined;
 };
 
 export const isNonSteamApp = (overview: any): boolean => {
@@ -416,13 +471,17 @@ export const getNativeOverview = (appId: number): SteamOverview | null => {
   const nativeAppId = Number(appId);
   if (!Number.isFinite(nativeAppId) || nativeAppId <= 0) return null;
   try {
-    const allApps = appStore?.allApps;
+    const store = appStore as SteamInternals["appStore"] & { m_mapApps?: Map<number, SteamOverview> };
+    if (typeof store?.m_mapApps?.get === "function") {
+      return store.m_mapApps.get(nativeAppId) ?? null;
+    }
+    const allApps = store?.allApps;
     const entries = Array.isArray(allApps)
       ? allApps
       : allApps && typeof allApps === "object"
         ? Object.values(allApps)
         : [];
-    return entries.find((overview: any) => Number(overview?.appid) === nativeAppId) ?? null;
+    return entries.find((overview) => Number(overview?.appid) === nativeAppId) ?? null;
   } catch (_error) {
     return null;
   }

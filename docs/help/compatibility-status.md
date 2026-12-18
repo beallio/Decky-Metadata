@@ -57,7 +57,9 @@ status when you go back to it.
 
 A status you choose is your label. It does not mean Valve tested or certified the game, guarantee that it will run, or report emulator performance.
 
-On a SteamOS device that is not a Steam Deck, such as the Lenovo Legion Go S, Steam shows a **SteamOS Compatibility** row. Decky Metadata sets that row too. SteamOS has only **Compatible**, **Unsupported**, and **Unknown**, so **Verified** and **Playable** show as **Compatible** there. Steam Machine and Steam Frame devices use their own rows in the same way.
+On a SteamOS device that is not a Steam Deck, such as the Lenovo Legion Go S, Steam shows a **SteamOS Compatibility** row. Steam Machine and Steam Frame devices use their own rows. A status you choose for one game, or a manual **Default compatibility status**, changes only the Deck row. It does not change the SteamOS, Steam Machine, or Steam Frame rows; those keep their original status unless Decky Metadata is using Valve's match for the game. There is no separate choice for those device rows. When Decky Metadata uses Valve's match, each row uses Valve's own rating for that device when Steam has one. SteamOS has only **Compatible**, **Unsupported**, and **Unknown**, so Valve's **Verified** and **Playable** show as **Compatible** there.
+
+![Game Info showing the SteamOS Compatibility row on a matched non-Steam game](../../assets/decky-metadata-gameinfo-top.png?cacheBuster=20261203)
 
 For implementation-level details, see the [compatibility status technical reference](../specs/compatibility-status.md).
 

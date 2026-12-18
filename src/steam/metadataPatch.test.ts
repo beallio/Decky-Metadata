@@ -40,10 +40,12 @@ import {
   metadataState,
   subscribeCompatibilityRevision,
 } from "./core";
+import { setPlaytimeOverviewProvider } from "../playtime/overviewProvider";
 import { refreshDeckyNativeActivityForApp } from "./activity";
 import {
   applyMetadata,
   effectiveCompatibilityCategory,
+  hasEffectiveCompatibilityPolicy,
   flushDeferredCompatibilityPublications,
   installMetadataPatches,
   applyCompatibilityDefault,
@@ -126,6 +128,7 @@ beforeEach(() => {
 
 afterEach(() => {
   unpatchers.splice(0).reverse().forEach((unpatch) => unpatch());
+  setPlaytimeOverviewProvider(null);
   Object.keys(metadataCache).forEach((key) => delete metadataCache[key]);
   metadataState.bypassCounter = 0;
   metadataState.routeShield = null;
@@ -175,7 +178,7 @@ describe("installMetadataPatches BIsModOrShortcut wiring", () => {
     metadataCache[String(matchedShortcutAppId)] = compatibilityMetadata(3, 3) as any;
 
     expect(applyMetadata(matchedShortcutAppId)).toBe(true);
-    expect(overview.steam_hw_compat_category_packed).toBe(0x3ef);
+    expect(overview.steam_hw_compat_category_packed).toBe(0xaf);
     // Steam renders the rich matched Game Info tree only when this reports
     // native-app identity for the exact editor app.
     expect(overview.BIsModOrShortcut()).toBe(false);
@@ -406,7 +409,311 @@ describe("observable metadata screenshots", () => {
   });
 });
 
+describe("GetAppData PlayTime overview lookup", () => {
+  it("does not look up details without PlayTime entries and uses the native map when on", () => {
+    const appIds = [91003, 91004, 91005];
+    const unlistedAppId = 91006;
+    const overviews = new Map(appIds.map((appid) => [appid, { appid, app_type: 1073741824 }]));
+    const mapGet = vi.spyOn(overviews, "get");
+    let scans = 0;
+    const host = globalThis as Record<string, unknown>;
+    host.appStore = {
+      m_mapApps: overviews,
+      get allApps() {
+        scans++;
+        return [...overviews.values()];
+      },
+      GetAppOverviewByAppID: (appId: number) => overviews.get(appId) ?? null,
+    };
+    const detailsStore = { GetAppData: vi.fn((_appId: number) => ({ details: null })) };
+    host.appDetailsStore = detailsStore;
+    unpatchers = [];
+    installMetadataPatches(unpatchers);
+    scans = 0;
+
+    for (const appId of appIds) detailsStore.GetAppData(appId);
+    expect(scans).toBe(0);
+
+    setPlaytimeOverviewProvider({
+      get: () => undefined,
+      appIds: () => [unlistedAppId],
+      isMergedPlaytimeEnabled: () => false,
+    });
+    mapGet.mockClear();
+    for (const appId of [...appIds, unlistedAppId]) detailsStore.GetAppData(appId);
+    expect(scans).toBe(0);
+    expect(mapGet).not.toHaveBeenCalledWith(unlistedAppId);
+  });
+  it("uses the current overview when refreshing observed PlayTime details", () => {
+    const appId = 91006;
+    const initial = {
+      appid: appId,
+      app_type: 1073741824,
+      minutes_playtime_forever: 20,
+      BIsShortcut: () => true,
+      BIsModOrShortcut: () => true,
+    };
+    const details = { nPlaytimeForever: 8 };
+    const overviews = new Map([[appId, initial]]);
+    const detailsStore = Object.create({
+      GetAppData: vi.fn(() => ({ details })),
+    });
+    const host = globalThis as Record<string, unknown>;
+    host.appStore = { m_mapApps: overviews, allApps: [initial] };
+    host.appDetailsStore = detailsStore;
+    unpatchers = [];
+    installMetadataPatches(unpatchers);
+    detailsStore.GetAppData(appId);
+
+    const provider = {
+      get: (id: number) => id === appId
+        ? { secondsForever: 90, secondsLastTwoWeeks: 30, lastPlayedUnix: 1234, isMerged: false }
+        : undefined,
+      appIds: () => [appId],
+      isMergedPlaytimeEnabled: () => false,
+    };
+    setPlaytimeOverviewProvider(provider);
+    expect(details.nPlaytimeForever).toBe(2);
+
+    overviews.set(appId, {
+      appid: appId,
+      app_type: 1,
+      minutes_playtime_forever: 40,
+      BIsShortcut: () => false,
+      BIsModOrShortcut: () => false,
+    });
+    setPlaytimeOverviewProvider(provider);
+    expect(details.nPlaytimeForever).toBe(8);
+  });
+
+});
+
 describe("compatibility metadata application", () => {
+  it("reapplies PlayTime provider changes through native map publication and restores Steam's values", () => {
+    const appId = 91001;
+    class PlaytimeOverview {
+      appid: number;
+      app_type = 1073741824;
+      minutes_playtime_forever = 20;
+      minutes_playtime_last_two_weeks = 5;
+      rt_last_time_locally_played = 101;
+      rt_last_time_played = 102;
+      rt_last_time_played_or_installed = 103;
+
+      constructor(id: number) {
+        this.appid = id;
+      }
+
+      BIsShortcut() { return true; }
+      BIsModOrShortcut() { return true; }
+    }
+
+    const initial = new PlaytimeOverview(appId);
+    const overviews = new Map([[appId, initial]]);
+    const nativeSet = vi.fn((key: number, value: PlaytimeOverview) => {
+      Map.prototype.set.call(overviews, key, value);
+      return overviews;
+    });
+    const foreignSet = vi.fn((key: number, value: PlaytimeOverview) => {
+      Map.prototype.set.call(overviews, key, value);
+      return overviews;
+    });
+    Object.assign(overviews, { originalSet: nativeSet });
+    overviews.set = foreignSet;
+    const details = { nPlaytimeForever: 8 };
+    const detailsStore = Object.create({
+      GetAppData: vi.fn(() => ({ details })),
+    });
+    const appStore = {
+      allApps: [initial],
+      m_mapApps: overviews,
+      GetAppOverviewByAppID: (id: number) => overviews.get(id) ?? null,
+    };
+    const host = globalThis as Record<string, unknown>;
+    host.appStore = appStore;
+    host.appDetailsStore = detailsStore;
+    unpatchers = [];
+    installMetadataPatches(unpatchers);
+    detailsStore.GetAppData(appId);
+
+    let entry = { secondsForever: 90, secondsLastTwoWeeks: 30, lastPlayedUnix: 1234, isMerged: false };
+    const provider = {
+      get: (id: number) => id === appId ? entry : undefined,
+      appIds: () => [appId],
+      isMergedPlaytimeEnabled: () => false,
+    };
+    setPlaytimeOverviewProvider(provider);
+
+    let current = overviews.get(appId)!;
+    expect(current.minutes_playtime_forever).toBe(2);
+    expect(typeof current.minutes_playtime_forever).toBe("number");
+    expect(current.minutes_playtime_last_two_weeks).toBe(1);
+    expect(current.rt_last_time_played_or_installed).toBe(1234);
+    expect(details.nPlaytimeForever).toBe(2);
+    expect(foreignSet).not.toHaveBeenCalled();
+    expect(nativeSet).toHaveBeenCalled();
+
+    entry = { secondsForever: 180, secondsLastTwoWeeks: 60, lastPlayedUnix: 5678, isMerged: false };
+    setPlaytimeOverviewProvider(provider);
+    current = overviews.get(appId)!;
+    expect(current.minutes_playtime_forever).toBe(3);
+    expect(current.rt_last_time_locally_played).toBe(5678);
+    expect(details.nPlaytimeForever).toBe(3);
+
+    setPlaytimeOverviewProvider(null);
+    current = overviews.get(appId)!;
+    expect(current).toMatchObject({
+      minutes_playtime_forever: 20,
+      minutes_playtime_last_two_weeks: 5,
+      rt_last_time_locally_played: 101,
+      rt_last_time_played: 102,
+      rt_last_time_played_or_installed: 103,
+    });
+    expect(details.nPlaytimeForever).toBe(8);
+    expect(foreignSet).not.toHaveBeenCalled();
+  });
+
+  it("applies compatibility and PlayTime to each incoming overview", () => {
+    const appId = 91002;
+    const overview = installCompatibilityOverview(appId, 0);
+    metadataCache[String(appId)] = compatibilityMetadata(2, null);
+    let currentPacked = 0;
+    let detailsValue = 11;
+    const readDetailsValue = vi.fn(() => detailsValue);
+    const details = {
+      get nPlaytimeForever() { return readDetailsValue(); },
+      set nPlaytimeForever(value: number) { detailsValue = value; },
+    };
+    const detailsStore = Object.create({ GetAppData: vi.fn(() => ({ details })) });
+    const infoStore = { OnAppOverviewChange: vi.fn() };
+    const host = globalThis as Record<string, unknown>;
+    host.appDetailsStore = detailsStore;
+    host.appInfoStore = infoStore;
+    const appStore = host.appStore as { m_mapApps?: Map<number, typeof overview> };
+    appStore.m_mapApps = new Map([[appId, overview]]);
+    unpatchers = [];
+    installMetadataPatches(unpatchers);
+    detailsStore.GetAppData(appId);
+    setPlaytimeOverviewProvider({
+      get: (id) => id === appId
+        ? { secondsForever: 90, secondsLastTwoWeeks: 30, lastPlayedUnix: 4321, isMerged: false }
+        : undefined,
+      appIds: () => [appId],
+      isMergedPlaytimeEnabled: () => false,
+    });
+
+    const values: Record<string, number> = {
+      minutes_playtime_forever: 4,
+      minutes_playtime_last_two_weeks: 2,
+      rt_last_time_locally_played: 1,
+      rt_last_time_played: 2,
+      rt_last_time_played_or_installed: 3,
+    };
+    const incoming: Record<string, unknown> = {
+      appid: () => appId,
+      app_type: () => 1073741824,
+      steam_hw_compat_category_packed: () => currentPacked,
+      set_steam_hw_compat_category_packed: (value: number) => { currentPacked = value; },
+    };
+    for (const field of Object.keys(values)) {
+      incoming[field] = () => values[field];
+      incoming[`set_${field}`] = (value: number) => { values[field] = value; };
+    }
+    infoStore.OnAppOverviewChange([incoming]);
+
+    expect(currentPacked).not.toBe(0);
+    expect(values).toEqual({
+      minutes_playtime_forever: 2,
+      minutes_playtime_last_two_weeks: 1,
+      rt_last_time_locally_played: 4321,
+      rt_last_time_played: 4321,
+      rt_last_time_played_or_installed: 4321,
+    });
+    expect(typeof values.minutes_playtime_forever).toBe("number");
+    const readsAfterRefresh = readDetailsValue.mock.calls.length;
+    detailsStore.GetAppData(appId);
+    expect(readDetailsValue).toHaveBeenCalledTimes(readsAfterRefresh);
+    expect(details.nPlaytimeForever).toBe(2);
+  });
+
+  it("refreshes and restores only provider or snapshot app IDs", () => {
+    const appId = 91003;
+    class Overview {
+      appid = appId;
+      app_type = 1073741824;
+      minutes_playtime_forever = 20;
+      minutes_playtime_last_two_weeks = 5;
+      rt_last_time_locally_played = 101;
+      rt_last_time_played = 102;
+      rt_last_time_played_or_installed = 103;
+      BIsShortcut() { return true; }
+      BIsModOrShortcut() { return true; }
+    }
+    const initial = new Overview();
+    const unrelated = Object.assign(new Overview(), { appid: appId + 1 });
+    const overviews = new Map([[appId, initial], [appId + 1, unrelated]]);
+    const entries = vi.spyOn(overviews, "entries");
+    const get = vi.spyOn(overviews, "get");
+    const host = globalThis as Record<string, unknown>;
+    host.appStore = { allApps: [initial, unrelated], m_mapApps: overviews };
+    host.appDetailsStore = {};
+    host.appInfoStore = {};
+    unpatchers = [];
+    installMetadataPatches(unpatchers);
+    setPlaytimeOverviewProvider({
+      get: (id) => id === appId
+        ? { secondsForever: 60, secondsLastTwoWeeks: 30, lastPlayedUnix: 1234, isMerged: false }
+        : undefined,
+      appIds: () => [appId],
+      isMergedPlaytimeEnabled: () => false,
+    });
+    expect(overviews.get(appId)?.minutes_playtime_forever).toBe(1);
+
+    unpatchers.pop()?.();
+    expect(overviews.get(appId)?.minutes_playtime_forever).toBe(20);
+    expect(entries).not.toHaveBeenCalled();
+    expect(get).not.toHaveBeenCalledWith(appId + 1);
+  });
+
+  it("restores observed details when the app map is unavailable at unpatch", () => {
+    const appId = 91004;
+    class Overview {
+      appid = appId;
+      app_type = 1073741824;
+      minutes_playtime_forever = 20;
+      minutes_playtime_last_two_weeks = 5;
+      rt_last_time_locally_played = 101;
+      rt_last_time_played = 102;
+      rt_last_time_played_or_installed = 103;
+      BIsShortcut() { return true; }
+      BIsModOrShortcut() { return true; }
+    }
+    const overview = new Overview();
+    const details = { nPlaytimeForever: 8 };
+    const getAppData = vi.fn((_id: number) => ({ details }));
+    const detailsStore: { GetAppData: typeof getAppData } = Object.create({ GetAppData: getAppData });
+    const host = globalThis as Record<string, unknown>;
+    host.appStore = { allApps: [overview], m_mapApps: new Map([[appId, overview]]) };
+    host.appDetailsStore = detailsStore;
+    host.appInfoStore = {};
+    unpatchers = [];
+    installMetadataPatches(unpatchers);
+    detailsStore.GetAppData(appId);
+    setPlaytimeOverviewProvider({
+      get: (id) => id === appId
+        ? { secondsForever: 60, secondsLastTwoWeeks: 30, lastPlayedUnix: 1234, isMerged: false }
+        : undefined,
+      appIds: () => [appId],
+      isMergedPlaytimeEnabled: () => false,
+    });
+    expect(details.nPlaytimeForever).toBe(1);
+
+    const appStore = host.appStore as { m_mapApps?: Map<number, Overview> };
+    appStore.m_mapApps = undefined;
+    unpatchers.pop()?.();
+    expect(details.nPlaytimeForever).toBe(8);
+  });
+
   it("uses manual and Follow Valve choices before the global default and preserves explicit Unknown", () => {
     expect(effectiveCompatibilityCategory(compatibilityMetadata(3, 0) as any, 2)).toBe(0);
     expect(effectiveCompatibilityCategory(compatibilityMetadata(2, "valve") as any, 3)).toBe(2);
@@ -451,7 +758,7 @@ describe("compatibility metadata application", () => {
     installMetadataPatches(unpatchers);
 
     details.GetDescriptions(descriptionsAppId);
-    expect(descriptionsOverview.steam_hw_compat_category_packed).toBe(0x3ef);
+    expect(descriptionsOverview.steam_hw_compat_category_packed).toBe(0xaf);
     expect(publications).toEqual([]);
     await Promise.resolve();
     expect(publications).toEqual([descriptionsAppId]);
@@ -461,7 +768,7 @@ describe("compatibility metadata application", () => {
     expect(publications).toEqual([descriptionsAppId]);
 
     details.GetAssociations(associationsAppId);
-    expect(associationsOverview.steam_hw_compat_category_packed).toBe(0x3ef);
+    expect(associationsOverview.steam_hw_compat_category_packed).toBe(0xaf);
     expect(publications).toEqual([descriptionsAppId]);
     await Promise.resolve();
     expect(publications).toEqual([descriptionsAppId, associationsAppId]);
@@ -474,7 +781,7 @@ describe("compatibility metadata application", () => {
     metadataState.compatibilityDefault = 3;
 
     expect(applyCompatibilityDefault()).toBe(true);
-    expect(overview.steam_hw_compat_category_packed).toBe(0x3ef);
+    expect(overview.steam_hw_compat_category_packed).toBe(0xaf);
     expect(metadataCache[String(appId)]).toBeUndefined();
   });
 
@@ -489,7 +796,7 @@ describe("compatibility metadata application", () => {
     const stop = startMetadataBootstrap();
     await vi.advanceTimersByTimeAsync(0);
 
-    expect(overview.steam_hw_compat_category_packed).toBe(0x3ef);
+    expect(overview.steam_hw_compat_category_packed).toBe(0xaf);
     expect(metadataCache[String(appId)]).toBeUndefined();
     stop();
     await Promise.resolve();
@@ -513,8 +820,8 @@ describe("compatibility metadata application", () => {
 
     setConfirmedCompatibilityDefault(2);
 
-    expect(overview.steam_hw_compat_category_packed).toBe(0x2aa);
-    expect(observed).toEqual([0x2aa]);
+    expect(overview.steam_hw_compat_category_packed).toBe(0xaa);
+    expect(observed).toEqual([0xaa]);
     unsubscribe();
   });
 
@@ -532,7 +839,7 @@ describe("compatibility metadata application", () => {
     await pending;
 
     expect(metadataState.compatibilityDefault).toBe(3);
-    expect(overview.steam_hw_compat_category_packed).toBe(0x3ef);
+    expect(overview.steam_hw_compat_category_packed).toBe(0xaf);
   });
 
   it("does not apply a late global-save acknowledgement after the plugin dismounts", () => {
@@ -586,11 +893,11 @@ describe("compatibility metadata application", () => {
   });
 
   it.each([
-    [0, 0x000],
-    [1, 0x155],
-    [2, 0x2aa],
-    [3, 0x3ef],
-  ] as const)("writes user category %i into every per-device field", (category, packed) => {
+    [0, 0xa0],
+    [1, 0xa5],
+    [2, 0xaa],
+    [3, 0xaf],
+  ] as const)("writes user category %i into the Deck field and preserves native device bits", (category, packed) => {
     const appId = 9000 + category;
     const overview = installCompatibilityOverview(appId, 0xab);
     metadataCache[String(appId)] = compatibilityMetadata(null, category) as any;
@@ -600,13 +907,39 @@ describe("compatibility metadata application", () => {
     expect(applyMetadata(appId)).toBe(false);
   });
 
+  it("preserves distinct native device categories for manual and global choices", () => {
+    const baseline = 0x1c00 | 0x2d2;
+    const manualAppId = 90041;
+    const manual = installCompatibilityOverview(manualAppId, baseline);
+    metadataCache[String(manualAppId)] = compatibilityMetadata(null, 3);
+    expect(applyMetadata(manualAppId)).toBe(true);
+    expect(manual.steam_hw_compat_category_packed).toBe(0x1c00 | 0x2df);
+    expect(manual.steam_hw_compat_category_packed & 0x3f0).toBe(0x2d0);
+
+    const defaultAppId = 90042;
+    const inherited = installCompatibilityOverview(defaultAppId, baseline);
+    metadataState.compatibilityDefault = 2;
+    expect(applyCompatibilityDefault()).toBe(true);
+    expect(inherited.steam_hw_compat_category_packed).toBe(0x1c00 | 0x2da);
+    expect(inherited.steam_hw_compat_category_packed & 0x3f0).toBe(0x2d0);
+  });
+
+  it("leaves an unrated Steam Frame unrated for a manual Verified choice", () => {
+    const appId = 90043;
+    const overview = installCompatibilityOverview(appId, 0x10);
+    metadataCache[String(appId)] = compatibilityMetadata(null, 3);
+    expect(applyMetadata(appId)).toBe(true);
+    expect(overview.steam_hw_compat_category_packed).toBe(0x1f);
+    expect(overview.steam_hw_compat_category_packed & 0x300).toBe(0);
+  });
+
   it("preserves packed bits at and above bit 10", () => {
     const appId = 9004;
     const overview = installCompatibilityOverview(appId, 0x1c00 | 0x2aa);
     metadataCache[String(appId)] = compatibilityMetadata(null, 3) as any;
 
     expect(applyMetadata(appId)).toBe(true);
-    expect(overview.steam_hw_compat_category_packed).toBe(0x1c00 | 0x3ef);
+    expect(overview.steam_hw_compat_category_packed).toBe(0x1c00 | 0x2af);
 
     delete metadataCache[String(appId)];
     applyMetadata(appId);
@@ -625,6 +958,27 @@ describe("compatibility metadata application", () => {
 
     expect(applyMetadata(appId)).toBe(true);
     expect(overview.steam_hw_compat_category_packed).toBe(0x19f);
+
+    delete metadataCache[String(appId)];
+    applyMetadata(appId);
+    expect(overview.steam_hw_compat_category_packed).toBe(0x2a5);
+  });
+
+  it("writes Valve device categories when the Deck category is absent", () => {
+    const appId = 90051;
+    const overview = installCompatibilityOverview(appId, 0x2a5);
+    const metadata: MetadataData = {
+      ...compatibilityMetadata(null, "valve"),
+      steamos_compat_category: 1,
+      steam_machine_compat_category: 3,
+      steam_frame_compat_category: 2,
+    };
+    metadataCache[String(appId)] = metadata;
+    expect(hasEffectiveCompatibilityPolicy(metadata)).toBe(true);
+
+    expect(applyMetadata(appId)).toBe(true);
+    expect(overview.steam_hw_compat_category_packed).toBe(0x2d5);
+    expect(overview.steam_hw_compat_category_packed & 0x0f).toBe(0x05);
 
     delete metadataCache[String(appId)];
     applyMetadata(appId);
@@ -714,7 +1068,7 @@ describe("compatibility metadata application", () => {
     const overview = installCompatibilityOverview(appId, 0x2a5);
     metadataCache[String(appId)] = compatibilityMetadata(null, 3);
     expect(applyMetadata(appId)).toBe(true);
-    expect(overview.steam_hw_compat_category_packed).toBe(0x3ef);
+    expect(overview.steam_hw_compat_category_packed).toBe(0x2af);
 
     metadataCache[String(appId)] = {
       ...compatibilityMetadata(3, "valve"),
@@ -726,18 +1080,18 @@ describe("compatibility metadata application", () => {
     expect(overview.steam_hw_compat_category_packed).toBe(0x2ef);
   });
 
-  it("applies a user choice to every field even when Valve data disagrees", () => {
+  it("applies a user choice to the Deck field only even when Valve data disagrees", () => {
     const appId = 9009;
     const overview = installCompatibilityOverview(appId, 0x2a5);
     metadataCache[String(appId)] = {
-      ...compatibilityMetadata(3, 1),
-      steamos_compat_category: 2,
+      ...compatibilityMetadata(3, 2),
+      steamos_compat_category: 3,
       steam_machine_compat_category: 3,
       steam_frame_compat_category: 3,
     } as any;
 
     expect(applyMetadata(appId)).toBe(true);
-    expect(overview.steam_hw_compat_category_packed).toBe(0x155);
+    expect(overview.steam_hw_compat_category_packed).toBe(0x2aa);
   });
 
   it("upgrades an old 4-bit runtime baseline before writing", () => {
@@ -749,7 +1103,7 @@ describe("compatibility metadata application", () => {
 
     expect(applyMetadata(appId)).toBe(true);
     expect(metadataState.compatibilityBaselineBits).toBe(10);
-    expect(overview.steam_hw_compat_category_packed).toBe(0x3ef);
+    expect(overview.steam_hw_compat_category_packed).toBe(0x2af);
 
     delete metadataCache[String(appId)];
     applyMetadata(appId);
@@ -852,7 +1206,7 @@ describe("compatibility metadata application", () => {
     appStore.allApps = [liveOverview];
     setRoute("/library/home");
     flushDeferredCompatibilityPublications();
-    expect(liveOverview.steam_hw_compat_category_packed).toBe(0x3ef);
+    expect(liveOverview.steam_hw_compat_category_packed).toBe(0x2af);
 
     restoreAllCompatibilityBaselines();
     expect(liveOverview.steam_hw_compat_category_packed).toBe(0x2a0 | 0x09);
@@ -898,17 +1252,17 @@ describe("compatibility metadata application", () => {
     delete metadataCache[String(appId)];
     applyMetadata(appId);
 
-    expect(overview.steam_hw_compat_category_packed).toBe(0x155);
+    expect(overview.steam_hw_compat_category_packed).toBe(0x95);
   });
 
   it("removes a prior positive category when the confirmed default is explicit Unknown", () => {
     const appId = 9102;
     const overview = installCompatibilityOverview(appId, 0xa0);
     setConfirmedCompatibilityDefault(3);
-    expect(overview.steam_hw_compat_category_packed).toBe(0x3ef);
+    expect(overview.steam_hw_compat_category_packed).toBe(0xaf);
 
     setConfirmedCompatibilityDefault(0);
-    expect(overview.steam_hw_compat_category_packed).toBe(0);
+    expect(overview.steam_hw_compat_category_packed).toBe(0xa0);
   });
 
   it("publishes scope-only changes with real entry replacements", () => {
@@ -945,9 +1299,9 @@ describe("compatibility metadata application", () => {
     const defaultBare = overviews.get(bareAppId);
     const defaultSteam = overviews.get(steamAppId);
     const defaultNoSteam = overviews.get(noSteamAppId);
-    expect(defaultBare?.steam_hw_compat_category_packed).toBe(0x3ef);
-    expect(defaultSteam?.steam_hw_compat_category_packed).toBe(0x3ef);
-    expect(defaultNoSteam?.steam_hw_compat_category_packed).toBe(0x3ef);
+    expect(defaultBare?.steam_hw_compat_category_packed).toBe(0xbf);
+    expect(defaultSteam?.steam_hw_compat_category_packed).toBe(0xaf);
+    expect(defaultNoSteam?.steam_hw_compat_category_packed).toBe(0xbf);
 
     setConfirmedCompatibilityDefaultScope("steam");
     const restoredBare = overviews.get(bareAppId);
@@ -960,14 +1314,14 @@ describe("compatibility metadata application", () => {
     setConfirmedCompatibilityDefaultScope("no-steam");
     expect(overviews.get(steamAppId)).not.toBe(defaultSteam);
     expect(overviews.get(steamAppId)?.steam_hw_compat_category_packed).toBe(0xaa);
-    expect(overviews.get(noSteamAppId)?.steam_hw_compat_category_packed).toBe(0x3ef);
+    expect(overviews.get(noSteamAppId)?.steam_hw_compat_category_packed).toBe(0xbf);
     expect(overviews.get(bareAppId)).toBe(restoredBare);
     setConfirmedCompatibilityDefaultScope("metadata");
-    expect(overviews.get(steamAppId)?.steam_hw_compat_category_packed).toBe(0x3ef);
-    expect(overviews.get(noSteamAppId)?.steam_hw_compat_category_packed).toBe(0x3ef);
+    expect(overviews.get(steamAppId)?.steam_hw_compat_category_packed).toBe(0xaf);
+    expect(overviews.get(noSteamAppId)?.steam_hw_compat_category_packed).toBe(0xbf);
     expect(overviews.get(bareAppId)?.steam_hw_compat_category_packed).toBe(0xb9);
     setConfirmedCompatibilityDefaultScope("all");
-    expect(overviews.get(bareAppId)?.steam_hw_compat_category_packed).toBe(0x3ef);
+    expect(overviews.get(bareAppId)?.steam_hw_compat_category_packed).toBe(0xbf);
     expect(metadataCache[String(bareAppId)]).toBeUndefined();
   });
 
@@ -999,7 +1353,7 @@ describe("compatibility metadata application", () => {
     metadataCache[String(appId)] = compatibilityMetadata(null, null, 55150);
     metadataState.compatibilityDefaultScope = "steam";
     setConfirmedCompatibilityDefault(1);
-    expect(overview.steam_hw_compat_category_packed).toBe(0x155);
+    expect(overview.steam_hw_compat_category_packed).toBe(0x95);
 
     metadataCache[String(appId)] = compatibilityMetadata(null, null);
     applyMetadata(appId);
@@ -1012,11 +1366,11 @@ describe("compatibility metadata application", () => {
     const overview = installCompatibilityOverview(appId, 0xa0);
     setRoute("/library/home");
     setConfirmedCompatibilityDefault(3);
-    expect(overview.steam_hw_compat_category_packed).toBe(0x3ef);
+    expect(overview.steam_hw_compat_category_packed).toBe(0xaf);
 
     setRoute(`/library/app/${appId}/tab/GameInfo`);
     setConfirmedCompatibilityDefaultScope("steam");
-    expect(overview.steam_hw_compat_category_packed).toBe(0x3ef);
+    expect(overview.steam_hw_compat_category_packed).toBe(0xaf);
 
     setRoute("/library/home");
     flushDeferredCompatibilityPublications();
@@ -1066,7 +1420,7 @@ describe("compatibility metadata application", () => {
     metadataState.compatibilityDefault = 3;
     metadataCache[String(appId)] = compatibilityMetadata(2, null, 55150);
     applyMetadata(appId);
-    expect(overview.steam_hw_compat_category_packed).toBe(0x3ef);
+    expect(overview.steam_hw_compat_category_packed).toBe(0xaf);
     mocks.getAllMetadata.mockResolvedValue({ [appId]: compatibilityMetadata(2, null) });
 
     await refreshMetadataCache();
@@ -1106,13 +1460,13 @@ describe("compatibility metadata application", () => {
     // the default, then its Steam match and scope change. Clearing that match
     // must resolve from the acknowledged record, not its former Steam data.
     expect(applyMetadata(appId)).toBe(true);
-    expect(overview.steam_hw_compat_category_packed).toBe(0x3ef);
+    expect(overview.steam_hw_compat_category_packed).toBe(0x8f);
     record.steam_appid = 15100;
     record.deck_compat_category = 2;
     expect(applyMetadata(appId)).toBe(true);
     expect(overview.steam_hw_compat_category_packed).toBe(0xaa);
     setConfirmedCompatibilityDefaultScope("steam");
-    expect(overview.steam_hw_compat_category_packed).toBe(0x3ef);
+    expect(overview.steam_hw_compat_category_packed).toBe(0x8f);
 
     retainCompatibilityBaselinesForReload();
     cancelCompatibilityDefaultLoad();
@@ -1134,7 +1488,7 @@ describe("compatibility metadata application", () => {
     }));
 
     setConfirmedCompatibilityDefaultScope("no-steam");
-    expect(overview.steam_hw_compat_category_packed).toBe(0x3ef);
+    expect(overview.steam_hw_compat_category_packed).toBe(0x8f);
     setConfirmedCompatibilityDefaultScope("steam");
     expect(overview.steam_hw_compat_category_packed).toBe(0x80);
   });
@@ -1165,6 +1519,27 @@ describe("compatibility metadata application", () => {
     await refreshMetadataCache();
 
     expect(overview.steam_hw_compat_category_packed).toBe(0x2aa);
+    expect(revisions).toEqual([1]);
+    unsubscribe();
+  });
+
+  it("publishes a revision when a device-only Valve rating becomes available", async () => {
+    const appId = 9202;
+    const overview = installCompatibilityOverview(appId, 0xc0);
+    metadataState.metadataLoaded = true;
+    metadataCache[String(appId)] = compatibilityMetadata(null, "valve") as any;
+    mocks.getAllMetadata.mockResolvedValue({
+      [appId]: {
+        ...compatibilityMetadata(null, "valve"),
+        steam_machine_compat_category: 3,
+      },
+    });
+    const revisions: number[] = [];
+    const unsubscribe = subscribeCompatibilityRevision(() => revisions.push(compatibilityRevisionSnapshot()));
+
+    await refreshMetadataCache();
+
+    expect(overview.steam_hw_compat_category_packed).toBe(0xc0);
     expect(revisions).toEqual([1]);
     unsubscribe();
   });
@@ -2150,7 +2525,7 @@ describe("compatibility metadata application", () => {
     expect(currentModule.publishDeferredEditorCompatibility(appId)).toBe(true);
     expect(publish).toHaveBeenCalledTimes(1);
     expect(overviews.get(appId)).not.toBe(original);
-    expect(overviews.get(appId)?.steam_hw_compat_category_packed).toBe(0x2aa);
+    expect(overviews.get(appId)?.steam_hw_compat_category_packed).toBe(0xaa);
   });
 
   it("holds an active Game Info compatibility value until the view exits", () => {
@@ -2201,7 +2576,7 @@ describe("compatibility metadata application", () => {
 
     expect(publish).toHaveBeenCalledWith(appId, expect.any(NativeOverview));
     expect(overviews.get(appId)).not.toBe(original);
-    expect(overviews.get(appId)?.steam_hw_compat_category_packed).toBe(0x3ef);
+    expect(overviews.get(appId)?.steam_hw_compat_category_packed).toBe(0xaf);
   });
 
   it("holds the active Game Info status while other shortcuts use the latest policy", () => {
@@ -2249,7 +2624,7 @@ describe("compatibility metadata application", () => {
     setConfirmedCompatibilityDefault(3);
 
     expect(active.steam_hw_compat_category_packed).toBe(0xa0);
-    expect(overviews.get(otherAppId)?.steam_hw_compat_category_packed).toBe(0x3ef);
+    expect(overviews.get(otherAppId)?.steam_hw_compat_category_packed).toBe(0xbf);
 
     host.appStore = {
       ...(host.appStore as object),
@@ -2258,7 +2633,7 @@ describe("compatibility metadata application", () => {
     setConfirmedCompatibilityDefault(2);
 
     expect(active.steam_hw_compat_category_packed).toBe(0xa0);
-    expect(overviews.get(otherAppId)?.steam_hw_compat_category_packed).toBe(0x2aa);
+    expect(overviews.get(otherAppId)?.steam_hw_compat_category_packed).toBe(0xba);
 
     // Closing QAM leaves the exact Game Info tab selected, so the held status
     // must not be released. The direct history location is authoritative even
@@ -2267,7 +2642,7 @@ describe("compatibility metadata application", () => {
     expect(active.steam_hw_compat_category_packed).toBe(0xa0);
 
     flushDeferredCompatibilityPublications(`/library/app/${activeAppId}/tab/Activity`);
-    expect(overviews.get(activeAppId)?.steam_hw_compat_category_packed).toBe(0x2aa);
+    expect(overviews.get(activeAppId)?.steam_hw_compat_category_packed).toBe(0xaa);
   });
 
   it("releases an active update with a newer editor choice instead of replaying the old default", () => {
@@ -2283,7 +2658,7 @@ describe("compatibility metadata application", () => {
     metadataCache[String(appId)] = compatibilityMetadata(null, 1) as any;
     flushDeferredCompatibilityPublications(`/decky-metadata/${appId}`);
 
-    expect(overview.steam_hw_compat_category_packed).toBe(0x155);
+    expect(overview.steam_hw_compat_category_packed).toBe(0xa5);
   });
 
   it("keeps the held packed value on an incoming active-view replacement, then applies after exit", () => {
@@ -2318,7 +2693,7 @@ describe("compatibility metadata application", () => {
     expect(currentOverview.steam_hw_compat_category_packed).toBe(0x0a);
 
     flushDeferredCompatibilityPublications(`/library/app/${appId}/tab/Activity`);
-    expect(currentOverview.steam_hw_compat_category_packed).toBe(0x3ef);
+    expect(currentOverview.steam_hw_compat_category_packed).toBe(0x0f);
   });
 
   it("preserves the held category when repeated global changes return to it before an active replacement", () => {
@@ -2531,12 +2906,12 @@ describe("compatibility metadata application", () => {
 
     setConfirmedCompatibilityDefault(3);
 
-    expect(first.steam_hw_compat_category_packed).toBe(0x3ef);
-    expect(second.steam_hw_compat_category_packed).toBe(0x3ef);
+    expect(first.steam_hw_compat_category_packed).toBe(0xaf);
+    expect(second.steam_hw_compat_category_packed).toBe(0xbf);
     expect(official.steam_hw_compat_category_packed).toBe(0xc2);
     expect(publications).toEqual([
-      { appId: first.appid, first: 0x3ef, second: 0x3ef },
-      { appId: second.appid, first: 0x3ef, second: 0x3ef },
+      { appId: first.appid, first: 0xaf, second: 0xbf },
+      { appId: second.appid, first: 0xaf, second: 0xbf },
     ]);
     expect(overviews.get(first.appid)).not.toBe(first);
     expect(overviews.get(second.appid)).not.toBe(second);
@@ -2724,6 +3099,48 @@ describe("native release date clearing", () => {
       expect(view.label).toBe("Apr 9, 2008");
     } finally {
       stop();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("discovers and patches AppDetailsSections.GetSections via DFL.findVar on Rolldown builds", () => {
+    class RolldownAppDetailsSections {
+      props: { overview: { appid: number; app_type: number; BIsShortcut: () => boolean; BIsModOrShortcut: () => boolean } };
+      constructor(overview: { appid: number; app_type: number; BIsShortcut: () => boolean; BIsModOrShortcut: () => boolean }) {
+        this.props = { overview };
+      }
+      GetSections() {
+        return new Set<string>(["info", "activity"]);
+      }
+    }
+    const overview = {
+      appid: matchedShortcutAppId,
+      app_type: 1073741824,
+      BIsShortcut: () => true,
+      BIsModOrShortcut: () => true,
+    };
+    const host = globalThis as Record<string, unknown>;
+    host.appStore = { allApps: [overview], GetAppOverviewByAppID: () => overview };
+    host.appDetailsStore = { GetAppData: () => ({ details: {} }) };
+    vi.stubGlobal("DFL", {
+      findVar: (predicate: (candidate: unknown) => boolean) =>
+        predicate(RolldownAppDetailsSections) ? RolldownAppDetailsSections : undefined,
+    });
+    metadataCache[String(matchedShortcutAppId)] = {
+      title: "Saved",
+      id: "shots",
+      source: "Manual",
+      description: "",
+      store_categories: [],
+      steam_dlc_appids: [],
+      has_points_shop: false,
+      screenshots: [{ url: "https://example.invalid/shot1.jpg" }],
+    };
+    try {
+      installMetadataPatches(unpatchers);
+      const instance = new RolldownAppDetailsSections(overview);
+      expect(instance.GetSections().has("screenshots")).toBe(true);
+    } finally {
       vi.unstubAllGlobals();
     }
   });

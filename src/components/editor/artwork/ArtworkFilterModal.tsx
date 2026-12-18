@@ -1,12 +1,12 @@
 import {
   DialogButton,
   DialogControlsSection,
-  DialogControlsSectionHeader,
   Field,
   Focusable,
   ModalRoot,
   ToggleField,
 } from "@decky/ui";
+import { SettingsSectionHeader } from "../../SettingsSectionHeader";
 import { useRef, useState } from "react";
 import {
   defaultSlotFilter,
@@ -142,19 +142,19 @@ export function ArtworkFilterModal({
         </div>
         {officialAvailable ? (
           <DialogControlsSection>
-            <DialogControlsSectionHeader>{t("editor.artwork.sourceHeading")}</DialogControlsSectionHeader>
+            <SettingsSectionHeader>{t("editor.artwork.sourceHeading")}</SettingsSectionHeader>
             {row("all", t("editor.artwork.sourceAll"), t("editor.artwork.sourceAllDescription"), !draftOfficialOnly, () => setDraftOfficialOnly(false), true)}
             {row("official", t("editor.artwork.sourceOfficial"), undefined, draftOfficialOnly, () => setDraftOfficialOnly(true), true)}
           </DialogControlsSection>
         ) : null}
         {sections.map(({ label, options, selected, format, toggle }) => options.length ? (
           <DialogControlsSection key={label}>
-            <DialogControlsSectionHeader>{label}</DialogControlsSectionHeader>
+            <SettingsSectionHeader>{label}</SettingsSectionHeader>
             {options.map((value) => row(value, format(value), undefined, selected.includes(value), () => toggle(value)))}
           </DialogControlsSection>
         ) : null)}
         <DialogControlsSection>
-          <DialogControlsSectionHeader>{t("editor.artwork.contentHeading")}</DialogControlsSectionHeader>
+          <SettingsSectionHeader>{t("editor.artwork.contentHeading")}</SettingsSectionHeader>
           <ToggleField
             label={t("editor.artwork.filterHumor")}
             checked={draftFilter.humor}

@@ -47,12 +47,31 @@ vi.mock("./compatDisplay", () => {
   }[display] ?? null);
   return {
     findSteamCompatDisplayHook: vi.fn(() => null),
-    makeOwnedCompatIndicator: (native: any, hook: (() => [boolean, number]) | null, fallback: number | null) =>
+    makeOwnedCompatIndicator: (
+      native: any,
+      hook: (() => [boolean, number]) | null,
+      fallback: number | null,
+      options?: { fallbackToDeck?: boolean },
+    ) =>
       function OwnedCompatibilityIndicator(props: any) {
         const [show, hookDisplay] = hook ? hook() : [fallback !== null, fallback ?? 0];
-        const display = props.forcedDisplay ?? hookDisplay;
-        const field = fieldForDisplay(display);
-        if (!show || !field || !Number.isFinite(Number(props.overview?.[field])) || Number(props.overview[field]) <= 0) {
+        let display = props.forcedDisplay ?? hookDisplay;
+        let field = fieldForDisplay(display);
+        let category = Number(props.overview?.[field] ?? Number.NaN);
+        if (
+          options?.fallbackToDeck &&
+          props.forcedDisplay === undefined &&
+          (!field || !Number.isFinite(category) || category <= 0) &&
+          display !== 1
+        ) {
+          const deck = Number(props.overview?.steam_deck_compat_category);
+          if (Number.isFinite(deck) && deck > 0) {
+            display = 1;
+            field = "steam_deck_compat_category";
+            category = deck;
+          }
+        }
+        if (!show || !field || !Number.isFinite(category) || category <= 0) {
           return null;
         }
         return {
@@ -86,6 +105,7 @@ import {
   resolveLibraryCompatibilityIndicator,
 } from "./libraryCompatibilityIndicators";
 import { notifyCompatibilityRevision } from "./core";
+import { setNativeCssClasses } from "./nativeCssClasses";
 
 const nativeShortcut = {
   appid: 2155012430,
@@ -323,12 +343,14 @@ describe("installLibraryCompatibilityIndicators", () => {
     findModuleChild?: (predicate: (module: any) => any) => any;
     findModuleBySource?: (fragments: string[]) => any;
     findModulesBySource?: (fragments: string[]) => any[];
+    findSteamVar?: (filter: (value: unknown) => boolean) => unknown;
     enableSourceFallbacks?: boolean;
     useLiveChildRendererTargets?: boolean;
     useDefaultRevisionHook?: boolean;
     useMemoGridTarget?: boolean;
     patchHomeRenderer?: (component: any, handler: (args: any[], output: any) => any) => () => void;
     patchGridRenderer?: (component: any, handler: (args: any[], output: any) => any) => () => void;
+    patchGridContainer?: (container: any, handler: (args: any[], output: any) => any) => () => void;
     refreshCompatibilitySurfaces?: () => void;
     metadataForApp?: (appId: number) => any;
     useCompatibilityRevision?: LibraryCompatibilityIndicatorDependencies["useCompatibilityRevision"];
@@ -442,9 +464,11 @@ describe("installLibraryCompatibilityIndicators", () => {
       findModuleChild: options.findModuleChild ?? ((predicate) => candidates.map(predicate).find(Boolean)),
       findModuleBySource: options.findModuleBySource ?? defaultFindModuleBySource,
       findModulesBySource: options.findModulesBySource ?? defaultFindModulesBySource,
+      ...(options.findSteamVar ? { findSteamVar: options.findSteamVar } : {}),
       getSteamUiDocuments: options.getSteamUiDocuments ?? (() => []),
       patchHomeRenderer: options.patchHomeRenderer ?? patchHomeRenderer,
       patchGridRenderer: options.patchGridRenderer ?? patchGridRenderer,
+      ...(options.patchGridContainer ? { patchGridContainer: options.patchGridContainer } : {}),
       refreshCompatibilitySurfaces,
       scheduleRetry,
       cancelRetry,
@@ -997,6 +1021,7 @@ describe("installLibraryCompatibilityIndicators", () => {
     const restoreBridge = installBrowserBridge(document);
     const harness = makeHarness({ maxHomeDiscoveryAttempts: 2 });
     const mountedCarousel = function mountedCarousel() {
+      /* gamepadgamecapsule */
       return createElement("div", {}, "art", "in-library", false, "footer");
     };
     const currentFiberType = function currentFiberType() {
@@ -1028,12 +1053,53 @@ describe("installLibraryCompatibilityIndicators", () => {
     }
   });
 
+  it("wraps a memo-wrapped Home card component from a mounted grid", () => {
+    let cards: any[] = [];
+    const document = browserDocument(() => cards);
+    const restoreBridge = installBrowserBridge(document);
+    const harness = makeHarness({ maxHomeDiscoveryAttempts: 2 });
+    const mountedCarousel = function mountedMemoCard(_props: { app?: unknown }) {
+      /* gamepadgamecapsule */
+      return createElement("div", {}, "art", "in-library", false, "footer");
+    };
+    const innerMemo = ReactModule.memo(mountedCarousel);
+    const memoCarousel = {
+      $$typeof: innerMemo.$$typeof,
+      type: innerMemo,
+      compare: null,
+    } as unknown as ReactModule.MemoExoticComponent<typeof mountedCarousel>;
+    const nativeRenderer = vi.fn(() => createElement(
+      "section",
+      {},
+      createElement(memoCarousel, { app: nativeShortcut }),
+    ));
+    const grid = { props: { cellRenderer: nativeRenderer }, recomputeGridSize: vi.fn() };
+    const gridFiber = {
+      type: function currentGridType() { return null; },
+      elementType: memoCarousel,
+      memoizedProps: { app: nativeShortcut },
+      stateNode: { m_refGrid: grid },
+      return: { type: harness.home, elementType: harness.home, return: null },
+    };
+    const card = { "__reactFiber$test": { stateNode: {}, return: gridFiber } };
+
+    try {
+      cards = [card];
+      harness.runNextRetry();
+      expectPlayableCachedHomeCard(harness, grid);
+    } finally {
+      harness.unpatchers[0]();
+      restoreBridge();
+    }
+  });
+
   it("uses the mounted card data ID to find its nested live carousel fiber", () => {
     let cards: any[] = [];
     const document = browserDocument(() => cards);
     const restoreBridge = installBrowserBridge(document);
     const harness = makeHarness({ maxHomeDiscoveryAttempts: 2 });
     const mountedCarousel = function mountedCarousel() {
+      /* gamepadgamecapsule */
       return createElement("div", {}, "art", "in-library", false, "footer");
     };
     const currentHomeGrid = {
@@ -1759,6 +1825,270 @@ describe("installLibraryCompatibilityIndicators", () => {
     expect(harness.patchGridRenderer).toHaveBeenCalledWith(harness.grid, expect.any(Function));
     harness.unpatchers[0]();
   });
+  const makeRolldownFixture = () => {
+    const carousel = function rolldownCarousel() {
+      /* GameCapsule unable to render #LibraryHome_GameCarousel_ContextMenu gamepadgamecapsule */
+      return createElement("div", {}, "art", "in-library", false, "footer");
+    };
+    const indicator = function rolldownIndicator() {
+      /* display overview platforms className steam_deck_compat_category steam_os_compat_category steam_machine_compat_category steam_frame_compat_category */
+      return null;
+    };
+    const gridStyles = { LibraryItemIcons: "Hlk3M-NVptM-", SteamDeckCompatIcon: "j4kcKP5ri18-" };
+    return { carousel, indicator, gridStyles };
+  };
+
+  it("resolves Rolldown findSteamVar values and mounted Home and grid fibers", () => {
+    const { carousel, indicator, gridStyles } = makeRolldownFixture();
+    const unknownShortcut = {
+      ...nativeShortcut,
+      appid: 2155012432,
+      steam_deck_compat_category: 0,
+      steam_os_compat_category: 0,
+      steam_machine_compat_category: 0,
+      steam_frame_compat_category: 0,
+    };
+    const homeForwardRef = {
+      render: function rolldownHomeRenderer() {
+        /* fnOnFocusedColumnChange */
+        return null;
+      },
+    };
+    const gridRenderer = function rolldownGridRenderer() {
+      /* eForceHWCompatDisplay bHideCompatIcons LibraryItemBox */
+      return null;
+    };
+    const gridMemo = { type: gridRenderer };
+    const homeGrid = { props: { cellRenderer: vi.fn(() => createElement("section", {})) }, recomputeGridSize: vi.fn() };
+    const homeFiber: Record<string, unknown> = {
+      type: homeForwardRef,
+      elementType: homeForwardRef,
+      memoizedProps: { fnItemRenderer: () => null },
+      return: null,
+    };
+    const gridStateFiber = { stateNode: { m_refGrid: homeGrid }, memoizedProps: {}, return: homeFiber };
+    homeFiber.child = gridStateFiber;
+    const gridCardFiber = {
+      type: gridRenderer,
+      elementType: gridMemo,
+      memoizedProps: { app: nativeShortcut, eForceHWCompatDisplay: undefined },
+      return: gridStateFiber,
+    };
+    const card = { "__reactFiber$test": { return: gridCardFiber } };
+    const document = browserDocument(() => [card]);
+    let route = "/routes/library/home";
+    setNativeCssClasses({ deckCompat: "lE9kaWx3VJU-", gameCapsule: "NrGnZkQ0oug-" });
+    try {
+      const harness = makeHarness({
+        candidates: [],
+        findModuleChild: () => undefined,
+        findModuleBySource: () => undefined,
+        findModulesBySource: () => [],
+        findSteamVar: (filter) => [carousel, indicator, gridStyles].find(filter),
+        getCardDocument: () => document,
+        getCurrentRoute: () => route,
+        getOverview: (appId) => appId === unknownShortcut.appid ? unknownShortcut : nativeShortcut,
+        isNativeNonSteamShortcut: (overview) => overview === nativeShortcut || overview === unknownShortcut,
+        findCompatDisplayHook: () => () => [true, 2],
+        maxResolutionAttempts: 2,
+        maxHomeDiscoveryAttempts: 0,
+        maxGridDiscoveryAttempts: 2,
+      });
+
+      expect(harness.patchHomeRenderer).toHaveBeenCalledWith(homeForwardRef, expect.any(Function));
+      expect(harness.patchGridRenderer).not.toHaveBeenCalled();
+
+      const homeOutput = createElement("div", {
+        fnItemRenderer: (item: { app: typeof nativeShortcut }) => createElement(
+          "section",
+          {},
+          createElement(carousel, { app: item.app }),
+        ),
+      });
+      const patchedHome = harness.homeHandler!([], homeOutput);
+      const playableCapsule = patchedHome.props.fnItemRenderer({ app: nativeShortcut }).props.children;
+      const playableSlot = playableCapsule.type(playableCapsule.props).props.children[2];
+      expect(playableSlot.props.className).toBe("lE9kaWx3VJU-");
+      expect(renderCompatibilitySlot(playableSlot)).toMatchObject({
+        type: indicator,
+        props: { display: 2, overview: nativeShortcut, className: "lE9kaWx3VJU-" },
+      });
+      const unknownCapsule = patchedHome.props.fnItemRenderer({ app: unknownShortcut }).props.children;
+      const unknownSlot = unknownCapsule.type(unknownCapsule.props).props.children[2];
+      expect(renderCompatibilitySlot(unknownSlot)).toBeNull();
+
+      route = "/routes/library/app/55150";
+      harness.runNextRetry();
+
+      expect(harness.patchGridRenderer).toHaveBeenCalledWith(gridMemo, expect.any(Function));
+      const gridOutput = createElement("div", {}, createElement("div", { className: "Hlk3M-NVptM-" }, "controller"));
+      const decorated = harness.gridHandler!([{ app: nativeShortcut, eForceHWCompatDisplay: 2 }], gridOutput);
+      const gridSlot = decorated.props.children.props.children[1];
+      expect(renderCompatibilitySlot(gridSlot)).toMatchObject({
+        type: indicator,
+        props: { display: 2, overview: nativeShortcut, className: "j4kcKP5ri18-" },
+      });
+      harness.unpatchers[0]();
+    } finally {
+      setNativeCssClasses(null);
+    }
+  });
+
+  it("combines module carousel, Home, and grid targets with a standalone indicator", () => {
+    const carousel = function mixedCarousel() {
+      /* GameCapsule unable to render #LibraryHome_GameCarousel_ContextMenu gamepadgamecapsule */
+      return null;
+    };
+    const indicator = function mixedIndicator() {
+      /* display overview platforms className steam_deck_compat_category steam_os_compat_category steam_machine_compat_category steam_frame_compat_category */
+      return null;
+    };
+    const home = {
+      render: function mixedHome() {
+        /* VBC_ */
+        return null;
+      },
+    };
+    const grid = Object.assign(function mixedGrid() { return null; }, {
+      type: function mixedGridRenderer() {
+        /* eForceHWCompatDisplay bHideCompatIcons LibraryItemBox */
+        return null;
+      },
+    });
+    const harness = makeHarness({
+      candidates: [
+        { _: carousel },
+        { Xd: home },
+        { TK: grid, hF: () => null, Mf: () => null, eL: () => null, Kt: () => null, aT: 0, dC: 0, UT: 0, lS: 0, oG: 0 },
+        { DeckCompat: "home-compat", GameCapsule: "capsule" },
+        { LibraryItemIcons: "grid-icons", SteamDeckCompatIcon: "grid-compat" },
+      ],
+      findModuleBySource: () => undefined,
+      findModulesBySource: () => [],
+      findSteamVar: (filter) => [carousel, indicator].find(filter),
+    });
+
+    expect(harness.patchHomeRenderer).toHaveBeenCalledWith(home, expect.any(Function));
+    expect(harness.patchGridRenderer).toHaveBeenCalledWith(grid, expect.any(Function));
+    harness.unpatchers[0]();
+  });
+
+  it("re-resolves Home after native CSS hydration and still requires GameCapsule", () => {
+    setNativeCssClasses(null);
+    const harness = makeViteHarness({
+      findModulesBySource: (fragments) => {
+        if (fragments[0] === "DeckCompat") return [];
+        if (fragments[0] === "LibraryItemIcons") {
+          return [{ LibraryItemIcons: "grid-icons", SteamDeckCompatIcon: "grid-compat" }];
+        }
+        return [];
+      },
+      maxResolutionAttempts: 4,
+    });
+    try {
+      expect(harness.patchHomeRenderer).not.toHaveBeenCalled();
+      expect(harness.patchGridRenderer).toHaveBeenCalledWith(harness.grid, expect.any(Function));
+      setNativeCssClasses({ deckCompat: "lE9kaWx3VJU-" });
+      harness.runNextRetry();
+      expect(harness.patchHomeRenderer).not.toHaveBeenCalled();
+      setNativeCssClasses({ deckCompat: "lE9kaWx3VJU-", gameCapsule: "NrGnZkQ0oug-" });
+      harness.runNextRetry();
+      expect(harness.patchHomeRenderer).toHaveBeenCalledWith(harness.home, expect.any(Function));
+      const home = renderHomeCapsule(harness.homeHandler!, harness.carousel, nativeShortcut.appid);
+      expect(renderCompatibilitySlot(home.output.props.children[2])).toMatchObject({
+        type: harness.indicator,
+        props: { className: "lE9kaWx3VJU-", display: 1 },
+      });
+    } finally {
+      harness.unpatchers[0]();
+      setNativeCssClasses(null);
+    }
+  });
+
+  it("rejects mounted Home forwardRef objects with a non-writable render", () => {
+    const { carousel, indicator, gridStyles } = makeRolldownFixture();
+    setNativeCssClasses({ deckCompat: "lE9kaWx3VJU-", gameCapsule: "NrGnZkQ0oug-" });
+    const homeForwardRef = {
+      render: function lockedHomeRenderer() {
+        /* fnOnFocusedColumnChange */
+        return null;
+      },
+    };
+    Object.defineProperty(homeForwardRef, "render", { value: homeForwardRef.render, writable: false });
+    const grid = { props: { cellRenderer: () => null }, recomputeGridSize: vi.fn() };
+    const homeFiber: Record<string, unknown> = {
+      type: homeForwardRef,
+      elementType: homeForwardRef,
+      memoizedProps: { fnItemRenderer: () => null },
+      return: null,
+    };
+    homeFiber.child = { stateNode: { m_refGrid: grid }, return: homeFiber };
+    const document = browserDocument(() => [{ "__reactFiber$test": { return: homeFiber } }]);
+    const harness = makeHarness({
+      candidates: [],
+      findModuleChild: () => undefined,
+      findModuleBySource: () => undefined,
+      findModulesBySource: () => [],
+      findSteamVar: (filter) => [carousel, indicator, gridStyles].find(filter),
+      getCardDocument: () => document,
+      maxResolutionAttempts: 1,
+      maxHomeDiscoveryAttempts: 0,
+    });
+    try {
+      expect(harness.patchHomeRenderer).not.toHaveBeenCalled();
+      expect(harness.patchGridRenderer).not.toHaveBeenCalled();
+    } finally {
+      harness.unpatchers[0]();
+      setNativeCssClasses(null);
+    }
+  });
+
+  it("requires eForceHWCompatDisplay and a writable memo type on mounted grid fibers", () => {
+    const { carousel, indicator, gridStyles } = makeRolldownFixture();
+    setNativeCssClasses({ deckCompat: "lE9kaWx3VJU-", gameCapsule: "NrGnZkQ0oug-" });
+    const lockedMemo = {
+      type: function lockedGridRenderer() {
+        /* eForceHWCompatDisplay bHideCompatIcons LibraryItemBox */
+        return null;
+      },
+    };
+    Object.defineProperty(lockedMemo, "type", { value: lockedMemo.type, writable: false });
+    const missingPropFiber = {
+      memoizedProps: { app: nativeShortcut },
+      elementType: { type: function tileRenderer() { return null; } },
+      type: function tileWrapper() { return null; },
+      return: null,
+    };
+    const lockedFiber = {
+      memoizedProps: { app: nativeShortcut, eForceHWCompatDisplay: undefined },
+      elementType: lockedMemo,
+      type: function lockedWrapper() { return null; },
+      return: null,
+    };
+    const document = browserDocument(() => [
+      { "__reactFiber$one": missingPropFiber },
+      { "__reactFiber$two": lockedFiber },
+    ]);
+    const harness = makeHarness({
+      candidates: [],
+      findModuleChild: () => undefined,
+      findModuleBySource: () => undefined,
+      findModulesBySource: () => [],
+      findSteamVar: (filter) => [carousel, indicator, gridStyles].find(filter),
+      getCardDocument: () => document,
+      getCurrentRoute: () => "/routes/library/app/55150",
+      maxResolutionAttempts: 1,
+      maxGridDiscoveryAttempts: 1,
+    });
+    try {
+      expect(harness.patchGridRenderer).not.toHaveBeenCalled();
+      expect(harness.patchHomeRenderer).not.toHaveBeenCalled();
+    } finally {
+      harness.unpatchers[0]();
+      setNativeCssClasses(null);
+    }
+  });
+
   it("re-arms beta grid discovery on a later route and decorates Home Recent cards", () => {
     const mountedMemo = { type: function mountedTile() { return null; } };
     const fiber = {
@@ -1839,6 +2169,125 @@ describe("installLibraryCompatibilityIndicators", () => {
   });
 
 
+
+  it("re-arms Home discovery after starting on a grid route and later returning Home", () => {
+    const { carousel, indicator, gridStyles } = makeRolldownFixture();
+    let cards: any[] = [];
+    const document = browserDocument(() => cards);
+    const restoreBridge = installBrowserBridge(document);
+    const homeForwardRef = {
+      render: function rolldownHomeRenderer() {
+        /* fnOnFocusedColumnChange */
+        return null;
+      },
+    };
+    const gridRenderer = function rolldownGridRenderer() {
+      /* eForceHWCompatDisplay bHideCompatIcons LibraryItemBox */
+      return null;
+    };
+    const gridMemo = { type: gridRenderer };
+    const homeGrid = {
+      props: { cellRenderer: vi.fn(() => createElement("section", {})) },
+      recomputeGridSize: vi.fn(),
+    };
+    const homeFiber: any = {
+      type: homeForwardRef,
+      elementType: homeForwardRef,
+      memoizedProps: { fnItemRenderer: () => null },
+      return: null,
+    };
+    const gridNode = { stateNode: { m_refGrid: homeGrid }, memoizedProps: {}, return: homeFiber };
+    homeFiber.child = gridNode;
+    const gridCardFiber = {
+      type: gridRenderer,
+      elementType: gridMemo,
+      memoizedProps: { app: nativeShortcut, eForceHWCompatDisplay: undefined },
+      return: gridNode,
+    };
+    const gridCard = { "__reactFiber$test": gridCardFiber };
+    const homeCard = { "__reactFiber$test": { memoizedProps: {}, stateNode: {}, return: homeFiber } };
+    let route = "/routes/library/tab/DesktopApps";
+    setNativeCssClasses({ deckCompat: "lE9kaWx3VJU-", gameCapsule: "NrGnZkQ0oug-" });
+    let stopHarness: (() => void) | undefined;
+    try {
+      cards = [gridCard];
+      const harness = makeHarness({
+        candidates: [],
+        findModuleChild: () => undefined,
+        findModuleBySource: () => undefined,
+        findModulesBySource: () => [],
+        findSteamVar: (filter) => [carousel, indicator, gridStyles].find(filter),
+        getCardDocument: () => document,
+        getCurrentRoute: () => route,
+        findCompatDisplayHook: () => () => [true, 1],
+        maxResolutionAttempts: 1,
+        maxGridDiscoveryAttempts: 1,
+      });
+      stopHarness = harness.unpatchers[0];
+
+      expect(harness.patchGridRenderer).toHaveBeenCalledWith(gridMemo, expect.any(Function));
+      expect(harness.patchHomeRenderer).not.toHaveBeenCalled();
+      expect(harness.pendingRetries.size).toBe(1);
+
+      route = "/routes/library/home";
+      cards = [homeCard];
+      harness.runNextRetry();
+
+      expect(harness.patchHomeRenderer).toHaveBeenCalledWith(homeForwardRef, expect.any(Function));
+      expect(harness.pendingRetries.size).toBe(0);
+    } finally {
+      stopHarness?.();
+      restoreBridge();
+      setNativeCssClasses(null);
+    }
+  });
+
+  it("prepares first-mount grid cards from the grid container renderer", () => {
+    const { carousel, indicator, gridStyles } = makeRolldownFixture();
+    class GridContainer {
+      m_elGrid = {};
+      render() {
+        /* renderOutsideRows */
+        return null;
+      }
+    }
+    const gridMemo = ReactModule.memo(function gridCardRenderer(_props: { app?: unknown; eForceHWCompatDisplay?: number }) {
+      return null;
+    });
+    let containerHandler: ((args: any[], output: any) => any) | undefined;
+    const containerCleanup = vi.fn();
+    const patchGridContainer = vi.fn((_container: unknown, handler: (args: any[], output: any) => any) => {
+      containerHandler = handler;
+      return containerCleanup;
+    });
+    let hook: (() => [boolean, number]) | null = null;
+    const harness = makeHarness({
+      candidates: [],
+      findModuleChild: () => undefined,
+      findModuleBySource: () => undefined,
+      findModulesBySource: () => [],
+      findSteamVar: (filter) => [carousel, indicator, gridStyles, GridContainer].find(filter),
+      findCompatDisplayHook: () => hook,
+      patchGridContainer,
+      maxResolutionAttempts: 2,
+      maxGridDiscoveryAttempts: 2,
+    });
+
+    try {
+      expect(patchGridContainer).not.toHaveBeenCalled();
+      expect(harness.patchGridRenderer).not.toHaveBeenCalled();
+      hook = () => [true, 1];
+      harness.runNextRetry();
+      expect(patchGridContainer).toHaveBeenCalledWith(GridContainer, expect.any(Function));
+      const card = createElement(gridMemo, { app: nativeShortcut, eForceHWCompatDisplay: 2 });
+      const output = createElement("div", {}, createElement("div", {}, card));
+      expect(containerHandler!([], output)).toBe(output);
+      expect(harness.patchGridRenderer).toHaveBeenCalledWith(gridMemo, expect.any(Function));
+    } finally {
+      harness.unpatchers[0]();
+      expect(containerCleanup).toHaveBeenCalledOnce();
+    }
+  });
 
   it("discovers and decorates the shared Home Recent memo renderer", () => {
     const memo = { type: function sharedTile() { return null; } };
@@ -2122,7 +2571,7 @@ describe("installLibraryCompatibilityIndicators", () => {
     harness.unpatchers[0]();
   });
 
-  it("stops retrying unresolved targets at the bounded attempt limit", () => {
+  it("stops target retries at the attempt limit while keeping route monitoring armed", () => {
     const harness = makeHarness({
       homeResolution: () => "missing",
       maxResolutionAttempts: 2,
@@ -2133,8 +2582,8 @@ describe("installLibraryCompatibilityIndicators", () => {
 
     expect(harness.patchHomeRenderer).not.toHaveBeenCalled();
     expect(harness.patchGridRenderer).toHaveBeenCalledOnce();
-    expect(harness.pendingRetries.size).toBe(0);
-    expect(harness.scheduleRetry).toHaveBeenCalledOnce();
+    expect(harness.pendingRetries.size).toBe(1);
+    expect(harness.scheduleRetry).toHaveBeenCalledTimes(2);
     harness.unpatchers[0]();
   });
 
@@ -2207,6 +2656,128 @@ describe("installLibraryCompatibilityIndicators", () => {
     expect(harness.unpatchHomeRenderer).toHaveBeenCalledOnce();
 
   });
+  it("discovers a standalone Rolldown Home Recent grid cell renderer", () => {
+    const { carousel, indicator, gridStyles } = makeRolldownFixture();
+    const homeRecentMemo = { type: function sharedTile() { return null; } };
+    const fiber = {
+      type: homeRecentMemo,
+      elementType: homeRecentMemo,
+      memoizedProps: { app: nativeShortcut, bShortLayout: false },
+      return: null,
+    };
+    const document = browserDocument(() => [{ "__reactFiber$test": fiber }]);
+    setNativeCssClasses({ deckCompat: "lE9kaWx3VJU-", gameCapsule: "NrGnZkQ0oug-" });
+    const harness = makeHarness({
+      candidates: [],
+      findModuleChild: () => undefined,
+      findModuleBySource: () => undefined,
+      findModulesBySource: () => [],
+      findSteamVar: (filter) => [carousel, indicator, gridStyles].find(filter),
+      getCardDocument: () => document,
+      getCurrentRoute: () => "/routes/library/home",
+      getOverview: () => nativeShortcut,
+      isNativeNonSteamShortcut: () => true,
+      findCompatDisplayHook: () => () => [true, 2],
+      maxResolutionAttempts: 2,
+      maxHomeDiscoveryAttempts: 0,
+      maxGridDiscoveryAttempts: 2,
+    });
+    try {
+      expect(harness.patchGridRenderer).toHaveBeenCalledWith(homeRecentMemo, expect.any(Function));
+    } finally {
+      harness.unpatchers[0]();
+      setNativeCssClasses(null);
+    }
+  });
+
+  it.each([
+    { name: "selected icon row", featured: true, hasIconRow: true, key: "decky-metadata-compatibility-grid", className: "grid-compat" },
+    { name: "unselected icon row", featured: false, hasIconRow: true, key: "decky-metadata-compatibility-grid", className: "grid-compat" },
+    { name: "missing icon row fallback", featured: true, hasIconRow: false, key: "decky-metadata-compatibility-home", className: "home-compat" },
+    { name: "existing native badge", featured: true, hasIconRow: true, nativeBadge: true, key: undefined, className: undefined },
+  ])("places a Home Recent shortcut badge: $name", ({ featured, hasIconRow, nativeBadge, key, className }) => {
+    const shortcut = {
+      ...nativeShortcut,
+      appid: 2155012499,
+      steam_deck_compat_category: 2,
+      steam_os_compat_category: 0,
+      steam_machine_compat_category: 0,
+      steam_frame_compat_category: 0,
+    };
+    const indicator = () => null;
+    const cardMemo = ReactModule.memo(function FixtureHomeCardContent() {
+      return createElement(
+        "div",
+        { className: "card-cover" },
+        hasIconRow
+          ? createElement(
+            "div",
+            { className: "grid-icons" },
+            ...(nativeBadge
+              ? [createElement("span", {}, "controller"), createElement(indicator, { overview: shortcut })]
+              : [createElement("span", {}, "controller")]),
+          )
+          : createElement("span", {}, "fallback content"),
+      );
+    });
+    const carousel = function fixtureHomeCarousel(props: { app: typeof shortcut }) {
+      /* GameCapsule unable to render #LibraryHome_GameCarousel_ContextMenu gamepadgamecapsule */
+      return createElement(
+        "div",
+        { className: "home-card-root" },
+        createElement(cardMemo as any, { app: props.app, bFeatured: featured, bShortLayout: false }),
+      );
+    };
+    setNativeCssClasses({ deckCompat: "home-compat", gameCapsule: "capsule" });
+    let harness: ReturnType<typeof makeHarness> | undefined;
+    try {
+      harness = makeHarness({
+        candidates: [
+          { _: carousel, g: indicator },
+          { DeckCompat: "home-compat", GameCapsule: "capsule" },
+          { LibraryItemIcons: "grid-icons", SteamDeckCompatIcon: "grid-compat" },
+        ],
+        getOverview: (appId) => appId === shortcut.appid ? shortcut : nativeShortcut,
+        isNativeNonSteamShortcut: (overview) => overview === shortcut,
+        metadataForApp: () => ({ deck_compat_override: 2 } as any),
+        findCompatDisplayHook: () => () => [true, 2],
+      });
+      const homeOutput = createElement("div", {
+        fnItemRenderer: (item: { app: typeof shortcut }) =>
+          createElement(carousel as any, { app: item.app, bFeatured: featured, bShortLayout: false }),
+      });
+      const patchedHome = harness.homeHandler!([], homeOutput);
+      const wrappedCarousel = patchedHome.props.fnItemRenderer({ app: shortcut });
+      const cardRoot = wrappedCarousel.type(wrappedCarousel.props);
+      expect(cardRoot.props.children.type.$$typeof).toBe(Symbol.for("react.memo"));
+      const renderedCard = cardRoot.props.children.type.type(cardRoot.props.children.props);
+      const slot = hasIconRow ? renderedCard.props.children : renderedCard;
+      if (hasIconRow) {
+        expect(slot.props.className).toBe("grid-icons");
+        expect(slot.props.children[0]).toMatchObject({ type: "span", props: { children: "controller" } });
+      } else {
+        expect(renderedCard.props.className).toBe("card-cover");
+      }
+      if (nativeBadge) {
+        expect(slot.props.children).toHaveLength(2);
+        expect(slot.props.children[1]).toMatchObject({ type: indicator });
+        expect(renderedCard.props.children).toBe(slot);
+        return;
+      }
+      const indicatorIndex = hasIconRow ? 1 : slot.props.children.length - 1;
+      expect(slot.props.children[indicatorIndex]).toMatchObject({
+        key,
+        props: {
+          overview: shortcut,
+          className,
+        },
+      });
+    } finally {
+      harness?.unpatchers[0]();
+      setNativeCssClasses(null);
+    }
+  });
+
   it("requires writable renderer descriptors before patching", () => {
     const home = {
       render: function homeRenderer() {

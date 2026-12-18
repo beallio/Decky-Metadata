@@ -1,5 +1,6 @@
 import { routerHook } from "@decky/api";
 import { definePlugin } from "@decky/ui";
+import { stopExtrasUpdates } from "@beallio/decky-extras";
 import { FaTags } from "react-icons/fa6";
 import { Content } from "./ContentPanel";
 import { MetadataPage } from "./MetadataPage";
@@ -10,15 +11,18 @@ import {
   SETTINGS_ROUTE,
 } from "./settingsRoute";
 import contextMenuPatch, { LibraryContextMenu } from "./contextMenuPatch";
-import { frontendLog, getDebugLogging, getNativeCssClasses } from "./backend";
+import { frontendLog, getDebugLogging } from "./backend";
 import * as log from "./log";
-import { setNativeCssClasses } from "./steam/nativeCssClasses";
+import { startNativeCssClasses } from "./steam/nativeCssClassesController";
+import { getGamepadTextArea } from "./steam/gamepadTextArea";
 import { metadataScanStore } from "./metadataScan";
 import { loadNonSteamGames } from "./useNonSteamGames";
 import { pluginUpdateController } from "./updater/pluginUpdateController";
 import { startTrailerController } from "./trailers/controller";
 import { startMiniAchievementsController } from "./steam/miniAchievementsController";
 import { protonDbBadgeController } from "./protondb/controller";
+import { finishedBadgeController } from "./finished/controller";
+import { installFinishedCoverBadges } from "./finished/covers";
 import { artworkController } from "./artwork/controller";
 import { installProtonDbCoverBadges } from "./protondb/covers";
 import { resetProtonDbAppIdResolution } from "./protondb/identity";
@@ -26,6 +30,8 @@ import { installProtonDbGameView } from "./protondb/gameView";
 import { installStoreInfoRow } from "./storeRow";
 import { startPluginConflicts } from "./pluginConflicts";
 import { hltbController } from "./hltb/gameView";
+import { playtimeController } from "./playtime/controller";
+import { registerPlaytimeRoutes } from "./playtime/pages/register";
 import { refreshLanguage } from "./i18n";
 import { releaseProviderCache } from "./providerCache";
 import {
@@ -100,9 +106,13 @@ export default definePlugin(() => {
   void getDebugLogging()
     .then((enabled) => log.setVerboseLogging(enabled))
     .catch((error) => log.warn("bridge", "debug logging setting load failed", error));
-  void getNativeCssClasses()
-    .then((classes) => setNativeCssClasses(classes))
-    .catch(() => undefined);
+  const stopNativeCssClasses = setupOptional(
+    "startNativeCssClasses",
+    startNativeCssClasses,
+    noCleanup,
+  );
+  // Pre-warm outside any React render so MetadataPage uses Steam's OSK-plumbed textarea immediately.
+  setupOptional("preloadGamepadTextArea", getGamepadTextArea, null);
   void refreshMetadataCache();
   // The first QAM open then shows counts at once instead of waiting for its own Decky calls.
   void loadNonSteamGames()
@@ -114,8 +124,10 @@ export default definePlugin(() => {
 
   resetProtonDbAppIdResolution();
   protonDbBadgeController.mount();
+  finishedBadgeController.mount();
   artworkController.mount();
   hltbController.mount();
+  playtimeController.start();
   // Both features started their one shared read of the saved cache.
   releaseProviderCache();
   let unpatchSteam: (() => void) | undefined;
@@ -135,6 +147,7 @@ export default definePlugin(() => {
     noCleanup,
   );
   const stopProtonDbCovers = setupOptional("installProtonDbCoverBadges", installProtonDbCoverBadges, noCleanup);
+  const stopFinishedCovers = setupOptional("installFinishedCoverBadges", installFinishedCoverBadges, noCleanup);
   const stopProtonDbGameView = setupOptional("installProtonDbGameView", installProtonDbGameView, noCleanup);
   const stopStoreInfoRow = setupOptional("installStoreInfoRow", installStoreInfoRow, noCleanup);
   const menuPatch = setupOptional("contextMenuPatch", () => contextMenuPatch(LibraryContextMenu), undefined);
@@ -143,6 +156,7 @@ export default definePlugin(() => {
     routerHook.addRoute(METADATA_ROUTE, () => <MetadataPage />, { exact: true }), undefined);
   setupOptional("settings route registration", () =>
     routerHook.addRoute(SETTINGS_ROUTE, () => <SettingsPage />, { exact: true }), undefined);
+  const removePlaytimeRoutes = setupOptional("playtime route registration", registerPlaytimeRoutes, noCleanup);
   const cancelSettingsRefresh = setupOptional(
     "settings route refresh",
     () => refreshOpenSettingsRoute(routerHook),
@@ -161,12 +175,21 @@ export default definePlugin(() => {
       rememberSettingsTabForReload();
       stopTrailerController();
       stopMiniAchievementsController();
+      stopNativeCssClasses();
       stopProtonDbCovers();
+      stopFinishedCovers();
       stopStoreInfoRow();
       stopProtonDbGameView();
+      try {
+        stopExtrasUpdates();
+      } catch (error) {
+        log.error("patch", "decky-extras runtime stop failed", error);
+      }
       protonDbBadgeController.stop();
+      finishedBadgeController.stop();
       artworkController.stop();
       hltbController.stop();
+      playtimeController.stop();
       stopPluginConflicts();
       resetProtonDbAppIdResolution();
       try {
@@ -228,6 +251,7 @@ export default definePlugin(() => {
       } catch (error) {
         log.error("patch", "settings route remove failed", error);
       }
+      removePlaytimeRoutes();
     },
   };
 });

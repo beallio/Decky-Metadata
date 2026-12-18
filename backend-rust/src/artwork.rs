@@ -563,7 +563,7 @@ pub async fn resolve_steam_assets(
     resolved
 }
 
-fn first_user_grid_dir() -> Option<PathBuf> {
+pub(crate) fn first_user_grid_dir() -> Option<PathBuf> {
     steam_paths::detect_steam_installs(&steam_paths::discover_steam_roots())
         .into_iter()
         .find_map(|install| steam_paths::preferred_userdata_dir(&install))

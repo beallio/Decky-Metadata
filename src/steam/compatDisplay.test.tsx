@@ -4,6 +4,7 @@ import {
   findSteamCompatDisplayHook,
   makeOwnedCompatIndicator,
   type CompatDisplayHook,
+  type OwnedCompatIndicatorOptions,
 } from "./compatDisplay";
 const Native = () => null;
 type OwnedIndicatorProps = { overview: unknown; forcedDisplay?: number; className?: string };
@@ -11,7 +12,8 @@ const render = (
   hook: CompatDisplayHook | null,
   fallbackDisplay: number | null,
   props: OwnedIndicatorProps = { overview: {} },
-) => (makeOwnedCompatIndicator(Native, hook, fallbackDisplay) as (props: OwnedIndicatorProps) => unknown)(props);
+  options?: OwnedCompatIndicatorOptions,
+) => (makeOwnedCompatIndicator(Native, hook, fallbackDisplay, options) as (props: OwnedIndicatorProps) => unknown)(props);
 
 const betaHook: CompatDisplayHook = function tp() {
   const fingerprint = "bForceShowCompatInfo FORCED_DISPLAY_MODE steammachine";
@@ -45,6 +47,31 @@ describe("makeOwnedCompatIndicator", () => {
     expect(render(() => [true, 3], null, {
       overview: { steam_machine_compat_category: 0, steam_deck_compat_category: 3 },
     })).toBeNull();
+  });
+
+  it("can fall back to a present Deck rating for Deck-only shortcut badges", () => {
+    expect(render(() => [true, 2], null, {
+      overview: { steam_os_compat_category: 0, steam_deck_compat_category: 2 },
+    }, { fallbackToDeck: true })).toMatchObject({
+      type: Native,
+      props: { display: 1 },
+    });
+    expect(render(() => [true, 2], null, {
+      overview: { steam_os_compat_category: 2, steam_deck_compat_category: 3 },
+    }, { fallbackToDeck: true })).toMatchObject({
+      type: Native,
+      props: { display: 2 },
+    });
+    expect(render(() => [true, 3], null, {
+      overview: { steam_machine_compat_category: 2, steam_deck_compat_category: 3 },
+    }, { fallbackToDeck: true })).toMatchObject({
+      type: Native,
+      props: { display: 3 },
+    });
+    expect(render(() => [true, 2], null, {
+      overview: { steam_os_compat_category: 0, steam_deck_compat_category: 2 },
+      forcedDisplay: 3,
+    }, { fallbackToDeck: true })).toBeNull();
   });
 
   it("returns null when the style hook says compatibility details are hidden", () => {
@@ -92,5 +119,10 @@ describe("findSteamCompatDisplayHook", () => {
     const module = { matchingHook };
     Object.defineProperty(module, "broken", { enumerable: true, get: () => { throw new Error("broken export"); } });
     expect(findSteamCompatDisplayHook(() => [module])).toBe(matchingHook);
+  });
+
+  it("falls back to findVar when Rolldown tree-shakes module exports", () => {
+    expect(findSteamCompatDisplayHook(() => [], (predicate) => [betaHook].find(predicate))).toBe(betaHook);
+    expect(findSteamCompatDisplayHook(() => [], () => undefined)).toBeNull();
   });
 });
