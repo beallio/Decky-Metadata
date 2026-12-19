@@ -22,7 +22,13 @@ See the [installation guide](docs/help/installation.md) if you need help.
 
 Open the Quick Access Menu, select **Decky**, and choose **Decky Metadata** to open Settings directly. Settings uses Steam-style side tabs — changes apply immediately, and pressing **B** closes Settings and returns to the Decky menu.
 
-To match or customize any game, open **Edit Metadata...** from the Library card's **Options** menu or the gear icon on the game page. On **Game Match**, search Steam (or enter a Steam App ID / store link), review the match, and select **Save** (or press **X**). You can also rename shortcuts safely under **Shortcut Name** and revert anytime. See [matching and editing games](docs/help/editing-games.md) for full details.
+To match or customize a game, open **Edit Metadata...** from the Library card's **Options** menu or the gear icon on the game page. On **Game Match**, search Steam or enter a Steam App ID or store link. Review the match and select **Save** (or press **X**). You can also rename shortcuts under **Shortcut Name** and restore the original name later.
+
+By default, when you open an unmatched non-Steam game, Decky Metadata searches IGN by name in English. To choose matches yourself, turn off **Match games automatically** under **Settings → Metadata**.
+
+If a game has no Steam match, **Refresh metadata** searches Steam for the shortcut name in your **Steam text language** first, then in English. Steam news updates do the same for games with saved details but no Steam match.
+
+Select **Refresh metadata** to find missing details. It keeps any Steam App ID you saved and skips games with complete details. To update one of those games, open **Game Match** and select **Load from Steam** or enter a different Steam App ID. See [matching and editing games](docs/help/editing-games.md).
 
 ![Decky Metadata editor for Wobbly Life, a non-Steam game, showing Game Match](assets/decky-metadata-editor.png?cacheBuster=20261216)
 
@@ -30,7 +36,9 @@ To match or customize any game, open **Edit Metadata...** from the Library card'
 
 ### Game details and links
 
-Matched non-Steam games display their description, release date, developer, publisher, feature tags, SteamOS compatibility status, and quick links to the Steam Store, DLC, Community Hub, Points Shop, Discussions, and Guides on **Game Info**. Your custom artwork stays in place. See [editing games](docs/help/editing-games.md).
+For matched non-Steam games, **Game Info** shows the description, release date, developer, publisher, feature tags, and SteamOS compatibility status. It also shows links to the Steam Store, DLC, Community Hub, Points Shop, Discussions, and Guides when available. Your custom artwork stays in place.
+
+If Steam cannot provide details in the country you connect from, Decky Metadata tries your Steam account's store country, then the United States. **Game Info** hides the **Store** link if Steam does not sell the game in your account's country or has removed it from sale. See [editing games](docs/help/editing-games.md).
 
 ![Game Info details, compatibility, and links for Wobbly Life](assets/decky-metadata-gameinfo-top.png?cacheBuster=20261203)
 
@@ -107,7 +115,11 @@ Matched non-Steam games can show Steam Community posts (with IGN screenshots as 
 
 ## Languages
 
-Decky Metadata follows your Steam language and includes translations for 25 languages (English, Albanian, Arabic, Bulgarian, Chinese Simplified & Traditional, Czech, Dutch, Finnish, French, Georgian, German, Greek, Italian, Japanese, Korean, Polish, Portuguese Brazil & Portugal, Romanian, Russian, Spanish, Swedish, Turkish, and Ukrainian). Non-English translations are machine-translated and corrections are welcome. To reload a matched game's Steam description after changing languages, see [editing games](docs/help/editing-games.md).
+In the Quick Access Menu, open **Decky → Decky Metadata**. In **Settings → Metadata**, set **Steam text language** to **Use Steam language** (the default) or choose a language such as English. This controls Steam descriptions, genres, and news for matched non-Steam games. Game names, developers, publishers, release dates, and IGN details stay in English.
+
+Changing the setting does not replace saved descriptions. To load a translation, open **Edit Metadata... → Game Match**, select **Load Steam text in** *your chosen language*, then select **Save**. See [choosing a Steam text language](docs/help/editing-games.md#choose-a-steam-text-language).
+
+Decky Metadata's menus and messages still follow your Steam language. The plugin includes translations for 25 languages (English, Albanian, Arabic, Bulgarian, Chinese Simplified & Traditional, Czech, Dutch, Finnish, French, Georgian, German, Greek, Italian, Japanese, Korean, Polish, Portuguese Brazil & Portugal, Romanian, Russian, Spanish, Swedish, Turkish, and Ukrainian). Non-English translations are machine-translated and corrections are welcome.
 
 ## Updates and help
 

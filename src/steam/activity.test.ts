@@ -3,10 +3,13 @@ import type { MetadataData } from "../types";
 
 const mocks = vi.hoisted(() => ({
   currentSteamLanguage: vi.fn(async () => "english"),
+  getSteamTextLanguage: vi.fn(async () => "auto"),
+  accountStoreCountry: vi.fn((): string | null => null),
   refreshSteamActivityForApp: vi.fn(),
 }));
 
 vi.mock("@decky/ui", () => ({ findModuleChild: vi.fn() }));
+vi.mock("./storeCountry", () => ({ accountStoreCountry: mocks.accountStoreCountry }));
 vi.mock("../i18n", () => ({
   currentSteamLanguage: mocks.currentSteamLanguage,
   t: (key: string) => key,
@@ -14,6 +17,7 @@ vi.mock("../i18n", () => ({
 vi.mock("../backend", () => ({
   frontendLog: vi.fn(() => Promise.resolve()),
   getCommunityFallbackPage: vi.fn(),
+  getSteamTextLanguage: mocks.getSteamTextLanguage,
   refreshSteamActivityForApp: mocks.refreshSteamActivityForApp,
 }));
 vi.mock("../log", () => ({ error: vi.fn(), info: vi.fn(), warn: vi.fn() }));
@@ -197,6 +201,19 @@ describe("activity compatibility refresh", () => {
     await steamActivityPayloadForApp(appId);
 
     await vi.waitFor(() => expect(mocks.refreshSteamActivityForApp).toHaveBeenCalledWith(appId, "french"));
+  });
+
+  it("uses the selected text language and the account country for Steam news", async () => {
+    const appId = 9614;
+    installShortcut(appId);
+    metadataCache[String(appId)] = makeMetadata(null, null);
+    mocks.getSteamTextLanguage.mockResolvedValueOnce("japanese");
+    mocks.accountStoreCountry.mockReturnValueOnce("CA");
+    mocks.refreshSteamActivityForApp.mockResolvedValue(makeMetadata(null, null));
+
+    await steamActivityPayloadForApp(appId);
+
+    await vi.waitFor(() => expect(mocks.refreshSteamActivityForApp).toHaveBeenCalledWith(appId, "japanese", "CA"));
   });
 
   it("keeps a late activity refresh inert after the plugin lifecycle ends", async () => {

@@ -10,6 +10,7 @@ const route = vi.hoisted(() => ({ appid: "100" }));
 const textarea = vi.hoisted(() => ({ component: null as any }));
 const i18nLanguage = vi.hoisted(() => ({
   currentSteamLanguage: vi.fn(() => Promise.resolve("english")),
+  accountStoreCountry: vi.fn((): string | null => null),
 }));
 
 const backend = vi.hoisted(() => ({
@@ -21,6 +22,7 @@ const backend = vi.hoisted(() => ({
   getHltbStats: vi.fn(),
   clearShortcutNameState: vi.fn(),
   enrichSteamApp: vi.fn(),
+  getSteamTextLanguage: vi.fn(async () => "auto"),
   getShortcutNameManagement: vi.fn(),
   getMetadata: vi.fn(),
   getSteamOverride: vi.fn(),
@@ -119,6 +121,7 @@ vi.mock("./playtime/components/PlayTimeEditorTab", () => ({
   usePlaytimeEditorAvailability: () => playtimeMock.available,
 }));
 vi.mock("./steam", () => steam);
+vi.mock("./steam/storeCountry", () => ({ accountStoreCountry: i18nLanguage.accountStoreCountry }));
 vi.mock("./steam/gamepadTextArea", () => ({ getGamepadTextArea: () => textarea.component }));
 vi.mock("./steam/nativeFocus", () => ({ takeNativeFocus: vi.fn(), nativeFocusedElement: vi.fn(() => null) }));
 vi.mock("./toast", () => toast);
@@ -931,6 +934,8 @@ describe("MetadataPage compatibility status", () => {
 
   it("backfills a legacy Steam match exactly once and shows the returned proposal", async () => {
     effects.enabled = true;
+    backend.getSteamTextLanguage.mockResolvedValueOnce("japanese");
+    i18nLanguage.accountStoreCountry.mockReturnValueOnce("JP");
     backend.getMetadata.mockResolvedValue(makeMetadata({ steam_appid: 15100, steam_store_name: "" }));
     backend.getShortcutNameManagement.mockResolvedValue(shortcutState());
     backend.enrichSteamApp.mockResolvedValue(makeMetadata({ steam_appid: 15100, steam_store_name: "Steam Name" }));
@@ -943,6 +948,7 @@ describe("MetadataPage compatibility status", () => {
     effects.callbacks[2]();
     await flushAsyncWork();
     expect(backend.enrichSteamApp).toHaveBeenCalledTimes(1);
+    expect(backend.enrichSteamApp).toHaveBeenCalledWith(100, "steam-name", "japanese", "JP");
     expect(walk(openPage("Shortcut Name"), node => node.type === "Field" && node.props.label === "Steam name")[0])
       .toMatchObject({ props: { children: "Steam Name" } });
     // The backfill persists the name, so the stored snapshot now offers it.
@@ -1955,18 +1961,23 @@ describe("Steam text language", () => {
     expect(action(unmatched, "Load Steam text in French")).toBeUndefined();
   });
 
-  it("reads the Steam language when the editor opens", async () => {
+  it.each([
+    ["auto", "French"],
+    ["japanese", "Japanese"],
+  ])("offers a refetch in the effective language when the setting is %s", async (setting, label) => {
     effects.enabled = true;
     i18nLanguage.currentSteamLanguage.mockResolvedValue("french");
+    backend.getSteamTextLanguage.mockResolvedValueOnce(setting);
     state.values[0] = makeMetadata({ steam_appid: 15100, metadata_language: "english" });
     state.values[14] = 0;
     renderPage();
     effects.callbacks[5]();
     await flushAsyncWork();
-    expect(action(openPage("Game Match"), "Load Steam text in French")).toBeDefined();
+    expect(action(openPage("Game Match"), `Load Steam text in ${label}`)).toBeDefined();
   });
 
   it("previews Steam text in the current language without storing it", async () => {
+    i18nLanguage.accountStoreCountry.mockReturnValueOnce("CA");
     const page = show({
       steam_appid: 15100,
       metadata_language: "english",
@@ -1986,6 +1997,7 @@ describe("Steam text language", () => {
     expect(backend.previewSteamMetadata).toHaveBeenCalledWith(
       expect.objectContaining({ steam_appid: 15100 }),
       "french",
+      "CA",
     );
     expect(backend.enrichSteamApp).not.toHaveBeenCalled();
     expect(backend.saveMetadata).not.toHaveBeenCalled();

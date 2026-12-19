@@ -5,6 +5,7 @@ use std::borrow::Cow;
 use std::collections::HashSet;
 use std::sync::LazyLock;
 use unicode_casefold::UnicodeCaseFold;
+use unicode_normalization::UnicodeNormalization;
 use web_atoms::{C1_REPLACEMENTS, NAMED_ENTITIES};
 
 static RX_WHITESPACE: LazyLock<Regex> =
@@ -24,6 +25,9 @@ static RX_TITLE_REGIONS: LazyLock<Regex> = LazyLock::new(|| {
         r"\b(usa|europe|eur|japan|jp|world|rev|revision|beta|proto|prototype|demo|sample|en|fr|de|es|it|pt|br|v\d+(?:\.\d+)*)\b",
     )
     .expect("fixed title-region regex")
+});
+static RX_LOCAL_SEPARATORS: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"[^\p{L}\p{M}\p{N}]+").expect("fixed local-separator regex")
 });
 static RX_ASCII_LOWER: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"[a-z]").expect("fixed ASCII-letter regex"));
@@ -443,6 +447,18 @@ pub fn normalise_match_title(title: &str) -> String {
     py_strip(&RX_WHITESPACE.replace_all(&text, " ")).to_owned()
 }
 
+/// Preserve letters, combining marks and numbers in any script, folding width and case.
+pub fn normalise_local_title(title: &str) -> String {
+    // Strip ™ before NFKC expands it to the letters TM.
+    let text: String = RX_TITLE_MARKS
+        .replace_all(&decode_html_entities(title), "")
+        .nfkc()
+        .collect();
+    let text = casefold(&text);
+    let text = RX_TITLE_BRACKETS.replace_all(&text, " ");
+    py_strip(&RX_LOCAL_SEPARATORS.replace_all(&text, " ")).to_owned()
+}
+
 /// Detect Steam search results that are variants rather than the requested game.
 pub fn is_non_primary_steam_title(name: &str, query: &str) -> bool {
     let name = casefold(decode_html_entities(name).as_ref());
@@ -499,6 +515,16 @@ pub fn ign_title_acceptable(query: &str, candidate_title: &str) -> bool {
         &normalise_match_title(query),
         &normalise_match_title(candidate_title),
     )
+}
+
+/// True when normalization drops a non-Latin letter and leaves one word: that word alone is too
+/// weak for an automatic match (issue #118: "异度神剑X 终极版" -> "x", "麦动 Deck" -> "deck").
+pub fn auto_match_title_ambiguous(title: &str) -> bool {
+    let clean = clean_game_title(title);
+    normalise_match_title(&clean).split_whitespace().count() == 1
+        && clean
+            .chars()
+            .any(|c| c.is_alphabetic() && !matches!(c as u32, 0..=0x024F | 0x1E00..=0x1EFF))
 }
 
 /// Return whether any provider platform string names a PC platform.
@@ -955,8 +981,33 @@ pub fn https_url(value: &str) -> String {
 /// Matching-block behavior follows CPython `difflib.SequenceMatcher` (Python Software
 /// Foundation License 2.0); only the fixed-alphabet indexing and reusable work buffers differ.
 pub fn sequence_ratio(a: &str, b: &str) -> f64 {
-    let a = a.as_bytes();
-    let b = b.as_bytes();
+    sequence_ratio_bytes(a.as_bytes(), b.as_bytes())
+}
+
+/// Give each character a shared byte ID so partial UTF-8 sequences cannot match.
+pub fn sequence_ratio_chars(a: &str, b: &str) -> f64 {
+    if a.is_ascii() && b.is_ascii() {
+        return sequence_ratio(a, b);
+    }
+    let mut symbols = Vec::new();
+    let mut encode = |text: &str| -> Option<Vec<u8>> {
+        text.chars()
+            .map(|ch| {
+                let index = symbols.iter().position(|&s| s == ch).unwrap_or_else(|| {
+                    symbols.push(ch);
+                    symbols.len() - 1
+                });
+                u8::try_from(index).ok()
+            })
+            .collect()
+    };
+    match (encode(a), encode(b)) {
+        (Some(a), Some(b)) => sequence_ratio_bytes(&a, &b),
+        _ => 0.0, // More than 256 distinct characters cannot fit the byte matcher.
+    }
+}
+
+fn sequence_ratio_bytes(a: &[u8], b: &[u8]) -> f64 {
     let total = a.len() + b.len();
     if total == 0 {
         return 1.0;
@@ -1323,6 +1374,26 @@ mod tests {
     }
 
     #[test]
+    fn local_titles_fold_width_and_case_without_losing_marks() {
+        assert_eq!(normalise_local_title("เกมส์"), "เกมส์");
+        assert_eq!(
+            normalise_local_title("ペルソナ５™ （体験版）[JP] ザ・ロイヤル®©"),
+            "ペルソナ5 ザ ロイヤル"
+        );
+        assert_eq!(normalise_local_title("Straße &amp; MEER"), "strasse meer");
+    }
+
+    #[test]
+    fn auto_match_rejects_a_single_word_left_from_a_non_latin_title() {
+        for title in ["异度神剑X 终极版", "麦动 Deck", "女神异闻录5"] {
+            assert!(auto_match_title_ambiguous(title), "{title}");
+        }
+        for title in ["女神异闻录5 Persona 5", "Deck 'Em!", "X", "Pokémon Snap", "Café", "原神", ""] {
+            assert!(!auto_match_title_ambiguous(title), "{title}");
+        }
+    }
+
+    #[test]
     fn reasonable_match_uses_query_token_overlap_threshold() {
         assert!(reasonable_match("a b c d e f g h i j", "a b c d e f z"));
         assert!(!reasonable_match("a b c d e f g h i j k", "a b c d e f z"));
@@ -1496,6 +1567,7 @@ mod tests {
 
     #[test]
     fn sequence_ratio_matches_python_fixtures_and_popular_element_edges() {
+        assert_eq!(sequence_ratio_chars("甲a", "乙a"), 0.5);
         for (a, b, expected) in [
             ("ababab", "abacab", 0.8333333333333334),
             ("", "", 1.0),
@@ -1506,6 +1578,7 @@ mod tests {
                 (sequence_ratio(a, b) - expected).abs() < 1e-15,
                 "{a:?} vs {b:?}"
             );
+            assert_eq!(sequence_ratio_chars(a, b), sequence_ratio(a, b));
         }
         let below = format!("x{}", "a".repeat(198));
         let below_candidate = format!("y{}", "a".repeat(198));

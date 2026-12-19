@@ -127,7 +127,32 @@ then returns to the game page.
 
 Decky Metadata does not match the game again by itself. Opening the game,
 news updates, and **Refresh metadata** skip it. To match it again, load a Steam
-match or an IGN result and save it, or use **Clear cache**.
+match or an IGN result and save it.
+
+To stop automatic matching for all games, turn off **Match games automatically**
+under **Settings → Metadata**. Then Decky Metadata does not look up a game
+without a match when you open it and does not find a Steam match for news.
+Saved matches and your edits stay.
+**Refresh metadata** and **Edit Metadata...** still match games when you use
+them.
+
+When **Match games automatically** is on and you open an unmatched non-Steam
+game, Decky Metadata searches IGN by name in English.
+
+**Refresh metadata** uses your saved Steam App ID first. If you have not saved
+one, it searches Steam for the shortcut name in your **Steam text language**.
+Steam news updates use the same search for games with saved details but no
+Steam match.
+For example, it can match names in Japanese, Chinese, Korean, or Russian.
+If Decky Metadata finds no match, it searches in English. The English search does not
+match a game on one word left after it removes non-Latin letters. For example,
+`Deck` alone is not enough to match `麦动 Deck`.
+
+If the game does not appear in the US store, Decky Metadata also searches
+the store for your Steam account's country. If Steam cannot provide details
+in the country you connect from, Decky Metadata tries your account's store
+country, then the United States. For example, if your account's store country
+is Japan, you can match a game sold only in Japan and load its details.
 
 A saved Steam App ID also takes priority when Metadata chooses a ProtonDB
 rating for the shortcut. Correcting or clearing the match updates badges that
@@ -143,12 +168,24 @@ the details. If you cannot load the data, the button tells you why:
 - **Load from Steam (Not available for Steam games)**: Use this action only
   for non-Steam games.
 
-If the saved Steam text is not in your Steam language, **Game Match** shows
-its language under **Steam text language**. Select **Load Steam text in**
-*your language* to load the description and genres. Select **Save** to store
-them. Decky Metadata does not replace a description by itself because you may
-have edited it. Steam gives English text if the store page has no text in
-your language.
+## Choose a Steam text language
+
+1. Open the Quick Access Menu and select **Decky → Decky Metadata**.
+2. In **Settings → Metadata**, open **Steam text language**.
+3. Keep **Use Steam language** (the default) to follow Steam, or choose a
+   language such as English.
+
+For matched non-Steam games, this setting controls the Steam description,
+genres, and [Steam news](community-and-news.md). Steam uses English if the
+store page has no text in the language you chose. Game names, developers,
+publishers, and release dates stay in English. IGN details also stay in
+English. The plugin's menus and messages still follow your Steam language.
+
+Changing the setting does not replace a saved description. If the saved text
+is in a different language, open **Edit Metadata... → Game Match**. Check the
+saved language under **Steam text language**. Select **Load Steam text in**
+*your chosen language* to load the description and genres. Review the text,
+then select **Save**.
 
 ## Save your changes
 
@@ -173,12 +210,9 @@ Description edits, including clearing the field, stay in place while an applied
 Steam match finishes loading. Other fields can still receive the new source data.
 
 The description field and Game Info use the saved short summary when available,
-then the saved longer description. Imports keep the source's wording. A Steam
-import uses your Steam language for the description and genres; names,
-developers, publishers, and release dates stay in English. Steam gives English
-text when the store page has no text in your language. IGN details stay in
-English. If a source has no usable summary, its longer text supplies the
-description. Empty or image-only list items do not block this fallback.
+then the saved longer description. Imports keep the source's wording.
+If a source has no usable summary, its longer text supplies the description.
+Empty or image-only list items do not block this fallback.
 Paragraphs and list items keep their spacing in Game Info.
 
 You can replace the description with your own text, including line breaks and
@@ -215,19 +249,38 @@ The rename and restore actions can be unavailable if Steam does not give a
 usable name or shortcut, if the name changed outside Decky Metadata, or if
 you have not saved a new match. The editor gives the reason.
 
-Your personal SteamGridDB artwork stays in place when Decky Metadata adds game details. The running game's icon also appears in the Steam Menu. Game Info can show links to the Steam store, DLC, and Points Shop when available; links that do not apply are left out.
+Your personal SteamGridDB artwork stays in place when Decky Metadata adds game details. The running game's icon also appears in the Steam Menu.
+
+## Why is the Store link missing?
+
+On a non-Steam game's page, **Game Info** hides the **Store** link when Steam
+does not sell the matched game in your account's store country. Otherwise,
+the link would open a page that says “This item is currently unavailable in
+your region.” You can still keep the match and its details.
+
+**Game Info** also hides the **Store** link for delisted games. These are
+games that Steam has removed from sale. Links to DLC and the Points Shop
+appear when available.
 
 ![Game Info page for a matched non-Steam game showing details, compatibility, and quick links](../../assets/decky-metadata-gameinfo-top.png?cacheBuster=20261203)
 
 ## Find missing game details or start again
 
-In Settings, open the **Metadata** tab. **Missing metadata** shows how many of
-your added games do not have saved details. Select **Refresh metadata** to find
-and save details for these games.
+In Settings, open the **Metadata** tab. **Missing metadata** shows how many
+non-Steam games lack complete details. Select **Refresh metadata** to find
+and save the missing details. If you saved a Steam App ID, Decky Metadata uses
+that ID instead of looking for another match by name.
+
+**Refresh metadata** skips games with complete details. To update one of
+these games, open **Edit Metadata... → Game Match**. Select **Load from Steam**
+for the current match, or [enter a Steam App ID](#enter-an-app-id-or-page-link-instead)
+to change the match. Review the details and select **Save**.
 
 To remove saved matches and details for all games so they can be matched
-again, select **Clear cache**. To remove saved details for only one game, use
-**Remove Metadata** on **Advanced** in that game's editor.
+again, select **Clear cache**. **Clear cache** only removes the saved details;
+it does not look up games again. To match all games again, select **Refresh
+metadata**. To remove saved details for only one game, use **Remove Metadata**
+on **Advanced** in that game's editor.
 
 To update the list of games Steam no longer sells, open the **Metadata** tab
 in Settings and select **Refresh delisted games** under **Delisted Steam games**.

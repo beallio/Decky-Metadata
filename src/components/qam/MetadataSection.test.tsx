@@ -1,5 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+const hooks = vi.hoisted(() => ({ values: [] as unknown[], cursor: 0, effects: [] as (() => void)[] }));
+vi.mock("react", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useState: (initial: unknown) => {
+    const index = hooks.cursor++;
+    if (index >= hooks.values.length) hooks.values.push(initial);
+    return [hooks.values[index], (value: unknown) => { hooks.values[index] = value; }];
+  },
+  useEffect: (effect: () => void) => hooks.effects.push(effect),
+  useMemo: (factory: () => unknown) => factory(),
+}));
+vi.mock("../../backend", () => ({ getSteamTextLanguage: vi.fn(), setSteamTextLanguage: vi.fn() }));
+vi.mock("../../toast", () => ({ toastError: vi.fn() }));
+vi.mock("../../log", () => ({ warn: vi.fn() }));
 vi.mock("@decky/ui", () => ({
   ButtonItem: "ButtonItem",
   DialogControlsSection: "DialogControlsSection",
@@ -8,6 +22,7 @@ vi.mock("@decky/ui", () => ({
   Field: "Field",
   PanelSectionRow: "PanelSectionRow",
   ProgressBarWithInfo: "ProgressBarWithInfo",
+  ToggleField: "ToggleField",
 }));
 vi.mock("../../styles", () => ({
   ButtonLabel: "ButtonLabel",
@@ -21,10 +36,14 @@ vi.mock("../../i18n", async (importOriginal) => {
   return { ...actual, useT: () => actual.t };
 });
 
+import { getSteamTextLanguage, setSteamTextLanguage } from "../../backend";
+import { toastError } from "../../toast";
 import { MetadataMaintenanceBody, MetadataScanBody } from "./MetadataSection";
 
 const refreshDelisted = vi.fn();
 const render = (overrides: Record<string, unknown> = {}) => {
+  hooks.cursor = 0;
+  hooks.effects = [];
   const props = {
     detectedCount: 3,
     savedCount: 2,
@@ -40,6 +59,8 @@ const render = (overrides: Record<string, unknown> = {}) => {
     onRefreshMetadata: vi.fn(),
     onClearCache: vi.fn(),
     onRefreshDelisted: refreshDelisted,
+    autoMatch: true,
+    onAutoMatchChange: vi.fn(),
     ...overrides,
   };
   return [
@@ -65,8 +86,37 @@ const refreshButton = (tree: any) => nodes(tree).find(node =>
   node.type === "ButtonItem" && node.props?.onClick === refreshDelisted
 );
 
-describe("MetadataMaintenanceBody delisted-games controls", () => {
-  beforeEach(() => refreshDelisted.mockClear());
+describe("Metadata settings", () => {
+  beforeEach(() => {
+    hooks.values = [];
+    vi.clearAllMocks();
+  });
+
+  it("loads the saved Steam text language, saves changes and restores the last choice on failure", async () => {
+    vi.mocked(getSteamTextLanguage).mockResolvedValueOnce("german");
+    vi.mocked(setSteamTextLanguage).mockResolvedValueOnce("japanese").mockRejectedValueOnce(new Error("offline"));
+    const dropdown = () => nodes(render()).find(node => node.type === "DropdownItem").props;
+
+    const initial = dropdown();
+    expect(initial.label).toBe("Steam text language");
+    expect(initial.disabled).toBe(true);
+    expect(initial.rgOptions[0]).toEqual({ data: "auto", label: "Use Steam language" });
+    expect(initial.rgOptions).toContainEqual({ data: "japanese", label: "Japanese" });
+    hooks.effects.forEach((effect) => effect());
+    await Promise.resolve();
+    expect(dropdown()).toMatchObject({ selectedOption: "german", disabled: false });
+
+    const saving = dropdown().onChange({ data: "japanese" });
+    expect(dropdown()).toMatchObject({ selectedOption: "japanese", disabled: true });
+    await saving;
+    expect(setSteamTextLanguage).toHaveBeenLastCalledWith("japanese");
+    expect(text(dropdown().renderButtonValue())).toBe("Japanese");
+
+    await dropdown().onChange({ data: "auto" });
+    expect(setSteamTextLanguage).toHaveBeenLastCalledWith("auto");
+    expect(dropdown()).toMatchObject({ selectedOption: "japanese", disabled: false });
+    expect(toastError).toHaveBeenCalledWith("Metadata", "offline");
+  });
 
   it("shows the saved index count and date and refreshes that index", () => {
     const tree = render();
@@ -74,7 +124,6 @@ describe("MetadataMaintenanceBody delisted-games controls", () => {
     expect(text(tree)).toContain("Delisted Steam games");
     expect(text(tree)).toContain("Delisted games: 24");
     expect(text(tree)).toContain("Last updated: 9/29/2026");
-    expect(nodes(tree).some(node => node.type === "DropdownItem")).toBe(false);
     expect(refreshButton(tree).props.disabled).toBe(false);
     refreshButton(tree).props.onClick();
     expect(refreshDelisted).toHaveBeenCalledOnce();
@@ -136,6 +185,15 @@ describe("MetadataMaintenanceBody delisted-games controls", () => {
     const qamRows = nodes(tree[0]).filter(node => node.type === "PanelSectionRow");
     expect(qamRows.some(row => row.props?.children?.type === "ProgressBarWithInfo")).toBe(true);
   });
+  it("disables the automatic matching toggle until its saved value loads", () => {
+    const toggle = (autoMatch: boolean | null) =>
+      nodes(render({ autoMatch })).find(node => node.type === "ToggleField").props;
+
+    expect(toggle(null)).toMatchObject({ checked: false, disabled: true });
+    expect(toggle(false)).toMatchObject({ checked: false, disabled: false });
+    expect(toggle(true)).toMatchObject({ checked: true, disabled: false });
+  });
+
   it("disables Clear cache while a metadata scan is busy", () => {
     const onClearCache = vi.fn();
     const clearButton = nodes(render({ scanBusy: true, onClearCache })).find(node =>
