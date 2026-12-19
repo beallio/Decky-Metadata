@@ -4,6 +4,7 @@ import { artworkController } from "./artwork/controller";
 import { getMissingMetadataCount, getScanProgress, startScanMissing } from "./backend";
 import { t, translateBackendError } from "./i18n";
 import * as log from "./log";
+import { effectiveSteamTextLanguage, steamTextArgs } from "./settings/steamTextLanguage";
 import { metadataCache, refreshMetadataCache } from "./steam";
 import { toastError, toastSuccess } from "./toast";
 import type { GameOption, ScanProgress } from "./types";
@@ -18,7 +19,7 @@ export type MetadataScanSnapshot = {
 
 export type MetadataScanDeps = {
   getScanProgress: () => Promise<ScanProgress>;
-  startScanMissing: (games: GameOption[], language: string) => Promise<unknown>;
+  startScanMissing: (games: GameOption[], language: string, country?: string) => Promise<unknown>;
   refreshMetadataCache: () => Promise<unknown>;
   getMissingMetadataCount: (games: GameOption[]) => Promise<number>;
   toastSuccess: (title: string, body: string) => void;
@@ -97,7 +98,7 @@ export class MetadataScanStore {
     this.publish({ savedCount: Object.keys(metadataCache).length, missingCount });
   }
 
-  async start(games: GameOption[], getLanguage: () => Promise<string>): Promise<void> {
+  async start(games: GameOption[], getLanguage = effectiveSteamTextLanguage): Promise<void> {
     this.startRevision += 1;
     if (this.snapshot.busy) return;
     this.publish({ busy: true, progress: null });
@@ -113,7 +114,7 @@ export class MetadataScanStore {
     }
     if (generation !== this.generation) return;
     try {
-      await this.deps.startScanMissing(games, language);
+      await this.deps.startScanMissing(games, ...steamTextArgs(language));
     } catch (error) {
       if (generation !== this.generation) return;
       this.fail(error);

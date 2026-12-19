@@ -30,6 +30,8 @@ pub const METHODS: &[&str] = &[
     "set_mini_achievements_enabled",
     "get_metadata_auto_match",
     "set_metadata_auto_match",
+    "get_steam_text_language",
+    "set_steam_text_language",
     "get_protondb_badge_settings",
     "set_protondb_badge_settings",
     "get_finished_badge_settings",
@@ -441,6 +443,22 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
                 )
                 .await
         }
+        "get_steam_text_language" => {
+            arity(&args, 0, 0)?;
+            Ok(storage::steam_text_language(
+                loaded_store(&state, "metadata_settings_unavailable").await?.data(),
+            )
+            .into())
+        }
+        "set_steam_text_language" => {
+            arity(&args, 1, 1)?;
+            state
+                .set_setting(
+                    "steam_text_language",
+                    storage::validate_steam_text_language(&args[0])?.into(),
+                )
+                .await
+        }
         "get_editor_header_settings" => {
             arity(&args, 0, 0)?;
             Ok(storage::normalize_editor_header_settings(
@@ -800,7 +818,7 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
             Ok(result)
         }
         "enrich_steam_app" => {
-            arity(&args, 2, 3)?;
+            arity(&args, 2, 4)?;
             let mode = args[1].as_str().ok_or("Invalid Steam enrichment mode")?;
             Ok(json!(
                 metadata::enrich_steam(
@@ -808,15 +826,21 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
                     &args[0],
                     mode,
                     steam::steam_language(args.get(2)),
+                    steam::store_country(args.get(3)).as_deref(),
                 )
                 .await?
             ))
         }
         "preview_steam_metadata" => {
-            arity(&args, 1, 2)?;
+            arity(&args, 1, 3)?;
             Ok(json!(
-                metadata::preview_steam(&state, &args[0], steam::steam_language(args.get(1)))
-                    .await?
+                metadata::preview_steam(
+                    &state,
+                    &args[0],
+                    steam::steam_language(args.get(1)),
+                    steam::store_country(args.get(2)).as_deref(),
+                )
+                .await?
             ))
         }
         "refresh_delisted_index" => {
@@ -832,11 +856,12 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
             Ok(state.delisted_status().await)
         }
         "start_scan_missing" => {
-            arity(&args, 1, 2)?;
+            arity(&args, 1, 3)?;
             crate::scan_runner::start_scan_missing(
                 Arc::clone(&state),
                 &args[0],
                 steam::steam_language(args.get(1)),
+                steam::store_country(args.get(2)),
             )
             .await
         }
@@ -851,21 +876,23 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
             ))
         }
         "start_refresh_steam_activities" => {
-            arity(&args, 1, 2)?;
+            arity(&args, 1, 3)?;
             crate::scan_runner::start_refresh_steam_activities(
                 Arc::clone(&state),
                 &args[0],
                 steam::steam_language(args.get(1)),
+                steam::store_country(args.get(2)),
             )
             .await
         }
         "refresh_steam_activity_for_app" => {
-            arity(&args, 1, 2)?;
+            arity(&args, 1, 3)?;
             Ok(json!(
                 crate::scan_runner::refresh_steam_activity_for_app(
                     &state,
                     &args[0],
                     steam::steam_language(args.get(1)),
+                    steam::store_country(args.get(2)).as_deref(),
                 )
                 .await?
             ))
@@ -1209,7 +1236,26 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn steam_language_arguments_are_optional_and_unknown_values_fall_back() {
+    async fn steam_text_language_persists_only_valid_choices() {
+        let (root, state) = test_state(None).await;
+        let call = |method: &'static str, args| dispatch(Arc::clone(&state), method, args);
+        assert_eq!(call("get_steam_text_language", vec![]).await.unwrap(), "auto");
+        assert_eq!(
+            call("set_steam_text_language", vec![json!("japanese")]).await.unwrap(),
+            "japanese"
+        );
+        assert!(call("set_steam_text_language", vec![json!("klingon")]).await.is_err());
+        assert_eq!(call("get_steam_text_language", vec![]).await.unwrap(), "japanese");
+        let saved = std::fs::read(root.join("settings").join(storage::SETTINGS_FILE_NAME)).unwrap();
+        let saved: Value = serde_json::from_slice(&saved).unwrap();
+        assert_eq!(saved["settings"]["steam_text_language"], "japanese");
+        assert_eq!(call("set_steam_text_language", vec![json!("auto")]).await.unwrap(), "auto");
+        state.shutdown().await.unwrap();
+        let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[tokio::test]
+    async fn steam_language_and_country_arguments_are_optional_and_unknown_values_fall_back() {
         let (root, state) = test_state(None).await;
         // Old one- and two-argument callers still dispatch.
         for (method, args) in [
@@ -1221,7 +1267,7 @@ mod tests {
             dispatch(Arc::clone(&state), method, args).await.unwrap();
         }
         state.jobs.drain().await;
-        // An unknown language is accepted and normalized instead of rejecting the call.
+        // Unknown language and country values fall back rather than rejecting the call.
         for (method, args) in [
             (
                 "enrich_steam_app",
@@ -1237,6 +1283,10 @@ mod tests {
                 vec![json!(1), json!("klingon")],
             ),
         ] {
+            dispatch(Arc::clone(&state), method, args.clone()).await.unwrap();
+            state.jobs.drain().await;
+            let mut args = args;
+            args.push(json!("invalid"));
             dispatch(Arc::clone(&state), method, args).await.unwrap();
         }
         state.jobs.drain().await;
@@ -1244,7 +1294,7 @@ mod tests {
             dispatch(
                 Arc::clone(&state),
                 "enrich_steam_app",
-                vec![json!(1), json!("metadata"), json!("english"), json!("extra")],
+                vec![json!(1), json!("metadata"), json!("english"), json!("JP"), json!("extra")],
             )
             .await
             .is_err()
@@ -1254,12 +1304,12 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn steam_preview_dispatch_accepts_one_or_two_arguments() {
+    async fn steam_preview_dispatch_accepts_optional_language_and_country() {
         let (root, state) = test_state(None).await;
         let call = |args: Vec<Value>| {
             dispatch(Arc::clone(&state), "preview_steam_metadata", args)
         };
-        // No explicit match, so neither call reaches the network.
+        // No explicit match, so these calls stay offline.
         assert_eq!(call(vec![json!({"title":"Game"})]).await.unwrap(), Value::Null);
         assert_eq!(
             call(vec![json!({"title":"Game"}), json!("klingon")])
@@ -1267,8 +1317,12 @@ mod tests {
                 .unwrap(),
             Value::Null
         );
+        assert_eq!(
+            call(vec![json!({"title":"Game"}), json!("japanese"), json!("JP")]).await.unwrap(),
+            Value::Null
+        );
         assert!(call(Vec::new()).await.is_err());
-        assert!(call(vec![json!({"title":"Game"}), json!("english"), json!("extra")])
+        assert!(call(vec![json!({"title":"Game"}), json!("english"), json!("JP"), json!("extra")])
             .await
             .is_err());
         state.shutdown().await.unwrap();
@@ -1285,6 +1339,7 @@ mod tests {
             "get_compatibility_default_scope",
             "get_trailer_settings",
             "get_mini_achievements_enabled",
+            "get_steam_text_language",
             "get_protondb_badge_settings",
         ];
         for method in getters {

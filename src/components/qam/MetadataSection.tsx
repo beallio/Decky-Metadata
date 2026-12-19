@@ -1,9 +1,13 @@
-import type { ComponentProps, ComponentType } from "react";
-import { ButtonItem, DialogControlsSection, Field, PanelSectionRow, ProgressBarWithInfo, ToggleField } from "@decky/ui";
+import { useEffect, useMemo, useState, type ComponentProps, type ComponentType } from "react";
+import { ButtonItem, DialogControlsSection, DropdownItem, Field, PanelSectionRow, ProgressBarWithInfo, ToggleField } from "@decky/ui";
 import { SettingsSectionHeader } from "../SettingsSectionHeader";
 
+import { getSteamTextLanguage, setSteamTextLanguage } from "../../backend";
+import { currentLocale, translateBackendError, useT } from "../../i18n";
+import * as log from "../../log";
+import { steamTextLanguageOptions } from "../../settings/steamTextLanguage";
 import { ButtonLabel } from "../../styles";
-import { useT } from "../../i18n";
+import { toastError } from "../../toast";
 
 type ProgressBarWithInfoFieldProps = ComponentProps<typeof ProgressBarWithInfo> & {
   childrenLayout?: "inline" | "below";
@@ -149,6 +153,31 @@ export function MetadataMaintenanceBody({
 }: Pick<MetadataSectionProps, "scanBusy" | "cacheBusy" | "delistedCountText" | "delistedDateText" | "delistedBusy" | "onClearCache" | "onRefreshDelisted" | "autoMatch" | "onAutoMatchChange" | "listReady">) {
   const t = useT();
   const delistedDescription = [delistedCountText, delistedDateText].filter(Boolean).join(" ");
+  const [language, setLanguage] = useState<string | null>(null);
+  const [savingLanguage, setSavingLanguage] = useState(false);
+  const locale = currentLocale();
+  const options = useMemo(
+    () => steamTextLanguageOptions(locale, t("qam.metadata.steamTextLanguageAuto")),
+    [locale, t],
+  );
+
+  useEffect(() => {
+    void getSteamTextLanguage().then(setLanguage, (error) => log.warn("bridge", "Steam text language load failed", error));
+  }, []);
+
+  const onLanguageChange = async (value: string) => {
+    if (language === null || savingLanguage || language === value) return;
+    setLanguage(value);
+    setSavingLanguage(true);
+    try {
+      setLanguage(await setSteamTextLanguage(value));
+    } catch (error) {
+      setLanguage(language);
+      toastError(t("panel.toast.metadata"), translateBackendError(error));
+    } finally {
+      setSavingLanguage(false);
+    }
+  };
 
   return (
     <>
@@ -159,6 +188,19 @@ export function MetadataMaintenanceBody({
           checked={autoMatch === true}
           disabled={autoMatch === null}
           onChange={onAutoMatchChange}
+        />
+        <DropdownItem
+          label={t("qam.metadata.steamTextLanguage")}
+          description={t("qam.metadata.steamTextLanguageDescription")}
+          rgOptions={options}
+          selectedOption={language ?? "auto"}
+          disabled={language === null || savingLanguage}
+          onChange={(option) => onLanguageChange(option.data)}
+          renderButtonValue={() => (
+            <span style={{ whiteSpace: "normal" }}>
+              {options.find((option) => option.data === (language ?? "auto"))?.label}
+            </span>
+          )}
         />
       </DialogControlsSection>
       <DialogControlsSection>

@@ -2,10 +2,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("./backend", () => ({
   getScanProgress: vi.fn(),
+  getSteamTextLanguage: vi.fn(),
   startScanMissing: vi.fn(),
   getMissingMetadataCount: vi.fn(),
 }));
 vi.mock("./steam", () => ({ refreshMetadataCache: vi.fn(), metadataCache: {} }));
+vi.mock("./steam/storeCountry", () => ({ accountStoreCountry: vi.fn(() => null) }));
 vi.mock("./artwork/controller", () => ({ artworkController: { runBulk: vi.fn() } }));
 vi.mock("./toast", () => ({ toastError: vi.fn(), toastSuccess: vi.fn() }));
 vi.mock("./i18n", () => ({
@@ -22,6 +24,8 @@ vi.mock("./i18n", () => ({
   translateBackendError: (error: unknown) => error instanceof Error ? error.message : String(error),
 }));
 
+import { getSteamTextLanguage } from "./backend";
+import { accountStoreCountry } from "./steam/storeCountry";
 import type { MetadataScanDeps } from "./metadataScan";
 import { MetadataScanStore, scanCompleteMessage } from "./metadataScan";
 import { metadataCache } from "./steam";
@@ -367,6 +371,16 @@ describe("MetadataScanStore", () => {
     expect(setupResult.refreshMetadataCache).toHaveBeenCalledTimes(1);
     expect(setupResult.toastSuccess).toHaveBeenCalledTimes(1);
     expect(setupResult.store.getSnapshot().completedRevision).toBe(1);
+  });
+
+  it("starts a refresh with the saved text language and the account's store country", async () => {
+    const { store, startScanMissing } = setup();
+    vi.mocked(getSteamTextLanguage).mockResolvedValueOnce("japanese");
+    vi.mocked(accountStoreCountry).mockReturnValueOnce("CA");
+
+    await store.start([]);
+
+    expect(startScanMissing).toHaveBeenCalledWith([], "japanese", "CA");
   });
 
   it("marks busy before getLanguage resolves", async () => {

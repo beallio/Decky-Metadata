@@ -443,6 +443,7 @@ pub fn default_settings() -> Value {
         "game_trailers": default_trailer_settings(),
         "mini_achievements_enabled": false,
         "metadata_auto_match": true,
+        "steam_text_language": "auto",
         "protondb_badges": default_protondb_badge_settings(),
         "finished_badges": default_finished_badge_settings(),
         "editor_header": default_editor_header_settings(),
@@ -602,6 +603,7 @@ fn normalize_settings_owned(saved: Option<Value>) -> Value {
     let compatibility = saved.remove("deck_compat_default");
     let mini_achievements = saved.remove("mini_achievements_enabled");
     let auto_match = saved.remove("metadata_auto_match");
+    let text_language = saved.remove("steam_text_language");
     let protondb = saved.remove("protondb_badges");
     let finished_badges = saved.remove("finished_badges");
     let editor_header = saved.remove("editor_header");
@@ -647,6 +649,14 @@ fn normalize_settings_owned(saved: Option<Value>) -> Value {
         );
     } else {
         normalized.remove("metadata_auto_match");
+    }
+    if let Some(value) = text_language {
+        normalized.insert(
+            "steam_text_language".to_owned(),
+            steam_text_language_choice(&value).unwrap_or("auto").into(),
+        );
+    } else {
+        normalized.remove("steam_text_language");
     }
     if let Some(value) = protondb {
         normalized.insert(
@@ -1364,6 +1374,24 @@ pub fn validate_metadata_auto_match(value: &Value) -> Result<bool, String> {
 /// Automatic metadata matching is on unless the user turned it off.
 pub fn metadata_auto_match(data: &Value) -> bool {
     data["settings"]["metadata_auto_match"].as_bool().unwrap_or(true)
+}
+
+fn steam_text_language_choice(value: &Value) -> Option<&str> {
+    value.as_str().filter(|language| {
+        *language == "auto" || crate::providers::steam::known_steam_language(language).is_some()
+    })
+}
+
+pub fn validate_steam_text_language(value: &Value) -> Result<String, String> {
+    steam_text_language_choice(value)
+        .map(str::to_owned)
+        .ok_or_else(|| "invalid Steam text language".to_owned())
+}
+
+pub fn steam_text_language(data: &Value) -> String {
+    steam_text_language_choice(&data["settings"]["steam_text_language"])
+        .unwrap_or("auto")
+        .to_owned()
 }
 
 pub fn validate_editor_header_settings(value: &Value) -> Result<Value, String> {
@@ -2628,6 +2656,22 @@ mod tests {
         }
     }
 
+
+    #[test]
+    fn steam_text_language_rejects_invalid_choices_and_recovers_saved_settings() {
+        assert_eq!(steam_text_language(&json!({"settings": {}})), "auto");
+        for language in ["auto", "english", "schinese", "japanese"] {
+            assert_eq!(validate_steam_text_language(&json!(language)).unwrap(), language);
+            let settings = normalize_settings(Some(&json!({"steam_text_language": language})));
+            assert_eq!(steam_text_language(&json!({"settings": settings})), language);
+        }
+        for invalid in [json!("klingon"), json!("en"), json!(false), Value::Null] {
+            assert!(validate_steam_text_language(&invalid).is_err());
+            let settings = json!({"steam_text_language": invalid});
+            assert_eq!(steam_text_language(&json!({"settings": settings})), "auto");
+            assert_eq!(normalize_settings(Some(&settings))["steam_text_language"], "auto");
+        }
+    }
 
     #[test]
     fn settings_normalize_per_field_and_validate_strictly() {

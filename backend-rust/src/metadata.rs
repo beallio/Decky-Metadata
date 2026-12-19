@@ -980,6 +980,7 @@ pub async fn with_steam_news(
     limit: i64,
     include_details: bool,
     language: &str,
+    country: Option<&str>,
 ) -> Result<Value, String> {
     use crate::providers::steam;
     let language = steam::known_steam_language(language).unwrap_or("english");
@@ -997,8 +998,14 @@ pub async fn with_steam_news(
     let mut appid = safe_int(&value["steam_appid"]).filter(|id| *id != 0);
     let mut store_url = https_url(&text(&value["steam_store_url"]));
     if appid.is_none() {
-        (appid, store_url) =
-            steam::resolve_steam_appid_for_title(&state.http, &clean_title, Some(&value)).await;
+        (appid, store_url) = steam::resolve_steam_appid_for_title(
+            &state.http,
+            &clean_title,
+            Some(&value),
+            language,
+            country,
+        )
+        .await;
     }
     let news = if let Some(id) = appid {
         steam::steam_news_for_appid(&state.http, id, &clean_title, limit, language).await?
@@ -1036,11 +1043,18 @@ pub async fn with_steam_news(
             }
         }
         if include_details {
-            if let Some(mut details) = steam::steam_appdetails_for_appid(&state.http, id).await {
+            if let Some((mut details, cc)) =
+                steam::steam_appdetails_for_appid(&state.http, id, country).await
+            {
                 let mut description_language = "english";
                 if language != "english" {
-                    if let Some(localized) =
-                        steam::steam_localized_details_for_appid(&state.http, id, language).await
+                    if let Some(localized) = steam::steam_localized_details_for_appid(
+                        &state.http,
+                        id,
+                        language,
+                        cc.as_deref(),
+                    )
+                    .await
                     {
                         if localized.get("description").is_some() {
                             description_language = language;
@@ -1098,6 +1112,7 @@ pub async fn enrich_steam(
     app_id: &Value,
     mode: &str,
     language: &str,
+    country: Option<&str>,
 ) -> Result<Option<Value>, String> {
     use crate::providers::steam;
     if mode != "metadata" && mode != "steam-name" {
@@ -1112,7 +1127,7 @@ pub async fn enrich_steam(
         let Some(appid) = safe_int(&snapshot["steam_appid"]).filter(|id| *id > 0) else {
             return Ok(None);
         };
-        let Some(details) = steam::steam_appdetails_for_appid(&state.http, appid).await else {
+        let Some((details, _)) = steam::steam_appdetails_for_appid(&state.http, appid, country).await else {
             return Ok(None);
         };
         let name = clean_game_title(&text(&details["steam_store_name"]));
@@ -1130,6 +1145,7 @@ pub async fn enrich_steam(
             6,
             true,
             language,
+            country,
         )
         .await?;
         sanitize_for(state, &enriched).await?
@@ -1157,6 +1173,7 @@ pub async fn preview_steam(
     state: &crate::state::AppState,
     record: &Value,
     language: &str,
+    country: Option<&str>,
 ) -> Result<Option<Value>, String> {
     if !record.is_object() {
         return Err("Invalid metadata".into());
@@ -1166,8 +1183,16 @@ pub async fn preview_steam(
     if !safe_int(&record["steam_appid"]).is_some_and(|id| id > 0) {
         return Ok(None);
     }
-    let enriched =
-        with_steam_news(state, record.clone(), &text(&record["title"]), 6, true, language).await?;
+    let enriched = with_steam_news(
+        state,
+        record.clone(),
+        &text(&record["title"]),
+        6,
+        true,
+        language,
+        country,
+    )
+    .await?;
     Ok(Some(sanitize_for(state, &enriched).await?))
 }
 
@@ -1877,7 +1902,7 @@ mod tests {
                 .unwrap();
                 let pending = Arc::clone(&state);
                 let task =
-                    tokio::spawn(async move { enrich_steam(&pending, &json!(42), mode, "english").await });
+                    tokio::spawn(async move { enrich_steam(&pending, &json!(42), mode, "english", None).await });
                 tokio::time::timeout(std::time::Duration::from_secs(2), gate.started.notified())
                     .await
                     .unwrap();
@@ -1971,7 +1996,7 @@ mod tests {
         .await
         .unwrap();
 
-        let record = enrich_steam(&state, &json!(42), "metadata", "schinese")
+        let record = enrich_steam(&state, &json!(42), "metadata", "schinese", Some("CN"))
             .await
             .unwrap()
             .unwrap();
@@ -2019,7 +2044,7 @@ mod tests {
         .unwrap();
         let pending = Arc::clone(&state);
         let task =
-            tokio::spawn(async move { enrich_steam(&pending, &json!(42), "steam-name", "english").await });
+            tokio::spawn(async move { enrich_steam(&pending, &json!(42), "steam-name", "english", None).await });
         gate.started.notified().await;
         state.shutdown().await.unwrap();
         gate.resume.notify_one();
@@ -2055,6 +2080,7 @@ mod tests {
             &state,
             &json!({"title":"Old","steam_appid":7,"description":"draft"}),
             "english",
+            None,
         )
         .await
         .unwrap()
@@ -2084,9 +2110,9 @@ mod tests {
             json!({"title":"Old Steam title","steam_appid":0}),
             json!({"title":"Old Steam title","steam_appid":"draft"}),
         ] {
-            assert_eq!(preview_steam(&state, &record, "english").await.unwrap(), None);
+            assert_eq!(preview_steam(&state, &record, "english", None).await.unwrap(), None);
         }
-        assert!(preview_steam(&state, &json!("not a record"), "english")
+        assert!(preview_steam(&state, &json!("not a record"), "english", None)
             .await
             .is_err());
         assert!(state.store().await.unwrap().data()["metadata"].get("42").is_none());

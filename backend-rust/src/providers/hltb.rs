@@ -545,9 +545,9 @@ impl HltbClient {
         }
         if results.is_empty() && input.native_steam {
             if let Some(appid) = steam_appid {
-                let english = steam::steam_appdetails_for_appid(http, appid)
+                let english = steam::steam_appdetails_for_appid(http, appid, None)
                     .await
-                    .and_then(|details| details["title"].as_str().map(matching::clean_game_title))
+                    .and_then(|(details, _)| details["title"].as_str().map(matching::clean_game_title))
                     .filter(|english| !english.is_empty() && *english != title);
                 if let Some(english) = english {
                     results = self.search_with_modifier(http, &english, SearchModifier::HideDlc).await?;

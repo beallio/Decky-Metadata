@@ -131,15 +131,15 @@ export const autoFetchMetadata = callable<
   MetadataData | null
 >("auto_fetch_metadata");
 export const enrichSteamApp = callable<
-  [appId: number, mode: "metadata" | "steam-name", language?: string],
+  [appId: number, mode: "metadata" | "steam-name", language?: string, country?: string],
   MetadataData | null
 >("enrich_steam_app");
 export const previewSteamMetadata = callable<
-  [metadata: MetadataData, language?: string],
+  [metadata: MetadataData, language?: string, country?: string],
   MetadataData | null
 >("preview_steam_metadata");
 export const startScanMissing = callable<
-  [games: GameOption[], language?: string],
+  [games: GameOption[], language?: string, country?: string],
   ScanProgress
 >("start_scan_missing");
 export const getMissingMetadataCount = callable<
@@ -150,7 +150,7 @@ export const getScanProgress = callable<[], ScanProgress>(
   "get_scan_progress"
 );
 export const refreshSteamActivityForApp = callable<
-  [appId: number, language?: string],
+  [appId: number, language?: string, country?: string],
   MetadataData | null
 >("refresh_steam_activity_for_app");
 export const getLocalShortcuts = callable<[], GameOption[]>(
@@ -234,6 +234,8 @@ export const setTrailerSettings = callable<
 >("set_trailer_settings");
 export const getMetadataAutoMatch = callable<[], boolean>("get_metadata_auto_match");
 export const setMetadataAutoMatch = callable<[enabled: boolean], boolean>("set_metadata_auto_match");
+export const getSteamTextLanguage = callable<[], string>("get_steam_text_language");
+export const setSteamTextLanguage = callable<[value: string], string>("set_steam_text_language");
 export const getMiniAchievementsEnabled = callable<[], boolean>("get_mini_achievements_enabled");
 export const setMiniAchievementsEnabled = callable<[enabled: boolean], boolean>(
   "set_mini_achievements_enabled"
