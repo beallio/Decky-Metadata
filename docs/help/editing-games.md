@@ -127,7 +127,7 @@ then returns to the game page.
 
 Decky Metadata does not match the game again by itself. Opening the game,
 news updates, and **Refresh metadata** skip it. To match it again, load a Steam
-match or an IGN result and save it, or use **Clear cache**.
+match or an IGN result and save it.
 
 To stop automatic matching for all games, turn off **Match games automatically**
 under **Settings → Metadata**. Then Decky Metadata does not look up a game
