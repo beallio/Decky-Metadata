@@ -1319,7 +1319,7 @@ pub async fn resolve_steam_appid_for_title(
             let query = if local {
                 let query = matching::normalise_local_title(&clean_title);
                 if !query.chars().any(char::is_alphabetic) {
-                    return (None, String::new());
+                    continue;
                 }
                 query
             } else {
@@ -1895,8 +1895,23 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn automatic_matching_rejects_digit_collisions_and_skips_digit_only_queries() {
+    async fn digit_only_titles_skip_only_the_local_search() {
+        let title = "2048";
+        let http = Http::fixtures(vec![search_fixture(
+            title, "english", "US", json!([{"id":123,"name":title}]),
+        )]);
+        assert_eq!(
+            resolve_steam_appid_for_title(&http, title, None, "japanese", None).await.0,
+            Some(123)
+        );
+        http.assert_drained();
+    }
+
+    #[tokio::test]
+    async fn automatic_matching_rejects_digit_collisions() {
         let http = Http::fixtures(vec![
+            search_fixture("３", "english", "US", json!([])),
+            search_fixture("3", "english", "US", json!([])),
             search_fixture("仙剑奇侠传3", "schinese", "US", json!([
                 {"id":292030,"name":"巫师3：狂猎 — 重制版"},
                 {"id":5006530,"name":"巫师3: 狂猎 — 旧时曲"}
