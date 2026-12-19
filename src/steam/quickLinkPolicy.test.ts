@@ -62,6 +62,7 @@ const transform = (
     isNonSteamShortcut: true,
     steamAppid: 1211020,
     steamStoreState: "available",
+    storeUnavailableInCountry: false,
     hasDlc: false,
     hasPointsShop: false,
     ...options,
@@ -87,6 +88,13 @@ describe("transformMatchedQuickLinks", () => {
   it("removes Store and Support for delisted matches", () => {
     expect(labels(transform([store(), community(), support()], { steamStoreState: "delisted" })))
       .toEqual(["Community Hub"]);
+  });
+
+  it("hides a country-restricted Store page without removing DLC or Points Shop", () => {
+    expect(labels(transform(
+      [discussions, store(), community(), support()],
+      { storeUnavailableInCountry: true, hasDlc: true, hasPointsShop: true },
+    ))).toEqual(["Discussions", "Localized DLC", "Community Hub", "Localized Points"]);
   });
 
   it("places DLC directly after Store for listed matches", () => {

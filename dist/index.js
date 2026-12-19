@@ -3608,6 +3608,9 @@ var qam$o = {
 		refreshDescription: "يبحث عن بيانات وصفية للألعاب غير التابعة لـ Steam المكتشفة التي ليس لها مطابقة بعد ويحفظها.",
 		autoMatch: "مطابقة الألعاب تلقائيًا",
 		autoMatchDescription: "يبحث عن بيانات وصفية للألعاب غير التابعة لـ Steam التي ليس لها مطابقة عند فتحها. عند الإيقاف، تحصل الألعاب على البيانات الوصفية فقط من «تحديث البيانات الوصفية» أو «تحرير البيانات الوصفية».",
+		steamTextLanguage: "لغة نص Steam",
+		steamTextLanguageAuto: "استخدام لغة Steam",
+		steamTextLanguageDescription: "اختر لغة الأوصاف والأنواع والأخبار من Steam للألعاب المطابقة. تظل أسماء الألعاب ونصوص IGN باللغة الإنجليزية.",
 		cacheHeading: "ذاكرة البيانات الوصفية المؤقتة",
 		clearCache: "مسح الذاكرة المؤقتة",
 		clearing: "جارٍ المسح...",
@@ -5224,6 +5227,9 @@ var qam$n = {
 		refreshDescription: "Намира и запазва метаданни за откритите не-Steam игри, които все още нямат съвпадение.",
 		autoMatch: "Автоматично съпоставяне на игри",
 		autoMatchDescription: "Търси метаданни за не-Steam игри без съвпадение, когато ги отворите. Когато е изключено, игрите получават метаданни само чрез „Обновяване на метаданните“ или „Редактиране на метаданните“.",
+		steamTextLanguage: "Език на текста в Steam",
+		steamTextLanguageAuto: "Използване на езика на Steam",
+		steamTextLanguageDescription: "Изберете език за описанията, жанровете и новините от Steam за съпоставените игри. Имената на игрите и текстовете от IGN остават на английски.",
 		cacheHeading: "Кеш на метаданните",
 		clearCache: "Изчистване на кеша",
 		clearing: "Изчистване...",
@@ -6810,6 +6816,9 @@ var qam$m = {
 		refreshDescription: "Najít a uložit metadata pro zjištěné hry mimo Steam, které ještě nemají shodu.",
 		autoMatch: "Automaticky párovat hry",
 		autoMatchDescription: "Hledá metadata pro hry mimo Steam bez shody při jejich otevření. Když je vypnuto, hry získají metadata jen přes Obnovit metadata nebo Upravit metadata.",
+		steamTextLanguage: "Jazyk textu ve Steamu",
+		steamTextLanguageAuto: "Použít jazyk Steamu",
+		steamTextLanguageDescription: "Vyberte jazyk popisů, žánrů a novinek ze Steamu pro spárované hry. Názvy her a texty z IGN zůstanou v angličtině.",
 		cacheHeading: "Mezipaměť metadat",
 		clearCache: "Vymazat mezipaměť",
 		clearing: "Mazání...",
@@ -8410,6 +8419,9 @@ var qam$l = {
 		refreshDescription: "Findet und speichert Metadaten für erkannte Nicht-Steam-Spiele, die noch keine Zuordnung haben.",
 		autoMatch: "Spiele automatisch zuordnen",
 		autoMatchDescription: "Sucht Metadaten für Nicht-Steam-Spiele ohne Zuordnung beim Öffnen. Wenn deaktiviert, erhalten Spiele Metadaten nur über „Metadaten aktualisieren“ oder „Metadaten bearbeiten“.",
+		steamTextLanguage: "Sprache des Steam-Texts",
+		steamTextLanguageAuto: "Steam-Sprache verwenden",
+		steamTextLanguageDescription: "Wähle die Sprache für Beschreibungen, Genres und Neuigkeiten von Steam für zugeordnete Spiele. Spielnamen und Texte von IGN bleiben auf Englisch.",
 		cacheHeading: "Metadaten-Cache",
 		clearCache: "Cache leeren",
 		clearing: "Wird geleert...",
@@ -9994,6 +10006,9 @@ var qam$k = {
 		refreshDescription: "Βρίσκει και αποθηκεύει μεταδεδομένα για τα εντοπισμένα παιχνίδια εκτός Steam που δεν έχουν ακόμη αντιστοίχιση.",
 		autoMatch: "Αυτόματη αντιστοίχιση παιχνιδιών",
 		autoMatchDescription: "Αναζητά μεταδεδομένα για παιχνίδια εκτός Steam χωρίς αντιστοίχιση όταν τα ανοίγετε. Όταν είναι απενεργοποιημένο, τα παιχνίδια λαμβάνουν μεταδεδομένα μόνο από την Ανανέωση μεταδεδομένων ή την Επεξεργασία μεταδεδομένων.",
+		steamTextLanguage: "Γλώσσα κειμένου Steam",
+		steamTextLanguageAuto: "Χρήση της γλώσσας του Steam",
+		steamTextLanguageDescription: "Επιλέξτε τη γλώσσα για τις περιγραφές, τα είδη και τα νέα από το Steam για τα αντιστοιχισμένα παιχνίδια. Τα ονόματα των παιχνιδιών και τα κείμενα του IGN παραμένουν στα αγγλικά.",
 		cacheHeading: "Προσωρινή μνήμη μεταδεδομένων",
 		clearCache: "Εκκαθάριση προσωρινής μνήμης",
 		clearing: "Εκκαθάριση...",
@@ -11578,6 +11593,9 @@ var qam$j = {
 		refreshDescription: "Find and save metadata for detected non-Steam games that do not have a match yet.",
 		autoMatch: "Match games automatically",
 		autoMatchDescription: "Find metadata for unmatched non-Steam games when you open them. When off, games get metadata only from Refresh metadata or Edit Metadata.",
+		steamTextLanguage: "Steam text language",
+		steamTextLanguageAuto: "Use Steam language",
+		steamTextLanguageDescription: "Choose the language for descriptions, genres and news from Steam for matched games. Game names and IGN text stay in English.",
 		cacheHeading: "Metadata cache",
 		clearCache: "Clear cache",
 		clearing: "Clearing...",
@@ -13163,6 +13181,9 @@ var qam$i = {
 		refreshDescription: "Busca y guarda metadatos de los juegos que no son de Steam detectados y que aún no tienen coincidencia.",
 		autoMatch: "Emparejar juegos automáticamente",
 		autoMatchDescription: "Busca metadatos de los juegos que no son de Steam sin coincidencia al abrirlos. Si está desactivado, los juegos solo obtienen metadatos con Actualizar metadatos o Editar metadatos.",
+		steamTextLanguage: "Idioma del texto de Steam",
+		steamTextLanguageAuto: "Usar el idioma de Steam",
+		steamTextLanguageDescription: "Elige el idioma de las descripciones, los géneros y las noticias de Steam para los juegos emparejados. Los nombres de los juegos y los textos de IGN se mantienen en inglés.",
 		cacheHeading: "Caché de metadatos",
 		clearCache: "Borrar caché",
 		clearing: "Borrando...",
@@ -14755,6 +14776,9 @@ var qam$h = {
 		refreshDescription: "Etsii ja tallentaa metatiedot havaituille Steamin ulkopuolisille peleille, joilla ei vielä ole vastaavuutta.",
 		autoMatch: "Sovita pelit automaattisesti",
 		autoMatchDescription: "Etsii metatiedot Steamin ulkopuolisille peleille, joilla ei ole vastaavuutta, kun avaat ne. Kun asetus on pois päältä, pelit saavat metatiedot vain toiminnoilla Päivitä metatiedot tai Muokkaa metatietoja.",
+		steamTextLanguage: "Steamin tekstin kieli",
+		steamTextLanguageAuto: "Käytä Steamin kieltä",
+		steamTextLanguageDescription: "Valitse Steamista haettavien kuvausten, lajityyppien ja uutisten kieli yhdistetyille peleille. Pelien nimet ja IGN:n tekstit pysyvät englanninkielisinä.",
 		cacheHeading: "Metatietovälimuisti",
 		clearCache: "Tyhjennä välimuisti",
 		clearing: "Tyhjennetään...",
@@ -16340,6 +16364,9 @@ var qam$g = {
 		refreshDescription: "Recherche et enregistre les métadonnées des jeux non Steam détectés qui n'ont pas encore de correspondance.",
 		autoMatch: "Associer les jeux automatiquement",
 		autoMatchDescription: "Recherche les métadonnées des jeux non Steam sans correspondance lorsque vous les ouvrez. Si désactivé, les jeux n'obtiennent des métadonnées que via Actualiser les métadonnées ou Modifier les métadonnées.",
+		steamTextLanguage: "Langue du texte Steam",
+		steamTextLanguageAuto: "Utiliser la langue de Steam",
+		steamTextLanguageDescription: "Choisissez la langue des descriptions, des genres et des actualités de Steam pour les jeux associés. Les noms des jeux et les textes d’IGN restent en anglais.",
 		cacheHeading: "Cache des métadonnées",
 		clearCache: "Vider le cache",
 		clearing: "Suppression...",
@@ -17933,6 +17960,9 @@ var qam$f = {
 		refreshDescription: "Trova e salva i metadati dei giochi non Steam rilevati che non hanno ancora una corrispondenza.",
 		autoMatch: "Abbina i giochi automaticamente",
 		autoMatchDescription: "Cerca i metadati dei giochi non Steam senza corrispondenza quando li apri. Se disattivato, i giochi ottengono i metadati solo con Aggiorna i metadati o Modifica metadati.",
+		steamTextLanguage: "Lingua del testo Steam",
+		steamTextLanguageAuto: "Usa la lingua di Steam",
+		steamTextLanguageDescription: "Scegli la lingua delle descrizioni, dei generi e delle notizie di Steam per i giochi abbinati. I nomi dei giochi e i testi di IGN restano in inglese.",
 		cacheHeading: "Cache dei metadati",
 		clearCache: "Svuota la cache",
 		clearing: "Svuotamento...",
@@ -19524,6 +19554,9 @@ var qam$e = {
 		refreshDescription: "まだ一致のない、検出された Steam 以外のゲームのメタデータを検索して保存します。",
 		autoMatch: "ゲームを自動で照合",
 		autoMatchDescription: "一致のない Steam 以外のゲームを開いたときに、メタデータを検索します。オフの場合、メタデータは「メタデータを更新」または「メタデータを編集」でのみ取得されます。",
+		steamTextLanguage: "Steam テキストの言語",
+		steamTextLanguageAuto: "Steam の言語を使用",
+		steamTextLanguageDescription: "Steam と照合したゲームの説明、ジャンル、ニュースの言語を選択します。ゲーム名と IGN のテキストは英語のままです。",
 		cacheHeading: "メタデータキャッシュ",
 		clearCache: "キャッシュを消去",
 		clearing: "消去中...",
@@ -21100,6 +21133,9 @@ var qam$d = {
 		refreshDescription: "პოულობს და ინახავს მეტამონაცემებს აღმოჩენილი არა-Steam თამაშებისთვის, რომლებსაც ჯერ შესატყვისი არ აქვთ.",
 		autoMatch: "თამაშების ავტომატური დამთხვევა",
 		autoMatchDescription: "ეძებს მეტამონაცემებს არა-Steam თამაშებისთვის, რომლებსაც შესატყვისი არ აქვთ, როცა მათ ხსნით. გამორთვისას თამაშები მეტამონაცემებს იღებენ მხოლოდ „მეტამონაცემების განახლებით“ ან „მეტამონაცემების რედაქტირებით“.",
+		steamTextLanguage: "Steam-ის ტექსტის ენა",
+		steamTextLanguageAuto: "Steam-ის ენის გამოყენება",
+		steamTextLanguageDescription: "აირჩიეთ Steam-თან დაკავშირებული თამაშების აღწერების, ჟანრებისა და სიახლეების ენა. თამაშების სახელები და IGN-ის ტექსტები ინგლისურად დარჩება.",
 		cacheHeading: "მეტამონაცემების ქეში",
 		clearCache: "ქეშის გასუფთავება",
 		clearing: "სუფთავდება...",
@@ -22683,6 +22719,9 @@ var qam$c = {
 		refreshDescription: "아직 일치 항목이 없는 감지된 비Steam 게임의 메타데이터를 찾아 저장합니다.",
 		autoMatch: "게임 자동 일치",
 		autoMatchDescription: "일치 항목이 없는 비Steam 게임을 열 때 메타데이터를 찾습니다. 끄면 메타데이터 새로 고침 또는 메타데이터 편집으로만 메타데이터를 가져옵니다.",
+		steamTextLanguage: "Steam 텍스트 언어",
+		steamTextLanguageAuto: "Steam 언어 사용",
+		steamTextLanguageDescription: "Steam과 일치하는 게임의 설명, 장르 및 소식을 Steam에서 가져올 때 사용할 언어를 선택합니다. 게임 이름과 IGN 텍스트는 영어로 유지됩니다.",
 		cacheHeading: "메타데이터 캐시",
 		clearCache: "캐시 지우기",
 		clearing: "지우는 중...",
@@ -24259,6 +24298,9 @@ var qam$b = {
 		refreshDescription: "Zoekt en slaat metadata op voor gedetecteerde niet-Steam-games die nog geen match hebben.",
 		autoMatch: "Games automatisch matchen",
 		autoMatchDescription: "Zoekt metadata voor niet-Steam-games zonder match wanneer je ze opent. Indien uit, krijgen games alleen metadata via Metadata vernieuwen of Metadata bewerken.",
+		steamTextLanguage: "Taal van Steam-tekst",
+		steamTextLanguageAuto: "Steam-taal gebruiken",
+		steamTextLanguageDescription: "Kies de taal voor beschrijvingen, genres en nieuws van Steam voor gekoppelde games. Gamenamen en teksten van IGN blijven in het Engels.",
 		cacheHeading: "Metadatacache",
 		clearCache: "Cache wissen",
 		clearing: "Wissen...",
@@ -25845,6 +25887,9 @@ var qam$a = {
 		refreshDescription: "Znajdź i zapisz metadane dla wykrytych gier spoza Steam, które nie mają jeszcze dopasowania.",
 		autoMatch: "Automatycznie dopasowuj gry",
 		autoMatchDescription: "Wyszukuje metadane dla gier spoza Steam bez dopasowania, gdy je otworzysz. Po wyłączeniu gry otrzymują metadane tylko przez Odśwież metadane lub Edytuj metadane.",
+		steamTextLanguage: "Język tekstu Steam",
+		steamTextLanguageAuto: "Użyj języka Steam",
+		steamTextLanguageDescription: "Wybierz język opisów, gatunków i aktualności ze Steam dla dopasowanych gier. Nazwy gier i teksty z IGN pozostaną w języku angielskim.",
 		cacheHeading: "Pamięć podręczna metadanych",
 		clearCache: "Wyczyść pamięć podręczną",
 		clearing: "Czyszczenie...",
@@ -27446,6 +27491,9 @@ var qam$9 = {
 		refreshDescription: "Encontra e salva metadados para os jogos não Steam detectados que ainda não têm correspondência.",
 		autoMatch: "Corresponder jogos automaticamente",
 		autoMatchDescription: "Busca metadados para jogos não Steam sem correspondência quando você os abre. Quando desativado, os jogos só recebem metadados por Atualizar metadados ou Editar metadados.",
+		steamTextLanguage: "Idioma do texto da Steam",
+		steamTextLanguageAuto: "Usar o idioma da Steam",
+		steamTextLanguageDescription: "Escolha o idioma das descrições, dos gêneros e das notícias da Steam para os jogos associados. Os nomes dos jogos e os textos do IGN continuam em inglês.",
 		cacheHeading: "Cache de metadados",
 		clearCache: "Limpar cache",
 		clearing: "Limpando...",
@@ -29039,6 +29087,9 @@ var qam$8 = {
 		refreshDescription: "Encontra e guarda metadados para os jogos não Steam detetados que ainda não têm correspondência.",
 		autoMatch: "Corresponder jogos automaticamente",
 		autoMatchDescription: "Procura metadados para jogos não Steam sem correspondência quando os abre. Quando desativado, os jogos só recebem metadados através de Atualizar metadados ou Editar metadados.",
+		steamTextLanguage: "Idioma do texto da Steam",
+		steamTextLanguageAuto: "Usar o idioma da Steam",
+		steamTextLanguageDescription: "Escolha o idioma das descrições, dos géneros e das notícias da Steam para os jogos associados. Os nomes dos jogos e os textos do IGN mantêm-se em inglês.",
 		cacheHeading: "Cache de metadados",
 		clearCache: "Limpar cache",
 		clearing: "A limpar...",
@@ -30632,6 +30683,9 @@ var qam$7 = {
 		refreshDescription: "Găsește și salvează metadate pentru jocurile non-Steam detectate care nu au încă o potrivire.",
 		autoMatch: "Potrivește jocurile automat",
 		autoMatchDescription: "Caută metadate pentru jocurile non-Steam fără potrivire când le deschizi. Când este dezactivat, jocurile primesc metadate doar prin Reîmprospătează metadatele sau Editează metadatele.",
+		steamTextLanguage: "Limba textului Steam",
+		steamTextLanguageAuto: "Folosește limba Steam",
+		steamTextLanguageDescription: "Alege limba descrierilor, genurilor și știrilor de pe Steam pentru jocurile asociate. Numele jocurilor și textele de pe IGN rămân în engleză.",
 		cacheHeading: "Memoria cache de metadate",
 		clearCache: "Golește memoria cache",
 		clearing: "Se golește...",
@@ -32226,6 +32280,9 @@ var qam$6 = {
 		refreshDescription: "Найти и сохранить метаданные для найденных игр вне Steam, у которых ещё нет совпадения.",
 		autoMatch: "Автоматически сопоставлять игры",
 		autoMatchDescription: "Ищет метаданные для игр вне Steam без совпадения, когда вы их открываете. Если выключено, игры получают метаданные только через «Обновить метаданные» или «Редактировать метаданные».",
+		steamTextLanguage: "Язык текста Steam",
+		steamTextLanguageAuto: "Использовать язык Steam",
+		steamTextLanguageDescription: "Выберите язык описаний, жанров и новостей из Steam для сопоставленных игр. Названия игр и тексты IGN останутся на английском.",
 		cacheHeading: "Кэш метаданных",
 		clearCache: "Очистить кэш",
 		clearing: "Очистка...",
@@ -33826,6 +33883,9 @@ var qam$5 = {
 		refreshDescription: "Gjen dhe ruan metadata për lojërat jo-Steam të zbuluara që nuk kanë ende një përputhje.",
 		autoMatch: "Përputh lojërat automatikisht",
 		autoMatchDescription: "Kërkon metadata për lojërat jo-Steam pa përputhje kur i hap. Kur është çaktivizuar, lojërat marrin metadata vetëm me Rifresko metadata ose Redakto metadatat.",
+		steamTextLanguage: "Gjuha e tekstit të Steam",
+		steamTextLanguageAuto: "Përdor gjuhën e Steam",
+		steamTextLanguageDescription: "Zgjidh gjuhën e përshkrimeve, zhanreve dhe lajmeve nga Steam për lojërat e përputhura. Emrat e lojërave dhe tekstet e IGN mbeten në anglisht.",
 		cacheHeading: "Cache-i i metadatave",
 		clearCache: "Pastro cache-in",
 		clearing: "Po pastrohet...",
@@ -35410,6 +35470,9 @@ var qam$4 = {
 		refreshDescription: "Hittar och sparar metadata för upptäckta icke-Steam-spel som ännu inte har en matchning.",
 		autoMatch: "Matcha spel automatiskt",
 		autoMatchDescription: "Söker metadata för icke-Steam-spel utan matchning när du öppnar dem. När inställningen är av får spel metadata bara via Uppdatera metadata eller Redigera metadata.",
+		steamTextLanguage: "Språk för Steam-text",
+		steamTextLanguageAuto: "Använd Steams språk",
+		steamTextLanguageDescription: "Välj språk för beskrivningar, genrer och nyheter från Steam för matchade spel. Spelnamn och texter från IGN förblir på engelska.",
 		cacheHeading: "Metadatacache",
 		clearCache: "Rensa cachen",
 		clearing: "Rensar...",
@@ -36994,6 +37057,9 @@ var qam$3 = {
 		refreshDescription: "Henüz eşleşmesi olmayan, algılanan Steam dışı oyunlar için meta veri bulur ve kaydeder.",
 		autoMatch: "Oyunları otomatik eşleştir",
 		autoMatchDescription: "Eşleşmesi olmayan Steam dışı oyunları açtığınızda meta veri arar. Kapalıyken oyunlar meta verileri yalnızca Meta verileri yenile veya Meta Verileri Düzenle ile alır.",
+		steamTextLanguage: "Steam metin dili",
+		steamTextLanguageAuto: "Steam dilini kullan",
+		steamTextLanguageDescription: "Eşleştirilen oyunlar için Steam'den alınan açıklamaların, türlerin ve haberlerin dilini seçin. Oyun adları ve IGN metinleri İngilizce kalır.",
 		cacheHeading: "Meta veri önbelleği",
 		clearCache: "Önbelleği temizle",
 		clearing: "Temizleniyor...",
@@ -38580,6 +38646,9 @@ var qam$2 = {
 		refreshDescription: "Знайти й зберегти метадані для виявлених ігор поза Steam, які ще не мають збігу.",
 		autoMatch: "Автоматично зіставляти ігри",
 		autoMatchDescription: "Шукає метадані для ігор поза Steam без збігу, коли ви їх відкриваєте. Якщо вимкнено, ігри отримують метадані лише через «Оновити метадані» або «Редагувати метадані».",
+		steamTextLanguage: "Мова тексту Steam",
+		steamTextLanguageAuto: "Використовувати мову Steam",
+		steamTextLanguageDescription: "Виберіть мову описів, жанрів і новин зі Steam для зіставлених ігор. Назви ігор і тексти IGN залишаться англійською.",
 		cacheHeading: "Кеш метаданих",
 		clearCache: "Очистити кеш",
 		clearing: "Очищення...",
@@ -40179,6 +40248,9 @@ var qam$1 = {
 		refreshDescription: "为尚未匹配的已检测非 Steam 游戏查找并保存元数据。",
 		autoMatch: "自动匹配游戏",
 		autoMatchDescription: "打开未匹配的非 Steam 游戏时查找元数据。关闭后，游戏仅通过“刷新元数据”或“编辑元数据”获取元数据。",
+		steamTextLanguage: "Steam 文本语言",
+		steamTextLanguageAuto: "使用 Steam 语言",
+		steamTextLanguageDescription: "选择已匹配游戏的 Steam 描述、类型和新闻所用的语言。游戏名称和 IGN 文本仍使用英语。",
 		cacheHeading: "元数据缓存",
 		clearCache: "清除缓存",
 		clearing: "正在清除...",
@@ -41754,6 +41826,9 @@ var qam = {
 		refreshDescription: "為尚未比對到的已偵測非 Steam 遊戲尋找並儲存中繼資料。",
 		autoMatch: "自動比對遊戲",
 		autoMatchDescription: "開啟未比對的非 Steam 遊戲時尋找中繼資料。關閉後，遊戲只會透過「重新整理中繼資料」或「編輯中繼資料」取得中繼資料。",
+		steamTextLanguage: "Steam 文字語言",
+		steamTextLanguageAuto: "使用 Steam 語言",
+		steamTextLanguageDescription: "選擇已比對遊戲的 Steam 說明、類型和新聞所使用的語言。遊戲名稱和 IGN 文字仍使用英文。",
 		cacheHeading: "中繼資料快取",
 		clearCache: "清除快取",
 		clearing: "正在清除...",
@@ -43643,6 +43718,8 @@ const getTrailerSettings = callable("get_trailer_settings");
 const setTrailerSettings = callable("set_trailer_settings");
 const getMetadataAutoMatch = callable("get_metadata_auto_match");
 const setMetadataAutoMatch = callable("set_metadata_auto_match");
+const getSteamTextLanguage = callable("get_steam_text_language");
+const setSteamTextLanguage = callable("set_steam_text_language");
 const getMiniAchievementsEnabled = callable("get_mini_achievements_enabled");
 const setMiniAchievementsEnabled = callable("set_mini_achievements_enabled");
 const getProtonDbBadgeSettings = callable("get_protondb_badge_settings");
@@ -43742,6 +43819,7 @@ var backend = /*#__PURE__*/Object.freeze({
     getSgdbKeyStatus: getSgdbKeyStatus,
     getShortcutNameManagement: getShortcutNameManagement,
     getSteamOverride: getSteamOverride,
+    getSteamTextLanguage: getSteamTextLanguage,
     getSystemVersions: getSystemVersions,
     getTestingVersions: getTestingVersions,
     getTrailerSettings: getTrailerSettings,
@@ -43783,6 +43861,7 @@ var backend = /*#__PURE__*/Object.freeze({
     setPlaytimeSettings: setPlaytimeSettings,
     setProtonDbBadgeSettings: setProtonDbBadgeSettings,
     setSgdbGameOverride: setSgdbGameOverride,
+    setSteamTextLanguage: setSteamTextLanguage,
     setTestingTabEnabled: setTestingTabEnabled,
     setTrailerSettings: setTrailerSettings,
     setUpdateChannel: setUpdateChannel,
@@ -53319,6 +53398,99 @@ const rewriteCommunityFeedUrlForSteamApp = (url, steamAppId) => {
     return String(url || "").replace(/appcommunityfeed\/\d+/, `appcommunityfeed/${cleanSteamAppId}`);
 };
 
+const isSteamWebConfig = (value) => typeof value === "object" && value !== null &&
+    "COUNTRY" in value && typeof value.COUNTRY === "string" &&
+    "LANGUAGE" in value && "EUNIVERSE" in value;
+let config;
+/** The Steam account's store country (ISO 3166-1 alpha-2), or null when Steam does not expose it. */
+const accountStoreCountry = () => {
+    if (config === undefined) {
+        try {
+            const found = DFL.findModuleExport(isSteamWebConfig);
+            config = isSteamWebConfig(found) ? found : null;
+        }
+        catch {
+            config = null;
+        }
+    }
+    // Read on each call: Steam fills COUNTRY at login, after the module exists.
+    const country = config?.COUNTRY.trim().toUpperCase() ?? "";
+    return /^[A-Z]{2}$/.test(country) ? country : null;
+};
+
+const effectiveSteamTextLanguage = async () => {
+    try {
+        const language = await getSteamTextLanguage();
+        if (language !== "auto")
+            return language;
+    }
+    catch {
+        // A settings read failure must not block a metadata or news refresh.
+    }
+    return currentSteamLanguage();
+};
+/** Keep the original RPC argument list when Steam does not expose the account country. */
+const steamTextArgs = (language) => {
+    const country = accountStoreCountry();
+    return country ? [language, country] : [language];
+};
+/** Steam's raw language values to BCP-47 tags, for `Intl.DisplayNames`. */
+const STEAM_LANGUAGE_TAGS = {
+    english: "en",
+    german: "de",
+    french: "fr",
+    italian: "it",
+    koreana: "ko",
+    spanish: "es",
+    schinese: "zh-CN",
+    tchinese: "zh-TW",
+    russian: "ru",
+    thai: "th",
+    japanese: "ja",
+    portuguese: "pt",
+    polish: "pl",
+    danish: "da",
+    dutch: "nl",
+    finnish: "fi",
+    norwegian: "no",
+    swedish: "sv",
+    hungarian: "hu",
+    czech: "cs",
+    romanian: "ro",
+    turkish: "tr",
+    brazilian: "pt-BR",
+    bulgarian: "bg",
+    greek: "el",
+    ukrainian: "uk",
+    latam: "es-419",
+    vietnamese: "vi",
+    indonesian: "id",
+    malay: "ms",
+};
+const languageNames = (locale) => {
+    const { DisplayNames } = Intl;
+    return DisplayNames && new DisplayNames([locale], { type: "language" });
+};
+const steamLanguageName = (language, names = languageNames(currentLocale())) => {
+    try {
+        return names?.of(STEAM_LANGUAGE_TAGS[language] ?? language) || language;
+    }
+    catch {
+        return language;
+    }
+};
+const steamTextLanguageOptions = (locale, autoLabel) => {
+    const names = languageNames(locale);
+    const options = Object.keys(STEAM_LANGUAGE_TAGS).map((data) => ({
+        data,
+        label: steamLanguageName(data, names),
+    }));
+    const collator = new Intl.Collator(locale);
+    options.sort((a, b) => collator.compare(a.label, b.label));
+    options.unshift({ data: "auto", label: autoLabel });
+    return options;
+};
+
 const ACTIVITY_REFRESH_INTERVAL_MS = 15 * 60 * 1000;
 const createActivityRefreshGate = (intervalMs = ACTIVITY_REFRESH_INTERVAL_MS) => {
     const attempts = new Map();
@@ -53395,7 +53567,7 @@ const maybeRefreshSteamNewsForApp = (appId) => {
         try {
             const previous = metadataCache[String(appId)];
             const removals = metadataRemovalSnapshot(appId);
-            const refreshed = await refreshSteamActivityForApp(appId, await currentSteamLanguage());
+            const refreshed = await refreshSteamActivityForApp(appId, ...steamTextArgs(await effectiveSteamTextLanguage()));
             if (!isCompatibilityLifecycleCurrent(lifecycleGeneration))
                 return;
             if (!refreshed || metadataRemovalSnapshot(appId) !== removals)
@@ -60852,6 +61024,7 @@ const isPointsShopQuickLink = (descriptor) => /^\/points\/shop\/app\/\d+(?:\/|$)
 const transformMatchedQuickLinks = (links, state, resources) => {
     if (!(state.steamAppid > 0))
         return links;
+    const hideStore = state.steamStoreState === "delisted" || state.storeUnavailableInCountry;
     const transformed = [];
     let originalStoreSlot;
     for (const descriptor of links) {
@@ -60864,7 +61037,7 @@ const transformMatchedQuickLinks = (links, state, resources) => {
         if (isStoreQuickLink(descriptor)) {
             if (originalStoreSlot === undefined)
                 originalStoreSlot = transformed.length;
-            if (state.steamStoreState !== "delisted")
+            if (!hideStore)
                 transformed.push(descriptor);
             continue;
         }
@@ -60873,7 +61046,7 @@ const transformMatchedQuickLinks = (links, state, resources) => {
     if (state.hasDlc) {
         const communityIndex = transformed.findIndex(isCommunityQuickLink);
         const insertAt = originalStoreSlot !== undefined
-            ? originalStoreSlot + (state.steamStoreState === "delisted" ? 0 : 1)
+            ? originalStoreSlot + (hideStore ? 0 : 1)
             : communityIndex >= 0 ? communityIndex : 0;
         transformed.splice(insertAt, 0, {
             label: resources.localize("#AppDetails_Links_DLC", "DLC"),
@@ -60976,6 +61149,46 @@ const resolveQuickLinkResources = () => ({
     localize: localizeSteamToken,
 });
 
+const STORE_ITEMS_URL$1 = "https://api.steampowered.com/IStoreBrowseService/GetItems/v1/";
+const availability = new Map();
+const fetchRestriction = async (appid, country) => {
+    const input = {
+        ids: [{ appid }],
+        context: { language: "english", country_code: country },
+        data_request: {},
+    };
+    const response = await fetchNoCors(`${STORE_ITEMS_URL$1}?input_json=${encodeURIComponent(JSON.stringify(input))}`, { method: "GET" });
+    if (response.status !== 200)
+        throw new Error(`Steam store items request failed with HTTP ${response.status}`);
+    const items = (await response.json())?.response?.store_items;
+    const item = Array.isArray(items) ? items[0] : undefined;
+    // Steam spells the flag "unvailable" and omits it on available games.
+    if (item?.unvailable_for_country_restriction === true || item?.unavailable_for_country_restriction === true)
+        return true;
+    if (item?.success === 1 || item?.visible === true ||
+        item?.unvailable_for_country_restriction === false || item?.unavailable_for_country_restriction === false)
+        return false;
+    throw new Error("Steam returned no usable store item");
+};
+const cachedStoreUnavailable = (appid, country) => availability.get(`${country}:${appid}`)?.unavailable;
+const storeUnavailableInCountry = (appid, country) => {
+    const key = `${country}:${appid}`;
+    const cached = availability.get(key);
+    if (cached)
+        return cached.request;
+    const entry = {
+        request: fetchRestriction(appid, country).then((unavailable) => {
+            entry.unavailable = unavailable;
+            return unavailable;
+        }).catch(() => {
+            availability.delete(key);
+            return false;
+        }),
+    };
+    availability.set(key, entry);
+    return entry.request;
+};
+
 const isNeverOnSteam = (appId) => {
     try {
         const metadata = metadataCache[String(appId)];
@@ -61003,6 +61216,8 @@ const quickLinkRuntime = () => {
     return runtime;
 };
 const installNonSteamQuickLinkPolicy = (unpatchers) => {
+    // Discover Steam's config before the first quick-link render.
+    accountStoreCountry();
     const maxAttempts = 5;
     let attempts = 0;
     let cancelled = false;
@@ -61066,22 +61281,32 @@ const installNonSteamQuickLinkPolicy = (unpatchers) => {
         nativeQuickLinksWrapperCache.set(original, wrapper);
         return wrapper;
     };
-    const renderQuickLinks = (original, props) => {
-        const nativeOutput = original(props);
+    // Keep plugin hooks off Steam's retained wrapper: it also renders without a policy on unload.
+    const MatchedQuickLinks = ({ appId, nativeOutput }) => {
+        const metadata = metadataCache[String(appId)];
+        const steamAppid = Number(metadata?.steam_appid);
+        const country = steamAppid > 0 && metadata.steam_store_state !== "delisted" ? accountStoreCountry() : null;
+        const unavailable = country ? cachedStoreUnavailable(steamAppid, country) : undefined;
+        const [, setRevision] = SP_REACT.useState(0);
+        SP_REACT.useEffect(() => {
+            if (!country || unavailable !== undefined)
+                return;
+            let mounted = true;
+            void storeUnavailableInCountry(steamAppid, country).then((restricted) => {
+                if (restricted && mounted && !cancelled && runtime.owner === runtimeOwner) {
+                    setRevision((revision) => revision + 1);
+                }
+            });
+            return () => { mounted = false; };
+        }, [steamAppid, country, unavailable]);
+        if (!(steamAppid > 0))
+            return nativeOutput;
         try {
-            const appId = Number(props?.overview?.appid);
-            const metadata = metadataCache[String(appId)];
-            if (!metadata || !isNonSteamApp(props?.overview) || !(Number(metadata.steam_appid) > 0)) {
-                return nativeOutput;
-            }
-            if (!isReactElement(nativeOutput) || !Array.isArray(nativeOutput.props?.links)) {
-                warnPolicyFailure("matched quick-links output shape changed", { appId });
-                return nativeOutput;
-            }
             quickLinkResources ?? (quickLinkResources = resolveQuickLinkResources());
             const links = transformMatchedQuickLinks(nativeOutput.props.links, {
-                steamAppid: Number(metadata.steam_appid),
+                steamAppid,
                 steamStoreState: metadata.steam_store_state || "unknown",
+                storeUnavailableInCountry: unavailable ?? false,
                 hasDlc: Array.isArray(metadata.steam_dlc_appids) && metadata.steam_dlc_appids.length > 0,
                 hasPointsShop: metadata.has_points_shop === true,
             }, quickLinkResources);
@@ -61089,11 +61314,22 @@ const installNonSteamQuickLinkPolicy = (unpatchers) => {
         }
         catch (error) {
             warnPolicyFailure("matched quick-links transformation failed", {
-                appId: Number(props?.overview?.appid) || 0,
+                appId,
                 error: error instanceof Error ? error.message : String(error),
             });
             return nativeOutput;
         }
+    };
+    const renderQuickLinks = (original, props) => {
+        const nativeOutput = original(props);
+        if (!isNonSteamApp(props?.overview))
+            return nativeOutput;
+        const appId = Number(props.overview.appid);
+        if (!isReactElement(nativeOutput) || !Array.isArray(nativeOutput.props?.links)) {
+            warnPolicyFailure("matched quick-links output shape changed", { appId });
+            return nativeOutput;
+        }
+        return SP_REACT.createElement(MatchedQuickLinks, { appId, nativeOutput });
     };
     const renderInfoSection = (original, props) => {
         const rendered = original(props);
@@ -63582,51 +63818,6 @@ const PAGE_ICONS = {
     playtime: SP_JSX.jsx(FaChartBar, { size: 20 }),
     advanced: SP_JSX.jsx(FaCog, { size: 20 }),
 };
-/** Steam's raw language values to BCP-47 tags, for `Intl.DisplayNames`. */
-const STEAM_LANGUAGE_TAGS = {
-    english: "en",
-    german: "de",
-    french: "fr",
-    italian: "it",
-    koreana: "ko",
-    spanish: "es",
-    schinese: "zh-CN",
-    tchinese: "zh-TW",
-    russian: "ru",
-    thai: "th",
-    japanese: "ja",
-    portuguese: "pt",
-    polish: "pl",
-    danish: "da",
-    dutch: "nl",
-    finnish: "fi",
-    norwegian: "no",
-    swedish: "sv",
-    hungarian: "hu",
-    czech: "cs",
-    romanian: "ro",
-    turkish: "tr",
-    brazilian: "pt-BR",
-    bulgarian: "bg",
-    greek: "el",
-    ukrainian: "uk",
-    latam: "es-419",
-    vietnamese: "vi",
-    indonesian: "id",
-    malay: "ms",
-};
-const intlWithDisplayNames = Intl;
-const steamLanguageName = (language) => {
-    const tag = STEAM_LANGUAGE_TAGS[language] ?? language;
-    try {
-        const DisplayNames = intlWithDisplayNames.DisplayNames;
-        const name = DisplayNames && new DisplayNames([currentLocale()], { type: "language" }).of(tag);
-        return name || language;
-    }
-    catch {
-        return language;
-    }
-};
 const compatibilityStatusOptions = [null, "valve", 3, 2, 1, 0];
 const isCompatibilityCategory = (value) => typeof value === "number" &&
     Number.isInteger(value) &&
@@ -64113,8 +64304,8 @@ const MetadataPage = () => {
         };
         setSteamNameLoading(true);
         setSteamNameUnavailable(false);
-        void currentSteamLanguage()
-            .then((language) => enrichSteamApp(appId, "steam-name", language))
+        void effectiveSteamTextLanguage()
+            .then((language) => enrichSteamApp(appId, "steam-name", ...steamTextArgs(language)))
             .then((enriched) => {
             const current = metadataRef.current;
             if (!isCurrentEditorEntry(requestedEntry) ||
@@ -64192,10 +64383,10 @@ const MetadataPage = () => {
             }
         });
     }, []);
-    // Steam only exposes its language when the editor opens, so sync the UI locale and text language on mount.
+    // The UI follows Steam even when the user chooses a different language for game text.
     SP_REACT.useEffect(() => {
         void refreshLanguage();
-        void currentSteamLanguage().then(setSteamLanguage);
+        void effectiveSteamTextLanguage().then(setSteamLanguage);
     }, []);
     const normalizedMetadata = SP_REACT.useMemo(() => ({
         ...metadata,
@@ -64209,7 +64400,7 @@ const MetadataPage = () => {
     // Unsaved HLTB field text; null shows the saved choice. Declared after the
     // other hooks so their order is unchanged.
     const [hltbIdDraft, setHltbIdDraft] = SP_REACT.useState(null);
-    // The Steam client language for Steam-sourced text; null until the mount probe resolves.
+    // The effective language for Steam-sourced text; null until the setting loads.
     const [steamLanguage, setSteamLanguage] = SP_REACT.useState(null);
     // The HLTB game the game page shows, chosen or found automatically.
     const hltbSnapshot = useHltbSnapshot();
@@ -64421,7 +64612,7 @@ const MetadataPage = () => {
         const baselineMetadata = metadataRef.current;
         const baselineText = formTextSnapshot();
         try {
-            const previewed = await previewSteamMetadata(draft, language ?? await currentSteamLanguage());
+            const previewed = await previewSteamMetadata(draft, ...steamTextArgs(language ?? await effectiveSteamTextLanguage()));
             if (!isCurrentEditorEntry(requestedEntry))
                 return false;
             if (!previewed) {
@@ -65432,7 +65623,30 @@ function MetadataScanBody({ detectedCount, savedCount, missingCount, scanBusy, s
 function MetadataMaintenanceBody({ scanBusy, cacheBusy, delistedCountText, delistedDateText, delistedBusy, onClearCache, onRefreshDelisted, autoMatch, onAutoMatchChange, listReady = true, }) {
     const t = useT();
     const delistedDescription = [delistedCountText, delistedDateText].filter(Boolean).join(" ");
-    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.DialogControlsSection, { children: SP_JSX.jsx(DFL.ToggleField, { label: t("qam.metadata.autoMatch"), description: t("qam.metadata.autoMatchDescription"), checked: autoMatch === true, disabled: autoMatch === null, onChange: onAutoMatchChange }) }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("qam.metadata.cacheHeading") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("qam.metadata.clearCache"), description: t("qam.metadata.clearCacheDescription"), disabled: !listReady || cacheBusy || scanBusy, onClick: onClearCache, children: cacheBusy ? SP_JSX.jsx(ButtonLabel, { busy: true, children: t("qam.metadata.clearing") }) : t("settings.action.clear") })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("qam.metadata.delistedHeading") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("qam.metadata.refreshDelisted"), description: delistedDescription, disabled: delistedBusy, onClick: onRefreshDelisted, children: delistedBusy ? SP_JSX.jsx(ButtonLabel, { busy: true, children: t("qam.metadata.refreshing") }) : t("settings.action.refresh") })] })] }));
+    const [language, setLanguage] = SP_REACT.useState(null);
+    const [savingLanguage, setSavingLanguage] = SP_REACT.useState(false);
+    const locale = currentLocale();
+    const options = SP_REACT.useMemo(() => steamTextLanguageOptions(locale, t("qam.metadata.steamTextLanguageAuto")), [locale, t]);
+    SP_REACT.useEffect(() => {
+        void getSteamTextLanguage().then(setLanguage, (error) => warn("bridge", "Steam text language load failed", error));
+    }, []);
+    const onLanguageChange = async (value) => {
+        if (language === null || savingLanguage || language === value)
+            return;
+        setLanguage(value);
+        setSavingLanguage(true);
+        try {
+            setLanguage(await setSteamTextLanguage(value));
+        }
+        catch (error) {
+            setLanguage(language);
+            toastError(t("panel.toast.metadata"), translateBackendError(error));
+        }
+        finally {
+            setSavingLanguage(false);
+        }
+    };
+    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.ToggleField, { label: t("qam.metadata.autoMatch"), description: t("qam.metadata.autoMatchDescription"), checked: autoMatch === true, disabled: autoMatch === null, onChange: onAutoMatchChange }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.metadata.steamTextLanguage"), description: t("qam.metadata.steamTextLanguageDescription"), rgOptions: options, selectedOption: language ?? "auto", disabled: language === null || savingLanguage, onChange: (option) => onLanguageChange(option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: { whiteSpace: "normal" }, children: options.find((option) => option.data === (language ?? "auto"))?.label })) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("qam.metadata.cacheHeading") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("qam.metadata.clearCache"), description: t("qam.metadata.clearCacheDescription"), disabled: !listReady || cacheBusy || scanBusy, onClick: onClearCache, children: cacheBusy ? SP_JSX.jsx(ButtonLabel, { busy: true, children: t("qam.metadata.clearing") }) : t("settings.action.clear") })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("qam.metadata.delistedHeading") }), SP_JSX.jsx(DFL.ButtonItem, { layout: "inline", label: t("qam.metadata.refreshDelisted"), description: delistedDescription, disabled: delistedBusy, onClick: onRefreshDelisted, children: delistedBusy ? SP_JSX.jsx(ButtonLabel, { busy: true, children: t("qam.metadata.refreshing") }) : t("settings.action.refresh") })] })] }));
 }
 
 function MiniAchievementsBody({ state, onEnabledChange }) {
@@ -67812,7 +68026,7 @@ class MetadataScanStore {
             return;
         this.publish({ savedCount: Object.keys(metadataCache).length, missingCount });
     }
-    async start(games, getLanguage) {
+    async start(games, getLanguage = effectiveSteamTextLanguage) {
         this.startRevision += 1;
         if (this.snapshot.busy)
             return;
@@ -67832,7 +68046,7 @@ class MetadataScanStore {
         if (generation !== this.generation)
             return;
         try {
-            await this.deps.startScanMissing(games, language);
+            await this.deps.startScanMissing(games, ...steamTextArgs(language));
         }
         catch (error) {
             if (generation !== this.generation)
@@ -74215,7 +74429,7 @@ function SettingsPage() {
             id: "metadata",
             label: t("qam.metadata.title"),
             icon: icons.metadata,
-            content: (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(MetadataScanBody, { inline: true, ...scanView(scan), detectedCount: games.length, savedCount: scan.savedCount, missingCount: scan.missingCount, onRefreshMetadata: () => void metadataScanStore.start(games, currentSteamLanguage), listReady: loaded }), SP_JSX.jsx(MetadataMaintenanceBody, { scanBusy: scan.busy, listReady: loaded, ...maintenance })] })),
+            content: (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(MetadataScanBody, { inline: true, ...scanView(scan), detectedCount: games.length, savedCount: scan.savedCount, missingCount: scan.missingCount, onRefreshMetadata: () => void metadataScanStore.start(games), listReady: loaded }), SP_JSX.jsx(MetadataMaintenanceBody, { scanBusy: scan.busy, listReady: loaded, ...maintenance })] })),
         },
         {
             id: "artwork",
