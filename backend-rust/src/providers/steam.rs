@@ -1698,13 +1698,18 @@ mod tests {
 
     #[tokio::test]
     async fn steam_automatic_matching_skips_a_single_word_left_from_a_non_latin_title() {
-        let http = Http::fixtures(Vec::new());
+        // The resolver swallows request errors, so a skipped title must leave this fixture for Portal.
+        let http = Http::fixtures(vec![json_fixture(
+            SEARCH_URL,
+            json!({"items":[{"id":400,"name":"Portal"}]}),
+        )]);
         for title in ["异度神剑X 终极版", "麦动 Deck"] {
             assert_eq!(
                 resolve_steam_appid_for_title(&http, title, None).await,
                 (None, String::new())
             );
         }
+        assert_eq!(resolve_steam_appid_for_title(&http, "Portal", None).await.0, Some(400));
         http.assert_drained();
     }
 

@@ -414,6 +414,9 @@ mod tests {
         let apps = json!([[1935110, "代号:X"]]);
         assert_eq!(resolve_delisted_appid_for_title("异度神剑X 终极版", &apps), 0);
         assert_eq!(resolve_delisted_appid_for_title("X", &apps), 1935110);
+        let apps = json!([[1, "Deck 'Em!"]]);
+        assert_eq!(resolve_delisted_appid_for_title("麦动 Deck", &apps), 0);
+        assert_eq!(resolve_delisted_appid_for_title("Deck", &apps), 1);
     }
 
     #[test]
