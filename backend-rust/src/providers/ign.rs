@@ -683,7 +683,7 @@ pub async fn fetch_metadata(http: &Http, slug_or_url: &str) -> Result<Option<Val
 /// Fetch a game's page and validate its identity before using any trailer listings.
 pub async fn auto_fetch_metadata(http: &Http, title: &str) -> Result<Option<Value>, String> {
     let cleaned = matching::clean_game_title(title);
-    if cleaned.is_empty() {
+    if cleaned.is_empty() || matching::auto_match_title_ambiguous(&cleaned) {
         return Ok(None);
     }
     let mut fallback = None;
@@ -1809,6 +1809,15 @@ mod tests {
                 error
             );
         }
+    }
+
+    #[tokio::test]
+    async fn ign_auto_fetch_skips_a_single_word_left_from_a_non_latin_title() {
+        let http = Http::fixtures(Vec::new());
+        for title in ["异度神剑X 终极版", "麦动 Deck"] {
+            assert_eq!(auto_fetch_metadata(&http, title).await.unwrap(), None);
+        }
+        http.assert_drained();
     }
 
     #[tokio::test]

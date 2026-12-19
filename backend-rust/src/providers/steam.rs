@@ -1286,7 +1286,10 @@ pub async fn resolve_steam_appid_for_title(
         }
     }
     let clean_title = matching::clean_game_title(title);
-    if clean_title.is_empty() || http.cancel.is_cancelled() {
+    if clean_title.is_empty()
+        || matching::auto_match_title_ambiguous(&clean_title)
+        || http.cancel.is_cancelled()
+    {
         return (None, String::new());
     }
     let url = query_url(
@@ -1691,6 +1694,18 @@ mod tests {
             json!({"items":[{"steam_appid":400,"title":"Portal","cover_url":null}],"error":null})
         );
         search.assert_drained();
+    }
+
+    #[tokio::test]
+    async fn steam_automatic_matching_skips_a_single_word_left_from_a_non_latin_title() {
+        let http = Http::fixtures(Vec::new());
+        for title in ["异度神剑X 终极版", "麦动 Deck"] {
+            assert_eq!(
+                resolve_steam_appid_for_title(&http, title, None).await,
+                (None, String::new())
+            );
+        }
+        http.assert_drained();
     }
 
     #[tokio::test]
