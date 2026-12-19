@@ -10,6 +10,7 @@ export type MatchedQuickLinkState = {
   isNonSteamShortcut: boolean;
   steamAppid: number;
   steamStoreState: "available" | "delisted" | "unknown";
+  storeUnavailableInCountry: boolean;
   hasDlc: boolean;
   hasPointsShop: boolean;
 };
@@ -54,6 +55,7 @@ export const transformMatchedQuickLinks = (
 ): QuickLinkDescriptor[] => {
   if (!state.isNonSteamShortcut || !(state.steamAppid > 0)) return links;
 
+  const hideStore = state.steamStoreState === "delisted" || state.storeUnavailableInCountry;
   const transformed: QuickLinkDescriptor[] = [];
   let originalStoreSlot: number | undefined;
 
@@ -68,7 +70,7 @@ export const transformMatchedQuickLinks = (
     }
     if (isStoreQuickLink(descriptor)) {
       if (originalStoreSlot === undefined) originalStoreSlot = transformed.length;
-      if (state.steamStoreState !== "delisted") transformed.push(descriptor);
+      if (!hideStore) transformed.push(descriptor);
       continue;
     }
     transformed.push(descriptor);
@@ -77,7 +79,7 @@ export const transformMatchedQuickLinks = (
   if (state.hasDlc) {
     const communityIndex = transformed.findIndex(isCommunityQuickLink);
     const insertAt = originalStoreSlot !== undefined
-      ? originalStoreSlot + (state.steamStoreState === "delisted" ? 0 : 1)
+      ? originalStoreSlot + (hideStore ? 0 : 1)
       : communityIndex >= 0 ? communityIndex : 0;
     transformed.splice(insertAt, 0, {
       label: resources.localize("#AppDetails_Links_DLC", "DLC"),

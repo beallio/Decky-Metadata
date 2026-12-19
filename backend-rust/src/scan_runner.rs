@@ -112,6 +112,7 @@ async fn start(
     games: &Value,
     pipeline: Pipeline,
     language: &'static str,
+    country: Option<String>,
 ) -> Result<Value, String> {
     if state.cancel.is_cancelled() {
         return Err("backend stopping".into());
@@ -134,7 +135,7 @@ async fn start(
     let state = Arc::clone(&state);
     job.task = Some(tokio::spawn(async move {
         let finished_state = Arc::clone(&state);
-        run_targets(state, pipeline, targets, language).await;
+        run_targets(state, pipeline, targets, language, country.as_deref()).await;
         finish_if_running(&finished_state, pipeline).await;
     }));
     Ok(progress)
@@ -153,8 +154,9 @@ pub async fn start_scan_missing(
     state: Arc<AppState>,
     games: &Value,
     language: &'static str,
+    country: Option<String>,
 ) -> Result<Value, String> {
-    start(state, games, Pipeline::Metadata, language).await
+    start(state, games, Pipeline::Metadata, language, country).await
 }
 
 pub async fn get_scan_progress(state: &AppState) -> Value {
@@ -195,8 +197,9 @@ pub async fn start_refresh_steam_activities(
     state: Arc<AppState>,
     games: &Value,
     language: &'static str,
+    country: Option<String>,
 ) -> Result<Value, String> {
-    start(state, games, Pipeline::Activity, language).await
+    start(state, games, Pipeline::Activity, language, country).await
 }
 
 pub async fn get_activity_refresh_progress(state: &AppState) -> Value {
@@ -211,6 +214,7 @@ pub async fn refresh_steam_activity_for_app(
     state: &AppState,
     app_id: &Value,
     language: &'static str,
+    country: Option<&str>,
 ) -> Result<Option<Value>, String> {
     if state.cancel.is_cancelled() {
         return Err("backend stopping".into());
@@ -238,7 +242,7 @@ pub async fn refresh_steam_activity_for_app(
         String::new()
     };
     let title = matching::clean_game_title(&raw_title);
-    let result = activity_match(state, value.clone(), &title, language).await?;
+    let result = activity_match(state, &value, &title, language, country).await?;
     if state.cancel.is_cancelled() {
         return Err("backend stopping".into());
     }
@@ -402,6 +406,7 @@ async fn run_targets(
     pipeline: Pipeline,
     targets: Vec<Target>,
     language: &'static str,
+    country: Option<&str>,
 ) {
     if state.cancel.is_cancelled() {
         return;
@@ -416,7 +421,7 @@ async fn run_targets(
     }
     let total = targets.len();
     let mut delisted_refreshed = false;
-    for (index, mut target) in targets.into_iter().enumerate() {
+    for (index, target) in targets.into_iter().enumerate() {
         if state.cancel.is_cancelled() {
             return;
         }
@@ -445,13 +450,13 @@ async fn run_targets(
             set_message(&mut job.progress, initial_code, initial_message, &target.title);
         }
 
-        let snapshot = target.metadata.take().unwrap_or(Value::Null);
+        let snapshot = target.metadata.as_ref().unwrap_or(&Value::Null);
         let result = match pipeline {
             Pipeline::Metadata => {
-                metadata_match(&state, &target, &mut delisted_refreshed, language).await
+                metadata_match(&state, &target, &mut delisted_refreshed, language, country).await
             }
             Pipeline::Activity => {
-                activity_match(&state, snapshot.clone(), &target.title, language).await
+                activity_match(&state, snapshot, &target.title, language, country).await
             }
         };
         let mut result = match result {
@@ -476,13 +481,13 @@ async fn run_targets(
                         value.clone(),
                         true,
                         trusted_app_id,
-                        Some(&snapshot),
+                        Some(snapshot),
                     )
                     .await
                     .map(|saved| saved.is_some())
                 }
                 Pipeline::Activity => {
-                    save_activity(&state, &target.app_id, value.clone(), &snapshot).await
+                    save_activity(&state, &target.app_id, value.clone(), snapshot).await
                 }
             };
             match save_result {
@@ -629,10 +634,22 @@ async fn metadata_match(
     target: &Target,
     delisted_refreshed: &mut bool,
     language: &'static str,
+    country: Option<&str>,
 ) -> Result<ScanResult, String> {
     let title = &target.title;
-    let steam_shell = json!({"title": title, "source": "Manual", "id": title});
-    let steam = metadata::with_steam_news(state, steam_shell, title, 10, true, language).await?;
+    let record = target.metadata.as_ref().unwrap_or(&Value::Null);
+    let saved_id = matching::safe_int(&record["steam_appid"]).filter(|id| *id != 0);
+    let mut steam_shell = json!({"title": title, "source": "Manual", "id": title});
+    if let Some(id) = saved_id {
+        steam_shell["steam_appid"] = id.into();
+        for key in ["steam_store_url", "steam_store_state"] {
+            if let Some(value) = record.get(key) {
+                steam_shell[key] = value.clone();
+            }
+        }
+    }
+    let steam =
+        metadata::with_steam_news(state, steam_shell, title, 10, true, language, country).await?;
     if metadata::complete(&steam) {
         return Ok(ScanResult::matched(steam, "steam"));
     }
@@ -645,7 +662,9 @@ async fn metadata_match(
     };
 
     // One refresh attempt per scan; a failed or stale refresh must not cost each later target a timeout.
-    let index = if std::mem::replace(delisted_refreshed, true) {
+    let index = if saved_id.is_some() {
+        None
+    } else if std::mem::replace(delisted_refreshed, true) {
         state.delisted.lock().await.clone()
     } else {
         state.ensure_delisted_index(false).await
@@ -653,13 +672,9 @@ async fn metadata_match(
     if state.cancel.is_cancelled() {
         return Err("backend stopping".into());
     }
-    let delisted_app_id = delisted::resolve_delisted_appid_for_title(
-        title,
-        index
-            .as_deref()
-            .and_then(|index| index.get("apps"))
-            .unwrap_or(&Value::Null),
-    );
+    let delisted_app_id = index.as_ref().map_or(0, |index| {
+        delisted::resolve_delisted_appid_for_title(title, &index["apps"])
+    });
     if delisted_app_id != 0 {
         let pinned = json!({
             "title": title,
@@ -668,7 +683,8 @@ async fn metadata_match(
             "steam_appid": delisted_app_id,
             "steam_store_state": "delisted",
         });
-        let delisted = metadata::with_steam_news(state, pinned, title, 10, true, language).await?;
+        let delisted =
+            metadata::with_steam_news(state, pinned, title, 10, true, language, country).await?;
         if metadata::complete(&delisted) {
             return Ok(ScanResult::matched(delisted, "delisted"));
         }
@@ -704,7 +720,8 @@ async fn metadata_match(
                     }
                 }
             }
-            let enriched = metadata::with_steam_news(state, partial, title, 10, true, language).await?;
+            let enriched =
+                metadata::with_steam_news(state, partial, title, 10, true, language, country).await?;
             if metadata::complete(&enriched) {
                 return Ok(ScanResult::matched(enriched, "ign"));
             }
@@ -719,23 +736,26 @@ async fn metadata_match(
     else {
         return Ok(ScanResult::miss(None, "ign"));
     };
-    let enriched = metadata::with_steam_news(state, fetched, title, 10, true, language).await?;
+    let enriched =
+        metadata::with_steam_news(state, fetched, title, 10, true, language, country).await?;
     Ok(ScanResult::matched(enriched, "ign"))
 }
 
 async fn activity_match(
     state: &AppState,
-    value: Value,
+    value: &Value,
     title: &str,
     language: &'static str,
+    country: Option<&str>,
 ) -> Result<ScanResult, String> {
-    let refreshed = metadata::with_steam_news(state, value.clone(), title, 10, false, language).await?;
+    let refreshed =
+        metadata::with_steam_news(state, value.clone(), title, 10, false, language, country).await?;
     if !matching::py_truthy(&refreshed) {
         return Ok(ScanResult::miss(None, "steam_activity"));
     }
     // Sanitizing drops `updated_at`; keep it so a refresh that finds nothing new leaves the
     // stored record equal and does not invalidate concurrent guarded saves.
-    let refreshed = metadata::stamp_updated(&value, refreshed);
+    let refreshed = metadata::stamp_updated(value, refreshed);
     let has_news = !metadata::sanitize_news(&refreshed["steam_news"])?.is_empty();
     Ok(if has_news {
         ScanResult::matched(refreshed, "steam_activity")
@@ -981,12 +1001,22 @@ mod tests {
     }
 
     fn delisted_partial_fixtures(title: &str, app_id: i64, ign_match: bool) -> Vec<Fixture> {
+        let mut fixtures = vec![store_search(title, json!([]))];
+        fixtures.extend(partial_steam_fixtures(title, app_id, ign_match));
+        fixtures
+    }
+
+    fn partial_steam_fixtures(title: &str, app_id: i64, ign_match: bool) -> Vec<Fixture> {
+        let us_details = || Fixture::failure(format!(
+            "{}?appids={app_id}&l=english&cc=US",
+            steam::STEAM_APP_DETAILS_URL
+        ));
         let mut fixtures = vec![
-            store_search(title, json!([])),
             steam_events(app_id, json!([])),
             Fixture::failure(steam_news_url(app_id)),
             steam_compatibility(app_id, Err(())),
             steam_details(app_id, Err(())),
+            us_details(),
         ];
         let slugs = crate::providers::ign::slug_candidates(title);
         if ign_match {
@@ -995,6 +1025,7 @@ mod tests {
                 steam_events(app_id, json!([event(app_id)])),
                 steam_compatibility(app_id, Err(())),
                 steam_details(app_id, Err(())),
+                us_details(),
             ]);
         } else {
             fixtures.extend(
@@ -1022,6 +1053,126 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn metadata_scan_uses_the_saved_match_and_localizes_in_the_working_country() {
+        let url = "https://store.steampowered.com/app/895950/BIOHAZARD_RE2/";
+        let details = steam::STEAM_APP_DETAILS_URL;
+        let (_directory, state) = test_state(vec![
+            steam_events_in(895950, json!([event(895950)]), "japanese"),
+            steam_compatibility(895950, Ok(json!({"results": []}))),
+            Fixture::json(
+                format!("{details}?appids=895950&l=english"),
+                json!({"895950":{"success":false}}),
+            ),
+            Fixture::json(
+                format!("{details}?appids=895950&l=english&cc=JP"),
+                json!({"895950":{"success":true,"data":{"name":"BIOHAZARD RE:2 Z Version","short_description":"English text"}}}),
+            ),
+            Fixture::json(
+                format!("{details}?appids=895950&l=japanese&filters=basic,genres&cc=JP"),
+                json!({"895950":{"success":true,"data":{"short_description":"日本語の説明"}}}),
+            ),
+        ]).await;
+        set_record(
+            &state,
+            1,
+            json!({"title":"My shortcut","source":"Manual","steam_appid":895950,"steam_store_url":url}),
+        )
+        .await;
+        start_scan_missing(
+            Arc::clone(&state),
+            &json!([{"appid":1,"name":"My shortcut"}]),
+            "japanese",
+            Some("JP".into()),
+        )
+        .await
+        .unwrap();
+        state.jobs.drain().await;
+
+        assert_eq!(get_scan_progress(&state).await["assigned"], 1);
+        let storage = state.store().await.unwrap();
+        let record = &storage.data()["metadata"]["1"];
+        assert_eq!(record["steam_appid"], 895950);
+        assert_eq!(record["steam_store_url"], url);
+        assert_eq!(record["steam_store_name"], "BIOHAZARD RE:2 Z Version");
+        assert_eq!(record["description"], "日本語の説明");
+        assert_eq!(record["metadata_language"], "japanese");
+        drop(storage);
+        state.http.assert_drained();
+        state.shutdown().await.unwrap();
+    }
+
+    #[tokio::test]
+    async fn metadata_scan_keeps_a_saved_delisted_state_when_steam_returns_details() {
+        let title = "Spec Ops: The Line";
+        let (_directory, state) = test_state(vec![
+            steam_events(50300, json!([event(50300)])),
+            steam_compatibility(50300, Err(())),
+            steam_details(
+                50300,
+                Ok(json!({"name": title, "short_description": "Steam description"})),
+            ),
+        ])
+        .await;
+        set_record(
+            &state,
+            1,
+            json!({"title": title, "steam_appid": 50300, "steam_store_state": "delisted"}),
+        )
+        .await;
+
+        start_scan_missing(
+            Arc::clone(&state),
+            &json!([{"appid": 1, "name": title}]),
+            "english",
+            None,
+        )
+        .await
+        .unwrap();
+        state.jobs.drain().await;
+
+        let storage = state.store().await.unwrap();
+        let record = &storage.data()["metadata"]["1"];
+        assert_eq!(record["description"], "Steam description");
+        assert_eq!(record["steam_appid"], 50300);
+        assert_eq!(record["steam_store_state"], "delisted");
+        drop(storage);
+        state.http.assert_drained();
+        state.shutdown().await.unwrap();
+    }
+
+    #[tokio::test]
+    async fn metadata_scan_keeps_the_saved_id_over_a_delisted_title_when_details_fail() {
+        let title = "Backfill Match";
+        let (_directory, state) = test_state(partial_steam_fixtures(title, 100, true)).await;
+        set_delisted(&state, vec![json!([600, title])]).await;
+        set_record(
+            &state,
+            1,
+            json!({"title": title, "steam_appid": 100, "steam_store_state": "available"}),
+        )
+        .await;
+
+        start_scan_missing(
+            Arc::clone(&state),
+            &json!([{"appid": 1, "name": title}]),
+            "english",
+            None,
+        )
+        .await
+        .unwrap();
+        state.jobs.drain().await;
+
+        let storage = state.store().await.unwrap();
+        let record = &storage.data()["metadata"]["1"];
+        assert_eq!(record["description"], "IGN description");
+        assert_eq!(record["steam_appid"], 100);
+        assert_eq!(record["steam_store_state"], "available");
+        drop(storage);
+        state.http.assert_drained();
+        state.shutdown().await.unwrap();
+    }
+
+    #[tokio::test]
     async fn metadata_scan_preserves_provider_priority_and_saves_partial_misses() {
         let mut fixtures = complete_steam_fixtures("Steam Priority", 100);
         fixtures.extend(delisted_partial_fixtures("Backfill Match", 600, true));
@@ -1033,7 +1184,7 @@ mod tests {
             json!({
                 "title":"Steam Priority",
                 "source":"Manual",
-                "steam_appid":9,
+                "steam_appid":0,
                 "deck_compat_category":2,
                 "deck_compat_override":"valve",
             }),
@@ -1057,6 +1208,7 @@ mod tests {
                 {"appid": 3, "name": "Partial Save"},
             ]),
             "english",
+            None,
         )
         .await
         .unwrap();
@@ -1131,6 +1283,7 @@ mod tests {
                 {"appid": 2, "name": "Good Scan"},
             ]),
             "english",
+            None,
         )
         .await
         .unwrap();
@@ -1159,7 +1312,7 @@ mod tests {
         let (_directory, mut state) = test_state(fixtures).await;
         let gate = Arc::get_mut(&mut state).unwrap().http.gate_next_request();
         let games = json!([{"appid": 1, "name": "Single Flight"}]);
-        start_scan_missing(Arc::clone(&state), &games, "english")
+        start_scan_missing(Arc::clone(&state), &games, "english", None)
             .await
             .unwrap();
         tokio::time::timeout(Duration::from_secs(2), gate.started.notified())
@@ -1170,6 +1323,7 @@ mod tests {
             Arc::clone(&state),
             &json!([{"appid": 2, "name": "Must Not Start"}]),
             "english",
+            None,
         )
         .await
         .unwrap();
@@ -1196,7 +1350,7 @@ mod tests {
         set_record(&state, 9, json!({"name": "Preserved"})).await;
         let gate = Arc::get_mut(&mut state).unwrap().http.gate_next_request();
         let games = json!([{"appid": 1, "name": "Clear Guard"}]);
-        start_scan_missing(Arc::clone(&state), &games, "english")
+        start_scan_missing(Arc::clone(&state), &games, "english", None)
             .await
             .unwrap();
         tokio::time::timeout(Duration::from_secs(2), gate.started.notified())
@@ -1228,7 +1382,7 @@ mod tests {
             .unwrap(),
             json!({"ok": true, "cleared": 2})
         );
-        let progress = start_scan_missing(Arc::clone(&state), &games, "english")
+        let progress = start_scan_missing(Arc::clone(&state), &games, "english", None)
             .await
             .unwrap();
         assert_eq!(progress["status"], "running");
@@ -1250,6 +1404,7 @@ mod tests {
             Arc::clone(&state),
             &json!([{"appid": 7, "name": "Cancelled Scan"}]),
             "english",
+            None,
         )
         .await
         .unwrap();
@@ -1284,6 +1439,7 @@ mod tests {
             Arc::clone(&state),
             &json!([{"appid": 1, "name": "Activity Game"}]),
             "english",
+            None,
         )
         .await
         .unwrap();
@@ -1294,6 +1450,7 @@ mod tests {
             Arc::clone(&state),
             &json!([{"appid": 8, "name": "Independent Scan"}]),
             "english",
+            None,
         )
         .await
         .unwrap();
@@ -1329,6 +1486,7 @@ mod tests {
             Arc::clone(&state),
             &json!([{"appid": 1, "name": "Activity Game"}]),
             "english",
+            None,
         )
         .await
         .unwrap();
@@ -1336,7 +1494,7 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(
-            refresh_steam_activity_for_app(&state, &json!(1), "english")
+            refresh_steam_activity_for_app(&state, &json!(1), "english", None)
                 .await
                 .unwrap(),
             None
@@ -1383,6 +1541,7 @@ mod tests {
                 {"appid":2,"name":"Quiet Game"},
             ]),
             "english",
+            None,
         )
         .await
         .unwrap();
@@ -1435,18 +1594,18 @@ mod tests {
         .await;
 
         assert_eq!(
-            refresh_steam_activity_for_app(&state, &json!(999), "english")
+            refresh_steam_activity_for_app(&state, &json!(999), "english", None)
                 .await
                 .unwrap(),
             None
         );
-        let refreshed = refresh_steam_activity_for_app(&state, &json!(101), "english")
+        let refreshed = refresh_steam_activity_for_app(&state, &json!(101), "english", None)
             .await
             .unwrap()
             .unwrap();
         assert_eq!(refreshed["steam_news"][0]["title"], "Update 400");
         assert_eq!(
-            refresh_steam_activity_for_app(&state, &json!(202), "english")
+            refresh_steam_activity_for_app(&state, &json!(202), "english", None)
                 .await
                 .unwrap(),
             None
@@ -1494,6 +1653,7 @@ mod tests {
             Arc::clone(&state),
             &json!([{"appid": 101, "name": "Space Marine"}]),
             "schinese",
+            None,
         )
         .await
         .unwrap();
@@ -1534,7 +1694,7 @@ mod tests {
         .unwrap();
         seeded["updated_at"] = json!(7);
         set_record(&state, 202, seeded.clone()).await;
-        refresh_steam_activity_for_app(&state, &json!(202), "english").await.unwrap();
+        refresh_steam_activity_for_app(&state, &json!(202), "english", None).await.unwrap();
         let first = state.store().await.unwrap().data()["metadata"]["202"].clone();
         // The fill-in of the provider categories alone changes and saves the record.
         let mut expected = seeded;
@@ -1545,7 +1705,7 @@ mod tests {
         expected["steam_frame_compat_category"] = json!(1);
         assert!(first["updated_at"].as_i64().is_some_and(|stamp| stamp > 7));
         assert_eq!(first, expected);
-        refresh_steam_activity_for_app(&state, &json!(202), "english").await.unwrap();
+        refresh_steam_activity_for_app(&state, &json!(202), "english", None).await.unwrap();
         // A screenshot fill-in that snapshotted `first` must still find it unchanged.
         assert_eq!(state.store().await.unwrap().data()["metadata"]["202"], first);
         state.http.assert_drained();
@@ -1573,7 +1733,7 @@ mod tests {
                 "metadata_language":"english","steam_news":[]}),
         )
         .await;
-        let filled = refresh_steam_activity_for_app(&state, &json!(101), "english")
+        let filled = refresh_steam_activity_for_app(&state, &json!(101), "english", None)
             .await
             .unwrap()
             .unwrap();
@@ -1586,7 +1746,7 @@ mod tests {
         assert_eq!(filled["genres"], json!(["Action"]));
         assert_eq!(filled["metadata_language"], "english");
         // A failed lookup keeps the last-known values of the unchanged match.
-        let kept = refresh_steam_activity_for_app(&state, &json!(101), "english")
+        let kept = refresh_steam_activity_for_app(&state, &json!(101), "english", None)
             .await
             .unwrap()
             .unwrap();
@@ -1594,7 +1754,7 @@ mod tests {
         assert_eq!(kept["steam_machine_compat_category"], 3);
         assert_eq!(kept["steam_frame_compat_category"], 3);
         // An authoritative empty result list clears every platform category.
-        let cleared = refresh_steam_activity_for_app(&state, &json!(101), "english")
+        let cleared = refresh_steam_activity_for_app(&state, &json!(101), "english", None)
             .await
             .unwrap()
             .unwrap();
@@ -1629,7 +1789,7 @@ mod tests {
                 "metadata_language":"english","steam_news":[]}),
         )
         .await;
-        let filled = refresh_steam_activity_for_app(&state, &json!(101), "english")
+        let filled = refresh_steam_activity_for_app(&state, &json!(101), "english", None)
             .await
             .unwrap()
             .unwrap();
@@ -1657,7 +1817,7 @@ mod tests {
                 "metadata_language":"english","steam_news":[]}),
         )
         .await;
-        let refreshed = refresh_steam_activity_for_app(&state, &json!(101), "english")
+        let refreshed = refresh_steam_activity_for_app(&state, &json!(101), "english", None)
             .await
             .unwrap()
             .unwrap();
@@ -1703,6 +1863,7 @@ mod tests {
                 {"appid":"3","name":"Already Complete"},
             ]),
             "english",
+            None,
         )
         .await
         .unwrap();
@@ -1741,6 +1902,7 @@ mod tests {
             Arc::clone(&state),
             &json!([{"appid":"٤٣","name":""},{"appid":absent,"name":""}]),
             "english",
+            None,
         )
         .await
         .unwrap();
@@ -1763,7 +1925,7 @@ mod tests {
             0
         );
         assert!(
-            start_scan_missing(Arc::clone(&state), &json!(7), "english")
+            start_scan_missing(Arc::clone(&state), &json!(7), "english", None)
                 .await
                 .is_err()
         );
@@ -1772,20 +1934,21 @@ mod tests {
                 Arc::clone(&state),
                 &json!([{"appid": "bad", "name": "Bad ID"}]),
                 "english",
+                None,
             )
             .await
             .is_err()
         );
         assert_eq!(get_scan_progress(&state).await["status"], "idle");
         assert!(
-            start_scan_missing(Arc::clone(&state), &Value::Null, "english")
+            start_scan_missing(Arc::clone(&state), &Value::Null, "english", None)
                 .await
                 .unwrap()["running"]
                 .as_bool()
                 .unwrap()
         );
         assert!(
-            start_refresh_steam_activities(Arc::clone(&state), &Value::Null, "english")
+            start_refresh_steam_activities(Arc::clone(&state), &Value::Null, "english", None)
                 .await
                 .unwrap()["running"]
                 .as_bool()
@@ -1828,8 +1991,8 @@ mod tests {
         read_only(0o500);
 
         let games = json!([{"appid":1,"name":"No cached metadata"}]);
-        let scan = start_scan_missing(Arc::clone(&state), &games, "english").await;
-        let activity = start_refresh_steam_activities(Arc::clone(&state), &games, "english").await;
+        let scan = start_scan_missing(Arc::clone(&state), &games, "english", None).await;
+        let activity = start_refresh_steam_activities(Arc::clone(&state), &games, "english", None).await;
         state.jobs.drain().await;
         read_only(0o700);
 
@@ -1851,7 +2014,7 @@ mod tests {
         let title = "Edited Mid Scan";
         let (_directory, mut state) = test_state(complete_steam_fixtures(title, 100)).await;
         let gate = Arc::get_mut(&mut state).unwrap().http.gate_next_request();
-        start_scan_missing(Arc::clone(&state), &json!([{"appid": 1, "name": title}]), "english")
+        start_scan_missing(Arc::clone(&state), &json!([{"appid": 1, "name": title}]), "english", None)
             .await
             .unwrap();
         tokio::time::timeout(Duration::from_secs(2), gate.started.notified())
@@ -1888,7 +2051,7 @@ mod tests {
         let (_directory, mut state) = test_state(complete_steam_fixtures(title, 100)).await;
         let gate = Arc::get_mut(&mut state).unwrap().http.gate_next_request();
         // No record yet, so the scan's snapshot is absent and stays absent after Remove.
-        start_scan_missing(Arc::clone(&state), &json!([{"appid": 1, "name": title}]), "english")
+        start_scan_missing(Arc::clone(&state), &json!([{"appid": 1, "name": title}]), "english", None)
             .await
             .unwrap();
         tokio::time::timeout(Duration::from_secs(2), gate.started.notified())
@@ -1920,7 +2083,7 @@ mod tests {
         let gate = Arc::get_mut(&mut state).unwrap().http.gate_next_request();
         let refreshing = Arc::clone(&state);
         let task =
-            tokio::spawn(async move { refresh_steam_activity_for_app(&refreshing, &json!(101), "english").await });
+            tokio::spawn(async move { refresh_steam_activity_for_app(&refreshing, &json!(101), "english", None).await });
         tokio::time::timeout(Duration::from_secs(2), gate.started.notified())
             .await
             .unwrap();
@@ -1943,12 +2106,12 @@ mod tests {
         let unmatched = json!({"title":"Dolphin","source":"IGN","steam_appid":null,"steam_news":[]});
         let unmatched = metadata::save(&state, &json!(101), unmatched, false, None).await.unwrap();
 
-        assert_eq!(refresh_steam_activity_for_app(&state, &json!(101), "english").await.unwrap(), None);
+        assert_eq!(refresh_steam_activity_for_app(&state, &json!(101), "english", None).await.unwrap(), None);
         assert_eq!(state.store().await.unwrap().data()["metadata"]["101"], unmatched);
 
         let matched = json!({"title":"Dolphin","source":"Manual","steam_appid":400,"steam_news":[]});
         metadata::save(&state, &json!(102), matched, false, None).await.unwrap();
-        let refreshed = refresh_steam_activity_for_app(&state, &json!(102), "english").await.unwrap().unwrap();
+        let refreshed = refresh_steam_activity_for_app(&state, &json!(102), "english", None).await.unwrap().unwrap();
         assert_eq!(refreshed["steam_news"].as_array().unwrap().len(), 1);
         state.http.assert_drained();
         state.shutdown().await.unwrap();
@@ -1963,11 +2126,11 @@ mod tests {
         let template = metadata::save(&state, &json!(101), template, false, None).await.unwrap();
         let games = json!([{"appid": 101, "name": "Dolphin"}]);
 
-        assert_eq!(refresh_steam_activity_for_app(&state, &json!(101), "english").await.unwrap(), None);
+        assert_eq!(refresh_steam_activity_for_app(&state, &json!(101), "english", None).await.unwrap(), None);
         assert_eq!(get_missing_metadata_count(&state, &games).await.unwrap(), 0);
-        start_scan_missing(Arc::clone(&state), &games, "english").await.unwrap();
+        start_scan_missing(Arc::clone(&state), &games, "english", None).await.unwrap();
         state.jobs.drain().await;
-        start_refresh_steam_activities(Arc::clone(&state), &games, "english").await.unwrap();
+        start_refresh_steam_activities(Arc::clone(&state), &games, "english", None).await.unwrap();
         state.jobs.drain().await;
         assert_eq!(get_scan_progress(&state).await["total"], 0);
         assert_eq!(get_activity_refresh_progress(&state).await["total"], 0);
@@ -1979,7 +2142,7 @@ mod tests {
         let matched = json!({"title":"Dolphin","source":"Manual","steam_appid":400,"steam_news":[]});
         metadata::save(&state, &json!(101), matched, false, None).await.unwrap();
         assert!(!metadata::removed_by_user(state.store().await.unwrap().data(), "101"));
-        let refreshed = refresh_steam_activity_for_app(&state, &json!(101), "english").await.unwrap().unwrap();
+        let refreshed = refresh_steam_activity_for_app(&state, &json!(101), "english", None).await.unwrap().unwrap();
         assert_eq!(refreshed["steam_appid"], 400);
         assert_eq!(refreshed["steam_news"].as_array().unwrap().len(), 1);
         state.http.assert_drained();
@@ -2000,6 +2163,7 @@ mod tests {
             Arc::clone(&state),
             &json!([{"appid": 101, "name": "Space Marine"}]),
             "english",
+            None,
         )
         .await
         .unwrap();
@@ -2041,6 +2205,7 @@ mod tests {
             Arc::clone(&state),
             &json!([{"appid": 1, "name": titles[0]}, {"appid": 2, "name": titles[1]}]),
             "english",
+            None,
         )
         .await
         .unwrap();
@@ -2068,14 +2233,14 @@ mod tests {
         for games in inputs {
             assert_eq!(get_missing_metadata_count(&state, &games).await.unwrap(), 0);
             assert!(
-                start_scan_missing(Arc::clone(&state), &games, "english")
+                start_scan_missing(Arc::clone(&state), &games, "english", None)
                     .await
                     .unwrap()["running"]
                     .as_bool()
                     .unwrap()
             );
             assert!(
-                start_refresh_steam_activities(Arc::clone(&state), &games, "english")
+                start_refresh_steam_activities(Arc::clone(&state), &games, "english", None)
                     .await
                     .unwrap()["running"]
                     .as_bool()
@@ -2105,19 +2270,7 @@ mod tests {
     async fn scan_uses_the_current_delisted_index_at_each_fallback() {
         let title = "Fresh Delisted";
         let app_id = 321;
-        let mut fixtures = vec![
-            store_search(title, json!([])),
-            steam_events(app_id, json!([])),
-            Fixture::failure(steam_news_url(app_id)),
-            steam_compatibility(app_id, Err(())),
-            steam_details(app_id, Err(())),
-        ];
-        fixtures.extend(
-            crate::providers::ign::slug_candidates(title)
-                .iter()
-                .map(|_| post_json(json!({"data":{"objectSelectByTypeAndSlug":null}}))),
-        );
-        fixtures.push(empty_ign_search());
+        let fixtures = delisted_partial_fixtures(title, app_id, false);
         let (_directory, mut state) = test_state(fixtures).await;
         let gate = Arc::get_mut(&mut state).unwrap().http.gate_next_request();
         let target = Target {
@@ -2127,7 +2280,7 @@ mod tests {
         };
         let scanning = Arc::clone(&state);
         let task =
-            tokio::spawn(async move { metadata_match(&scanning, &target, &mut false, "english").await });
+            tokio::spawn(async move { metadata_match(&scanning, &target, &mut false, "english", None).await });
         tokio::time::timeout(Duration::from_secs(2), gate.started.notified())
             .await
             .unwrap();

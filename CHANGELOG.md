@@ -11,12 +11,22 @@ All notable changes to this project are documented here in Keep a Changelog form
   itself: opening a game without a match and Steam news updates no longer look
   up matches. Saved matches and edits stay, and **Refresh metadata** and
   **Edit Metadata...** still work. (#118)
+- **Steam text language** under **Settings → Metadata** lets you choose the
+  language for Steam descriptions, genres, and news on matched non-Steam
+  games. **Use Steam language** is the default. Changing the setting keeps
+  your saved descriptions.
+- If a game has no Steam match, **Refresh metadata** now searches Steam for
+  the shortcut name in your **Steam text language** first, then in English.
+  Steam news updates do the same for games with saved details but no Steam
+  match. This includes Japanese, Chinese, Korean, and Russian.
 
 ### Changed
 
 - **Clear cache** under **Settings → Metadata** now only removes saved matches
   and metadata. It no longer starts a new scan. Select **Refresh metadata** to
   match all games again.
+- **Game Info** hides the **Store** link on a non-Steam game when Steam does
+  not sell the matched game in your account's store country.
 
 ### Fixed
 
@@ -24,6 +34,11 @@ All notable changes to this project are documented here in Keep a Changelog form
   wrong game from one leftover word. For example, `异度神剑X 终极版` no longer
   matches "X", and `麦动 Deck` no longer matches "Deck 'Em!". Match these games
   in **Edit Metadata...**. (#118)
+- **Refresh metadata** now keeps the Steam App ID you saved when it looks
+  for missing game details.
+- Decky Metadata can now match games sold only in your Steam account's store
+  country. If Steam cannot provide details in the country you connect from,
+  Decky Metadata tries your account's store country, then the United States.
 
 ## [0.8.1] - 2026-12-17
 

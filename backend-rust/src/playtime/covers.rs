@@ -567,7 +567,8 @@ pub async fn resolve_covers(
 
         if resolved_url.is_none() && native_steam_id.is_none() && !req.name.is_empty() {
             let (matched_appid, _) =
-                steam::resolve_steam_appid_for_title(&state.http, &req.name, None).await;
+                steam::resolve_steam_appid_for_title(&state.http, &req.name, None, "english", None)
+                    .await;
             if let Some(appid) = matched_appid.and_then(|id| u32::try_from(id).ok()) {
                 let assets =
                     artwork::resolve_steam_assets(&state.http, &state.artwork_asset_cache, appid)

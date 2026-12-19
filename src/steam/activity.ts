@@ -5,7 +5,8 @@ import { requestedCommunityPage, resolveCommunityRequest } from "../communityFee
 import { rewriteCommunityFeedUrlForSteamApp } from "../communityFeedUrl";
 import { MetadataData, NativePartnerEvent, NativePartnerEventStore } from "../types";
 import * as log from "../log";
-import { currentSteamLanguage, t } from "../i18n";
+import { t } from "../i18n";
+import { effectiveSteamTextLanguage, steamTextArgs } from "../settings/steamTextLanguage";
 import { createActivityRefreshGate } from "./activityRefreshGate";
 import {
   DECKY_NATIVE_PARTNER_STORE_WINDOW_KEY,
@@ -87,7 +88,7 @@ const maybeRefreshSteamNewsForApp = (appId: number) => {
     try {
       const previous = metadataCache[String(appId)];
       const removals = metadataRemovalSnapshot(appId);
-      const refreshed = await refreshSteamActivityForApp(appId, await currentSteamLanguage());
+      const refreshed = await refreshSteamActivityForApp(appId, ...steamTextArgs(await effectiveSteamTextLanguage()));
       if (!isCompatibilityLifecycleCurrent(lifecycleGeneration)) return;
       if (!refreshed || metadataRemovalSnapshot(appId) !== removals) return;
       // Steam often translates only the body while the headline stays English.

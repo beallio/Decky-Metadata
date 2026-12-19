@@ -69,7 +69,8 @@ import {
   ShortcutNameManagement,
 } from "./types";
 import { isVerboseLogging } from "./log";
-import { currentLocale, currentSteamLanguage, refreshLanguage, translateBackendError, useT } from "./i18n";
+import { refreshLanguage, translateBackendError, useT } from "./i18n";
+import { effectiveSteamTextLanguage, steamLanguageName, steamTextArgs } from "./settings/steamTextLanguage";
 import { toastError, toastSuccess, toastWarn } from "./toast";
 import { SteamMatchPicker, type SteamSearchSnapshot } from "./SteamMatchPicker";
 import { parseHltbGameId } from "./hltb/gameId";
@@ -164,59 +165,6 @@ const PAGE_ICONS: Record<EditorPageId, ReactNode> = {
   "shortcut-name": <FaPencilAlt size={20} />,
   playtime: <FaChartBar size={20} />,
   advanced: <FaCog size={20} />,
-};
-
-
-/** Steam's raw language values to BCP-47 tags, for `Intl.DisplayNames`. */
-const STEAM_LANGUAGE_TAGS: Record<string, string> = {
-  english: "en",
-  german: "de",
-  french: "fr",
-  italian: "it",
-  koreana: "ko",
-  spanish: "es",
-  schinese: "zh-CN",
-  tchinese: "zh-TW",
-  russian: "ru",
-  thai: "th",
-  japanese: "ja",
-  portuguese: "pt",
-  polish: "pl",
-  danish: "da",
-  dutch: "nl",
-  finnish: "fi",
-  norwegian: "no",
-  swedish: "sv",
-  hungarian: "hu",
-  czech: "cs",
-  romanian: "ro",
-  turkish: "tr",
-  brazilian: "pt-BR",
-  bulgarian: "bg",
-  greek: "el",
-  ukrainian: "uk",
-  latam: "es-419",
-  vietnamese: "vi",
-  indonesian: "id",
-  malay: "ms",
-};
-
-// Intl.DisplayNames exists at runtime but not in this project's ES2020 Intl typings.
-type DisplayNamesConstructor = new (
-  locales: string[],
-  options: { type: "language" },
-) => { of: (code: string) => string | undefined };
-const intlWithDisplayNames = Intl as unknown as { DisplayNames?: DisplayNamesConstructor };
-
-const steamLanguageName = (language: string): string => {
-  const tag = STEAM_LANGUAGE_TAGS[language] ?? language;
-  try {
-    const DisplayNames = intlWithDisplayNames.DisplayNames;
-    const name = DisplayNames && new DisplayNames([currentLocale()], { type: "language" }).of(tag);
-    return name || language;
-  } catch {
-    return language;
-  }
 };
 
 const compatibilityStatusOptions: DeckCompatibilityOverride[] = [null, "valve", 3, 2, 1, 0];
@@ -758,8 +706,8 @@ export const MetadataPage = () => {
     };
     setSteamNameLoading(true);
     setSteamNameUnavailable(false);
-    void currentSteamLanguage()
-      .then((language) => enrichSteamApp(appId, "steam-name", language))
+    void effectiveSteamTextLanguage()
+      .then((language) => enrichSteamApp(appId, "steam-name", ...steamTextArgs(language)))
       .then((enriched) => {
         const current = metadataRef.current;
         if (
@@ -840,10 +788,10 @@ export const MetadataPage = () => {
     });
   }, []);
 
-  // Steam only exposes its language when the editor opens, so sync the UI locale and text language on mount.
+  // The UI follows Steam even when the user chooses a different language for game text.
   useEffect(() => {
     void refreshLanguage();
-    void currentSteamLanguage().then(setSteamLanguage);
+    void effectiveSteamTextLanguage().then(setSteamLanguage);
   }, []);
 
   const normalizedMetadata = useMemo<MetadataData>(
@@ -861,7 +809,7 @@ export const MetadataPage = () => {
   // Unsaved HLTB field text; null shows the saved choice. Declared after the
   // other hooks so their order is unchanged.
   const [hltbIdDraft, setHltbIdDraft] = useState<string | null>(null);
-  // The Steam client language for Steam-sourced text; null until the mount probe resolves.
+  // The effective language for Steam-sourced text; null until the setting loads.
   const [steamLanguage, setSteamLanguage] = useState<string | null>(null);
   // The HLTB game the game page shows, chosen or found automatically.
   const hltbSnapshot = useHltbSnapshot();
@@ -1141,7 +1089,7 @@ export const MetadataPage = () => {
     const baselineMetadata = metadataRef.current;
     const baselineText = formTextSnapshot();
     try {
-      const previewed = await previewSteamMetadata(draft, language ?? await currentSteamLanguage());
+      const previewed = await previewSteamMetadata(draft, ...steamTextArgs(language ?? await effectiveSteamTextLanguage()));
       if (!isCurrentEditorEntry(requestedEntry)) return false;
       if (!previewed) {
         toastWarn(t("editor.toast.fetchFailedTitle"), t("editor.steamTextUnavailable"));
