@@ -3607,7 +3607,7 @@ var qam$o = {
 		refreshingStatus: "جارٍ تحديث البيانات الوصفية...",
 		refreshDescription: "يبحث عن بيانات وصفية للألعاب غير التابعة لـ Steam المكتشفة التي ليس لها مطابقة بعد ويحفظها.",
 		autoMatch: "مطابقة الألعاب تلقائيًا",
-		autoMatchDescription: "يبحث عن بيانات وصفية للألعاب غير التابعة لـ Steam التي ليس لها مطابقة عند فتحها أو عند مسح الذاكرة المؤقتة. عند الإيقاف، تحصل الألعاب على البيانات الوصفية فقط من «تحديث البيانات الوصفية» أو «تحرير البيانات الوصفية».",
+		autoMatchDescription: "يبحث عن بيانات وصفية للألعاب غير التابعة لـ Steam التي ليس لها مطابقة عند فتحها. عند الإيقاف، تحصل الألعاب على البيانات الوصفية فقط من «تحديث البيانات الوصفية» أو «تحرير البيانات الوصفية».",
 		cacheHeading: "ذاكرة البيانات الوصفية المؤقتة",
 		clearCache: "مسح الذاكرة المؤقتة",
 		clearing: "جارٍ المسح...",
@@ -5223,7 +5223,7 @@ var qam$n = {
 		refreshingStatus: "Обновяване на метаданните...",
 		refreshDescription: "Намира и запазва метаданни за откритите не-Steam игри, които все още нямат съвпадение.",
 		autoMatch: "Автоматично съпоставяне на игри",
-		autoMatchDescription: "Търси метаданни за не-Steam игри без съвпадение, когато ги отворите или изчистите кеша. Когато е изключено, игрите получават метаданни само чрез „Обновяване на метаданните“ или „Редактиране на метаданните“.",
+		autoMatchDescription: "Търси метаданни за не-Steam игри без съвпадение, когато ги отворите. Когато е изключено, игрите получават метаданни само чрез „Обновяване на метаданните“ или „Редактиране на метаданните“.",
 		cacheHeading: "Кеш на метаданните",
 		clearCache: "Изчистване на кеша",
 		clearing: "Изчистване...",
@@ -6809,7 +6809,7 @@ var qam$m = {
 		refreshingStatus: "Obnovování metadat...",
 		refreshDescription: "Najít a uložit metadata pro zjištěné hry mimo Steam, které ještě nemají shodu.",
 		autoMatch: "Automaticky párovat hry",
-		autoMatchDescription: "Hledá metadata pro hry mimo Steam bez shody při jejich otevření nebo po vymazání mezipaměti. Když je vypnuto, hry získají metadata jen přes Obnovit metadata nebo Upravit metadata.",
+		autoMatchDescription: "Hledá metadata pro hry mimo Steam bez shody při jejich otevření. Když je vypnuto, hry získají metadata jen přes Obnovit metadata nebo Upravit metadata.",
 		cacheHeading: "Mezipaměť metadat",
 		clearCache: "Vymazat mezipaměť",
 		clearing: "Mazání...",
@@ -8409,7 +8409,7 @@ var qam$l = {
 		refreshingStatus: "Metadaten werden aktualisiert...",
 		refreshDescription: "Findet und speichert Metadaten für erkannte Nicht-Steam-Spiele, die noch keine Zuordnung haben.",
 		autoMatch: "Spiele automatisch zuordnen",
-		autoMatchDescription: "Sucht Metadaten für Nicht-Steam-Spiele ohne Zuordnung beim Öffnen oder nach dem Leeren des Caches. Wenn deaktiviert, erhalten Spiele Metadaten nur über „Metadaten aktualisieren“ oder „Metadaten bearbeiten“.",
+		autoMatchDescription: "Sucht Metadaten für Nicht-Steam-Spiele ohne Zuordnung beim Öffnen. Wenn deaktiviert, erhalten Spiele Metadaten nur über „Metadaten aktualisieren“ oder „Metadaten bearbeiten“.",
 		cacheHeading: "Metadaten-Cache",
 		clearCache: "Cache leeren",
 		clearing: "Wird geleert...",
@@ -9993,7 +9993,7 @@ var qam$k = {
 		refreshingStatus: "Ανανέωση μεταδεδομένων...",
 		refreshDescription: "Βρίσκει και αποθηκεύει μεταδεδομένα για τα εντοπισμένα παιχνίδια εκτός Steam που δεν έχουν ακόμη αντιστοίχιση.",
 		autoMatch: "Αυτόματη αντιστοίχιση παιχνιδιών",
-		autoMatchDescription: "Αναζητά μεταδεδομένα για παιχνίδια εκτός Steam χωρίς αντιστοίχιση όταν τα ανοίγετε ή εκκαθαρίζετε την προσωρινή μνήμη. Όταν είναι απενεργοποιημένο, τα παιχνίδια λαμβάνουν μεταδεδομένα μόνο από την Ανανέωση μεταδεδομένων ή την Επεξεργασία μεταδεδομένων.",
+		autoMatchDescription: "Αναζητά μεταδεδομένα για παιχνίδια εκτός Steam χωρίς αντιστοίχιση όταν τα ανοίγετε. Όταν είναι απενεργοποιημένο, τα παιχνίδια λαμβάνουν μεταδεδομένα μόνο από την Ανανέωση μεταδεδομένων ή την Επεξεργασία μεταδεδομένων.",
 		cacheHeading: "Προσωρινή μνήμη μεταδεδομένων",
 		clearCache: "Εκκαθάριση προσωρινής μνήμης",
 		clearing: "Εκκαθάριση...",
@@ -11577,7 +11577,7 @@ var qam$j = {
 		refreshingStatus: "Refreshing metadata...",
 		refreshDescription: "Find and save metadata for detected non-Steam games that do not have a match yet.",
 		autoMatch: "Match games automatically",
-		autoMatchDescription: "Find metadata for unmatched non-Steam games when you open them or clear the cache. When off, games get metadata only from Refresh metadata or Edit Metadata.",
+		autoMatchDescription: "Find metadata for unmatched non-Steam games when you open them. When off, games get metadata only from Refresh metadata or Edit Metadata.",
 		cacheHeading: "Metadata cache",
 		clearCache: "Clear cache",
 		clearing: "Clearing...",
@@ -13162,7 +13162,7 @@ var qam$i = {
 		refreshingStatus: "Actualizando metadatos...",
 		refreshDescription: "Busca y guarda metadatos de los juegos que no son de Steam detectados y que aún no tienen coincidencia.",
 		autoMatch: "Emparejar juegos automáticamente",
-		autoMatchDescription: "Busca metadatos de los juegos que no son de Steam sin coincidencia al abrirlos o al borrar la caché. Si está desactivado, los juegos solo obtienen metadatos con Actualizar metadatos o Editar metadatos.",
+		autoMatchDescription: "Busca metadatos de los juegos que no son de Steam sin coincidencia al abrirlos. Si está desactivado, los juegos solo obtienen metadatos con Actualizar metadatos o Editar metadatos.",
 		cacheHeading: "Caché de metadatos",
 		clearCache: "Borrar caché",
 		clearing: "Borrando...",
@@ -14754,7 +14754,7 @@ var qam$h = {
 		refreshingStatus: "Päivitetään metatietoja...",
 		refreshDescription: "Etsii ja tallentaa metatiedot havaituille Steamin ulkopuolisille peleille, joilla ei vielä ole vastaavuutta.",
 		autoMatch: "Sovita pelit automaattisesti",
-		autoMatchDescription: "Etsii metatiedot Steamin ulkopuolisille peleille, joilla ei ole vastaavuutta, kun avaat ne tai tyhjennät välimuistin. Kun asetus on pois päältä, pelit saavat metatiedot vain toiminnoilla Päivitä metatiedot tai Muokkaa metatietoja.",
+		autoMatchDescription: "Etsii metatiedot Steamin ulkopuolisille peleille, joilla ei ole vastaavuutta, kun avaat ne. Kun asetus on pois päältä, pelit saavat metatiedot vain toiminnoilla Päivitä metatiedot tai Muokkaa metatietoja.",
 		cacheHeading: "Metatietovälimuisti",
 		clearCache: "Tyhjennä välimuisti",
 		clearing: "Tyhjennetään...",
@@ -16339,7 +16339,7 @@ var qam$g = {
 		refreshingStatus: "Actualisation des métadonnées...",
 		refreshDescription: "Recherche et enregistre les métadonnées des jeux non Steam détectés qui n'ont pas encore de correspondance.",
 		autoMatch: "Associer les jeux automatiquement",
-		autoMatchDescription: "Recherche les métadonnées des jeux non Steam sans correspondance lorsque vous les ouvrez ou videz le cache. Si désactivé, les jeux n'obtiennent des métadonnées que via Actualiser les métadonnées ou Modifier les métadonnées.",
+		autoMatchDescription: "Recherche les métadonnées des jeux non Steam sans correspondance lorsque vous les ouvrez. Si désactivé, les jeux n'obtiennent des métadonnées que via Actualiser les métadonnées ou Modifier les métadonnées.",
 		cacheHeading: "Cache des métadonnées",
 		clearCache: "Vider le cache",
 		clearing: "Suppression...",
@@ -17932,7 +17932,7 @@ var qam$f = {
 		refreshingStatus: "Aggiornamento dei metadati...",
 		refreshDescription: "Trova e salva i metadati dei giochi non Steam rilevati che non hanno ancora una corrispondenza.",
 		autoMatch: "Abbina i giochi automaticamente",
-		autoMatchDescription: "Cerca i metadati dei giochi non Steam senza corrispondenza quando li apri o svuoti la cache. Se disattivato, i giochi ottengono i metadati solo con Aggiorna i metadati o Modifica metadati.",
+		autoMatchDescription: "Cerca i metadati dei giochi non Steam senza corrispondenza quando li apri. Se disattivato, i giochi ottengono i metadati solo con Aggiorna i metadati o Modifica metadati.",
 		cacheHeading: "Cache dei metadati",
 		clearCache: "Svuota la cache",
 		clearing: "Svuotamento...",
@@ -19523,7 +19523,7 @@ var qam$e = {
 		refreshingStatus: "メタデータを更新中...",
 		refreshDescription: "まだ一致のない、検出された Steam 以外のゲームのメタデータを検索して保存します。",
 		autoMatch: "ゲームを自動で照合",
-		autoMatchDescription: "一致のない Steam 以外のゲームを開いたときやキャッシュを消去したときに、メタデータを検索します。オフの場合、メタデータは「メタデータを更新」または「メタデータを編集」でのみ取得されます。",
+		autoMatchDescription: "一致のない Steam 以外のゲームを開いたときに、メタデータを検索します。オフの場合、メタデータは「メタデータを更新」または「メタデータを編集」でのみ取得されます。",
 		cacheHeading: "メタデータキャッシュ",
 		clearCache: "キャッシュを消去",
 		clearing: "消去中...",
@@ -21099,7 +21099,7 @@ var qam$d = {
 		refreshingStatus: "მეტამონაცემები ახლდება...",
 		refreshDescription: "პოულობს და ინახავს მეტამონაცემებს აღმოჩენილი არა-Steam თამაშებისთვის, რომლებსაც ჯერ შესატყვისი არ აქვთ.",
 		autoMatch: "თამაშების ავტომატური დამთხვევა",
-		autoMatchDescription: "ეძებს მეტამონაცემებს არა-Steam თამაშებისთვის, რომლებსაც შესატყვისი არ აქვთ, როცა მათ ხსნით ან ქეშს ასუფთავებთ. გამორთვისას თამაშები მეტამონაცემებს იღებენ მხოლოდ „მეტამონაცემების განახლებით“ ან „მეტამონაცემების რედაქტირებით“.",
+		autoMatchDescription: "ეძებს მეტამონაცემებს არა-Steam თამაშებისთვის, რომლებსაც შესატყვისი არ აქვთ, როცა მათ ხსნით. გამორთვისას თამაშები მეტამონაცემებს იღებენ მხოლოდ „მეტამონაცემების განახლებით“ ან „მეტამონაცემების რედაქტირებით“.",
 		cacheHeading: "მეტამონაცემების ქეში",
 		clearCache: "ქეშის გასუფთავება",
 		clearing: "სუფთავდება...",
@@ -22682,7 +22682,7 @@ var qam$c = {
 		refreshingStatus: "메타데이터를 새로 고치는 중...",
 		refreshDescription: "아직 일치 항목이 없는 감지된 비Steam 게임의 메타데이터를 찾아 저장합니다.",
 		autoMatch: "게임 자동 일치",
-		autoMatchDescription: "일치 항목이 없는 비Steam 게임을 열거나 캐시를 지울 때 메타데이터를 찾습니다. 끄면 메타데이터 새로 고침 또는 메타데이터 편집으로만 메타데이터를 가져옵니다.",
+		autoMatchDescription: "일치 항목이 없는 비Steam 게임을 열 때 메타데이터를 찾습니다. 끄면 메타데이터 새로 고침 또는 메타데이터 편집으로만 메타데이터를 가져옵니다.",
 		cacheHeading: "메타데이터 캐시",
 		clearCache: "캐시 지우기",
 		clearing: "지우는 중...",
@@ -24258,7 +24258,7 @@ var qam$b = {
 		refreshingStatus: "Metadata vernieuwen...",
 		refreshDescription: "Zoekt en slaat metadata op voor gedetecteerde niet-Steam-games die nog geen match hebben.",
 		autoMatch: "Games automatisch matchen",
-		autoMatchDescription: "Zoekt metadata voor niet-Steam-games zonder match wanneer je ze opent of de cache wist. Indien uit, krijgen games alleen metadata via Metadata vernieuwen of Metadata bewerken.",
+		autoMatchDescription: "Zoekt metadata voor niet-Steam-games zonder match wanneer je ze opent. Indien uit, krijgen games alleen metadata via Metadata vernieuwen of Metadata bewerken.",
 		cacheHeading: "Metadatacache",
 		clearCache: "Cache wissen",
 		clearing: "Wissen...",
@@ -25844,7 +25844,7 @@ var qam$a = {
 		refreshingStatus: "Odświeżanie metadanych...",
 		refreshDescription: "Znajdź i zapisz metadane dla wykrytych gier spoza Steam, które nie mają jeszcze dopasowania.",
 		autoMatch: "Automatycznie dopasowuj gry",
-		autoMatchDescription: "Wyszukuje metadane dla gier spoza Steam bez dopasowania, gdy je otworzysz lub wyczyścisz pamięć podręczną. Po wyłączeniu gry otrzymują metadane tylko przez Odśwież metadane lub Edytuj metadane.",
+		autoMatchDescription: "Wyszukuje metadane dla gier spoza Steam bez dopasowania, gdy je otworzysz. Po wyłączeniu gry otrzymują metadane tylko przez Odśwież metadane lub Edytuj metadane.",
 		cacheHeading: "Pamięć podręczna metadanych",
 		clearCache: "Wyczyść pamięć podręczną",
 		clearing: "Czyszczenie...",
@@ -27445,7 +27445,7 @@ var qam$9 = {
 		refreshingStatus: "Atualizando metadados...",
 		refreshDescription: "Encontra e salva metadados para os jogos não Steam detectados que ainda não têm correspondência.",
 		autoMatch: "Corresponder jogos automaticamente",
-		autoMatchDescription: "Busca metadados para jogos não Steam sem correspondência quando você os abre ou limpa o cache. Quando desativado, os jogos só recebem metadados por Atualizar metadados ou Editar metadados.",
+		autoMatchDescription: "Busca metadados para jogos não Steam sem correspondência quando você os abre. Quando desativado, os jogos só recebem metadados por Atualizar metadados ou Editar metadados.",
 		cacheHeading: "Cache de metadados",
 		clearCache: "Limpar cache",
 		clearing: "Limpando...",
@@ -29038,7 +29038,7 @@ var qam$8 = {
 		refreshingStatus: "A atualizar metadados...",
 		refreshDescription: "Encontra e guarda metadados para os jogos não Steam detetados que ainda não têm correspondência.",
 		autoMatch: "Corresponder jogos automaticamente",
-		autoMatchDescription: "Procura metadados para jogos não Steam sem correspondência quando os abre ou limpa a cache. Quando desativado, os jogos só recebem metadados através de Atualizar metadados ou Editar metadados.",
+		autoMatchDescription: "Procura metadados para jogos não Steam sem correspondência quando os abre. Quando desativado, os jogos só recebem metadados através de Atualizar metadados ou Editar metadados.",
 		cacheHeading: "Cache de metadados",
 		clearCache: "Limpar cache",
 		clearing: "A limpar...",
@@ -30631,7 +30631,7 @@ var qam$7 = {
 		refreshingStatus: "Se reîmprospătează metadatele...",
 		refreshDescription: "Găsește și salvează metadate pentru jocurile non-Steam detectate care nu au încă o potrivire.",
 		autoMatch: "Potrivește jocurile automat",
-		autoMatchDescription: "Caută metadate pentru jocurile non-Steam fără potrivire când le deschizi sau golești memoria cache. Când este dezactivat, jocurile primesc metadate doar prin Reîmprospătează metadatele sau Editează metadatele.",
+		autoMatchDescription: "Caută metadate pentru jocurile non-Steam fără potrivire când le deschizi. Când este dezactivat, jocurile primesc metadate doar prin Reîmprospătează metadatele sau Editează metadatele.",
 		cacheHeading: "Memoria cache de metadate",
 		clearCache: "Golește memoria cache",
 		clearing: "Se golește...",
@@ -32225,7 +32225,7 @@ var qam$6 = {
 		refreshingStatus: "Обновление метаданных...",
 		refreshDescription: "Найти и сохранить метаданные для найденных игр вне Steam, у которых ещё нет совпадения.",
 		autoMatch: "Автоматически сопоставлять игры",
-		autoMatchDescription: "Ищет метаданные для игр вне Steam без совпадения, когда вы их открываете или очищаете кэш. Если выключено, игры получают метаданные только через «Обновить метаданные» или «Редактировать метаданные».",
+		autoMatchDescription: "Ищет метаданные для игр вне Steam без совпадения, когда вы их открываете. Если выключено, игры получают метаданные только через «Обновить метаданные» или «Редактировать метаданные».",
 		cacheHeading: "Кэш метаданных",
 		clearCache: "Очистить кэш",
 		clearing: "Очистка...",
@@ -33825,7 +33825,7 @@ var qam$5 = {
 		refreshingStatus: "Po rifreskohen metadata...",
 		refreshDescription: "Gjen dhe ruan metadata për lojërat jo-Steam të zbuluara që nuk kanë ende një përputhje.",
 		autoMatch: "Përputh lojërat automatikisht",
-		autoMatchDescription: "Kërkon metadata për lojërat jo-Steam pa përputhje kur i hap ose pastron cache-in. Kur është çaktivizuar, lojërat marrin metadata vetëm me Rifresko metadata ose Redakto metadatat.",
+		autoMatchDescription: "Kërkon metadata për lojërat jo-Steam pa përputhje kur i hap. Kur është çaktivizuar, lojërat marrin metadata vetëm me Rifresko metadata ose Redakto metadatat.",
 		cacheHeading: "Cache-i i metadatave",
 		clearCache: "Pastro cache-in",
 		clearing: "Po pastrohet...",
@@ -35409,7 +35409,7 @@ var qam$4 = {
 		refreshingStatus: "Uppdaterar metadata...",
 		refreshDescription: "Hittar och sparar metadata för upptäckta icke-Steam-spel som ännu inte har en matchning.",
 		autoMatch: "Matcha spel automatiskt",
-		autoMatchDescription: "Söker metadata för icke-Steam-spel utan matchning när du öppnar dem eller rensar cachen. När inställningen är av får spel metadata bara via Uppdatera metadata eller Redigera metadata.",
+		autoMatchDescription: "Söker metadata för icke-Steam-spel utan matchning när du öppnar dem. När inställningen är av får spel metadata bara via Uppdatera metadata eller Redigera metadata.",
 		cacheHeading: "Metadatacache",
 		clearCache: "Rensa cachen",
 		clearing: "Rensar...",
@@ -36993,7 +36993,7 @@ var qam$3 = {
 		refreshingStatus: "Meta veriler yenileniyor...",
 		refreshDescription: "Henüz eşleşmesi olmayan, algılanan Steam dışı oyunlar için meta veri bulur ve kaydeder.",
 		autoMatch: "Oyunları otomatik eşleştir",
-		autoMatchDescription: "Eşleşmesi olmayan Steam dışı oyunları açtığınızda veya önbelleği temizlediğinizde meta veri arar. Kapalıyken oyunlar meta verileri yalnızca Meta verileri yenile veya Meta Verileri Düzenle ile alır.",
+		autoMatchDescription: "Eşleşmesi olmayan Steam dışı oyunları açtığınızda meta veri arar. Kapalıyken oyunlar meta verileri yalnızca Meta verileri yenile veya Meta Verileri Düzenle ile alır.",
 		cacheHeading: "Meta veri önbelleği",
 		clearCache: "Önbelleği temizle",
 		clearing: "Temizleniyor...",
@@ -38579,7 +38579,7 @@ var qam$2 = {
 		refreshingStatus: "Оновлення метаданих...",
 		refreshDescription: "Знайти й зберегти метадані для виявлених ігор поза Steam, які ще не мають збігу.",
 		autoMatch: "Автоматично зіставляти ігри",
-		autoMatchDescription: "Шукає метадані для ігор поза Steam без збігу, коли ви їх відкриваєте або очищаєте кеш. Якщо вимкнено, ігри отримують метадані лише через «Оновити метадані» або «Редагувати метадані».",
+		autoMatchDescription: "Шукає метадані для ігор поза Steam без збігу, коли ви їх відкриваєте. Якщо вимкнено, ігри отримують метадані лише через «Оновити метадані» або «Редагувати метадані».",
 		cacheHeading: "Кеш метаданих",
 		clearCache: "Очистити кеш",
 		clearing: "Очищення...",
@@ -40178,7 +40178,7 @@ var qam$1 = {
 		refreshingStatus: "正在刷新元数据...",
 		refreshDescription: "为尚未匹配的已检测非 Steam 游戏查找并保存元数据。",
 		autoMatch: "自动匹配游戏",
-		autoMatchDescription: "打开未匹配的非 Steam 游戏或清除缓存时查找元数据。关闭后，游戏仅通过“刷新元数据”或“编辑元数据”获取元数据。",
+		autoMatchDescription: "打开未匹配的非 Steam 游戏时查找元数据。关闭后，游戏仅通过“刷新元数据”或“编辑元数据”获取元数据。",
 		cacheHeading: "元数据缓存",
 		clearCache: "清除缓存",
 		clearing: "正在清除...",
@@ -41753,7 +41753,7 @@ var qam = {
 		refreshingStatus: "正在重新整理中繼資料...",
 		refreshDescription: "為尚未比對到的已偵測非 Steam 遊戲尋找並儲存中繼資料。",
 		autoMatch: "自動比對遊戲",
-		autoMatchDescription: "開啟未比對的非 Steam 遊戲或清除快取時尋找中繼資料。關閉後，遊戲只會透過「重新整理中繼資料」或「編輯中繼資料」取得中繼資料。",
+		autoMatchDescription: "開啟未比對的非 Steam 遊戲時尋找中繼資料。關閉後，遊戲只會透過「重新整理中繼資料」或「編輯中繼資料」取得中繼資料。",
 		cacheHeading: "中繼資料快取",
 		clearCache: "清除快取",
 		clearing: "正在清除...",
@@ -69277,7 +69277,7 @@ const epochToDate = (value) => {
 // Automatic matching, Clear cache and the delisted Steam index: MetadataMaintenanceBody props.
 const useMetadataMaintenance = (games, loaded) => {
     const t = useT();
-    // Null until loaded; Clear cache rescans only when the user's choice is known to be on.
+    // Null until loaded.
     const [autoMatch, setAutoMatch] = SP_REACT.useState(null);
     const [cacheBusy, setCacheBusy] = SP_REACT.useState(false);
     const [delistedStatus, setDelistedStatus] = SP_REACT.useState(null);
@@ -69308,7 +69308,7 @@ const useMetadataMaintenance = (games, loaded) => {
         }
     };
     const onClearCache = async () => {
-        // Clear cache rescans `games`; a cached list from an earlier mount may be out of date.
+        // Clear cache recounts `games`; a cached list from an earlier mount may be out of date.
         if (!loaded || cacheBusy || metadataScanStore.getSnapshot().busy)
             return;
         setCacheBusy(true);
@@ -69317,8 +69317,6 @@ const useMetadataMaintenance = (games, loaded) => {
             // Clear cache takes every game off the removed list; HLTB must ask again.
             hltbStore.reset();
             await metadataScanStore.refreshCounts(games);
-            if (games.length && autoMatch)
-                void metadataScanStore.start(games, currentSteamLanguage);
             toastSuccess(t("panel.toast.cache"), t("panel.cacheCleared"));
         }
         catch (error) {

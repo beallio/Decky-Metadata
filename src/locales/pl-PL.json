@@ -324,7 +324,7 @@
       "refreshingStatus": "Odświeżanie metadanych...",
       "refreshDescription": "Znajdź i zapisz metadane dla wykrytych gier spoza Steam, które nie mają jeszcze dopasowania.",
       "autoMatch": "Automatycznie dopasowuj gry",
-      "autoMatchDescription": "Wyszukuje metadane dla gier spoza Steam bez dopasowania, gdy je otworzysz lub wyczyścisz pamięć podręczną. Po wyłączeniu gry otrzymują metadane tylko przez Odśwież metadane lub Edytuj metadane.",
+      "autoMatchDescription": "Wyszukuje metadane dla gier spoza Steam bez dopasowania, gdy je otworzysz. Po wyłączeniu gry otrzymują metadane tylko przez Odśwież metadane lub Edytuj metadane.",
       "cacheHeading": "Pamięć podręczna metadanych",
       "clearCache": "Wyczyść pamięć podręczną",
       "clearing": "Czyszczenie...",

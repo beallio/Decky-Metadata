@@ -87,43 +87,29 @@ describe("useMetadataMaintenance", () => {
     expect(deps.clearMetadataCache).not.toHaveBeenCalled();
   });
 
-  it("ignores Clear cache until the fresh game list loads, so the rescan never uses an old list", async () => {
+  it("ignores Clear cache until the fresh game list loads, so the counts never use an old list", async () => {
     deps.getDelistedIndexStatus.mockResolvedValue(null);
     await mount(false).onClearCache();
     expect(deps.clearMetadataCache).not.toHaveBeenCalled();
     expect(deps.start).not.toHaveBeenCalled();
   });
 
-  it("clears, refreshes the shared counts, then starts a new scan", async () => {
+  it("clears and refreshes the shared counts without starting a scan, even with automatic matching on", async () => {
     deps.getDelistedIndexStatus.mockResolvedValue(null);
     deps.getMetadataAutoMatch.mockResolvedValue(true);
     deps.clearMetadataCache.mockImplementation(async () => { deps.calls.push("clear"); });
     deps.refreshCounts.mockImplementation(async () => { deps.calls.push("refreshCounts"); });
-    deps.start.mockImplementation(async () => { deps.calls.push("start"); });
 
     mount();
     await flush();
     await render().onClearCache();
 
-    expect(deps.calls).toEqual(["clear", "refreshCounts", "start"]);
+    expect(deps.calls).toEqual(["clear", "refreshCounts"]);
     expect(deps.refreshCounts).toHaveBeenCalledWith(games);
+    expect(deps.start).not.toHaveBeenCalled();
     expect(deps.hltbReset).toHaveBeenCalledOnce();
     expect(deps.toastSuccess).toHaveBeenCalledOnce();
     expect(render().cacheBusy).toBe(false);
-  });
-
-  it.each([false, null])("clears without a rescan when automatic matching is %s", async (saved) => {
-    deps.getDelistedIndexStatus.mockResolvedValue(null);
-    if (saved === null) deps.getMetadataAutoMatch.mockRejectedValue(new Error("unavailable"));
-    else deps.getMetadataAutoMatch.mockResolvedValue(saved);
-
-    mount();
-    await flush();
-    await render().onClearCache();
-
-    expect(deps.clearMetadataCache).toHaveBeenCalledOnce();
-    expect(deps.refreshCounts).toHaveBeenCalledWith(games);
-    expect(deps.start).not.toHaveBeenCalled();
   });
 
   it("saves the automatic matching choice and restores it when the save fails", async () => {

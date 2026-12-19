@@ -322,7 +322,7 @@
       "refreshingStatus": "Uppdaterar metadata...",
       "refreshDescription": "Hittar och sparar metadata för upptäckta icke-Steam-spel som ännu inte har en matchning.",
       "autoMatch": "Matcha spel automatiskt",
-      "autoMatchDescription": "Söker metadata för icke-Steam-spel utan matchning när du öppnar dem eller rensar cachen. När inställningen är av får spel metadata bara via Uppdatera metadata eller Redigera metadata.",
+      "autoMatchDescription": "Söker metadata för icke-Steam-spel utan matchning när du öppnar dem. När inställningen är av får spel metadata bara via Uppdatera metadata eller Redigera metadata.",
       "cacheHeading": "Metadatacache",
       "clearCache": "Rensa cachen",
       "clearing": "Rensar...",

@@ -322,7 +322,7 @@
       "refreshingStatus": "Metadata vernieuwen...",
       "refreshDescription": "Zoekt en slaat metadata op voor gedetecteerde niet-Steam-games die nog geen match hebben.",
       "autoMatch": "Games automatisch matchen",
-      "autoMatchDescription": "Zoekt metadata voor niet-Steam-games zonder match wanneer je ze opent of de cache wist. Indien uit, krijgen games alleen metadata via Metadata vernieuwen of Metadata bewerken.",
+      "autoMatchDescription": "Zoekt metadata voor niet-Steam-games zonder match wanneer je ze opent. Indien uit, krijgen games alleen metadata via Metadata vernieuwen of Metadata bewerken.",
       "cacheHeading": "Metadatacache",
       "clearCache": "Cache wissen",
       "clearing": "Wissen...",

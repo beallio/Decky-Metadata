@@ -8,9 +8,15 @@ All notable changes to this project are documented here in Keep a Changelog form
 
 - **Match games automatically** toggle under **Settings → Metadata** (on by
   default). Turn it off to stop Decky Metadata from matching non-Steam games by
-  itself: opening a game without a match, Steam news updates, and **Clear
-  cache** no longer look up matches. Saved matches and edits stay, and
-  **Refresh metadata** and **Edit Metadata...** still work. (#118)
+  itself: opening a game without a match and Steam news updates no longer look
+  up matches. Saved matches and edits stay, and **Refresh metadata** and
+  **Edit Metadata...** still work. (#118)
+
+### Changed
+
+- **Clear cache** under **Settings → Metadata** now only removes saved matches
+  and metadata. It no longer starts a new scan. Select **Refresh metadata** to
+  match all games again.
 
 ### Fixed
 

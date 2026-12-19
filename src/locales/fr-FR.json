@@ -323,7 +323,7 @@
       "refreshingStatus": "Actualisation des métadonnées...",
       "refreshDescription": "Recherche et enregistre les métadonnées des jeux non Steam détectés qui n'ont pas encore de correspondance.",
       "autoMatch": "Associer les jeux automatiquement",
-      "autoMatchDescription": "Recherche les métadonnées des jeux non Steam sans correspondance lorsque vous les ouvrez ou videz le cache. Si désactivé, les jeux n'obtiennent des métadonnées que via Actualiser les métadonnées ou Modifier les métadonnées.",
+      "autoMatchDescription": "Recherche les métadonnées des jeux non Steam sans correspondance lorsque vous les ouvrez. Si désactivé, les jeux n'obtiennent des métadonnées que via Actualiser les métadonnées ou Modifier les métadonnées.",
       "cacheHeading": "Cache des métadonnées",
       "clearCache": "Vider le cache",
       "clearing": "Suppression...",
