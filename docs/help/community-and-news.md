@@ -4,7 +4,9 @@ When a non-Steam game has a saved match to a Steam game, its Community area can 
 
 ![Steam Community content for a matched non-Steam game](../../assets/decky-metadata-community.png?cacheBuster=202610011846)
 
-News and announcements from the matched Steam game can also appear in Steam's Activity area. Decky Metadata adds that news for the non-Steam game; it does not replace Steam's normal Activity area. The news follows your Steam language when the publisher wrote a translation. When the publisher did not, some news stays in English.
+News and announcements from the matched Steam game can also appear in Steam's Activity area. Decky Metadata adds that news for the non-Steam game. It does not replace Steam's normal Activity area.
+
+To choose the language for this news, open **Settings → Metadata → Steam text language**. Keep **Use Steam language** (the default) or choose a language such as English. The same setting controls [Steam descriptions and genres](editing-games.md#choose-a-steam-text-language).
 
 ![Steam Activity news for a matched non-Steam game](../../assets/decky-metadata-activity-news.png?cacheBuster=202610011846)
 
@@ -21,4 +23,4 @@ does not come back. To open the editor, see [Get started](../../README.md#get-st
   Community posts and Activity news use that match.
 - Community screenshots from IGN appear only as a fallback when Steam has no Community cards to show. An empty area does not mean IGN screenshots are guaranteed to be available.
 - If you removed metadata, the injected Activity news is removed with it. Save the correct match again if you want the matched game's news to appear.
-- Some news stays in English when the publisher wrote no translation in your Steam language.
+- Some news stays in English if the publisher did not translate it into the language you chose.
