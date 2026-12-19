@@ -174,13 +174,13 @@ jobs:
         run: ./run.sh npm run build
 
       - name: Download x86_64 backend
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: backend-x86_64
           path: ${{ runner.temp }}/backends
 
       - name: Download aarch64 backend
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: backend-aarch64
           path: ${{ runner.temp }}/backends
