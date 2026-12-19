@@ -22,7 +22,7 @@ See the [installation guide](docs/help/installation.md) if you need help.
 
 Open the Quick Access Menu, select **Decky**, and choose **Decky Metadata** to open Settings directly. Settings uses Steam-style side tabs — changes apply immediately, and pressing **B** closes Settings and returns to the Decky menu.
 
-To match or customize any game, open **Edit Metadata...** from the Library card's **Options** menu or the gear icon on the game page. On **Game Match**, search Steam (or enter a Steam App ID / store link), review the match, and select **Save** (or press **X**). You can also rename shortcuts safely under **Shortcut Name** and revert anytime. See [matching and editing games](docs/help/editing-games.md) for full details.
+To match or customize any game, open **Edit Metadata...** from the Library card's **Options** menu or the gear icon on the game page. On **Game Match**, search Steam (or enter a Steam App ID / store link), review the match, and select **Save** (or press **X**). You can also rename shortcuts safely under **Shortcut Name** and revert anytime. Games without a match are matched automatically when you open them; to match games only yourself, turn off **Match games automatically** under **Settings → Metadata**. See [matching and editing games](docs/help/editing-games.md) for full details.
 
 ![Decky Metadata editor for Wobbly Life, a non-Steam game, showing Game Match](assets/decky-metadata-editor.png?cacheBuster=20261216)
 

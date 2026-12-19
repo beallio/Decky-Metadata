@@ -501,6 +501,16 @@ pub fn ign_title_acceptable(query: &str, candidate_title: &str) -> bool {
     )
 }
 
+/// True when normalization drops a non-Latin letter and leaves one word: that word alone is too
+/// weak for an automatic match (issue #118: "异度神剑X 终极版" -> "x", "麦动 Deck" -> "deck").
+pub fn auto_match_title_ambiguous(title: &str) -> bool {
+    let clean = clean_game_title(title);
+    normalise_match_title(&clean).split_whitespace().count() == 1
+        && clean
+            .chars()
+            .any(|c| c.is_alphabetic() && !matches!(c as u32, 0..=0x024F | 0x1E00..=0x1EFF))
+}
+
 /// Return whether any provider platform string names a PC platform.
 pub fn has_pc_platform(platforms: &[String]) -> bool {
     platforms.iter().any(|platform| {
@@ -1320,6 +1330,16 @@ mod tests {
             "Assassin's Creed: Director's Cut",
             "Assassin's Creed Director's Cut Edition"
         ));
+    }
+
+    #[test]
+    fn auto_match_rejects_a_single_word_left_from_a_non_latin_title() {
+        for title in ["异度神剑X 终极版", "麦动 Deck", "女神异闻录5"] {
+            assert!(auto_match_title_ambiguous(title), "{title}");
+        }
+        for title in ["女神异闻录5 Persona 5", "Deck 'Em!", "X", "Pokémon Snap", "Café", "原神", ""] {
+            assert!(!auto_match_title_ambiguous(title), "{title}");
+        }
     }
 
     #[test]

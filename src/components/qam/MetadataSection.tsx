@@ -1,5 +1,5 @@
 import type { ComponentProps, ComponentType } from "react";
-import { ButtonItem, DialogControlsSection, Field, PanelSectionRow, ProgressBarWithInfo } from "@decky/ui";
+import { ButtonItem, DialogControlsSection, Field, PanelSectionRow, ProgressBarWithInfo, ToggleField } from "@decky/ui";
 import { SettingsSectionHeader } from "../SettingsSectionHeader";
 
 import { ButtonLabel } from "../../styles";
@@ -41,6 +41,9 @@ type MetadataSectionProps = {
   onRefreshMetadata: () => void;
   onClearCache: () => void;
   onRefreshDelisted: () => void;
+  /** Null while the saved choice loads. */
+  autoMatch: boolean | null;
+  onAutoMatchChange: (enabled: boolean) => void;
   /** False while the page shows a cached game list: actions wait for the fresh one. */
   listReady?: boolean;
 };
@@ -140,13 +143,24 @@ export function MetadataMaintenanceBody({
   delistedBusy,
   onClearCache,
   onRefreshDelisted,
+  autoMatch,
+  onAutoMatchChange,
   listReady = true,
-}: Pick<MetadataSectionProps, "scanBusy" | "cacheBusy" | "delistedCountText" | "delistedDateText" | "delistedBusy" | "onClearCache" | "onRefreshDelisted" | "listReady">) {
+}: Pick<MetadataSectionProps, "scanBusy" | "cacheBusy" | "delistedCountText" | "delistedDateText" | "delistedBusy" | "onClearCache" | "onRefreshDelisted" | "autoMatch" | "onAutoMatchChange" | "listReady">) {
   const t = useT();
   const delistedDescription = [delistedCountText, delistedDateText].filter(Boolean).join(" ");
 
   return (
     <>
+      <DialogControlsSection>
+        <ToggleField
+          label={t("qam.metadata.autoMatch")}
+          description={t("qam.metadata.autoMatchDescription")}
+          checked={autoMatch === true}
+          disabled={autoMatch === null}
+          onChange={onAutoMatchChange}
+        />
+      </DialogControlsSection>
       <DialogControlsSection>
         <SettingsSectionHeader>{t("qam.metadata.cacheHeading")}</SettingsSectionHeader>
         <ButtonItem

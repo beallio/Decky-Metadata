@@ -320,6 +320,8 @@
       "refreshing": "正在刷新...",
       "refreshingStatus": "正在刷新元数据...",
       "refreshDescription": "为尚未匹配的已检测非 Steam 游戏查找并保存元数据。",
+      "autoMatch": "自动匹配游戏",
+      "autoMatchDescription": "打开未匹配的非 Steam 游戏时查找元数据。关闭后，游戏仅通过“刷新元数据”或“编辑元数据”获取元数据。",
       "cacheHeading": "元数据缓存",
       "clearCache": "清除缓存",
       "clearing": "正在清除...",

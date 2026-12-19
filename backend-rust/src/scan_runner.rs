@@ -341,9 +341,10 @@ fn game_inputs(games: &Value) -> Result<Vec<GameInput>, String> {
     Ok(inputs)
 }
 
-/// A removed game keeps only a Steam match the user saved; news refresh never title-matches it.
+/// A removed game, or any game while automatic matching is off, keeps only a Steam match it
+/// already has; news refresh never title-matches it.
 fn title_match_blocked(data: &Value, key: &str, record: &Value) -> bool {
-    metadata::removed_by_user(data, key)
+    (metadata::removed_by_user(data, key) || !crate::storage::metadata_auto_match(data))
         && matching::safe_int(&record["steam_appid"])
             .filter(|id| *id != 0)
             .is_none()
@@ -1931,6 +1932,24 @@ mod tests {
 
         assert_eq!(task.await.unwrap().unwrap(), None);
         assert!(state.store().await.unwrap().data()["metadata"].get("101").is_none());
+        state.http.assert_drained();
+        state.shutdown().await.unwrap();
+    }
+
+    #[tokio::test]
+    async fn auto_match_off_refreshes_only_records_with_a_steam_match() {
+        let (_directory, state) = test_state(vec![steam_events(400, json!([event(400)]))]).await;
+        state.set_setting("metadata_auto_match", json!(false)).await.unwrap();
+        let unmatched = json!({"title":"Dolphin","source":"IGN","steam_appid":null,"steam_news":[]});
+        let unmatched = metadata::save(&state, &json!(101), unmatched, false, None).await.unwrap();
+
+        assert_eq!(refresh_steam_activity_for_app(&state, &json!(101), "english").await.unwrap(), None);
+        assert_eq!(state.store().await.unwrap().data()["metadata"]["101"], unmatched);
+
+        let matched = json!({"title":"Dolphin","source":"Manual","steam_appid":400,"steam_news":[]});
+        metadata::save(&state, &json!(102), matched, false, None).await.unwrap();
+        let refreshed = refresh_steam_activity_for_app(&state, &json!(102), "english").await.unwrap().unwrap();
+        assert_eq!(refreshed["steam_news"].as_array().unwrap().len(), 1);
         state.http.assert_drained();
         state.shutdown().await.unwrap();
     }

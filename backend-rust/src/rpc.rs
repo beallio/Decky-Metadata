@@ -28,6 +28,8 @@ pub const METHODS: &[&str] = &[
     "set_trailer_settings",
     "get_mini_achievements_enabled",
     "set_mini_achievements_enabled",
+    "get_metadata_auto_match",
+    "set_metadata_auto_match",
     "get_protondb_badge_settings",
     "set_protondb_badge_settings",
     "get_finished_badge_settings",
@@ -420,6 +422,22 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
                 .set_setting(
                     "mini_achievements_enabled",
                     storage::validate_mini_achievements_enabled(&args[0])?.into(),
+                )
+                .await
+        }
+        "get_metadata_auto_match" => {
+            arity(&args, 0, 0)?;
+            Ok(storage::metadata_auto_match(
+                loaded_store(&state, "metadata_settings_unavailable").await?.data(),
+            )
+            .into())
+        }
+        "set_metadata_auto_match" => {
+            arity(&args, 1, 1)?;
+            state
+                .set_setting(
+                    "metadata_auto_match",
+                    storage::validate_metadata_auto_match(&args[0])?.into(),
                 )
                 .await
         }
