@@ -944,8 +944,13 @@ pub async fn apply_auto_fetched(
     app_id: &Value,
     title: &str,
 ) -> Result<Option<Value>, String> {
-    if removed_by_user(state.store().await?.data(), &py_string(app_id)) {
-        return Ok(None);
+    {
+        let store = state.store().await?;
+        if removed_by_user(store.data(), &py_string(app_id))
+            || !crate::storage::metadata_auto_match(store.data())
+        {
+            return Ok(None);
+        }
     }
     let Some(fetched) = auto_fetch(state, title).await? else {
         return Ok(None);
@@ -1686,6 +1691,26 @@ mod tests {
             state.store().await.unwrap().data()["metadata"]["42"]["deck_compat_override"],
             "valve"
         );
+        state.http.assert_drained();
+        state.shutdown().await.unwrap();
+    }
+
+    #[tokio::test]
+    async fn auto_match_off_skips_the_page_open_ign_lookup() {
+        use crate::{http::Http, state::AppState};
+        use std::sync::Arc;
+
+        let http = Http::fixtures(Vec::new());
+        let directory = TestDirectory::new();
+        let mut state = AppState::new(directory.env()).unwrap();
+        let inner = Arc::get_mut(&mut state).unwrap();
+        inner.cancel = http.cancel.clone();
+        inner.http = http;
+        state.initialize().await.unwrap();
+        state.set_setting("metadata_auto_match", json!(false)).await.unwrap();
+
+        assert_eq!(apply_auto_fetched(&state, &json!(42), "Dolphin").await.unwrap(), None);
+        assert!(state.store().await.unwrap().data()["metadata"].get("42").is_none());
         state.http.assert_drained();
         state.shutdown().await.unwrap();
     }

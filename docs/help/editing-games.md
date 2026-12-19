@@ -129,6 +129,17 @@ Decky Metadata does not match the game again by itself. Opening the game,
 news updates, and **Refresh metadata** skip it. To match it again, load a Steam
 match or an IGN result and save it, or use **Clear cache**.
 
+To stop automatic matching for all games, turn off **Match games automatically**
+under **Settings → Metadata**. Then Decky Metadata does not look up a game
+without a match when you open it, does not find a Steam match for news, and
+**Clear cache** does not start a new scan. Saved matches and your edits stay.
+**Refresh metadata** and **Edit Metadata...** still match games when you use
+them.
+
+Automatic matching also skips a game when its name becomes a single word after
+non-Latin letters are removed, for example `麦动 Deck`. That one word is not
+enough to find the right game. Match these games in **Edit Metadata...**.
+
 A saved Steam App ID also takes priority when Metadata chooses a ProtonDB
 rating for the shortcut. Correcting or clearing the match updates badges that
 are already on screen. If no valid ID is saved, badge matching can use the

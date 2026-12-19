@@ -232,6 +232,8 @@ export const setTrailerSettings = callable<
   [settings: TrailerSettings],
   TrailerSettings
 >("set_trailer_settings");
+export const getMetadataAutoMatch = callable<[], boolean>("get_metadata_auto_match");
+export const setMetadataAutoMatch = callable<[enabled: boolean], boolean>("set_metadata_auto_match");
 export const getMiniAchievementsEnabled = callable<[], boolean>("get_mini_achievements_enabled");
 export const setMiniAchievementsEnabled = callable<[enabled: boolean], boolean>(
   "set_mini_achievements_enabled"

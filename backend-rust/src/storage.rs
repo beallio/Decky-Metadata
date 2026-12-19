@@ -442,6 +442,7 @@ pub fn default_settings() -> Value {
         "deck_compat_default": null,
         "game_trailers": default_trailer_settings(),
         "mini_achievements_enabled": false,
+        "metadata_auto_match": true,
         "protondb_badges": default_protondb_badge_settings(),
         "finished_badges": default_finished_badge_settings(),
         "editor_header": default_editor_header_settings(),
@@ -600,6 +601,7 @@ fn normalize_settings_owned(saved: Option<Value>) -> Value {
     let game_trailers = saved.remove("game_trailers");
     let compatibility = saved.remove("deck_compat_default");
     let mini_achievements = saved.remove("mini_achievements_enabled");
+    let auto_match = saved.remove("metadata_auto_match");
     let protondb = saved.remove("protondb_badges");
     let finished_badges = saved.remove("finished_badges");
     let editor_header = saved.remove("editor_header");
@@ -637,6 +639,14 @@ fn normalize_settings_owned(saved: Option<Value>) -> Value {
         );
     } else {
         normalized.remove("mini_achievements_enabled");
+    }
+    if let Some(value) = auto_match {
+        normalized.insert(
+            "metadata_auto_match".to_owned(),
+            Value::Bool(value.as_bool().unwrap_or(true)),
+        );
+    } else {
+        normalized.remove("metadata_auto_match");
     }
     if let Some(value) = protondb {
         normalized.insert(
@@ -1343,6 +1353,17 @@ pub fn validate_mini_achievements_enabled(value: &Value) -> Result<bool, String>
     value
         .as_bool()
         .ok_or_else(|| "invalid mini achievements setting".to_owned())
+}
+
+pub fn validate_metadata_auto_match(value: &Value) -> Result<bool, String> {
+    value
+        .as_bool()
+        .ok_or_else(|| "invalid metadata auto match setting".to_owned())
+}
+
+/// Automatic metadata matching is on unless the user turned it off.
+pub fn metadata_auto_match(data: &Value) -> bool {
+    data["settings"]["metadata_auto_match"].as_bool().unwrap_or(true)
 }
 
 pub fn validate_editor_header_settings(value: &Value) -> Result<Value, String> {
@@ -2637,6 +2658,9 @@ mod tests {
         assert_eq!(compatibility_default(&json!(3)), Some(3));
         assert!(validate_compatibility_default(&json!("2")).is_err());
         assert!(validate_mini_achievements_enabled(&json!(1)).is_err());
+        assert!(validate_metadata_auto_match(&json!("false")).is_err());
+        assert!(metadata_auto_match(&json!({"settings": {}})));
+        assert!(!metadata_auto_match(&json!({"settings": normalize_settings(Some(&json!({"metadata_auto_match": false})))})));
 
         let header = normalize_editor_header_settings(&json!({"gameIcon": true, "steamIconFallback": "no"}));
         assert_eq!(header, json!({"gameIcon": true, "steamIconFallback": true}));

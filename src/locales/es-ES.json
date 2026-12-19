@@ -322,6 +322,8 @@
       "refreshing": "Actualizando...",
       "refreshingStatus": "Actualizando metadatos...",
       "refreshDescription": "Busca y guarda metadatos de los juegos que no son de Steam detectados y que aún no tienen coincidencia.",
+      "autoMatch": "Emparejar juegos automáticamente",
+      "autoMatchDescription": "Busca metadatos de los juegos que no son de Steam sin coincidencia al abrirlos o al borrar la caché. Si está desactivado, los juegos solo obtienen metadatos con Actualizar metadatos o Editar metadatos.",
       "cacheHeading": "Caché de metadatos",
       "clearCache": "Borrar caché",
       "clearing": "Borrando...",

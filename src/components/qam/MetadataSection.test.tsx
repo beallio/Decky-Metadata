@@ -8,6 +8,7 @@ vi.mock("@decky/ui", () => ({
   Field: "Field",
   PanelSectionRow: "PanelSectionRow",
   ProgressBarWithInfo: "ProgressBarWithInfo",
+  ToggleField: "ToggleField",
 }));
 vi.mock("../../styles", () => ({
   ButtonLabel: "ButtonLabel",
@@ -40,6 +41,8 @@ const render = (overrides: Record<string, unknown> = {}) => {
     onRefreshMetadata: vi.fn(),
     onClearCache: vi.fn(),
     onRefreshDelisted: refreshDelisted,
+    autoMatch: true,
+    onAutoMatchChange: vi.fn(),
     ...overrides,
   };
   return [
@@ -136,6 +139,15 @@ describe("MetadataMaintenanceBody delisted-games controls", () => {
     const qamRows = nodes(tree[0]).filter(node => node.type === "PanelSectionRow");
     expect(qamRows.some(row => row.props?.children?.type === "ProgressBarWithInfo")).toBe(true);
   });
+  it("disables the automatic matching toggle until its saved value loads", () => {
+    const toggle = (autoMatch: boolean | null) =>
+      nodes(render({ autoMatch })).find(node => node.type === "ToggleField").props;
+
+    expect(toggle(null)).toMatchObject({ checked: false, disabled: true });
+    expect(toggle(false)).toMatchObject({ checked: false, disabled: false });
+    expect(toggle(true)).toMatchObject({ checked: true, disabled: false });
+  });
+
   it("disables Clear cache while a metadata scan is busy", () => {
     const onClearCache = vi.fn();
     const clearButton = nodes(render({ scanBusy: true, onClearCache })).find(node =>

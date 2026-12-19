@@ -321,6 +321,8 @@
       "refreshing": "Päivitetään...",
       "refreshingStatus": "Päivitetään metatietoja...",
       "refreshDescription": "Etsii ja tallentaa metatiedot havaituille Steamin ulkopuolisille peleille, joilla ei vielä ole vastaavuutta.",
+      "autoMatch": "Sovita pelit automaattisesti",
+      "autoMatchDescription": "Etsii metatiedot Steamin ulkopuolisille peleille, joilla ei ole vastaavuutta, kun avaat ne tai tyhjennät välimuistin. Kun asetus on pois päältä, pelit saavat metatiedot vain toiminnoilla Päivitä metatiedot tai Muokkaa metatietoja.",
       "cacheHeading": "Metatietovälimuisti",
       "clearCache": "Tyhjennä välimuisti",
       "clearing": "Tyhjennetään...",

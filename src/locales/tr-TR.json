@@ -321,6 +321,8 @@
       "refreshing": "Yenileniyor...",
       "refreshingStatus": "Meta veriler yenileniyor...",
       "refreshDescription": "Henüz eşleşmesi olmayan, algılanan Steam dışı oyunlar için meta veri bulur ve kaydeder.",
+      "autoMatch": "Oyunları otomatik eşleştir",
+      "autoMatchDescription": "Eşleşmesi olmayan Steam dışı oyunları açtığınızda veya önbelleği temizlediğinizde meta veri arar. Kapalıyken oyunlar meta verileri yalnızca Meta verileri yenile veya Meta Verileri Düzenle ile alır.",
       "cacheHeading": "Meta veri önbelleği",
       "clearCache": "Önbelleği temizle",
       "clearing": "Temizleniyor...",

@@ -322,6 +322,8 @@
       "refreshing": "Aggiornamento...",
       "refreshingStatus": "Aggiornamento dei metadati...",
       "refreshDescription": "Trova e salva i metadati dei giochi non Steam rilevati che non hanno ancora una corrispondenza.",
+      "autoMatch": "Abbina i giochi automaticamente",
+      "autoMatchDescription": "Cerca i metadati dei giochi non Steam senza corrispondenza quando li apri o svuoti la cache. Se disattivato, i giochi ottengono i metadati solo con Aggiorna i metadati o Modifica metadati.",
       "cacheHeading": "Cache dei metadati",
       "clearCache": "Svuota la cache",
       "clearing": "Svuotamento...",

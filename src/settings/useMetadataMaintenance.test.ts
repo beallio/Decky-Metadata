@@ -1,10 +1,12 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GameOption } from "../types";
 
 const state = vi.hoisted(() => ({ values: [] as unknown[], cursor: 0, effects: [] as (() => void)[] }));
 const deps = vi.hoisted(() => ({
   clearMetadataCache: vi.fn(),
   getDelistedIndexStatus: vi.fn(),
+  getMetadataAutoMatch: vi.fn(),
+  setMetadataAutoMatch: vi.fn(),
   refreshDelistedIndex: vi.fn(),
   busy: false,
   calls: [] as string[],
@@ -29,6 +31,8 @@ vi.mock("react", () => ({
 vi.mock("../backend", () => ({
   clearMetadataCache: deps.clearMetadataCache,
   getDelistedIndexStatus: deps.getDelistedIndexStatus,
+  getMetadataAutoMatch: deps.getMetadataAutoMatch,
+  setMetadataAutoMatch: deps.setMetadataAutoMatch,
   refreshDelistedIndex: deps.refreshDelistedIndex,
 }));
 vi.mock("../metadataScan", () => ({
@@ -65,6 +69,10 @@ const render = () => {
   return useMetadataMaintenance(games, true);
 };
 
+beforeEach(() => {
+  deps.getMetadataAutoMatch.mockReset().mockResolvedValue(true);
+});
+
 afterEach(() => {
   vi.clearAllMocks();
   deps.busy = false;
@@ -88,17 +96,50 @@ describe("useMetadataMaintenance", () => {
 
   it("clears, refreshes the shared counts, then starts a new scan", async () => {
     deps.getDelistedIndexStatus.mockResolvedValue(null);
+    deps.getMetadataAutoMatch.mockResolvedValue(true);
     deps.clearMetadataCache.mockImplementation(async () => { deps.calls.push("clear"); });
     deps.refreshCounts.mockImplementation(async () => { deps.calls.push("refreshCounts"); });
     deps.start.mockImplementation(async () => { deps.calls.push("start"); });
 
-    await mount().onClearCache();
+    mount();
+    await flush();
+    await render().onClearCache();
 
     expect(deps.calls).toEqual(["clear", "refreshCounts", "start"]);
     expect(deps.refreshCounts).toHaveBeenCalledWith(games);
     expect(deps.hltbReset).toHaveBeenCalledOnce();
     expect(deps.toastSuccess).toHaveBeenCalledOnce();
     expect(render().cacheBusy).toBe(false);
+  });
+
+  it.each([false, null])("clears without a rescan when automatic matching is %s", async (saved) => {
+    deps.getDelistedIndexStatus.mockResolvedValue(null);
+    if (saved === null) deps.getMetadataAutoMatch.mockRejectedValue(new Error("unavailable"));
+    else deps.getMetadataAutoMatch.mockResolvedValue(saved);
+
+    mount();
+    await flush();
+    await render().onClearCache();
+
+    expect(deps.clearMetadataCache).toHaveBeenCalledOnce();
+    expect(deps.refreshCounts).toHaveBeenCalledWith(games);
+    expect(deps.start).not.toHaveBeenCalled();
+  });
+
+  it("saves the automatic matching choice and restores it when the save fails", async () => {
+    deps.getDelistedIndexStatus.mockResolvedValue(null);
+    deps.getMetadataAutoMatch.mockResolvedValue(true);
+    deps.setMetadataAutoMatch.mockResolvedValueOnce(false).mockRejectedValueOnce(new Error("settings_unreadable"));
+    mount();
+    await flush();
+
+    await render().onAutoMatchChange(false);
+    expect(deps.setMetadataAutoMatch).toHaveBeenLastCalledWith(false);
+    expect(render().autoMatch).toBe(false);
+
+    await render().onAutoMatchChange(true);
+    expect(render().autoMatch).toBe(false);
+    expect(deps.toastError).toHaveBeenCalledWith("panel.toast.metadata", "translated:settings_unreadable");
   });
 
   it("shows a busy backend error and starts no scan", async () => {

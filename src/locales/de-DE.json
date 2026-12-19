@@ -321,6 +321,8 @@
       "refreshing": "Aktualisierung...",
       "refreshingStatus": "Metadaten werden aktualisiert...",
       "refreshDescription": "Findet und speichert Metadaten für erkannte Nicht-Steam-Spiele, die noch keine Zuordnung haben.",
+      "autoMatch": "Spiele automatisch zuordnen",
+      "autoMatchDescription": "Sucht Metadaten für Nicht-Steam-Spiele ohne Zuordnung beim Öffnen oder nach dem Leeren des Caches. Wenn deaktiviert, erhalten Spiele Metadaten nur über „Metadaten aktualisieren“ oder „Metadaten bearbeiten“.",
       "cacheHeading": "Metadaten-Cache",
       "clearCache": "Cache leeren",
       "clearing": "Wird geleert...",

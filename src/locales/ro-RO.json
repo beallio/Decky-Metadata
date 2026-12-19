@@ -322,6 +322,8 @@
       "refreshing": "Se reîmprospătează...",
       "refreshingStatus": "Se reîmprospătează metadatele...",
       "refreshDescription": "Găsește și salvează metadate pentru jocurile non-Steam detectate care nu au încă o potrivire.",
+      "autoMatch": "Potrivește jocurile automat",
+      "autoMatchDescription": "Caută metadate pentru jocurile non-Steam fără potrivire când le deschizi sau golești memoria cache. Când este dezactivat, jocurile primesc metadate doar prin Reîmprospătează metadatele sau Editează metadatele.",
       "cacheHeading": "Memoria cache de metadate",
       "clearCache": "Golește memoria cache",
       "clearing": "Se golește...",
