@@ -117,12 +117,30 @@ const traceMenu = (
 /**
  * Resolve Steam's internal LibraryContextMenu class at runtime.
  *
- * The class is not exported, so we locate the webpack module that references
- * it, pick the member whose source mentions "navigator:", and read the type
- * back from a throwaway render. On Vite/Rolldown SteamUI builds where
- * `().LibraryContextMenu` is CSS-inlined, fall back to finding the wrapper
- * function directly by its `navigator:` + `instance:` forwarding signature.
+ * First ask Decky's `findVar` for the class itself by its collection,
+ * favourite and Manage-submenu methods (the same lookup decky-steamgriddb
+ * uses). Without that, find the wrapper component that renders the class and
+ * read the type back from a throwaway render. The wrapper is the member that
+ * mentions "navigator:" in the webpack module referencing
+ * `().LibraryContextMenu`; on Vite/Rolldown SteamUI builds it is found by its
+ * `navigator:` + `instance:` forwarding signature. Each step runs when the
+ * previous one finds nothing.
  */
+const isLibraryContextMenuClass = (value: unknown): boolean => {
+  if (typeof value !== "function") return false;
+  try {
+    const proto = value.prototype;
+    return (
+      typeof proto?.render === "function" &&
+      typeof proto.AddToNewCollection === "function" &&
+      typeof proto.AddToFavorites === "function" &&
+      typeof proto.BuildManageSubmenu === "function"
+    );
+  } catch {
+    return false;
+  }
+};
+
 const isViteContextMenuWrapper = (member: unknown): member is FC => {
   if (typeof member !== "function") return false;
   try {
@@ -140,23 +158,26 @@ const isViteContextMenuWrapper = (member: unknown): member is FC => {
 
 export const resolveLibraryContextMenu = (): any => {
   try {
+    const menuClass = findSteamVar(isLibraryContextMenuClass);
+    if (menuClass) return menuClass;
+
     const owningModule = findModuleByExport(
       (member: Export) =>
         typeof member?.toString === "function" &&
         member.toString().includes("().LibraryContextMenu")
     );
 
-    const menuComponent = (
-      owningModule && typeof owningModule === "object"
-        ? Object.values(owningModule).find(
-            (member) =>
-              typeof member?.toString === "function" &&
-              member.toString().includes("navigator:")
-          )
-        : (typeof findModuleExport === "function"
-            ? findModuleExport((member: Export) => isViteContextMenuWrapper(member))
-            : undefined) ?? findSteamVar(isViteContextMenuWrapper)
-    ) as FC | undefined;
+    const menuComponent = ((owningModule && typeof owningModule === "object"
+      ? Object.values(owningModule).find(
+          (member) =>
+            typeof member?.toString === "function" &&
+            member.toString().includes("navigator:")
+        )
+      : undefined) ??
+      (typeof findModuleExport === "function"
+        ? findModuleExport((member: Export) => isViteContextMenuWrapper(member))
+        : undefined) ??
+      findSteamVar(isViteContextMenuWrapper)) as FC | undefined;
 
     if (typeof menuComponent !== "function") return undefined;
     return fakeRenderComponent(menuComponent)?.type;
