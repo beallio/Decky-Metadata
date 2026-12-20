@@ -22,6 +22,8 @@ All notable changes to this project are documented here in Keep a Changelog form
 
 ### Changed
 
+- Opening **Settings** repeats less work when many non-Steam games have saved
+  metadata.
 - **Clear cache** under **Settings → Metadata** now only removes saved matches
   and metadata. It no longer starts a new scan. Select **Refresh metadata** to
   match all games again.

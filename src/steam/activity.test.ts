@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { MetadataData } from "../types";
+import type { MetadataData, NativePartnerEvent } from "../types";
 
 const mocks = vi.hoisted(() => ({
   currentSteamLanguage: vi.fn(async () => "english"),
@@ -713,6 +713,51 @@ describe("synthetic PartnerEvent lifecycle", () => {
     expect(partnerStore.m_mapAnnouncementBodyToEvent.size).toBe(0);
     expect(partnerStore.m_mapAppIDToGIDs.size).toBe(0);
     expect(partnerStore.m_mapClanToGIDs.size).toBe(0);
+  });
+});
+
+describe("native PartnerEvent store discovery cache", () => {
+  it("reuses the discovered store and retries after a miss", async () => {
+    // Static imports would share the module-level cache; reset modules to isolate this test.
+    vi.resetModules();
+    const { clearDeckyNativeActivityForApp, installNativePartnerEventStorePatch } = await import("./activity");
+    const { deckyNativePartnerEventCache } = await import("./core");
+    const { findModuleChild } = await import("@decky/ui");
+    const find = vi.mocked(findModuleChild);
+    find.mockReset();
+    const host = globalThis as Record<string, unknown>;
+    const store = {
+      GetClanEventModel: vi.fn(),
+      m_mapExistingEvents: new Map<string, unknown>(),
+    };
+    host.SteamClient = {};
+    host.appStore = {};
+    host.appDetailsStore = {};
+    find.mockReturnValueOnce(undefined).mockReturnValue(store);
+    const unpatchers: Array<() => void> = [];
+    try {
+      clearDeckyNativeActivityForApp(1);
+      expect(find).toHaveBeenCalledTimes(1);
+
+      installNativePartnerEventStorePatch(unpatchers);
+      expect(find).toHaveBeenCalledTimes(2);
+      expect(Reflect.get(store, "__deckyNativePartnerEventsPatched")).toBe(true);
+
+      const event = { __deckyNativePartnerEvent: true, appid: 1, GID: "old_announce_123" };
+      deckyNativePartnerEventCache().set("old_announce_123", event as unknown as NativePartnerEvent);
+      store.m_mapExistingEvents.set("old_announce_123", event);
+      clearDeckyNativeActivityForApp(1);
+      expect(store.m_mapExistingEvents.has("old_announce_123")).toBe(false);
+      expect(find).toHaveBeenCalledTimes(2);
+    } finally {
+      unpatchers.splice(0).reverse().forEach((unpatch) => unpatch());
+      find.mockReset();
+      delete host.SteamClient;
+      delete host.appStore;
+      delete host.appDetailsStore;
+      delete host.__deckyNativePartnerEventStore;
+      delete host.__deckyNativePartnerEventIdsByApp;
+    }
   });
 });
 
