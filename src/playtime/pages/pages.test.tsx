@@ -816,6 +816,20 @@ describe("PlayTime screens", () => {
     expect(reportGameNames(tree)).toContain("New account game");
   });
 
+  it.each(["all", "device"] as const)("shows the linked shortcut title and group totals and dates in %s scope", async (scope) => {
+    state.snapshot.scope = scope;
+    state.api.perGameOverallStatistics.mockResolvedValue([
+      { ...overall[0], linkedNames: { "99": "Alternate edition" } },
+    ]);
+    const tree = nodes(await renderWithEffects(() => GameActivityPage({ gameId: "99" })));
+    expect(tree.some((node) => node.props.children === "Alternate edition")).toBe(true);
+    expect(reportKpiValues(tree)[1]).toBe("2 h");
+    expect(tree.some((node) => String(node.props.children).startsWith("2 h · "))).toBe(true);
+    const subtitle = tree.find((node) => String(node.props.className).includes("__activity-subtitle"));
+    expect(String(subtitle?.props.children)).toContain("playtimeScreens.firstRecordedMeta");
+    expect(String(subtitle?.props.children)).toContain("playtimeScreens.lastPlayedMeta");
+  });
+
   it("keeps daily-statistics failures visible when session paging loads", async () => {
     state.api.dailyStatisticsForPeriod.mockRejectedValueOnce(new Error("daily read failed"));
     const tree = nodes(await renderWithEffects(() => GameActivityPage({ gameId: game.id })));

@@ -14,6 +14,8 @@ All notable changes to this project are documented here in Keep a Changelog form
 
 ### Fixed
 
+- Opening a PlayTime report from a linked shortcut now shows its name, the
+  group's playtime and its first and last play dates in both device views.
 - PlayTime now syncs about 45 seconds after the device starts or wakes, and
   publishes your last session before the device sleeps. **Finished** flags
   from other devices then appear without **Sync now** or a restart. Linked

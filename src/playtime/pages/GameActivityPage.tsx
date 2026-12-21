@@ -188,8 +188,11 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
   const [refreshCount, setRefreshCount] = useState(0);
   const [daily, setDaily] = useState<DailyStatistics | null>(null);
   const [sessions, setSessions] = useState<GameSessionsPage | null>(null);
-  const [overall, setOverall] = useState<PlaytimeOverallStats[]>([]);
-  const [firstSessionDate, setFirstSessionDate] = useState<string | null>(null);
+  const [report, setReport] = useState<{
+    gameId: string;
+    game: PlaytimeOverallStats | undefined;
+    firstSessionDate?: string;
+  } | null>(null);
   const [togglingFinished, setTogglingFinished] = useState(false);
   const [hasLoaded, setHasLoaded] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -284,8 +287,9 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
       : Promise.resolve(null);
     void Promise.all([perGameOverallStatistics(snapshot.scope), summaryPromise]).then(([items, summary]) => {
       if (cancelled) return;
-      setOverall(items);
-      setFirstSessionDate(summary?.first_sessions?.[gameId] ?? null);
+      const game = items.find((item) => item.game.id === gameId
+        || (item.linkedNames && Object.prototype.hasOwnProperty.call(item.linkedNames, gameId)));
+      setReport({ gameId, game, firstSessionDate: summary?.first_sessions?.[game?.game.id ?? gameId] });
       setTotalLoading(false);
       setHasLoaded(true);
     }).catch((cause: unknown) => {
@@ -378,8 +382,9 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
     return () => clearTimeout(timer);
   }, [loading, offset]);
 
-  const game = overall.find((item) => item.game.id === gameId);
-  const gameName = game?.game.name ?? resolveNativeGameName(gameId) ?? gameId;
+  const { game, firstSessionDate } = report?.gameId === gameId ? report : {};
+  const savedName = game?.game.id === gameId ? game.game.name : game?.linkedNames?.[gameId];
+  const gameName = savedName || resolveNativeGameName(gameId) || game?.game.name || gameId;
   const source = classifyGameSource(gameId);
   const fallbackBg = fallbackTileGradient(`${gameId}:${gameName}`);
   const resolvedCoverUrl = resolvedCovers[gameId];

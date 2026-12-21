@@ -82799,8 +82799,7 @@ function GameActivityPage({ gameId }) {
     const [refreshCount, setRefreshCount] = SP_REACT.useState(0);
     const [daily, setDaily] = SP_REACT.useState(null);
     const [sessions, setSessions] = SP_REACT.useState(null);
-    const [overall, setOverall] = SP_REACT.useState([]);
-    const [firstSessionDate, setFirstSessionDate] = SP_REACT.useState(null);
+    const [report, setReport] = SP_REACT.useState(null);
     const [togglingFinished, setTogglingFinished] = SP_REACT.useState(false);
     const [hasLoaded, setHasLoaded] = SP_REACT.useState(false);
     const [loading, setLoading] = SP_REACT.useState(true);
@@ -82888,8 +82887,9 @@ function GameActivityPage({ gameId }) {
         void Promise.all([perGameOverallStatistics(snapshot.scope), summaryPromise]).then(([items, summary]) => {
             if (cancelled)
                 return;
-            setOverall(items);
-            setFirstSessionDate(summary?.first_sessions?.[gameId] ?? null);
+            const game = items.find((item) => item.game.id === gameId
+                || (item.linkedNames && Object.prototype.hasOwnProperty.call(item.linkedNames, gameId)));
+            setReport({ gameId, game, firstSessionDate: summary?.first_sessions?.[game?.game.id ?? gameId] });
             setTotalLoading(false);
             setHasLoaded(true);
         }).catch((cause) => {
@@ -82986,8 +82986,9 @@ function GameActivityPage({ gameId }) {
         const timer = setTimeout(resetScrollAndFocus, 25);
         return () => clearTimeout(timer);
     }, [loading, offset]);
-    const game = overall.find((item) => item.game.id === gameId);
-    const gameName = game?.game.name ?? resolveNativeGameName(gameId) ?? gameId;
+    const { game, firstSessionDate } = report?.gameId === gameId ? report : {};
+    const savedName = game?.game.id === gameId ? game.game.name : game?.linkedNames?.[gameId];
+    const gameName = savedName || resolveNativeGameName(gameId) || game?.game.name || gameId;
     const source = classifyGameSource(gameId);
     const fallbackBg = fallbackTileGradient(`${gameId}:${gameName}`);
     const resolvedCoverUrl = resolvedCovers[gameId];

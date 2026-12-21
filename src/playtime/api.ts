@@ -38,6 +38,7 @@ export type AddTimeRequest = {
 export type PlaytimeScope = "device" | "all";
 export type PlaytimeGameStats = { game: PlaytimeGame; totalTime: number };
 export type PlaytimeOverallStats = PlaytimeGameStats & {
+  linkedNames?: Record<string, string | null>;
   totalSessions: number;
   lastSession: PlaytimeSession | null;
 };
