@@ -1225,6 +1225,29 @@ describe("PlayTime screens", () => {
     expect(state.api.gameSessions).toHaveBeenLastCalledWith(game.id, expect.any(String), expect.any(String), "device", 50, 50);
     expect(state.api.dailyStatisticsForPeriod).toHaveBeenCalledOnce();
   });
+  it("hides the previous scope's totals while a scope loads and reuses a loaded scope", async () => {
+    const render = () => GameActivityPage({ gameId: game.id });
+    const kpiStrip = (tree: TestElement[]) => tree.find((node) => String(node.props.className ?? "").endsWith("__kpi-strip"))!;
+    const hasSpinner = (tree: TestElement[]) => tree.some((node) => node.type === "SteamSpinner");
+    let tree = nodes(await renderWithEffects(render));
+    expect(hasSpinner(tree)).toBe(false);
+    expect(kpiStrip(tree).props.style).toBeUndefined();
+
+    state.snapshot.scope = "all";
+    state.api.perGameOverallStatistics.mockReturnValueOnce(new Promise(() => undefined));
+    tree = nodes(await renderWithEffects(render));
+    expect(hasSpinner(tree)).toBe(true);
+    expect(kpiStrip(tree).props.style).toEqual({ visibility: "hidden" });
+
+    const requests = [state.api.perGameOverallStatistics, state.api.dailyStatisticsForPeriod, state.api.gameSessions];
+    const before = requests.map((mock) => mock.mock.calls.length);
+    state.snapshot.scope = "device";
+    tree = nodes(await renderWithEffects(render));
+    expect(requests.map((mock) => mock.mock.calls.length)).toEqual(before);
+    expect(hasSpinner(tree)).toBe(false);
+    expect(kpiStrip(tree).props.style).toBeUndefined();
+    expect(tree.some((node) => String(node.props.className ?? "").includes("__kpi-value") && node.props.children === "2 h")).toBe(true);
+  });
   it("resets session paging on scope changes and formats negative and invalid sessions safely", async () => {
     state.api.gameSessions.mockResolvedValue({
       sessions: [
@@ -1285,10 +1308,12 @@ describe("PlayTime screens", () => {
     const clearChip = tree.find((node) => node.type === "DialogButton" && node.props["data-activity-action"] === "clear-month")!;
     expect(clearChip).toBeDefined();
 
-    // Clearing the chip returns to full-year query
+    // Clearing the chip returns to the full-year list already loaded, without a new request
+    const sessionCalls = state.api.gameSessions.mock.calls.length;
     (clearChip.props.onClick as () => void)();
     tree = nodes(await renderWithEffects(() => GameActivityPage({ gameId: game.id })));
-    expect(state.api.gameSessions).toHaveBeenLastCalledWith(game.id, `${year}-01-01`, `${year}-12-31`, "all", 0, 50);
+    expect(state.api.gameSessions).toHaveBeenCalledTimes(sessionCalls);
+    expect(tree.some((node) => node.type === "DialogButton" && node.props["data-activity-action"] === "clear-month")).toBe(false);
 
     // Opening the sort menu and picking "oldest" passes sort="oldest" and reorders rows oldest-first
     const sortBtn = tree.find((node) => node.type === "DialogButton" && node.props["data-activity-action"] === "sort")!;
