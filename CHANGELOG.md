@@ -4,6 +4,8 @@ All notable changes to this project are documented here in Keep a Changelog form
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-21
+
 Better game matching and Steam language support
 
 ### Added
