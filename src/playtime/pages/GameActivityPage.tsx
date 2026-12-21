@@ -31,8 +31,10 @@ import type {
   PlaytimeOverallStats,
   PlaytimeScope,
   PlaytimeSession,
+  PlaytimeSyncStatus,
 } from "../api";
 import { playtimeController } from "../controller";
+import { deviceDisplayName } from "../deviceNames";
 import { resolveAccentPalette } from "../../finished/colors";
 import { finishedBadgeController } from "../../finished/controller";
 import { formatPlaytimeDate, formatPlaytimeDuration } from "../formatters";
@@ -171,6 +173,7 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
   const showOwned = useOwnedModals();
   const setupSnapshot = useSyncExternalStore(playtimeSetupStore.subscribe, playtimeSetupStore.getSnapshot);
   const [localDeviceId, setLocalDeviceId] = useState<string>(setupSnapshot.syncStatus?.device_id ?? "");
+  const [localSyncStatus, setLocalSyncStatus] = useState<PlaytimeSyncStatus | null>(null);
   const [initialReturn] = useState(() => {
     const saved = activityReturnStore.consume(playtimeGameRoute(gameId));
     return saved?.gameId === gameId ? saved : null;
@@ -240,13 +243,16 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
       ? { start: new Date(year, selectedMonth, 1), end: new Date(year, selectedMonth + 1, 0) }
       : range
   ), [view, selectedMonth, year, range]);
-  const resolvedLocalDeviceId = setupSnapshot.syncStatus?.device_id || localDeviceId;
+  const syncStatus = setupSnapshot.syncStatus ?? localSyncStatus;
+  const resolvedLocalDeviceId = syncStatus?.device_id || localDeviceId;
 
   useEffect(() => {
     if (!available || resolvedLocalDeviceId || typeof fetchSyncStatus !== "function") return;
     let cancelled = false;
     void fetchSyncStatus().then((status) => {
-      if (!cancelled && status?.device_id) setLocalDeviceId(status.device_id);
+      if (cancelled || !status) return;
+      setLocalSyncStatus(status);
+      if (status.device_id) setLocalDeviceId(status.device_id);
     }).catch(() => undefined);
     return () => { cancelled = true; };
   }, [available, resolvedLocalDeviceId, snapshot.currentUser]);
@@ -495,18 +501,19 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
     return entries.map(([deviceId, seconds], index) => {
       const isLocal = Boolean(resolvedLocalDeviceId && deviceId === resolvedLocalDeviceId);
       if (!isLocal) remoteNumber += 1;
+      const fallback = isLocal
+        ? t("playtimeScreens.thisDevice")
+        : remoteCount > 1
+          ? t("playtimeScreens.otherDeviceNumbered", { number: remoteNumber })
+          : t("playtimeScreens.otherDevice");
       return {
         id: deviceId,
-        name: isLocal
-          ? t("playtimeScreens.thisDevice")
-          : remoteCount > 1
-            ? t("playtimeScreens.otherDeviceNumbered", { number: remoteNumber })
-            : t("playtimeScreens.otherDevice"),
+        name: deviceDisplayName(syncStatus, deviceId, resolvedLocalDeviceId, t, fallback),
         seconds,
         color: PLAYTIME_USAGE_PALETTE[index % PLAYTIME_USAGE_PALETTE.length]!,
       };
     });
-  }, [effectiveDeviceTotals, resolvedLocalDeviceId, t]);
+  }, [effectiveDeviceTotals, resolvedLocalDeviceId, syncStatus, t]);
 
   const deviceColorById = useMemo(
     () => new Map(deviceSegments.map((segment) => [segment.id, segment.color])),
@@ -1217,9 +1224,15 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
                       const deviceLabel = !session.deviceId
                         ? ""
                         : deviceNameById.get(session.deviceId)
-                          ?? (resolvedLocalDeviceId && session.deviceId === resolvedLocalDeviceId
-                            ? t("playtimeScreens.thisDevice")
-                            : t("playtimeScreens.otherDevice"));
+                          ?? deviceDisplayName(
+                            syncStatus,
+                            session.deviceId,
+                            resolvedLocalDeviceId,
+                            t,
+                            resolvedLocalDeviceId && session.deviceId === resolvedLocalDeviceId
+                              ? t("playtimeScreens.thisDevice")
+                              : t("playtimeScreens.otherDevice"),
+                          );
                       const dotColor = isNegative
                         ? "#e67e22"
                         : (session.deviceId ? deviceColorById.get(session.deviceId) : undefined) ?? WEEKDAY_COLOR;

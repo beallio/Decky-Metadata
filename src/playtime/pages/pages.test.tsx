@@ -461,6 +461,8 @@ beforeEach(() => {
   state.api.dissolveGameAssociationComponent.mockResolvedValue({ success: true });
   state.api.syncStatus.mockResolvedValue({
     device_id: "local-device-id",
+    device_name: null,
+    default_device_name: "deck-local",
     mode: "none",
     folder: { folder_id: null, path: null, default_path: null, exists: false, peer_file_count: 0 },
     r2: { configured: false, bucket: null, endpoint_host: null },

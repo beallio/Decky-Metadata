@@ -19,6 +19,8 @@ describe("PlayTime setup store", () => {
   it("keeps loaded settings data when the Settings tab unmounts and remounts", async () => {
     const status = {
       device_id: "local",
+      device_name: null,
+      default_device_name: "deck-local",
       mode: "none" as const,
       folder: { folder_id: null, path: null, default_path: null, exists: false, peer_file_count: 0 },
       r2: { configured: false, bucket: null, endpoint_host: null },
@@ -52,6 +54,8 @@ describe("PlayTime setup store", () => {
       importScan: vi.fn(async () => ({ available: true, accounts: [], legacy: null })),
       syncStatus: vi.fn(async () => ({
         device_id: "local",
+        device_name: null,
+        default_device_name: "deck-local",
         mode: "none" as const,
         folder: { folder_id: null, path: null, default_path: null, exists: false, peer_file_count: 0 },
         r2: { configured: false, bucket: null, endpoint_host: null },
@@ -85,6 +89,8 @@ describe("PlayTime setup store", () => {
     store.reset();
     resolveStatus({
       device_id: "old",
+      device_name: null,
+      default_device_name: "deck-local",
       mode: "none",
       folder: { folder_id: null, path: null, default_path: null, exists: false, peer_file_count: 0 },
       r2: { configured: false, bucket: null, endpoint_host: null },
@@ -100,6 +106,8 @@ describe("PlayTime setup store", () => {
   it("keeps the last good sync data and reports the failure when a refresh fails", async () => {
     const status = {
       device_id: "local",
+      device_name: null,
+      default_device_name: "deck-local",
       mode: "none" as const,
       folder: { folder_id: null, path: null, default_path: null, exists: false, peer_file_count: 0 },
       r2: { configured: false, bucket: null, endpoint_host: null },

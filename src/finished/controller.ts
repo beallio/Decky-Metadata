@@ -98,6 +98,19 @@ const copySettings = (settings: FinishedBadgeSettings): FinishedBadgeSettings =>
 const errorText = (error: unknown, fallback: string): string =>
   error instanceof Error && error.message ? translateBackendError(error) : fallback;
 
+const FINISHED_POLL_INTERVAL_MS = 60_000;
+
+const finishedIdSet = (entries: Record<string, boolean> | null | undefined): Set<string> => {
+  const ids = new Set<string>();
+  for (const [gameId, finished] of Object.entries(entries ?? {})) {
+    if (gameId && finished === true) ids.add(gameId);
+  }
+  return ids;
+};
+
+const sameIdSet = (left: Set<string>, right: Set<string>): boolean =>
+  left.size === right.size && [...left].every((id) => right.has(id));
+
 export class FinishedBadgeController {
   private readonly listeners = new Set<() => void>();
   private readonly finishedListeners = new Set<() => void>();
@@ -110,6 +123,8 @@ export class FinishedBadgeController {
   private confirmed: FinishedBadgeSettings | undefined;
   private queued: { settings: FinishedBadgeSettings; settles: Array<(saved: boolean) => void> } | undefined;
   private saving = false;
+  private finishedPollTimer: ReturnType<typeof setTimeout> | undefined;
+  private lastFinishedIds: Set<string> | undefined;
 
   constructor(private readonly store: FinishedBadgeSettingsStore = backendStore) {
     this.snapshot = Object.freeze({
@@ -182,10 +197,12 @@ export class FinishedBadgeController {
         (entries) => {
           if (!this.isCurrent(lifecycle)) return;
           replacePlayTimeFinishedStates(entries);
+          this.lastFinishedIds = finishedIdSet(entries);
           this.notifyFinished();
         },
         () => undefined,
       );
+      this.scheduleFinishedPoll(lifecycle);
     }
   }
 
@@ -195,6 +212,11 @@ export class FinishedBadgeController {
     this.queued?.settles.forEach((settle) => settle(false));
     this.queued = undefined;
     this.saving = false;
+    if (this.finishedPollTimer !== undefined) {
+      clearTimeout(this.finishedPollTimer);
+      this.finishedPollTimer = undefined;
+    }
+    this.lastFinishedIds = undefined;
     this.unsubscribeMetadata?.();
     this.unsubscribeMetadata = undefined;
     this.unsubscribeSteamOverrides?.();
@@ -269,7 +291,10 @@ export class FinishedBadgeController {
       tasks.push(
         this.store.getPlayTimeFinishedGames().then(
           (entries) => {
-            if (this.isCurrent(lifecycle)) replacePlayTimeFinishedStates(entries);
+            if (this.isCurrent(lifecycle)) {
+              replacePlayTimeFinishedStates(entries);
+              this.lastFinishedIds = finishedIdSet(entries);
+            }
           },
           () => undefined,
         ),
@@ -277,6 +302,29 @@ export class FinishedBadgeController {
     }
     await Promise.all(tasks);
     if (this.isCurrent(lifecycle)) this.notifyFinished();
+  }
+
+  private scheduleFinishedPoll(lifecycle: number): void {
+    if (!this.isCurrent(lifecycle)) return;
+    this.finishedPollTimer = setTimeout(() => {
+      void this.pollFinishedState(lifecycle);
+    }, FINISHED_POLL_INTERVAL_MS);
+  }
+
+  private async pollFinishedState(lifecycle: number): Promise<void> {
+    if (!this.isCurrent(lifecycle) || typeof this.store.getPlayTimeFinishedGames !== "function") return;
+    try {
+      const entries = await this.store.getPlayTimeFinishedGames();
+      if (!this.isCurrent(lifecycle)) return;
+      const ids = finishedIdSet(entries);
+      const changed = this.lastFinishedIds !== undefined && !sameIdSet(ids, this.lastFinishedIds);
+      this.lastFinishedIds = ids;
+      if (changed) await this.refreshFromBackend();
+    } catch {
+      // Keep the last known set; the next poll retries.
+    } finally {
+      if (this.isCurrent(lifecycle)) this.scheduleFinishedPoll(lifecycle);
+    }
   }
 
   private async flushSaves(): Promise<void> {

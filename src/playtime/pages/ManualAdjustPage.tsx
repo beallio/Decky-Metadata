@@ -37,8 +37,9 @@ import {
   statisticsForLastTwoWeeks,
   syncStatus as fetchSyncStatus,
 } from "../api";
-import type { PlaytimeGame, PlaytimeOverallStats, PlaytimeSession } from "../api";
+import type { PlaytimeGame, PlaytimeOverallStats, PlaytimeSession, PlaytimeSyncStatus } from "../api";
 import { playtimeController } from "../controller";
+import { deviceDisplayName } from "../deviceNames";
 import { formatPlaytimeDate, formatPlaytimeDuration, type PlaytimeDisplayTime } from "../formatters";
 import { featureConflictNotice } from "../../pluginConflicts";
 import { formatNumber, translateBackendError, useT } from "../../i18n";
@@ -260,6 +261,7 @@ export type ManageGamePlaytimeModalProps = {
   totalSessions: number;
   displayTime: PlaytimeDisplayTime;
   localDeviceId: string;
+  syncStatus?: PlaytimeSyncStatus | null;
   onChanged: (statusMessage: string) => void | Promise<void>;
   closeModal?: () => void;
   /** Called when the window unmounts, however it was closed. */
@@ -272,6 +274,7 @@ export function ManageGamePlaytimeModal({
   totalSessions,
   displayTime,
   localDeviceId,
+  syncStatus,
   onChanged,
   closeModal,
   onClosed,
@@ -717,11 +720,13 @@ export function ManageGamePlaytimeModal({
                   <Focusable flow-children="column" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                     {sessions.map((item, index) => {
                       const isRemote = Boolean(localDeviceId && item.deviceId && item.deviceId !== localDeviceId);
-                      const deviceLabel = !item.deviceId
-                        ? ""
-                        : isRemote
-                          ? t("playtimeScreens.otherDevice")
-                          : t("playtimeScreens.thisDevice");
+                      const deviceLabel = deviceDisplayName(
+                        syncStatus,
+                        item.deviceId,
+                        localDeviceId,
+                        t,
+                        isRemote ? t("playtimeScreens.otherDevice") : t("playtimeScreens.thisDevice"),
+                      );
                       const isManual = item.migrated === "manually-changed";
                       const isNegative = item.duration < 0;
                       const absSeconds = Math.abs(item.duration);
@@ -1006,6 +1011,7 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
   const snapshot = useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
   const setupSnapshot = useSyncExternalStore(playtimeSetupStore.subscribe, playtimeSetupStore.getSnapshot);
   const [localDeviceId, setLocalDeviceId] = useState<string>(setupSnapshot.syncStatus?.device_id ?? "");
+  const [localSyncStatus, setLocalSyncStatus] = useState<PlaytimeSyncStatus | null>(null);
   const [games, setGames] = useState<PlaytimeGame[]>([]);
   const [overall, setOverall] = useState<PlaytimeOverallStats[]>([]);
   const [recentIds, setRecentIds] = useState<Set<string>>(() => new Set());
@@ -1040,13 +1046,16 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
 
   const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
   const account = String(snapshot.currentUser ?? "");
-  const resolvedLocalDeviceId = setupSnapshot.syncStatus?.device_id || localDeviceId;
+  const syncStatus = setupSnapshot.syncStatus ?? localSyncStatus;
+  const resolvedLocalDeviceId = syncStatus?.device_id || localDeviceId;
 
   useEffect(() => {
     if (!available || resolvedLocalDeviceId || typeof fetchSyncStatus !== "function") return;
     let cancelled = false;
     void fetchSyncStatus().then((status) => {
-      if (!cancelled && status?.device_id) setLocalDeviceId(status.device_id);
+      if (cancelled || !status) return;
+      setLocalSyncStatus(status);
+      if (status.device_id) setLocalDeviceId(status.device_id);
     }).catch(() => undefined);
     return () => { cancelled = true; };
   }, [available, resolvedLocalDeviceId, snapshot.currentUser]);
@@ -1123,6 +1132,7 @@ export function ManualAdjustPage({ initialGameId = "" }: ManualAdjustPageProps =
         totalSessions={entry?.totalSessions ?? 0}
         displayTime={snapshot.settings.displayTime}
         localDeviceId={resolvedLocalDeviceId}
+        syncStatus={syncStatus}
         onChanged={(message) => {
           if (!entry) {
             addedGame.current = targetGame.id;
