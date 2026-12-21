@@ -4,6 +4,10 @@ All notable changes to this project are documented here in Keep a Changelog form
 
 ## [Unreleased]
 
+### Fixed
+
+- Developer tools: the on-device Community check now turns on debug logging while it runs, so it no longer fails when debug logging is off.
+
 ## [0.9.0] - 2026-12-21
 
 Better game matching and Steam language support
