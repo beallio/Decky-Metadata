@@ -27,7 +27,6 @@ const nodes = (value: unknown): Node[] => {
 const syncStatus = (overrides: Partial<PlaytimeSyncStatus> = {}): PlaytimeSyncStatus => ({
   device_id: "local",
   device_name: null,
-  default_device_name: "",
   mode: "folder",
   folder: { folder_id: "folder", path: "/sync", default_path: "/sync", exists: true, peer_file_count: 0 },
   r2: { configured: false, bucket: null, endpoint_host: null },
@@ -104,7 +103,6 @@ describe("DeviceFreshnessList", () => {
       status: syncStatus({
         device_id: "local",
         device_name: "Living Room",
-        default_device_name: "deck-local",
         peers: [peer("device-bedroom", now - 10, "Bedroom Deck")],
         last_sync_at: now - 5,
       }),

@@ -194,7 +194,6 @@ impl SyncState {
         Ok(json!({
             "device_id": device_id,
             "device_name": config.device_name,
-            "default_device_name": config::hostname(),
             "mode": config.normalized_mode(),
             "folder": {
                 "folder_id": config.folder.folder_id.unwrap_or(default_folder_id),

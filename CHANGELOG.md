@@ -8,7 +8,7 @@ All notable changes to this project are documented here in Keep a Changelog form
 
 - **Device name** in PlayTime sync settings. Other devices show this name in
   their device list and in **Playtime by device** instead of **Other device**.
-  Without a name, the device uses its hostname.
+  Without a name, the device still shows as **Other device**.
 - PlayTime **Linked games** now sync between devices. Links, unlinks, and
   undone automatic links reach your other devices on their next sync.
 

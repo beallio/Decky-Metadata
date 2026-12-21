@@ -35,7 +35,6 @@ const harness = vi.hoisted(() => {
     syncStatusValue: {
       device_id: "local-device-id",
       device_name: null as string | null,
-      default_device_name: "deck-local",
       mode: "none" as "none" | "folder" | "r2",
       folder: { folder_id: "playtime-1234", path: null as string | null, default_path: "/home/deck/homebrew/data/Decky-Metadata/playtime-sync/playtime-1234", exists: false, peer_file_count: 0 },
       r2: { configured: false, bucket: null, endpoint_host: null },
@@ -257,7 +256,7 @@ beforeEach(async () => {
     lastError: "",
   };
   harness.syncStatusValue = {
-    device_id: "local-device-id", device_name: null, default_device_name: "deck-local", mode: "none",
+    device_id: "local-device-id", device_name: null, mode: "none",
     folder: { folder_id: "playtime-1234", path: null, default_path: "/home/deck/homebrew/data/Decky-Metadata/playtime-sync/playtime-1234", exists: false, peer_file_count: 0 },
     r2: { configured: false, bucket: null, endpoint_host: null }, peers: [],
     last_publish_at: null, last_sync_at: null, last_error: null,
@@ -979,7 +978,6 @@ describe("PlayTime settings setup", () => {
     let tree = await mountedSection();
     const nameField = () => nodes(tree).find((node) => node.type === "TextField");
     expect(nodes(tree).some((node) => node.type === "Field" && node.props?.label === "playtimeSetup.deviceNameLabel")).toBe(true);
-    expect(nameField()?.props?.placeholder).toBe("deck-local");
 
     (nameField()?.props?.onChange as (event: { currentTarget: { value: string } }) => void)({ currentTarget: { value: "  Living Room  " } });
     tree = renderSection();
@@ -1011,7 +1009,6 @@ describe("PlayTime settings setup", () => {
       status: {
         device_id: "local-device-12345678",
         device_name: null,
-        default_device_name: "",
         mode: "none",
         folder: { folder_id: null, path: null, default_path: null, exists: false, peer_file_count: 0 },
         r2: { configured: false, bucket: null, endpoint_host: null },
@@ -1034,7 +1031,6 @@ describe("PlayTime settings setup", () => {
       status: {
         device_id: "local",
         device_name: null,
-        default_device_name: "",
         mode: "folder",
         folder: { folder_id: "f", path: "/p", default_path: "/p", exists: true, peer_file_count: 1 },
         r2: { configured: false, bucket: null, endpoint_host: null },

@@ -169,7 +169,6 @@ async fn device_name_is_validated_saved_and_reported() {
     );
     let status = sync.status(&db, "100").await.unwrap();
     assert_eq!(status["device_name"], "Living room PC");
-    assert!(status["default_device_name"].is_string());
     assert_eq!(
         sync.set_device_name(&db, "100", &json!("Deck\n2")).await.unwrap_err(),
         "invalid_device_name"

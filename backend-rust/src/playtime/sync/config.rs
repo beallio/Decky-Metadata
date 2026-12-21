@@ -24,17 +24,10 @@ pub(crate) struct SyncConfig {
     pub device_name: Option<String>,
 }
 
-/// This device's hostname, the name published when the user has not set one.
-pub(crate) fn hostname() -> String {
-    fs::read_to_string("/proc/sys/kernel/hostname")
-        .ok()
-        .and_then(|name| super::snapshot::clean_device_name(&name))
-        .unwrap_or_default()
-}
-
 impl SyncConfig {
+    /// Only a name the user typed: every Steam Deck's hostname is "steamdeck", so it cannot tell devices apart.
     pub(crate) fn published_device_name(&self) -> String {
-        self.device_name.clone().unwrap_or_else(hostname)
+        self.device_name.clone().unwrap_or_default()
     }
 
     pub(crate) fn normalized_mode(&self) -> &str {

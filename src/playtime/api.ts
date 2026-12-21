@@ -212,7 +212,6 @@ export type PlaytimeSyncPeer = { device_id: string; rows: number; status: string
 export type PlaytimeSyncStatus = {
   device_id: string;
   device_name: string | null;
-  default_device_name: string;
   mode: "none" | "folder" | "r2";
   folder: {
     folder_id: string | null;

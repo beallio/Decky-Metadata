@@ -553,7 +553,6 @@ export function PlayTimeSection() {
           >
             <TextField
               value={deviceNameDraft}
-              placeholder={syncStatus.default_device_name || undefined}
               disabled={toolsDisabled || !snapshot.currentUser || deviceNameSaving}
               onChange={(event) => {
                 setDeviceNameDraft(event.currentTarget?.value ?? event.target?.value ?? "");

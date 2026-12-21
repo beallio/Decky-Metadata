@@ -20,7 +20,6 @@ describe("PlayTime setup store", () => {
     const status = {
       device_id: "local",
       device_name: null,
-      default_device_name: "deck-local",
       mode: "none" as const,
       folder: { folder_id: null, path: null, default_path: null, exists: false, peer_file_count: 0 },
       r2: { configured: false, bucket: null, endpoint_host: null },
@@ -55,7 +54,6 @@ describe("PlayTime setup store", () => {
       syncStatus: vi.fn(async () => ({
         device_id: "local",
         device_name: null,
-        default_device_name: "deck-local",
         mode: "none" as const,
         folder: { folder_id: null, path: null, default_path: null, exists: false, peer_file_count: 0 },
         r2: { configured: false, bucket: null, endpoint_host: null },
@@ -90,7 +88,6 @@ describe("PlayTime setup store", () => {
     resolveStatus({
       device_id: "old",
       device_name: null,
-      default_device_name: "deck-local",
       mode: "none",
       folder: { folder_id: null, path: null, default_path: null, exists: false, peer_file_count: 0 },
       r2: { configured: false, bucket: null, endpoint_host: null },
@@ -107,7 +104,6 @@ describe("PlayTime setup store", () => {
     const status = {
       device_id: "local",
       device_name: null,
-      default_device_name: "deck-local",
       mode: "none" as const,
       folder: { folder_id: null, path: null, default_path: null, exists: false, peer_file_count: 0 },
       r2: { configured: false, bucket: null, endpoint_host: null },

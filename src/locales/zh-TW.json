@@ -1167,7 +1167,7 @@
     "backupRestoreReplaceAction": "Replace data",
     "backupSafetyNotice": "An automatic safety backup of your current PlayTime data is saved before restoring.",
     "deviceNameLabel": "Device name",
-    "deviceNameHint": "Shown to other synced devices. Leave empty to use this device's hostname.",
+    "deviceNameHint": "Shown to other synced devices. Leave empty to show as Other device.",
     "backupRestored": "Restored {{games}} games and {{sessions}} sessions.",
     "folderPeerFiles_other": "{{value}} peer files",
     "backupFinishedCount_other": "{{value}} finished",

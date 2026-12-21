@@ -4478,7 +4478,7 @@ var playtimeSetup$o = {
 	backupRestoreReplaceAction: "Replace data",
 	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
 	deviceNameLabel: "Device name",
-	deviceNameHint: "Shown to other synced devices. Leave empty to use this device's hostname.",
+	deviceNameHint: "Shown to other synced devices. Leave empty to show as Other device.",
 	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
 	folderPeerFiles_few: "{{value}} peer files",
 	folderPeerFiles_many: "{{value}} peer files",
@@ -6081,7 +6081,7 @@ var playtimeSetup$n = {
 	backupRestoreReplaceAction: "Replace data",
 	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
 	deviceNameLabel: "Device name",
-	deviceNameHint: "Shown to other synced devices. Leave empty to use this device's hostname.",
+	deviceNameHint: "Shown to other synced devices. Leave empty to show as Other device.",
 	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
 	folderPeerFiles_one: "{{value}} peer file",
 	folderPeerFiles_other: "{{value}} peer files",
@@ -7684,7 +7684,7 @@ var playtimeSetup$m = {
 	backupRestoreReplaceAction: "Replace data",
 	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
 	deviceNameLabel: "Device name",
-	deviceNameHint: "Shown to other synced devices. Leave empty to use this device's hostname.",
+	deviceNameHint: "Shown to other synced devices. Leave empty to show as Other device.",
 	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
 	folderPeerFiles_few: "{{value}} peer files",
 	folderPeerFiles_many: "{{value}} peer files",
@@ -9281,7 +9281,7 @@ var playtimeSetup$l = {
 	backupRestoreReplaceAction: "Replace data",
 	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
 	deviceNameLabel: "Device name",
-	deviceNameHint: "Shown to other synced devices. Leave empty to use this device's hostname.",
+	deviceNameHint: "Shown to other synced devices. Leave empty to show as Other device.",
 	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
 	folderPeerFiles_one: "{{value}} peer file",
 	folderPeerFiles_other: "{{value}} peer files",
@@ -10872,7 +10872,7 @@ var playtimeSetup$k = {
 	backupRestoreReplaceAction: "Replace data",
 	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
 	deviceNameLabel: "Device name",
-	deviceNameHint: "Shown to other synced devices. Leave empty to use this device's hostname.",
+	deviceNameHint: "Shown to other synced devices. Leave empty to show as Other device.",
 	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
 	folderPeerFiles_one: "{{value}} peer file",
 	folderPeerFiles_other: "{{value}} peer files",
@@ -12463,7 +12463,7 @@ var playtimeSetup$j = {
 	backupRestoreReplaceAction: "Replace data",
 	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
 	deviceNameLabel: "Device name",
-	deviceNameHint: "Shown to other synced devices. Leave empty to use this device's hostname.",
+	deviceNameHint: "Shown to other synced devices. Leave empty to show as Other device.",
 	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
 	folderPeerFiles_one: "{{value}} peer file",
 	folderPeerFiles_other: "{{value}} peer files",
@@ -14060,7 +14060,7 @@ var playtimeSetup$i = {
 	backupRestoreReplaceAction: "Replace data",
 	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
 	deviceNameLabel: "Device name",
-	deviceNameHint: "Shown to other synced devices. Leave empty to use this device's hostname.",
+	deviceNameHint: "Shown to other synced devices. Leave empty to show as Other device.",
 	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
 	folderPeerFiles_many: "{{value}} peer files",
 	folderPeerFiles_one: "{{value}} peer file",
@@ -15654,7 +15654,7 @@ var playtimeSetup$h = {
 	backupRestoreReplaceAction: "Replace data",
 	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
 	deviceNameLabel: "Device name",
-	deviceNameHint: "Shown to other synced devices. Leave empty to use this device's hostname.",
+	deviceNameHint: "Shown to other synced devices. Leave empty to show as Other device.",
 	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
 	folderPeerFiles_one: "{{value}} peer file",
 	folderPeerFiles_other: "{{value}} peer files",
@@ -17251,7 +17251,7 @@ var playtimeSetup$g = {
 	backupRestoreReplaceAction: "Replace data",
 	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
 	deviceNameLabel: "Device name",
-	deviceNameHint: "Shown to other synced devices. Leave empty to use this device's hostname.",
+	deviceNameHint: "Shown to other synced devices. Leave empty to show as Other device.",
 	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
 	folderPeerFiles_many: "{{value}} peer files",
 	folderPeerFiles_one: "{{value}} peer file",
@@ -18851,7 +18851,7 @@ var playtimeSetup$f = {
 	backupRestoreReplaceAction: "Replace data",
 	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
 	deviceNameLabel: "Device name",
-	deviceNameHint: "Shown to other synced devices. Leave empty to use this device's hostname.",
+	deviceNameHint: "Shown to other synced devices. Leave empty to show as Other device.",
 	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
 	folderPeerFiles_many: "{{value}} peer files",
 	folderPeerFiles_one: "{{value}} peer file",
@@ -20439,7 +20439,7 @@ var playtimeSetup$e = {
 	backupRestoreReplaceAction: "Replace data",
 	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
 	deviceNameLabel: "Device name",
-	deviceNameHint: "Shown to other synced devices. Leave empty to use this device's hostname.",
+	deviceNameHint: "Shown to other synced devices. Leave empty to show as Other device.",
 	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
 	folderPeerFiles_other: "{{value}} peer files",
 	backupFinishedCount_other: "{{value}} finished",
@@ -22027,7 +22027,7 @@ var playtimeSetup$d = {
 	backupRestoreReplaceAction: "Replace data",
 	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
 	deviceNameLabel: "Device name",
-	deviceNameHint: "Shown to other synced devices. Leave empty to use this device's hostname.",
+	deviceNameHint: "Shown to other synced devices. Leave empty to show as Other device.",
 	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
 	folderPeerFiles_one: "{{value}} peer file",
 	folderPeerFiles_other: "{{value}} peer files",
@@ -23612,7 +23612,7 @@ var playtimeSetup$c = {
 	backupRestoreReplaceAction: "Replace data",
 	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
 	deviceNameLabel: "Device name",
-	deviceNameHint: "Shown to other synced devices. Leave empty to use this device's hostname.",
+	deviceNameHint: "Shown to other synced devices. Leave empty to show as Other device.",
 	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
 	folderPeerFiles_other: "{{value}} peer files",
 	backupFinishedCount_other: "{{value}} finished",
@@ -25200,7 +25200,7 @@ var playtimeSetup$b = {
 	backupRestoreReplaceAction: "Replace data",
 	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
 	deviceNameLabel: "Device name",
-	deviceNameHint: "Shown to other synced devices. Leave empty to use this device's hostname.",
+	deviceNameHint: "Shown to other synced devices. Leave empty to show as Other device.",
 	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
 	folderPeerFiles_one: "{{value}} peer file",
 	folderPeerFiles_other: "{{value}} peer files",
@@ -26803,7 +26803,7 @@ var playtimeSetup$a = {
 	backupRestoreReplaceAction: "Replace data",
 	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
 	deviceNameLabel: "Device name",
-	deviceNameHint: "Shown to other synced devices. Leave empty to use this device's hostname.",
+	deviceNameHint: "Shown to other synced devices. Leave empty to show as Other device.",
 	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
 	folderPeerFiles_few: "{{value}} peer files",
 	folderPeerFiles_many: "{{value}} peer files",
@@ -28406,7 +28406,7 @@ var playtimeSetup$9 = {
 	backupRestoreReplaceAction: "Replace data",
 	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
 	deviceNameLabel: "Device name",
-	deviceNameHint: "Shown to other synced devices. Leave empty to use this device's hostname.",
+	deviceNameHint: "Shown to other synced devices. Leave empty to show as Other device.",
 	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
 	folderPeerFiles_many: "{{value}} peer files",
 	folderPeerFiles_one: "{{value}} peer file",
@@ -30006,7 +30006,7 @@ var playtimeSetup$8 = {
 	backupRestoreReplaceAction: "Replace data",
 	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
 	deviceNameLabel: "Device name",
-	deviceNameHint: "Shown to other synced devices. Leave empty to use this device's hostname.",
+	deviceNameHint: "Shown to other synced devices. Leave empty to show as Other device.",
 	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
 	folderPeerFiles_many: "{{value}} peer files",
 	folderPeerFiles_one: "{{value}} peer file",
@@ -31606,7 +31606,7 @@ var playtimeSetup$7 = {
 	backupRestoreReplaceAction: "Replace data",
 	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
 	deviceNameLabel: "Device name",
-	deviceNameHint: "Shown to other synced devices. Leave empty to use this device's hostname.",
+	deviceNameHint: "Shown to other synced devices. Leave empty to show as Other device.",
 	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
 	folderPeerFiles_few: "{{value}} peer files",
 	folderPeerFiles_one: "{{value}} peer file",
@@ -33212,7 +33212,7 @@ var playtimeSetup$6 = {
 	backupRestoreReplaceAction: "Replace data",
 	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
 	deviceNameLabel: "Device name",
-	deviceNameHint: "Shown to other synced devices. Leave empty to use this device's hostname.",
+	deviceNameHint: "Shown to other synced devices. Leave empty to show as Other device.",
 	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
 	folderPeerFiles_few: "{{value}} peer files",
 	folderPeerFiles_many: "{{value}} peer files",
@@ -34809,7 +34809,7 @@ var playtimeSetup$5 = {
 	backupRestoreReplaceAction: "Replace data",
 	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
 	deviceNameLabel: "Device name",
-	deviceNameHint: "Shown to other synced devices. Leave empty to use this device's hostname.",
+	deviceNameHint: "Shown to other synced devices. Leave empty to show as Other device.",
 	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
 	folderPeerFiles_one: "{{value}} peer file",
 	folderPeerFiles_other: "{{value}} peer files",
@@ -36400,7 +36400,7 @@ var playtimeSetup$4 = {
 	backupRestoreReplaceAction: "Replace data",
 	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
 	deviceNameLabel: "Device name",
-	deviceNameHint: "Shown to other synced devices. Leave empty to use this device's hostname.",
+	deviceNameHint: "Shown to other synced devices. Leave empty to show as Other device.",
 	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
 	folderPeerFiles_one: "{{value}} peer file",
 	folderPeerFiles_other: "{{value}} peer files",
@@ -37991,7 +37991,7 @@ var playtimeSetup$3 = {
 	backupRestoreReplaceAction: "Replace data",
 	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
 	deviceNameLabel: "Device name",
-	deviceNameHint: "Shown to other synced devices. Leave empty to use this device's hostname.",
+	deviceNameHint: "Shown to other synced devices. Leave empty to show as Other device.",
 	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
 	folderPeerFiles_one: "{{value}} peer file",
 	folderPeerFiles_other: "{{value}} peer files",
@@ -39594,7 +39594,7 @@ var playtimeSetup$2 = {
 	backupRestoreReplaceAction: "Replace data",
 	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
 	deviceNameLabel: "Device name",
-	deviceNameHint: "Shown to other synced devices. Leave empty to use this device's hostname.",
+	deviceNameHint: "Shown to other synced devices. Leave empty to show as Other device.",
 	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
 	folderPeerFiles_few: "{{value}} peer files",
 	folderPeerFiles_many: "{{value}} peer files",
@@ -41185,7 +41185,7 @@ var playtimeSetup$1 = {
 	backupRestoreReplaceAction: "Replace data",
 	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
 	deviceNameLabel: "Device name",
-	deviceNameHint: "Shown to other synced devices. Leave empty to use this device's hostname.",
+	deviceNameHint: "Shown to other synced devices. Leave empty to show as Other device.",
 	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
 	folderPeerFiles_other: "{{value}} peer files",
 	backupFinishedCount_other: "{{value}} finished",
@@ -42767,7 +42767,7 @@ var playtimeSetup = {
 	backupRestoreReplaceAction: "Replace data",
 	backupSafetyNotice: "An automatic safety backup of your current PlayTime data is saved before restoring.",
 	deviceNameLabel: "Device name",
-	deviceNameHint: "Shown to other synced devices. Leave empty to use this device's hostname.",
+	deviceNameHint: "Shown to other synced devices. Leave empty to show as Other device.",
 	backupRestored: "Restored {{games}} games and {{sessions}} sessions.",
 	folderPeerFiles_other: "{{value}} peer files",
 	backupFinishedCount_other: "{{value}} finished",
@@ -67385,8 +67385,6 @@ function BackupRestoreModal({ filePath, preview, onRestored, closeModal }) {
                             : t("playtimeSetup.backupRestoreReplaceHint"), rgOptions: modeOptions, selectedOption: mode, disabled: busy, onChange: (option) => setMode(option.data) }), SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle(mode === "replace" ? "warning" : "idle"), children: t("playtimeSetup.backupSafetyNotice") }) }), error ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: error }) }) : null] }) }) });
 }
 
-/** Effective local device name: custom name or hostname, else "". */
-const effectiveLocalDeviceName = (status) => (status?.device_name ?? "").trim() || (status?.default_device_name ?? "").trim();
 /**
  * Label for a device id in reports and sync lists: named local devices show
  * "<name> (this device)", named peers show their published name, otherwise the
@@ -67396,7 +67394,7 @@ const deviceDisplayName = (status, deviceId, localDeviceId, t, fallback) => {
     if (!deviceId)
         return "";
     if (localDeviceId && deviceId === localDeviceId) {
-        const name = effectiveLocalDeviceName(status);
+        const name = (status?.device_name ?? "").trim();
         return name ? t("playtimeScreens.thisDeviceNamed", { name }) : fallback;
     }
     const peerName = (status?.peers.find((peer) => peer.device_id === deviceId)?.device_name ?? "").trim();
@@ -68130,7 +68128,7 @@ function PlayTimeSection() {
     const folderActive = syncStatus?.mode === "folder";
     const folderPathDisplay = syncStatus?.folder.path || syncStatus?.folder.default_path || "";
     const peerFileCount = syncStatus?.folder.peer_file_count ?? 0;
-    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [accountDisplayUser ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.activeAccount"), description: accountDisplayName !== accountDisplayUser ? accountDisplayUser : undefined, focusable: false, children: accountDisplayName }) : null, SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.enableLabel"), description: t("playtimeSetup.enableDescription"), checked: settings.enabled, disabled: controlsDisabled || (Boolean(snapshot.conflict.pluginName) && !settings.enabled), onChange: (enabled) => updateSetting("enabled", enabled) }), settings.enabled ? (SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.contextMenuLabel"), description: t("playtimeSetup.contextMenuDescription"), checked: settings.contextMenu, disabled: controlsDisabled, onChange: (contextMenu) => updateSetting("contextMenu", contextMenu) })) : null, !snapshot.settingsLoaded ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.loading") }) }) : null, notice ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: notice }) }) : null, snapshot.lastError ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.lastError }) }) : null] }), settings.enabled ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.toolsHeading") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeSetup.reports"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.reports, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.reports, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.reports, PLAYTIME_TOOL_FOCUS_KEYS.reports, "playtime"), children: t("settings.action.view") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeScreens.managePlaytime"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.adjust, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.adjust, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.adjust, PLAYTIME_TOOL_FOCUS_KEYS.adjust, "playtime"), children: t("playtimeScreens.manageAction") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeScreens.trackingRulesHeading"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.tracking, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.tracking, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.tracking, PLAYTIME_TOOL_FOCUS_KEYS.tracking, "playtime"), children: t("playtimeScreens.manageAction") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeSetup.linkedGames"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.associations, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.associations, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.associations, PLAYTIME_TOOL_FOCUS_KEYS.associations, "playtime"), children: t("playtimeScreens.manageAction") })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.displayHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.timeInHours"), checked: settings.displayTime.showTimeInHours, disabled: controlsDisabled, onChange: (value) => updateDisplayTime("showTimeInHours", value) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.showSeconds"), checked: settings.displayTime.showSeconds, disabled: controlsDisabled, onChange: (value) => updateDisplayTime("showSeconds", value) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.skipEmptyDays"), description: t("playtimeSetup.skipEmptyDaysHint"), checked: settings.skipEmptyDays, disabled: controlsDisabled, onChange: (value) => updateSetting("skipEmptyDays", value) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.libraryBackground"), description: t("playtimeSetup.libraryBackgroundHint"), checked: settings.libraryBackground, disabled: controlsDisabled, onChange: (value) => updateSetting("libraryBackground", value) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.coverSize"), rgOptions: coverOptions, selectedOption: settings.coverScale, disabled: controlsDisabled, onChange: (option) => updateSetting("coverScale", option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.sortBy"), rgOptions: sortOptionsTranslated, selectedOption: settings.selectedSortByOption, disabled: controlsDisabled, onChange: (option) => updateSetting("selectedSortByOption", option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.weekStart"), rgOptions: weekOptions, selectedOption: settings.weekStartsOn, disabled: controlsDisabled, onChange: (option) => updateSetting("weekStartsOn", option.data) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeScreens.editorTrackingHeading") }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.breakReminder"), rgOptions: breakOptions, selectedOption: settings.reminderToTakeBreaksInterval, disabled: controlsDisabled, onChange: (option) => updateSetting("reminderToTakeBreaksInterval", option.data) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.mergedPlaytime"), description: t("playtimeSetup.mergeHint"), checked: settings.isMergedPlaytimeEnabled, disabled: controlsDisabled, onChange: (value) => updateSetting("isMergedPlaytimeEnabled", value) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.syncHeading") }), syncLoading ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncStatus"), focusable: false, children: t("playtimeSetup.loading") }) : syncStatus ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncStatus"), focusable: false, children: t(`playtimeSetup.syncMode_${syncStatus.mode}`) }) : SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncStatus"), focusable: false, children: t("common.unknown") }), syncStatus && syncStatus.mode !== "none" ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.deviceNameLabel"), description: t("playtimeSetup.deviceNameHint"), childrenLayout: "below", childrenContainerWidth: "max", children: SP_JSX.jsx(DFL.TextField, { value: deviceNameDraft, placeholder: syncStatus.default_device_name || undefined, disabled: toolsDisabled || !snapshot.currentUser || deviceNameSaving, onChange: (event) => {
+    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [accountDisplayUser ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.activeAccount"), description: accountDisplayName !== accountDisplayUser ? accountDisplayUser : undefined, focusable: false, children: accountDisplayName }) : null, SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.enableLabel"), description: t("playtimeSetup.enableDescription"), checked: settings.enabled, disabled: controlsDisabled || (Boolean(snapshot.conflict.pluginName) && !settings.enabled), onChange: (enabled) => updateSetting("enabled", enabled) }), settings.enabled ? (SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.contextMenuLabel"), description: t("playtimeSetup.contextMenuDescription"), checked: settings.contextMenu, disabled: controlsDisabled, onChange: (contextMenu) => updateSetting("contextMenu", contextMenu) })) : null, !snapshot.settingsLoaded ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { children: t("playtimeSetup.loading") }) }) : null, notice ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("warning"), children: notice }) }) : null, snapshot.lastError ? SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: snapshot.lastError }) }) : null] }), settings.enabled ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.toolsHeading") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeSetup.reports"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.reports, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.reports, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.reports, PLAYTIME_TOOL_FOCUS_KEYS.reports, "playtime"), children: t("settings.action.view") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeScreens.managePlaytime"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.adjust, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.adjust, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.adjust, PLAYTIME_TOOL_FOCUS_KEYS.adjust, "playtime"), children: t("playtimeScreens.manageAction") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeScreens.trackingRulesHeading"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.tracking, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.tracking, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.tracking, PLAYTIME_TOOL_FOCUS_KEYS.tracking, "playtime"), children: t("playtimeScreens.manageAction") }), SP_JSX.jsx(NavButtonItem, { layout: "inline", label: t("playtimeSetup.linkedGames"), disabled: toolsDisabled, navKey: PLAYTIME_TOOL_FOCUS_KEYS.associations, "data-settings-focus-key": PLAYTIME_TOOL_FOCUS_KEYS.associations, onClick: () => openSettingsSubpage(PLAYTIME_ROUTES.associations, PLAYTIME_TOOL_FOCUS_KEYS.associations, "playtime"), children: t("playtimeScreens.manageAction") })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.displayHeading") }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.timeInHours"), checked: settings.displayTime.showTimeInHours, disabled: controlsDisabled, onChange: (value) => updateDisplayTime("showTimeInHours", value) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.showSeconds"), checked: settings.displayTime.showSeconds, disabled: controlsDisabled, onChange: (value) => updateDisplayTime("showSeconds", value) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.skipEmptyDays"), description: t("playtimeSetup.skipEmptyDaysHint"), checked: settings.skipEmptyDays, disabled: controlsDisabled, onChange: (value) => updateSetting("skipEmptyDays", value) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.libraryBackground"), description: t("playtimeSetup.libraryBackgroundHint"), checked: settings.libraryBackground, disabled: controlsDisabled, onChange: (value) => updateSetting("libraryBackground", value) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.coverSize"), rgOptions: coverOptions, selectedOption: settings.coverScale, disabled: controlsDisabled, onChange: (option) => updateSetting("coverScale", option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.sortBy"), rgOptions: sortOptionsTranslated, selectedOption: settings.selectedSortByOption, disabled: controlsDisabled, onChange: (option) => updateSetting("selectedSortByOption", option.data) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.weekStart"), rgOptions: weekOptions, selectedOption: settings.weekStartsOn, disabled: controlsDisabled, onChange: (option) => updateSetting("weekStartsOn", option.data) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeScreens.editorTrackingHeading") }), SP_JSX.jsx(DFL.DropdownItem, { label: t("playtimeSetup.breakReminder"), rgOptions: breakOptions, selectedOption: settings.reminderToTakeBreaksInterval, disabled: controlsDisabled, onChange: (option) => updateSetting("reminderToTakeBreaksInterval", option.data) }), SP_JSX.jsx(DFL.ToggleField, { label: t("playtimeSetup.mergedPlaytime"), description: t("playtimeSetup.mergeHint"), checked: settings.isMergedPlaytimeEnabled, disabled: controlsDisabled, onChange: (value) => updateSetting("isMergedPlaytimeEnabled", value) })] }), SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(SettingsSectionHeader, { children: t("playtimeSetup.syncHeading") }), syncLoading ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncStatus"), focusable: false, children: t("playtimeSetup.loading") }) : syncStatus ? SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncStatus"), focusable: false, children: t(`playtimeSetup.syncMode_${syncStatus.mode}`) }) : SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.syncStatus"), focusable: false, children: t("common.unknown") }), syncStatus && syncStatus.mode !== "none" ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DFL.Field, { label: t("playtimeSetup.deviceNameLabel"), description: t("playtimeSetup.deviceNameHint"), childrenLayout: "below", childrenContainerWidth: "max", children: SP_JSX.jsx(DFL.TextField, { value: deviceNameDraft, disabled: toolsDisabled || !snapshot.currentUser || deviceNameSaving, onChange: (event) => {
                                                 setDeviceNameDraft(event.currentTarget?.value ?? event.target?.value ?? "");
                                                 if (deviceNameError)
                                                     setDeviceNameError("");
