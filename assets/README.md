@@ -1,14 +1,15 @@
 # Release screenshots
 
-These images are captured from SteamOS Gaming Mode with Steam Deck controller
-glyphs in the footer via `scripts/deck/screenshot.sh`, visually verified under
+These images are captured from SteamOS Gaming Mode with controller glyphs
+in the footer via `scripts/deck/screenshot.sh`, visually verified under
 `$TMPDIR/Decky-Metadata`, and then copied here. Keep the stable filenames so
 README links remain reproducible.
 
-- `decky-metadata-settings.png` — full-screen Settings page on the **Metadata** tab, showing the modern sidebar (including **Artwork**, **Finished badges**, and **PlayTime**) and Steam Deck footer.
-- `decky-metadata-editor.png` — modern sidebar metadata editor for Wobbly Life on the **Game Match** tab (including **PlayTime** in the sidebar).
+- `decky-metadata-settings.png` — Settings page on the **Metadata** tab showing the automatic matching and Steam text language controls, the modern sidebar (including **Artwork**, **Finished badges**, and **PlayTime**), and the footer. Captured in a SteamOS VM.
+- `decky-metadata-editor.png` — metadata editor on the **Game Match** tab showing the action to load Steam text in another language, with the modern sidebar (including **PlayTime**). Captured in a SteamOS VM.
 - `decky-metadata-editor-details.png` — **Details** tab in Edit Metadata scrolled to **Store Categories** and the **Completion → Finished game** subsection.
 - `decky-metadata-gameinfo-top.png` — the **Game Info** page for Wobbly Life showing cover art, description, developer/publisher/release date, categories, SteamOS Compatibility, and quick-link buttons.
+- `decky-metadata-gameinfo-localized.png` — **Game Info** showing a translated Steam description. Captured in a SteamOS VM.
 - `decky-metadata-artwork-browser.png` — the built-in **Artwork** browser for Wobbly Life with auto-collapsed icon rail, `L1`/`R1` slot tabs, `OFFICIAL` badge, and SteamGridDB covers.
 - `decky-metadata-crop-modal.png` — the **Crop & fit** modal for a Hero background with live Steam Game View logo, HLTB guide, and Play bar guide overlays.
 - `decky-metadata-logo-positioner.png` — the **Logo position** editor with live Game View miniature, five snap anchor points, and overlay guides.

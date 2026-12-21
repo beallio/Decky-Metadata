@@ -17,15 +17,16 @@ After installation, Decky Metadata appears in the Decky menu.
 
 Open the **Quick Access Menu**, select **Decky**, then choose **Decky Metadata**
 to open Settings directly. Settings is a full-screen page with Steam-style side
-tabs: Metadata (with counts, **Refresh metadata**, **Clear cache**, and
-**Delisted Steam games**), Artwork, Compatibility status, ProtonDB badges,
-Finished badges, HLTB times, Game trailers, Mini achievements, PlayTime, and
+tabs: Metadata (with counts, **Refresh metadata**, **Match games automatically**,
+**Steam text language**, **Clear cache**, and **Delisted Steam games**),
+Artwork, Compatibility status, ProtonDB badges, Finished badges, HLTB times,
+Game trailers, Mini achievements, PlayTime, and
 Context menu, then (after a separator) Logs, Updates, and Versions. Changes
 apply at once; there is no Save button. Press **B** to return from a settings
 page to the tab list, then press **B** again to close Settings and return to the
 Decky Quick Access Menu.
 
-![Decky Metadata Settings page](../../assets/decky-metadata-settings.png?cacheBuster=20261216)
+![Settings shows Match games automatically on and French selected](../../assets/decky-metadata-settings.png?cacheBuster=20261221)
 
 To customize a Steam or non-Steam game, select **Edit Metadata...** from the
 Library card's **Options** menu or from the game page's gear menu. See
