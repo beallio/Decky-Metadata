@@ -193,10 +193,12 @@ test("invalid release version leaves the usable ZIP unchanged", () => {
   assert.equal(packaged.status, 0, packaged.stderr || packaged.stdout);
   const oldZip = fs.readFileSync(fixture.zipPath);
 
+  const { version } = JSON.parse(fs.readFileSync(path.join(fixture.repoRoot, "package.json"), "utf8"));
+  const [major, minor, patch] = version.split(".").map(Number);
   const result = packageFixture(fixture, [
     "--release",
     "--release-version",
-    "0.9.0",
+    `${major}.${minor}.${patch + 1}`,
   ]);
 
   assert.notEqual(result.status, 0);
