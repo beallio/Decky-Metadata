@@ -265,8 +265,10 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
         "playtime_get_association_candidates" => db.with_conn(associations::candidates).await,
         "playtime_create_game_association" => {
             let request = arg(&args, 0)?.clone();
-            db.with_conn(move |connection| associations::create(connection, &request))
-                .await
+            let result = db
+                .with_conn(move |connection| associations::create(connection, &request))
+                .await?;
+            after_link_change(&state, result).await
         }
         "playtime_get_game_association_component" => {
             let anchor = arg(&args, 0)?.clone();
@@ -275,18 +277,24 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
         }
         "playtime_confirm_game_association_component" => {
             let request = arg(&args, 0)?.clone();
-            db.with_conn(move |connection| associations::confirm_component(connection, &request))
-                .await
+            let result = db
+                .with_conn(move |connection| associations::confirm_component(connection, &request))
+                .await?;
+            after_link_change(&state, result).await
         }
         "playtime_detach_game_association_member" => {
             let child = arg(&args, 0)?.clone();
-            db.with_conn(move |connection| associations::detach_member(connection, &child))
-                .await
+            let result = db
+                .with_conn(move |connection| associations::detach_member(connection, &child))
+                .await?;
+            after_link_change(&state, result).await
         }
         "playtime_dissolve_game_association_component" => {
             let anchor = arg(&args, 0)?.clone();
-            db.with_conn(move |connection| associations::dissolve_component(connection, &anchor))
-                .await
+            let result = db
+                .with_conn(move |connection| associations::dissolve_component(connection, &anchor))
+                .await?;
+            after_link_change(&state, result).await
         }
         "playtime_get_all_game_associations" => db.with_conn(associations::all).await,
         "playtime_resolve_covers" => {
@@ -294,6 +302,31 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
         }
         _ => Err(format!("Plugin has no method {method}")),
     }
+}
+
+/// A link edit changes which games share a finished flag and must reach the other devices.
+async fn after_link_change(state: &AppState, result: Value) -> MethodResult {
+    if result.get("success") != Some(&Value::Bool(true)) {
+        return Ok(result);
+    }
+    let db = &state.playtime.db;
+    let propagated = db
+        .with_conn(|connection| {
+            let transaction = connection
+                .unchecked_transaction()
+                .map_err(|error| error.to_string())?;
+            identity::propagate_finished(&transaction)?;
+            transaction.commit().map_err(|error| error.to_string())
+        })
+        .await;
+    if let Err(error) = propagated {
+        log::warn!("Unable to share finished flags across linked games: {error}");
+    }
+    db.notify_write();
+    if let Err(error) = crate::metadata::reconcile_finished_with_playtime(state).await {
+        log::warn!("Unable to apply linked finished flags: {error}");
+    }
+    Ok(result)
 }
 
 fn get_games_dictionary(connection: &Connection) -> Result<Value, String> {

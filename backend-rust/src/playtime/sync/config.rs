@@ -20,9 +20,23 @@ pub(crate) struct SyncConfig {
     pub last_publish_at: Option<i64>,
     pub last_sync_at: Option<i64>,
     pub last_error: Option<String>,
+    /// Name the user gave this device; peers show it instead of "Other device".
+    pub device_name: Option<String>,
+}
+
+/// This device's hostname, the name published when the user has not set one.
+pub(crate) fn hostname() -> String {
+    fs::read_to_string("/proc/sys/kernel/hostname")
+        .ok()
+        .and_then(|name| super::snapshot::clean_device_name(&name))
+        .unwrap_or_default()
 }
 
 impl SyncConfig {
+    pub(crate) fn published_device_name(&self) -> String {
+        self.device_name.clone().unwrap_or_else(hostname)
+    }
+
     pub(crate) fn normalized_mode(&self) -> &str {
         match self.mode.as_str() {
             "syncthing" | "folder" => "folder",
@@ -45,6 +59,7 @@ impl Default for SyncConfig {
             last_publish_at: None,
             last_sync_at: None,
             last_error: None,
+            device_name: None,
         }
     }
 }

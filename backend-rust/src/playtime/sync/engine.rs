@@ -24,6 +24,7 @@ pub(crate) async fn run(
     config: &mut SyncConfig,
 ) -> Result<CycleResult, String> {
     let account = config::account_dir(runtime_root, steam_id);
+    let device_name = config.published_device_name();
     let peers = match config.mode.as_str() {
         "none" => {
             return Ok(CycleResult {
@@ -42,7 +43,7 @@ pub(crate) async fn run(
             let publish_folder = folder.clone();
             let publish_device = device_id.to_owned();
             tokio::task::spawn_blocking(move || {
-                snapshot::publish(&source, &publish_folder, &publish_device)
+                snapshot::publish(&source, &publish_folder, &publish_device, &device_name)
             })
             .await
             .map_err(|error| error.to_string())??;
@@ -59,7 +60,7 @@ pub(crate) async fn run(
             let publish_folder = out_dir.clone();
             let publish_device = device_id.to_owned();
             let published = tokio::task::spawn_blocking(move || {
-                snapshot::publish(&source, &publish_folder, &publish_device)
+                snapshot::publish(&source, &publish_folder, &publish_device, &device_name)
             })
             .await
             .map_err(|error| error.to_string())??;

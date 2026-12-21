@@ -130,6 +130,12 @@ never deletes sessions.
   **Dissolve**.
 - Detaching a member or dissolving a group leaves every session in place.
 
+When sync is on, links and unlinks reach your other devices on their next sync.
+If two devices change the same game's link, the newest change wins. Games that
+Decky Metadata matched to the same Steam game link by themselves, so the same
+non-Steam game on two devices counts as one game. Linked games share one
+**Finished** flag: marking any of them finished marks the whole group.
+
 Under **Tracking**, **Show merged playtime on parent games** shows the combined
 time on the parent game in your Steam Library. Reports always combine linked
 games, whether this option is on or off.

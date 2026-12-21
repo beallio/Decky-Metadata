@@ -4,8 +4,19 @@ All notable changes to this project are documented here in Keep a Changelog form
 
 ## [Unreleased]
 
+### Added
+
+- **Device name** in PlayTime sync settings. Other devices show this name in
+  their device list and in **Playtime by device** instead of **Other device**.
+  Without a name, the device uses its hostname.
+- PlayTime **Linked games** now sync between devices. Links, unlinks, and
+  undone automatic links reach your other devices on their next sync.
+
 ### Fixed
 
+- **Finished** flags from other devices now appear after an automatic PlayTime
+  sync, not only after **Sync now** or a restart. Linked games, including the
+  same game on two devices, now share one **Finished** flag.
 - Developer tools: the on-device Community check now turns on debug logging while it runs, so it no longer fails when debug logging is off.
 
 ## [0.9.0] - 2026-12-21

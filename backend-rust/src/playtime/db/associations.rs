@@ -8,6 +8,69 @@ const MAX_COMPONENT_MEMBERS: usize = 100;
 const MAX_GAME_ID_LENGTH: usize = 255;
 const MAX_GAME_NAME_LENGTH: usize = 1024;
 
+/// Link edits sync as last-writer-wins registers, so every write carries a unix-ms timestamp.
+fn now_ms() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(1, |elapsed| elapsed.as_millis() as i64)
+        .max(1)
+}
+
+/// Records that each child linked under or as one of `member_ids` lost its parent at `now`.
+fn tombstone_member_edges(
+    connection: &Connection,
+    member_ids: &[String],
+    now: i64,
+) -> rusqlite::Result<usize> {
+    let placeholders = (1..=member_ids.len())
+        .map(|index| format!("?{index}"))
+        .collect::<Vec<_>>()
+        .join(", ");
+    connection.execute(
+        &format!(
+            "INSERT INTO game_association_tombstone(child_game_id, deleted_at)
+             SELECT child_game_id, {now} FROM game_association
+             WHERE parent_game_id IN ({placeholders}) OR child_game_id IN ({placeholders})
+             ON CONFLICT(child_game_id) DO UPDATE SET deleted_at = excluded.deleted_at"
+        ),
+        params_from_iter(member_ids.iter()),
+    )?;
+    connection.execute(
+        &format!(
+            "DELETE FROM game_association WHERE parent_game_id IN ({placeholders}) OR child_game_id IN ({placeholders})"
+        ),
+        params_from_iter(member_ids.iter()),
+    )
+}
+
+fn insert_edge(connection: &Connection, parent: &str, child: &str, now: i64) -> rusqlite::Result<()> {
+    connection.execute(
+        "INSERT INTO game_association(parent_game_id, child_game_id, updated_at) VALUES (?1, ?2, ?3)",
+        params![parent, child, now],
+    )?;
+    connection.execute(
+        "DELETE FROM game_association_tombstone WHERE child_game_id = ?1",
+        [child],
+    )?;
+    Ok(())
+}
+
+fn clear_optout(connection: &Connection, game_id: &str, now: i64) -> rusqlite::Result<usize> {
+    connection.execute(
+        "UPDATE game_external_id_optout SET opted_out = 0, updated_at = ?2
+         WHERE game_id = ?1 AND opted_out = 1",
+        params![game_id, now],
+    )
+}
+
+fn set_optout(connection: &Connection, game_id: &str, now: i64) -> rusqlite::Result<usize> {
+    connection.execute(
+        "INSERT INTO game_external_id_optout(game_id, updated_at, opted_out) VALUES (?1, ?2, 1)
+         ON CONFLICT(game_id) DO UPDATE SET updated_at = excluded.updated_at, opted_out = 1",
+        params![game_id, now],
+    )
+}
+
 #[derive(Debug)]
 struct AssociationError {
     code: &'static str,
@@ -291,16 +354,10 @@ pub fn create(connection: &Connection, payload: &Value) -> Result<Value, String>
         }
         .value());
     }
-    connection
-        .execute(
-            "INSERT INTO game_association(parent_game_id, child_game_id) VALUES (?1, ?2)",
-            params![parent, child],
-        )
-        .map_err(|error| error.to_string())?;
-    let _ = connection.execute(
-        "DELETE FROM game_external_id_optout WHERE game_id IN (?1, ?2)",
-        params![parent, child],
-    );
+    let now = now_ms();
+    insert_edge(connection, parent, child, now).map_err(|error| error.to_string())?;
+    let _ = clear_optout(connection, parent, now);
+    let _ = clear_optout(connection, child, now);
     Ok(json!({"success": true}))
 }
 
@@ -492,19 +549,8 @@ pub fn confirm_component(connection: &Connection, value: &Value) -> Result<Value
             return Ok(update_failed());
         }
     }
-    let placeholders = (1..=current.member_ids.len())
-        .map(|index| format!("?{index}"))
-        .collect::<Vec<_>>()
-        .join(", ");
-    if tx
-        .execute(
-            &format!(
-                "DELETE FROM game_association WHERE parent_game_id IN ({placeholders}) OR child_game_id IN ({placeholders})"
-            ),
-            params_from_iter(current.member_ids.iter()),
-        )
-        .is_err()
-    {
+    let now = now_ms();
+    if tombstone_member_edges(&tx, &current.member_ids, now).is_err() {
         tx.rollback().map_err(|error| error.to_string())?;
         return Ok(update_failed());
     }
@@ -512,22 +558,13 @@ pub fn confirm_component(connection: &Connection, value: &Value) -> Result<Value
         .keys()
         .filter(|game_id| game_id.as_str() != proposed_parent)
     {
-        if tx
-            .execute(
-                "INSERT INTO game_association(parent_game_id, child_game_id) VALUES (?1, ?2)",
-                params![proposed_parent, child],
-            )
-            .is_err()
-        {
+        if insert_edge(&tx, proposed_parent, child, now).is_err() {
             tx.rollback().map_err(|error| error.to_string())?;
             return Ok(update_failed());
         }
     }
     for member_id in selected_by_id.keys() {
-        let _ = tx.execute(
-            "DELETE FROM game_external_id_optout WHERE game_id = ?1",
-            [member_id],
-        );
+        let _ = clear_optout(&tx, member_id, now);
     }
     let member_ids = selected_by_id.keys().cloned().collect::<Vec<_>>();
     let aliases = member_ids
@@ -595,12 +632,21 @@ pub fn detach_member(connection: &Connection, value: &Value) -> Result<Value, St
         }
         .value());
     }
+    let now = now_ms();
     let removed = tx
         .execute(
             "DELETE FROM game_association WHERE child_game_id = ?1",
             [child],
         )
         .map_err(|error| error.to_string())?;
+    if removed > 0 {
+        tx.execute(
+            "INSERT INTO game_association_tombstone(child_game_id, deleted_at) VALUES (?1, ?2)
+             ON CONFLICT(child_game_id) DO UPDATE SET deleted_at = excluded.deleted_at",
+            params![child, now],
+        )
+        .map_err(|error| error.to_string())?;
+    }
     let has_external_link: bool = current.member_ids.len() > 1
         && tx
             .query_row(
@@ -613,12 +659,7 @@ pub fn detach_member(connection: &Connection, value: &Value) -> Result<Value, St
             )
             .unwrap_or(false);
     if has_external_link {
-        tx.execute(
-            "INSERT OR REPLACE INTO game_external_id_optout(game_id, updated_at)
-             VALUES (?1, CAST(strftime('%s', 'now') AS INTEGER))",
-            [child],
-        )
-        .map_err(|error| error.to_string())?;
+        set_optout(&tx, child, now).map_err(|error| error.to_string())?;
     }
     if removed == 0 && !has_external_link {
         tx.rollback().map_err(|error| error.to_string())?;
@@ -651,11 +692,8 @@ pub fn dissolve_component(connection: &Connection, value: &Value) -> Result<Valu
         .map(|index| format!("?{index}"))
         .collect::<Vec<_>>()
         .join(", ");
-    let removed = tx
-        .execute(
-            &format!("DELETE FROM game_association WHERE parent_game_id IN ({placeholders}) OR child_game_id IN ({placeholders})"),
-            params_from_iter(current.member_ids.iter()),
-        )
+    let now = now_ms();
+    let removed = tombstone_member_edges(&tx, &current.member_ids, now)
         .map_err(|error| error.to_string())?;
     let mut opted_out = 0usize;
     if current.member_ids.len() > 1 {
@@ -674,13 +712,7 @@ pub fn dissolve_component(connection: &Connection, value: &Value) -> Result<Valu
             .unwrap_or(false);
         if has_external {
             for member_id in &current.member_ids {
-                opted_out += tx
-                    .execute(
-                        "INSERT OR REPLACE INTO game_external_id_optout(game_id, updated_at)
-                         VALUES (?1, CAST(strftime('%s', 'now') AS INTEGER))",
-                        [member_id],
-                    )
-                    .map_err(|error| error.to_string())?;
+                opted_out += set_optout(&tx, member_id, now).map_err(|error| error.to_string())?;
             }
         }
     }
@@ -705,6 +737,40 @@ mod tests {
         let connection = Connection::open_in_memory().unwrap();
         super::super::migrate(&connection, "device").unwrap();
         connection
+    }
+
+    #[test]
+    fn link_edits_record_sync_timestamps_and_tombstones() {
+        let connection = db();
+        connection
+            .execute_batch(
+                "INSERT INTO game_dict VALUES ('p', 'P'), ('c', 'C');
+                 INSERT INTO play_time(date_time, duration, game_id, session_id, device_id) VALUES
+                   ('2026-01-01T00:00:00', 60, 'p', 's1', 'device'),
+                   ('2026-01-01T01:00:00', 60, 'c', 's2', 'device');",
+            )
+            .unwrap();
+        let tombstone = |connection: &Connection| -> Option<i64> {
+            connection
+                .query_row(
+                    "SELECT deleted_at FROM game_association_tombstone WHERE child_game_id = 'c'",
+                    [],
+                    |row| row.get(0),
+                )
+                .ok()
+        };
+        let link = json!({"parent_game_id": "p", "child_game_id": "c"});
+        assert_eq!(create(&connection, &link).unwrap()["success"], true);
+        let linked_at: i64 = connection
+            .query_row("SELECT updated_at FROM game_association WHERE child_game_id = 'c'", [], |row| row.get(0))
+            .unwrap();
+        assert!(linked_at > 0);
+        assert_eq!(detach_member(&connection, &json!("c")).unwrap()["success"], true);
+        assert!(tombstone(&connection).is_some_and(|deleted_at| deleted_at >= linked_at));
+        assert_eq!(create(&connection, &link).unwrap()["success"], true);
+        assert_eq!(tombstone(&connection), None);
+        assert_eq!(dissolve_component(&connection, &json!("p")).unwrap()["success"], true);
+        assert!(tombstone(&connection).is_some());
     }
 
     #[test]

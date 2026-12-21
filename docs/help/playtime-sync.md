@@ -110,6 +110,12 @@ Each device row shows when data last arrived from that device. That is the last
 known import, not whether the device is online. Select **Sync now** after fixing
 a problem to retry; imported history is kept.
 
+To tell devices apart, type a name in **Device name**, for example
+`Living room PC`. If you leave it empty, the device uses its computer name
+(hostname). Your other devices show the new name after their next sync, in this
+list and in the **Playtime by device** part of reports. Devices on an older
+plugin version show as **Other device**.
+
 ## Import old PlayTime plugin data
 
 If unimported data from the older standalone **PlayTime** Decky plugin is
