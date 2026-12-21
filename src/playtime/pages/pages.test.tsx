@@ -1228,25 +1228,37 @@ describe("PlayTime screens", () => {
   it("hides the previous scope's totals while a scope loads and reuses a loaded scope", async () => {
     const render = () => GameActivityPage({ gameId: game.id });
     const kpiStrip = (tree: TestElement[]) => tree.find((node) => String(node.props.className ?? "").endsWith("__kpi-strip"))!;
+    // KPI order: period total, All Time, sessions, average.
+    const allTimeValue = (tree: TestElement[]) => tree.filter((node) => String(node.props.className ?? "").endsWith("__kpi-value"))[1]!;
     const hasSpinner = (tree: TestElement[]) => tree.some((node) => node.type === "SteamSpinner");
     let tree = nodes(await renderWithEffects(render));
     expect(hasSpinner(tree)).toBe(false);
-    expect(kpiStrip(tree).props.style).toBeUndefined();
+    expect(allTimeValue(tree).props.children).toBe("2 h");
 
+    // Slow library-wide totals: the chart and sessions show, only the All Time value waits.
     state.snapshot.scope = "all";
     state.api.perGameOverallStatistics.mockReturnValueOnce(new Promise(() => undefined));
     tree = nodes(await renderWithEffects(render));
-    expect(hasSpinner(tree)).toBe(true);
-    expect(kpiStrip(tree).props.style).toEqual({ visibility: "hidden" });
+    expect(hasSpinner(tree)).toBe(false);
+    expect(kpiStrip(tree).props.style).toBeUndefined();
+    expect(allTimeValue(tree).props.style).toEqual({ visibility: "hidden" });
 
+    // A scope already loaded returns without new requests.
     const requests = [state.api.perGameOverallStatistics, state.api.dailyStatisticsForPeriod, state.api.gameSessions];
     const before = requests.map((mock) => mock.mock.calls.length);
     state.snapshot.scope = "device";
     tree = nodes(await renderWithEffects(render));
     expect(requests.map((mock) => mock.mock.calls.length)).toEqual(before);
     expect(hasSpinner(tree)).toBe(false);
-    expect(kpiStrip(tree).props.style).toBeUndefined();
-    expect(tree.some((node) => String(node.props.className ?? "").includes("__kpi-value") && node.props.children === "2 h")).toBe(true);
+    expect(allTimeValue(tree).props.style).toBeUndefined();
+    expect(allTimeValue(tree).props.children).toBe("2 h");
+
+    // Slow per-game data for a new account: the previous chart, sessions and totals are never shown.
+    state.snapshot.currentUser = "other-user";
+    state.api.dailyStatisticsForPeriod.mockReturnValueOnce(new Promise(() => undefined));
+    tree = nodes(await renderWithEffects(render));
+    expect(hasSpinner(tree)).toBe(true);
+    expect(kpiStrip(tree).props.style).toEqual({ visibility: "hidden" });
   });
   it("resets session paging on scope changes and formats negative and invalid sessions safely", async () => {
     state.api.gameSessions.mockResolvedValue({

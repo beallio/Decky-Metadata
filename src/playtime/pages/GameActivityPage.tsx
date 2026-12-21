@@ -773,7 +773,8 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
   const hasPreviousPeriod = Boolean(daily?.hasPrev);
   const hasNextPeriod = Boolean(daily?.hasNext);
   const hasError = Boolean(overallError || dailyError || sessionsError);
-  const scopePending = !hasError && !(scopedOverall && daily && sessions);
+  // All Time totals come from a slower library-wide query; do not hold the per-game chart and sessions behind them.
+  const scopePending = !hasError && !(daily && sessions);
   const totalSessionBadge = sessions?.total ?? displayedSessions.length;
 
   let topBar: JSX.Element | undefined;
@@ -1013,7 +1014,7 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
                 </span>
               </div>
               <div className={`${playtimeReportsClass}__kpi`}>
-                <span className={`${playtimeReportsClass}__kpi-value`}>
+                <span className={`${playtimeReportsClass}__kpi-value`} style={scopedOverall ? undefined : { visibility: "hidden" }}>
                   {formatPlaytimeDuration(game?.totalTime ?? 0, displayTime)}
                 </span>
                 <span className={`${playtimeReportsClass}__kpi-label`}>
