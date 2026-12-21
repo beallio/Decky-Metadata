@@ -320,7 +320,7 @@
       "refresh": "Refresh metadata",
       "refreshing": "Refreshing...",
       "refreshingStatus": "Refreshing metadata...",
-      "refreshDescription": "Find and save metadata for detected non-Steam games that do not have a match yet.",
+      "refreshDescription": "Find and save missing details for non-Steam games. Keep existing Steam matches.",
       "autoMatch": "Match games automatically",
       "autoMatchDescription": "Find metadata for unmatched non-Steam games when you open them. When off, games get metadata only from Refresh metadata or Edit Metadata.",
       "steamTextLanguage": "Steam text language",

@@ -322,7 +322,7 @@
       "refresh": "Odśwież metadane",
       "refreshing": "Odświeżanie...",
       "refreshingStatus": "Odświeżanie metadanych...",
-      "refreshDescription": "Znajdź i zapisz metadane dla wykrytych gier spoza Steam, które nie mają jeszcze dopasowania.",
+      "refreshDescription": "Znajduje i zapisuje brakujące szczegóły gier spoza Steam. Zachowuje istniejące dopasowania Steam.",
       "autoMatch": "Automatycznie dopasowuj gry",
       "autoMatchDescription": "Wyszukuje metadane dla gier spoza Steam bez dopasowania, gdy je otworzysz. Po wyłączeniu gry otrzymują metadane tylko przez Odśwież metadane lub Edytuj metadane.",
       "steamTextLanguage": "Język tekstu Steam",

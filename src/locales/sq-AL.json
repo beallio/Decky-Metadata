@@ -320,7 +320,7 @@
       "refresh": "Rifresko metadata",
       "refreshing": "Po rifreskohet...",
       "refreshingStatus": "Po rifreskohen metadata...",
-      "refreshDescription": "Gjen dhe ruan metadata për lojërat jo-Steam të zbuluara që nuk kanë ende një përputhje.",
+      "refreshDescription": "Gjen dhe ruan detajet që mungojnë për lojërat jo-Steam. Ruaj përputhjet ekzistuese të Steam.",
       "autoMatch": "Përputh lojërat automatikisht",
       "autoMatchDescription": "Kërkon metadata për lojërat jo-Steam pa përputhje kur i hap. Kur është çaktivizuar, lojërat marrin metadata vetëm me Rifresko metadata ose Redakto metadatat.",
       "steamTextLanguage": "Gjuha e tekstit të Steam",

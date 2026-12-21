@@ -321,7 +321,7 @@
       "refresh": "Reîmprospătează metadatele",
       "refreshing": "Se reîmprospătează...",
       "refreshingStatus": "Se reîmprospătează metadatele...",
-      "refreshDescription": "Găsește și salvează metadate pentru jocurile non-Steam detectate care nu au încă o potrivire.",
+      "refreshDescription": "Găsește și salvează detaliile lipsă pentru jocurile non-Steam. Păstrează potrivirile Steam existente.",
       "autoMatch": "Potrivește jocurile automat",
       "autoMatchDescription": "Caută metadate pentru jocurile non-Steam fără potrivire când le deschizi. Când este dezactivat, jocurile primesc metadate doar prin Reîmprospătează metadatele sau Editează metadatele.",
       "steamTextLanguage": "Limba textului Steam",

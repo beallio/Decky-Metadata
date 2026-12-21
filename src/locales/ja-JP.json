@@ -319,7 +319,7 @@
       "refresh": "メタデータを更新",
       "refreshing": "更新中...",
       "refreshingStatus": "メタデータを更新中...",
-      "refreshDescription": "まだ一致のない、検出された Steam 以外のゲームのメタデータを検索して保存します。",
+      "refreshDescription": "詳細が不足している非Steamゲームを検索して保存します。既存のSteamの一致は維持します。",
       "autoMatch": "ゲームを自動で照合",
       "autoMatchDescription": "一致のない Steam 以外のゲームを開いたときに、メタデータを検索します。オフの場合、メタデータは「メタデータを更新」または「メタデータを編集」でのみ取得されます。",
       "steamTextLanguage": "Steam テキストの言語",
