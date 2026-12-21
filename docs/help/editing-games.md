@@ -12,7 +12,7 @@ HowLongToBeat times** is enabled), and **PlayTime** (when PlayTime is enabled)
 so you can browse artwork, adjust logo positioning, mark games finished, override
 HLTB matching, or check playtime right from the game.
 
-![Wobbly Life Game Match shows saved English and Load Steam text in French](../../assets/decky-metadata-editor.png?cacheBuster=20261221)
+![Wobbly Life Game Match shows saved English and Load Steam text in French](../../assets/decky-metadata-editor.png?cacheBuster=2026122102)
 
 **Edit Metadata...** is near the bottom of the menu, close to **Properties...**.
 If SteamGridDB is installed, it is next to SteamGridDB's **Change Artwork...**.
@@ -214,7 +214,7 @@ and a **Load Steam text in** *language* button for the language you chose in
 Settings. Select it to load the description and genres, review the text, then
 select **Save**.
 
-![Wobbly Life Game Info shows French description with English interface](../../assets/decky-metadata-gameinfo-localized.png?cacheBuster=20261221)
+![Wobbly Life Game Info shows French description with English interface](../../assets/decky-metadata-gameinfo-localized.png?cacheBuster=2026122102)
 
 ## Save your changes
 

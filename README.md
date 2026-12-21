@@ -5,7 +5,7 @@
 
 Decky Metadata brings Steam game details, artwork tools, finished game badges, and play-time tracking to SteamOS Gaming Mode. For non-Steam games, it adds descriptions, release dates, news, community posts, compatibility badges, and controller layouts from the matching Steam game without touching your existing artwork. For both Steam and non-Steam games, it adds a built-in SteamGridDB & Official Steam artwork browser (with cropping and logo positioning), finished game indicators, ProtonDB ratings, HowLongToBeat times, play-time tracking, game trailers, and Steam's mini achievement progress bar.
 
-![Decky Metadata Settings page on the Metadata tab showing automatic matching and Steam text language controls](assets/decky-metadata-settings.png?cacheBuster=20261221)
+![Decky Metadata Settings page on the Metadata tab showing automatic matching and Steam text language controls](assets/decky-metadata-settings.png?cacheBuster=2026122102)
 
 ## Install
 
@@ -28,7 +28,7 @@ Under **Settings → Metadata**, **Match games automatically** is on by default.
 
 Use **Refresh metadata** to fill missing details without changing saved Steam App IDs. For games without an ID, Refresh and automatic news matching try your **Steam text language**, then English. They check the US store first, then your account's store if needed. To update a complete entry, use **Edit Metadata... → Game Match**. Its name search uses the US store in English. See [matching and editing games](docs/help/editing-games.md).
 
-![Decky Metadata editor on Game Match for a non-Steam game with the action to load Steam text in another language](assets/decky-metadata-editor.png?cacheBuster=20261221)
+![Decky Metadata editor on Game Match for a non-Steam game with the action to load Steam text in another language](assets/decky-metadata-editor.png?cacheBuster=2026122102)
 
 ## Features
 

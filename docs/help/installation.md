@@ -26,7 +26,7 @@ apply at once; there is no Save button. Press **B** to return from a settings
 page to the tab list, then press **B** again to close Settings and return to the
 Decky Quick Access Menu.
 
-![Settings shows Match games automatically on and French selected](../../assets/decky-metadata-settings.png?cacheBuster=20261221)
+![Settings shows Match games automatically on and French selected](../../assets/decky-metadata-settings.png?cacheBuster=2026122102)
 
 To customize a Steam or non-Steam game, select **Edit Metadata...** from the
 Library card's **Options** menu or from the game page's gear menu. See
