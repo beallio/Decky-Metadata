@@ -6,7 +6,11 @@ When a non-Steam game has a saved match to a Steam game, its Community area can 
 
 News and announcements from the matched Steam game can also appear in Steam's Activity area. Decky Metadata adds that news for the non-Steam game. It does not replace Steam's normal Activity area.
 
+With **Match games automatically** on (the default), Decky Metadata can also find a Steam match while refreshing news for a game with saved details but no Steam match. Turn it off under **Settings → Metadata** to stop automatic matching when you open games and refresh news. Games with a saved Steam match still show and update news, and **Refresh metadata** or **Edit Metadata...** can still match a game when you choose. See [matching games automatically](editing-games.md#match-games-automatically).
+
 To choose the language for this news, open **Settings → Metadata → Steam text language**. Keep **Use Steam language** (the default) or choose a language such as English. The same setting controls [Steam descriptions and genres](editing-games.md#choose-a-steam-text-language).
+
+News uses that language when the publisher provides a translation. Some news, including Steam's general news feed, stays in English; a post can also stay in English if the publisher did not translate it.
 
 ![Steam Activity news for a matched non-Steam game](../../assets/decky-metadata-activity-news.png?cacheBuster=202610011846)
 
@@ -23,4 +27,5 @@ does not come back. To open the editor, see [Get started](../../README.md#get-st
   Community posts and Activity news use that match.
 - Community screenshots from IGN appear only as a fallback when Steam has no Community cards to show. An empty area does not mean IGN screenshots are guaranteed to be available.
 - If you removed metadata, the injected Activity news is removed with it. Save the correct match again if you want the matched game's news to appear.
-- Some news stays in English if the publisher did not translate it into the language you chose.
+- If **Match games automatically** is off, an unmatched game is not matched when you open it or when news refreshes. Save a match in **Edit Metadata...**, use **Refresh metadata**, or turn automatic matching back on.
+- News stays in English when the publisher did not translate it or Steam only provides the general news feed.

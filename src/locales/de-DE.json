@@ -320,7 +320,7 @@
       "refresh": "Metadaten aktualisieren",
       "refreshing": "Aktualisierung...",
       "refreshingStatus": "Metadaten werden aktualisiert...",
-      "refreshDescription": "Findet und speichert Metadaten für erkannte Nicht-Steam-Spiele, die noch keine Zuordnung haben.",
+      "refreshDescription": "Finde fehlende Details für Nicht-Steam-Spiele und speichere sie. Behalte bestehende Steam-Zuordnungen.",
       "autoMatch": "Spiele automatisch zuordnen",
       "autoMatchDescription": "Sucht Metadaten für Nicht-Steam-Spiele ohne Zuordnung beim Öffnen. Wenn deaktiviert, erhalten Spiele Metadaten nur über „Metadaten aktualisieren“ oder „Metadaten bearbeiten“.",
       "steamTextLanguage": "Sprache des Steam-Texts",

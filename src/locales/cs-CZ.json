@@ -322,7 +322,7 @@
       "refresh": "Obnovit metadata",
       "refreshing": "Obnovování...",
       "refreshingStatus": "Obnovování metadat...",
-      "refreshDescription": "Najít a uložit metadata pro zjištěné hry mimo Steam, které ještě nemají shodu.",
+      "refreshDescription": "Najděte a uložte chybějící podrobnosti k hrám mimo Steam. Zachovejte stávající shody se Steamem.",
       "autoMatch": "Automaticky párovat hry",
       "autoMatchDescription": "Hledá metadata pro hry mimo Steam bez shody při jejich otevření. Když je vypnuto, hry získají metadata jen přes Obnovit metadata nebo Upravit metadata.",
       "steamTextLanguage": "Jazyk textu ve Steamu",

@@ -319,7 +319,7 @@
       "refresh": "重新整理中繼資料",
       "refreshing": "正在重新整理...",
       "refreshingStatus": "正在重新整理中繼資料...",
-      "refreshDescription": "為尚未比對到的已偵測非 Steam 遊戲尋找並儲存中繼資料。",
+      "refreshDescription": "尋找並儲存非 Steam 遊戲缺少的詳細資訊。保留現有的 Steam 比對。",
       "autoMatch": "自動比對遊戲",
       "autoMatchDescription": "開啟未比對的非 Steam 遊戲時尋找中繼資料。關閉後，遊戲只會透過「重新整理中繼資料」或「編輯中繼資料」取得中繼資料。",
       "steamTextLanguage": "Steam 文字語言",
