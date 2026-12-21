@@ -14,9 +14,11 @@ All notable changes to this project are documented here in Keep a Changelog form
 
 ### Fixed
 
-- **Finished** flags from other devices now appear after an automatic PlayTime
-  sync, not only after **Sync now** or a restart. Linked games, including the
-  same game on two devices, now share one **Finished** flag.
+- PlayTime now syncs about 45 seconds after the device starts or wakes, and
+  publishes your last session before the device sleeps. **Finished** flags
+  from other devices then appear without **Sync now** or a restart. Linked
+  games, including the same game on two devices, now share one **Finished**
+  flag.
 - Developer tools: the on-device Community check now turns on debug logging while it runs, so it no longer fails when debug logging is off.
 
 ## [0.9.0] - 2026-12-21

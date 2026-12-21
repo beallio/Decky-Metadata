@@ -241,12 +241,14 @@ pub fn candidates(connection: &Connection) -> Result<Value, String> {
                  UNION SELECT child_game_id FROM game_association
              ),
              totals AS (
-                 SELECT game_id, SUM(duration) AS duration
+                 SELECT game_id, SUM(duration) AS duration,
+                        group_concat(DISTINCT NULLIF(device_id, '')) AS devices
                  FROM play_time GROUP BY game_id
              )
              SELECT candidate_ids.game_id,
                     COALESCE(NULLIF(gd.name, ''), 'Unknown Game'),
-                    COALESCE(totals.duration, 0)
+                    COALESCE(totals.duration, 0),
+                    totals.devices
              FROM candidate_ids
              LEFT JOIN game_dict gd ON gd.game_id = candidate_ids.game_id
              LEFT JOIN totals ON totals.game_id = candidate_ids.game_id
@@ -255,9 +257,14 @@ pub fn candidates(connection: &Connection) -> Result<Value, String> {
         .map_err(|error| error.to_string())?;
     let rows = statement
         .query_map([], |row| {
+            // Which synced devices recorded the game, so same-named copies can be told apart.
+            let joined = row.get::<_, Option<String>>(3)?.unwrap_or_default();
+            let mut devices: Vec<&str> = joined.split(',').filter(|device| !device.is_empty()).collect();
+            devices.sort_unstable();
             Ok(json!({
                 "game": {"id": row.get::<_, String>(0)?, "name": row.get::<_, String>(1)?},
                 "duration": row.get::<_, f64>(2)?,
+                "devices": devices,
             }))
         })
         .map_err(|error| error.to_string())?;
@@ -759,6 +766,7 @@ mod tests {
                 )
                 .ok()
         };
+        assert_eq!(candidates(&connection).unwrap()[0]["devices"], json!(["device"]));
         let link = json!({"parent_game_id": "p", "child_game_id": "c"});
         assert_eq!(create(&connection, &link).unwrap()["success"], true);
         let linked_at: i64 = connection
