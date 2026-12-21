@@ -130,7 +130,11 @@ never deletes sessions.
   **Dissolve**.
 - Detaching a member or dissolving a group leaves every session in place.
 
-When sync is on, links and unlinks reach your other devices on their next sync.
+When sync is on, the game list also shows games played on your other devices,
+with the device that recorded each one, for example **This device** or
+**Living room PC**. To add this device's copy to a group made on another device,
+open that group and use **Add games**. Links and unlinks reach your other
+devices on their next sync.
 If two devices change the same game's link, the newest change wins. Games that
 Decky Metadata matched to the same Steam game link by themselves, so the same
 non-Steam game on two devices counts as one game. Linked games share one
