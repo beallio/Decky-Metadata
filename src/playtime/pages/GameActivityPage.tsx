@@ -763,10 +763,6 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
   const initialPending = !hasLoaded && (loading || dailyLoading || totalLoading);
   const hasError = Boolean(overallError || dailyError || sessionsError);
   const totalSessionBadge = sessions?.total ?? displayedSessions.length;
-  const activeScopeSub = `${formatPlaytimeDuration(game?.totalTime ?? 0, displayTime)} · ${t("playtimeSetup.sessionCount", {
-    count: game?.totalSessions ?? periodSessionCount,
-    value: formatNumber(game?.totalSessions ?? periodSessionCount),
-  })}`;
 
   let topBar: JSX.Element | undefined;
   let content: JSX.Element;
@@ -968,7 +964,7 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
                     {snapshot.scope === "all" ? <span className={`${playtimeReportsClass}__scope-star`} aria-hidden="true">★</span> : null}
                   </span>
                   <span className={`${playtimeReportsClass}__scope-sub`}>
-                    {snapshot.scope === "all" ? activeScopeSub : t("playtimeScreens.allDevicesHint")}
+                    {t("playtimeScreens.allDevicesHint")}
                   </span>
                 </span>
               </Focusable>
@@ -989,7 +985,7 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
                     {snapshot.scope === "device" ? <span className={`${playtimeReportsClass}__scope-star`} aria-hidden="true">★</span> : null}
                   </span>
                   <span className={`${playtimeReportsClass}__scope-sub`}>
-                    {snapshot.scope === "device" ? activeScopeSub : t("playtimeScreens.thisDeviceHint")}
+                    {t("playtimeScreens.thisDeviceHint")}
                   </span>
                 </span>
               </Focusable>

@@ -541,11 +541,6 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
     }
     : undefined;
 
-  const activeScopeSummary = `${formatPlaytimeDuration(dayTotal, displayTime)} · ${t("playtimeSetup.gameCount", {
-    count: gameGroups.length,
-    value: formatNumber(gameGroups.length),
-  })}`;
-
   let topBar: JSX.Element | undefined;
   let content: JSX.Element;
 
@@ -619,7 +614,7 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
                     {snapshot.scope === "all" ? <span className={`${playtimeReportsClass}__scope-star`} aria-hidden="true">★</span> : null}
                   </span>
                   <span className={`${playtimeReportsClass}__scope-sub`}>
-                    {snapshot.scope === "all" && hasLoaded ? activeScopeSummary : t("playtimeScreens.allDevicesHint")}
+                    {t("playtimeScreens.allDevicesHint")}
                   </span>
                 </span>
               </Focusable>
@@ -641,7 +636,7 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
                     {snapshot.scope === "device" ? <span className={`${playtimeReportsClass}__scope-star`} aria-hidden="true">★</span> : null}
                   </span>
                   <span className={`${playtimeReportsClass}__scope-sub`}>
-                    {snapshot.scope === "device" && hasLoaded ? activeScopeSummary : t("playtimeScreens.thisDeviceHint")}
+                    {t("playtimeScreens.thisDeviceHint")}
                   </span>
                 </span>
               </Focusable>

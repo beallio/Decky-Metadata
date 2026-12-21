@@ -476,6 +476,20 @@ beforeEach(() => {
 });
 
 describe("PlayTime screens", () => {
+  it.each([
+    ["time", () => ReportsPage()],
+    ["day", () => DailyReportPage({ date: "2026-01-01" })],
+    ["game", () => GameActivityPage({ gameId: game.id })],
+  ] as const)("keeps device hints on the %s report when switching scopes", async (_, render) => {
+    for (const scope of ["device", "all", "device"] as const) {
+      state.snapshot.scope = scope;
+      const tree = nodes(await renderWithEffects(render));
+      const hints = tree.filter((node) => String(node.props.className ?? "").endsWith("__scope-sub"));
+      expect(hints.map((node) => node.props.children)).toEqual([
+        "playtimeScreens.allDevicesHint", "playtimeScreens.thisDeviceHint",
+      ]);
+    }
+  });
   it("renders Artwork bumper nav, SteamOS Storage scope pills, usage bar, and wide game rows following scope changes", async () => {
     const tree = nodes(await renderWithEffects(() => ReportsPage()));
     expect(state.api.dailyStatisticsForPeriod).toHaveBeenCalledWith(expect.objectContaining({ start_date: expect.any(String), end_date: expect.any(String) }), "device");
@@ -824,7 +838,6 @@ describe("PlayTime screens", () => {
     const tree = nodes(await renderWithEffects(() => GameActivityPage({ gameId: "99" })));
     expect(tree.some((node) => node.props.children === "Alternate edition")).toBe(true);
     expect(reportKpiValues(tree)[1]).toBe("2 h");
-    expect(tree.some((node) => String(node.props.children).startsWith("2 h · "))).toBe(true);
     const subtitle = tree.find((node) => String(node.props.className).includes("__activity-subtitle"));
     expect(String(subtitle?.props.children)).toContain("playtimeScreens.firstRecordedMeta");
     expect(String(subtitle?.props.children)).toContain("playtimeScreens.lastPlayedMeta");

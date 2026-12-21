@@ -733,10 +733,6 @@ export function ReportsPage(): JSX.Element {
     setOffset((value) => value + delta);
   };
   const displayTime = snapshot.settings.displayTime;
-  const activeScopeSummary = `${formatPlaytimeDuration(totalTime, displayTime)} · ${t("playtimeSetup.gameCount", {
-    count: allPeriodGames.length,
-    value: formatNumber(allPeriodGames.length),
-  })}`;
   const activeSortLabel = t(`playtimeSetup.sort_${snapshot.settings.selectedSortByOption}`);
 
   let topBar: JSX.Element | undefined;
@@ -886,7 +882,7 @@ export function ReportsPage(): JSX.Element {
                     {snapshot.scope === "all" ? <span className={`${playtimeReportsClass}__scope-star`} aria-hidden="true">★</span> : null}
                   </span>
                   <span className={`${playtimeReportsClass}__scope-sub`}>
-                    {snapshot.scope === "all" && hasLoaded ? activeScopeSummary : t("playtimeScreens.allDevicesHint")}
+                    {t("playtimeScreens.allDevicesHint")}
                   </span>
                 </span>
               </Focusable>
@@ -908,7 +904,7 @@ export function ReportsPage(): JSX.Element {
                     {snapshot.scope === "device" ? <span className={`${playtimeReportsClass}__scope-star`} aria-hidden="true">★</span> : null}
                   </span>
                   <span className={`${playtimeReportsClass}__scope-sub`}>
-                    {snapshot.scope === "device" && hasLoaded ? activeScopeSummary : t("playtimeScreens.thisDeviceHint")}
+                    {t("playtimeScreens.thisDeviceHint")}
                   </span>
                 </span>
               </Focusable>
