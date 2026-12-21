@@ -53902,6 +53902,7 @@ const deckyNativePartnerEventKeys = (event) => {
         oldAnnouncementGid,
     ]);
 };
+let cachedNativePartnerEventStore;
 const collectNativePartnerEventStores = () => {
     const host = steamInternals$1();
     const stores = [];
@@ -53921,24 +53922,29 @@ const collectNativePartnerEventStores = () => {
     add(host.g_PartnerEventSummaryStore);
     add(host[DECKY_NATIVE_PARTNER_STORE_WINDOW_KEY]);
     try {
-        const discovered = DFL.findModuleChild((module) => {
-            if (!module || typeof module !== "object")
-                return undefined;
-            for (const prop in module) {
-                const candidate = module[prop];
-                if (candidate &&
-                    typeof candidate === "object" &&
-                    (typeof candidate.GetClanEventFromAnnouncementGID === "function" ||
-                        typeof candidate.LoadPartnerEventFromAnnoucementGIDAndClanSteamID === "function" ||
-                        typeof candidate.GetClanEventModel === "function")) {
-                    return candidate;
+        // The webpack module scan costs ~0.7 ms per call; cache the first hit but retry misses.
+        if (!cachedNativePartnerEventStore) {
+            const discovered = DFL.findModuleChild((module) => {
+                if (!module || typeof module !== "object")
+                    return undefined;
+                for (const prop in module) {
+                    const candidate = module[prop];
+                    if (candidate &&
+                        typeof candidate === "object" &&
+                        (typeof candidate.GetClanEventFromAnnouncementGID === "function" ||
+                            typeof candidate.LoadPartnerEventFromAnnoucementGIDAndClanSteamID === "function" ||
+                            typeof candidate.GetClanEventModel === "function")) {
+                        return candidate;
+                    }
                 }
-            }
-            return undefined;
-        });
-        add(discovered);
+                return undefined;
+            });
+            if (discovered)
+                cachedNativePartnerEventStore = discovered;
+        }
+        add(cachedNativePartnerEventStore);
     }
-    catch (_error) {
+    catch {
         // Decky may not expose the module yet. The interval installer retries.
     }
     if (stores[0])
