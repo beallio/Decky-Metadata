@@ -229,7 +229,7 @@ pub fn resolve_delisted_appid_for_title(title: &str, apps: &Value) -> i64 {
         return 0;
     };
     let clean = matching::clean_game_title(title);
-    if clean.is_empty() {
+    if clean.is_empty() || matching::auto_match_title_ambiguous(&clean) {
         return 0;
     }
     let query = matching::normalise_match_title(&clean);
@@ -406,6 +406,17 @@ mod tests {
             338930
         );
         assert_eq!(resolve_delisted_appid_for_title("Halo Infinite", &apps), 0);
+    }
+
+    #[test]
+    fn delisted_resolver_skips_a_single_word_left_from_a_non_latin_title() {
+        // Issue #118: the live index matched this shortcut to 1935110 "代号:X".
+        let apps = json!([[1935110, "代号:X"]]);
+        assert_eq!(resolve_delisted_appid_for_title("异度神剑X 终极版", &apps), 0);
+        assert_eq!(resolve_delisted_appid_for_title("X", &apps), 1935110);
+        let apps = json!([[1, "Deck 'Em!"]]);
+        assert_eq!(resolve_delisted_appid_for_title("麦动 Deck", &apps), 0);
+        assert_eq!(resolve_delisted_appid_for_title("Deck", &apps), 1);
     }
 
     #[test]

@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
-import { clearMetadataCache, getDelistedIndexStatus, refreshDelistedIndex } from "../backend";
+import {
+  clearMetadataCache,
+  getDelistedIndexStatus,
+  getMetadataAutoMatch,
+  refreshDelistedIndex,
+  setMetadataAutoMatch,
+} from "../backend";
 import { hltbStore } from "../hltb/store";
-import { currentSteamLanguage, formatDate, formatNumber, translateBackendError, useT } from "../i18n";
+import { formatDate, formatNumber, translateBackendError, useT } from "../i18n";
 import * as log from "../log";
 import { metadataScanStore } from "../metadataScan";
 import { toastError, toastSuccess } from "../toast";
@@ -14,9 +20,11 @@ const epochToDate = (value?: number | null) => {
   return formatDate(date);
 };
 
-// Clear cache and the delisted Steam index: MetadataMaintenanceBody props.
+// Automatic matching, Clear cache and the delisted Steam index: MetadataMaintenanceBody props.
 export const useMetadataMaintenance = (games: GameOption[], loaded: boolean) => {
   const t = useT();
+  // Null until loaded.
+  const [autoMatch, setAutoMatch] = useState<boolean | null>(null);
   const [cacheBusy, setCacheBusy] = useState(false);
   const [delistedStatus, setDelistedStatus] = useState<{ count: number; fetched_at: number } | null>(null);
   const [delistedBusy, setDelistedBusy] = useState(false);
@@ -33,8 +41,23 @@ export const useMetadataMaintenance = (games: GameOption[], loaded: boolean) => 
     void loadDelistedStatus();
   }, [loadDelistedStatus]);
 
+  useEffect(() => {
+    getMetadataAutoMatch().then(setAutoMatch, (error) => log.warn("bridge", "metadata auto match load failed", error));
+  }, []);
+
+  const onAutoMatchChange = async (enabled: boolean) => {
+    const previous = autoMatch;
+    setAutoMatch(enabled);
+    try {
+      await setMetadataAutoMatch(enabled);
+    } catch (error) {
+      setAutoMatch(previous);
+      toastError(t("panel.toast.metadata"), translateBackendError(error));
+    }
+  };
+
   const onClearCache = async () => {
-    // Clear cache rescans `games`; a cached list from an earlier mount may be out of date.
+    // Clear cache recounts `games`; a cached list from an earlier mount may be out of date.
     if (!loaded || cacheBusy || metadataScanStore.getSnapshot().busy) return;
     setCacheBusy(true);
     try {
@@ -42,7 +65,6 @@ export const useMetadataMaintenance = (games: GameOption[], loaded: boolean) => 
       // Clear cache takes every game off the removed list; HLTB must ask again.
       hltbStore.reset();
       await metadataScanStore.refreshCounts(games);
-      if (games.length) void metadataScanStore.start(games, currentSteamLanguage);
       toastSuccess(t("panel.toast.cache"), t("panel.cacheCleared"));
     } catch (error) {
       toastError(t("panel.toast.cacheClearFailed"), translateBackendError(error));
@@ -71,6 +93,8 @@ export const useMetadataMaintenance = (games: GameOption[], loaded: boolean) => 
 
   const downloaded = Boolean(delistedStatus?.count && delistedStatus.fetched_at);
   return {
+    autoMatch,
+    onAutoMatchChange,
     cacheBusy,
     delistedBusy,
     delistedCountText: downloaded

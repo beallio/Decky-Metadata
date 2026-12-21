@@ -19,7 +19,7 @@ import { TestingBody } from "./components/qam/TestingSection";
 import { PlayTimeSection } from "./playtime/settings/PlayTimeSection";
 import { VersionsBody } from "./components/qam/VersionsSection";
 import { hltbController } from "./hltb/gameView";
-import { currentSteamLanguage, refreshLanguage, useT } from "./i18n";
+import { refreshLanguage, useT } from "./i18n";
 import { metadataScanStore } from "./metadataScan";
 import { protonDbBadgeController } from "./protondb/controller";
 import { finishedBadgeController } from "./finished/controller";
@@ -275,7 +275,7 @@ export function SettingsPage() {
             detectedCount={games.length}
             savedCount={scan.savedCount}
             missingCount={scan.missingCount}
-            onRefreshMetadata={() => void metadataScanStore.start(games, currentSteamLanguage)}
+            onRefreshMetadata={() => void metadataScanStore.start(games)}
             listReady={loaded}
           />
           <MetadataMaintenanceBody scanBusy={scan.busy} listReady={loaded} {...maintenance} />

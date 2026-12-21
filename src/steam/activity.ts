@@ -5,7 +5,8 @@ import { requestedCommunityPage, resolveCommunityRequest } from "../communityFee
 import { rewriteCommunityFeedUrlForSteamApp } from "../communityFeedUrl";
 import { MetadataData, NativePartnerEvent, NativePartnerEventStore } from "../types";
 import * as log from "../log";
-import { currentSteamLanguage, t } from "../i18n";
+import { t } from "../i18n";
+import { effectiveSteamTextLanguage, steamTextArgs } from "../settings/steamTextLanguage";
 import { createActivityRefreshGate } from "./activityRefreshGate";
 import {
   DECKY_NATIVE_PARTNER_STORE_WINDOW_KEY,
@@ -87,7 +88,7 @@ const maybeRefreshSteamNewsForApp = (appId: number) => {
     try {
       const previous = metadataCache[String(appId)];
       const removals = metadataRemovalSnapshot(appId);
-      const refreshed = await refreshSteamActivityForApp(appId, await currentSteamLanguage());
+      const refreshed = await refreshSteamActivityForApp(appId, ...steamTextArgs(await effectiveSteamTextLanguage()));
       if (!isCompatibilityLifecycleCurrent(lifecycleGeneration)) return;
       if (!refreshed || metadataRemovalSnapshot(appId) !== removals) return;
       // Steam often translates only the body while the headline stays English.
@@ -446,6 +447,8 @@ const deckyNativePartnerEventKeys = (event: any) => {
   ]);
 };
 
+let cachedNativePartnerEventStore: NativePartnerEventStore | undefined;
+
 const collectNativePartnerEventStores = (): NativePartnerEventStore[] => {
   const host = steamInternals();
   const stores: NativePartnerEventStore[] = [];
@@ -466,24 +469,28 @@ const collectNativePartnerEventStores = (): NativePartnerEventStore[] => {
   add(host[DECKY_NATIVE_PARTNER_STORE_WINDOW_KEY]);
 
   try {
-    const discovered = findModuleChild((module: any) => {
-      if (!module || typeof module !== "object") return undefined;
-      for (const prop in module) {
-        const candidate = module[prop];
-        if (
-          candidate &&
-          typeof candidate === "object" &&
-          (typeof candidate.GetClanEventFromAnnouncementGID === "function" ||
-            typeof candidate.LoadPartnerEventFromAnnoucementGIDAndClanSteamID === "function" ||
-            typeof candidate.GetClanEventModel === "function")
-        ) {
-          return candidate;
+    // The webpack module scan costs ~0.7 ms per call; cache the first hit but retry misses.
+    if (!cachedNativePartnerEventStore) {
+      const discovered = findModuleChild((module: any) => {
+        if (!module || typeof module !== "object") return undefined;
+        for (const prop in module) {
+          const candidate = module[prop];
+          if (
+            candidate &&
+            typeof candidate === "object" &&
+            (typeof candidate.GetClanEventFromAnnouncementGID === "function" ||
+              typeof candidate.LoadPartnerEventFromAnnoucementGIDAndClanSteamID === "function" ||
+              typeof candidate.GetClanEventModel === "function")
+          ) {
+            return candidate;
+          }
         }
-      }
-      return undefined;
-    });
-    add(discovered);
-  } catch (_error) {
+        return undefined;
+      });
+      if (discovered) cachedNativePartnerEventStore = discovered as NativePartnerEventStore;
+    }
+    add(cachedNativePartnerEventStore);
+  } catch {
     // Decky may not expose the module yet. The interval installer retries.
   }
 

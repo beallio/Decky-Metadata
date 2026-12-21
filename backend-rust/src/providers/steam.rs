@@ -49,6 +49,12 @@ pub fn steam_language(value: Option<&Value>) -> &'static str {
         .unwrap_or("english")
 }
 
+pub fn store_country(value: Option<&Value>) -> Option<String> {
+    let country = value?.as_str()?.trim();
+    (country.len() == 2 && country.bytes().all(|byte| byte.is_ascii_alphabetic()))
+        .then(|| country.to_ascii_uppercase())
+}
+
 static RX_CLAN_IMAGE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?i)\A\{STEAM_CLAN(?:_[A-Z]+)*_?IMAGE\}/(\d+)/([^\s<>\)\]\[]+)")
         .expect("fixed Steam clan-image regex")
@@ -859,42 +865,69 @@ fn appdetails_genres(data: &Value) -> Vec<String> {
         .collect()
 }
 
-pub async fn steam_appdetails_for_appid(http: &Http, appid: i64) -> Option<Value> {
-    if appid <= 0 {
-        return None;
+async fn fetch_appdetails(
+    http: &Http,
+    appid: i64,
+    language: &str,
+    cc: Option<&str>,
+) -> Option<Value> {
+    let key = appid.to_string();
+    let mut url = Url::parse(STEAM_APP_DETAILS_URL).expect("fixed Steam endpoint URL");
+    url.query_pairs_mut()
+        .append_pair("appids", &key)
+        .append_pair("l", language);
+    if language != "english" {
+        url.query_pairs_mut().append_pair("filters", "basic,genres");
     }
-    let url = query_url(
-        STEAM_APP_DETAILS_URL,
-        &[("appids", appid.to_string()), ("l", "english".into())],
-    );
-    let payload = match http
-        .json(&url, Duration::from_secs(12), STEAM_APP_DETAILS_RESPONSE_LIMIT)
+    if let Some(cc) = cc {
+        url.query_pairs_mut().append_pair("cc", cc);
+    }
+    let mut payload = match http
+        .json(url.as_str(), Duration::from_secs(12), STEAM_APP_DETAILS_RESPONSE_LIMIT)
         .await
     {
         Ok(payload) => payload,
         Err(error) => {
-            log_provider_error(
-                "appdetails fetch failed",
-                Some(appid),
-                Some(&error),
-                Level::Warn,
-            );
+            if language == "english" {
+                log_provider_error(
+                    "appdetails fetch failed",
+                    Some(appid),
+                    Some(&error),
+                    Level::Warn,
+                );
+            }
             return None;
         }
     };
-    let Some(app_payload) = payload
-        .get(appid.to_string())
-        .filter(|value| value.is_object())
-    else {
-        return None;
-    };
-    if !app_payload.get("success").is_some_and(py_truthy) {
+    let app = payload.get_mut(key)?;
+    if !app.get("success").is_some_and(py_truthy) {
         return None;
     }
-    let Some(data) = app_payload.get("data").filter(|value| value.is_object()) else {
-        return None;
-    };
+    let data = app.get_mut("data")?;
+    data.as_object().is_some_and(|fields| !fields.is_empty()).then(|| data.take())
+}
 
+pub async fn steam_appdetails_for_appid(
+    http: &Http,
+    appid: i64,
+    country: Option<&str>,
+) -> Option<(Value, Option<String>)> {
+    if appid <= 0 {
+        return None;
+    }
+    let countries = country.filter(|cc| *cc != "US").into_iter().chain(["US"]);
+    for cc in std::iter::once(None).chain(countries.map(Some)) {
+        if http.cancel.is_cancelled() {
+            return None;
+        }
+        if let Some(data) = fetch_appdetails(http, appid, "english", cc).await {
+            return Some((parse_appdetails(appid, &data), cc.map(str::to_owned)));
+        }
+    }
+    None
+}
+
+fn parse_appdetails(appid: i64, data: &Value) -> Value {
     let mut details = Map::new();
     let title = python_or_string(&data["name"]).trim().to_owned();
     if !title.is_empty() {
@@ -987,7 +1020,7 @@ pub async fn steam_appdetails_for_appid(http: &Http, appid: i64) -> Option<Value
         json!({"steam_appid": appid, "name": title}),
         Level::Debug,
     );
-    Some(Value::Object(details))
+    Value::Object(details)
 }
 
 /// Steam localizes descriptions through `basic`; field-specific filters silently return no data.
@@ -996,35 +1029,20 @@ pub async fn steam_localized_details_for_appid(
     http: &Http,
     appid: i64,
     language: &str,
+    cc: Option<&str>,
 ) -> Option<Value> {
     let language = known_steam_language(language)?;
     if appid <= 0 || language == "english" {
         return None;
     }
-    let url = query_url(
-        STEAM_APP_DETAILS_URL,
-        &[
-            ("appids", appid.to_string()),
-            ("l", language.into()),
-            ("filters", "basic,genres".into()),
-        ],
-    );
-    let payload = http
-        .json(&url, Duration::from_secs(12), STEAM_APP_DETAILS_RESPONSE_LIMIT)
-        .await
-        .ok()?;
-    let data = payload
-        .get(appid.to_string())
-        .filter(|value| value.get("success").is_some_and(py_truthy))
-        .and_then(|value| value.get("data"))
-        .filter(|value| value.is_object())?;
-    let (description, short_description) = appdetails_descriptions(data);
+    let data = fetch_appdetails(http, appid, language, cc).await?;
+    let (description, short_description) = appdetails_descriptions(&data);
     let mut details = Map::new();
     if !description.is_empty() {
         details.insert("description".into(), json!(description));
         details.insert("short_description".into(), json!(short_description));
     }
-    let genres = appdetails_genres(data);
+    let genres = appdetails_genres(&data);
     if !genres.is_empty() {
         details.insert("genres".into(), json!(genres));
     }
@@ -1267,6 +1285,8 @@ pub async fn resolve_steam_appid_for_title(
     http: &Http,
     title: &str,
     metadata: Option<&Value>,
+    language: &str,
+    country: Option<&str>,
 ) -> (Option<i64>, String) {
     if let Some(metadata) = metadata.and_then(Value::as_object) {
         for key in ["source_url", "id"] {
@@ -1286,51 +1306,79 @@ pub async fn resolve_steam_appid_for_title(
         }
     }
     let clean_title = matching::clean_game_title(title);
-    if clean_title.is_empty() || http.cancel.is_cancelled() {
+    if clean_title.is_empty() {
         return (None, String::new());
     }
-    let url = query_url(
-        STEAM_STORE_SEARCH_URL,
-        &[
-            ("term", clean_title.clone()),
-            ("cc", "US".into()),
-            ("l", "english".into()),
-        ],
-    );
-    let mut payload = None;
-    for attempt in 0..3 {
-        match http
-            .json(&url, Duration::from_secs(12), STEAM_API_RESPONSE_LIMIT)
-            .await
-        {
-            Ok(value) => {
-                payload = Some(value);
-                break;
+    let local_language = known_steam_language(language).filter(|lang| *lang != "english");
+    for cc in std::iter::once("US").chain(country.filter(|cc| *cc != "US")) {
+        for language in local_language.into_iter().chain(["english"]) {
+            if http.cancel.is_cancelled() {
+                return (None, String::new());
             }
-            Err(error) => {
-                if attempt == 2 {
-                    log_provider_error("store search failed", None, Some(&error), Level::Error);
-                    return (None, String::new());
+            let local = language != "english";
+            let query = if local {
+                let query = matching::normalise_local_title(&clean_title);
+                if !query.chars().any(char::is_alphabetic) {
+                    continue;
                 }
-                let delay = Duration::from_millis(200 * (attempt + 1));
-                tokio::select! {
-                    biased;
-                    _ = http.cancel.cancelled() => return (None, String::new()),
-                    _ = tokio::time::sleep(delay) => {},
+                query
+            } else {
+                if matching::auto_match_title_ambiguous(&clean_title) {
+                    continue;
                 }
+                matching::normalise_match_title(&clean_title)
+            };
+            let Some(payload) = fetch_store_search(http, &clean_title, cc, language).await else {
+                continue;
+            };
+            if let Some(appid) = best_steam_appid(&payload, &clean_title, &query, local) {
+                return (
+                    Some(appid),
+                    STEAM_STORE_APP_URL.replace("{appid}", &appid.to_string()),
+                );
             }
         }
     }
-    let Some(items) = payload
-        .as_ref()
-        .and_then(|payload| payload.get("items"))
-        .and_then(Value::as_array)
-    else {
-        return (None, String::new());
-    };
-    let normalised_query = matching::normalise_match_title(&clean_title);
+    (None, String::new())
+}
+
+async fn fetch_store_search(http: &Http, title: &str, cc: &str, language: &str) -> Option<Value> {
+    let url = query_url(
+        STEAM_STORE_SEARCH_URL,
+        &[("term", title.into()), ("cc", cc.into()), ("l", language.into())],
+    );
+    for attempt in 1..=3 {
+        let error = match http
+            .json(&url, Duration::from_secs(12), STEAM_API_RESPONSE_LIMIT)
+            .await
+        {
+            Ok(value) => return Some(value),
+            Err(error) => error,
+        };
+        if attempt == 3 {
+            log_provider_error("store search failed", None, Some(&error), Level::Error);
+            break;
+        }
+        tokio::select! {
+            biased;
+            _ = http.cancel.cancelled() => return None,
+            _ = tokio::time::sleep(Duration::from_millis(200 * attempt)) => {},
+        }
+    }
+    None
+}
+
+fn best_steam_appid(
+    payload: &Value,
+    clean_title: &str,
+    normalised_query: &str,
+    local: bool,
+) -> Option<i64> {
+    let items = payload.get("items")?.as_array()?;
+    let compact_query = local.then(|| normalised_query.replace(' ', ""));
+    let query = compact_query.as_deref().unwrap_or(normalised_query);
     let query_numbers = RX_DIGITS
-        .find_iter(&normalised_query)
+        .find_iter(normalised_query)
         .map(|value| value.as_str())
         .collect::<HashSet<_>>();
     let mut best: Option<(i64, i64)> = None;
@@ -1338,7 +1386,7 @@ pub async fn resolve_steam_appid_for_title(
         if !item.is_object() {
             continue;
         }
-        let raw_id = if py_truthy(&item["id"]) {
+        let raw_id = if local || py_truthy(&item["id"]) {
             &item["id"]
         } else {
             &item["appid"]
@@ -1350,33 +1398,48 @@ pub async fn resolve_steam_appid_for_title(
         if name.is_empty() {
             continue;
         }
-        let normalised_name = matching::normalise_match_title(&name);
+        let normalised_name = if local {
+            matching::normalise_local_title(&name)
+        } else {
+            matching::normalise_match_title(&name)
+        };
         if normalised_name.is_empty()
-            || !matching::distinctive_tokens_present(&normalised_query, &normalised_name)
+            || (!local && !matching::distinctive_tokens_present(normalised_query, &normalised_name))
         {
             continue;
         }
-        let mut score = if normalised_name == normalised_query {
+        let new_digits = RX_DIGITS
+            .find_iter(&normalised_name)
+            .any(|digits| !query_numbers.contains(digits.as_str()));
+        let compact_name = local.then(|| normalised_name.replace(' ', ""));
+        let candidate = compact_name.as_deref().unwrap_or(&normalised_name);
+        let mut score = if candidate == query {
             1000
+        } else if local
+            && !new_digits
+            && name.split_once(['—', '–']).is_some_and(|(base, _)| {
+                matching::normalise_local_title(base).replace(' ', "") == query
+            })
+        {
+            600
         } else {
-            let ratio = matching::sequence_ratio(&normalised_query, &normalised_name);
+            let ratio = if local {
+                if !matching::distinctive_tokens_present(normalised_query, &normalised_name) {
+                    continue;
+                }
+                matching::sequence_ratio_chars(normalised_query, &normalised_name)
+            } else {
+                matching::sequence_ratio(query, candidate)
+            };
             if ratio < 0.72 {
                 continue;
             }
             (ratio * 500.0) as i64
         };
-        if matching::is_non_primary_steam_title(&name, &clean_title) {
+        if matching::is_non_primary_steam_title(&name, clean_title) {
             score -= 800;
         }
-        let candidate_numbers = RX_DIGITS
-            .find_iter(&normalised_name)
-            .map(|value| value.as_str())
-            .collect::<HashSet<_>>();
-        if candidate_numbers
-            .difference(&query_numbers)
-            .next()
-            .is_some()
-        {
+        if new_digits {
             score -= 120;
         }
         score -= index as i64 * 5;
@@ -1384,14 +1447,7 @@ pub async fn resolve_steam_appid_for_title(
             best = Some((score, appid));
         }
     }
-    let Some((score, appid)) = best.filter(|(score, _)| *score >= 300) else {
-        return (None, String::new());
-    };
-    let _ = score;
-    (
-        Some(appid),
-        STEAM_STORE_APP_URL.replace("{appid}", &appid.to_string()),
-    )
+    best.filter(|(score, _)| *score >= 300).map(|(_, appid)| appid)
 }
 
 #[cfg(test)]
@@ -1408,6 +1464,13 @@ mod tests {
 
     fn json_fixture(url: &str, payload: Value) -> Fixture {
         Fixture::json(url, payload)
+    }
+
+    fn search_fixture(title: &str, language: &str, cc: &str, items: Value) -> Fixture {
+        Fixture::json(
+            format!("{STEAM_STORE_SEARCH_URL}?term={title}&cc={cc}&l={language}"),
+            json!({"items": items}),
+        )
     }
 
     fn event_fixture() -> Value {
@@ -1452,7 +1515,8 @@ mod tests {
             }
         }});
         let http = Http::fixtures(vec![json_fixture(APP_DETAILS_URL, payload)]);
-        let details = steam_appdetails_for_appid(&http, 15100).await.unwrap();
+        let (details, cc) = steam_appdetails_for_appid(&http, 15100, Some("JP")).await.unwrap();
+        assert_eq!(cc, None);
         assert_eq!(details["title"], "Assassin's Creed: Director's Cut Edition");
         assert_eq!(
             details["steam_store_name"],
@@ -1484,16 +1548,63 @@ mod tests {
                 APP_DETAILS_URL,
                 json!({"15100":{"success":false,"data":{"name":"Nope"}}}),
             ),
-            json_fixture(
-                APP_DETAILS_URL,
+            Fixture::json(
+                format!("{APP_DETAILS_URL}&cc=JP"),
                 json!({"15100":{"success":true,"data":null}}),
             ),
-            Fixture::failure(APP_DETAILS_URL),
+            Fixture::failure(format!("{APP_DETAILS_URL}&cc=US")),
         ]);
-        assert!(steam_appdetails_for_appid(&unusable, 15100).await.is_none());
-        assert!(steam_appdetails_for_appid(&unusable, 15100).await.is_none());
-        assert!(steam_appdetails_for_appid(&unusable, 15100).await.is_none());
+        assert!(steam_appdetails_for_appid(&unusable, 15100, Some("JP")).await.is_none());
         unusable.assert_drained();
+    }
+
+    #[test]
+    fn store_country_accepts_only_two_ascii_letters() {
+        assert_eq!(store_country(Some(&json!(" jP "))).as_deref(), Some("JP"));
+        assert_eq!(store_country(None), None);
+        for value in [json!(""), json!("USA"), json!("J1"), json!("é"), json!(12), Value::Null] {
+            assert_eq!(store_country(Some(&value)), None, "{value}");
+        }
+    }
+
+    #[tokio::test]
+    async fn appdetails_use_the_successful_store_country_for_localization() {
+        let url = "https://store.steampowered.com/api/appdetails?appids=895950&l=english";
+        let http = Http::fixtures(vec![
+            json_fixture(url, json!({"895950":{"success":false}})),
+            Fixture::json(
+                format!("{url}&cc=JP"),
+                json!({"895950":{"success":true,"data":{"name":"BIOHAZARD RE:2 Z Version"}}}),
+            ),
+            json_fixture(
+                "https://store.steampowered.com/api/appdetails?appids=895950&l=japanese&filters=basic,genres&cc=JP",
+                json!({"895950":{"success":true,"data":{"short_description":"日本語の説明"}}}),
+            ),
+        ]);
+        let (details, cc) = steam_appdetails_for_appid(&http, 895950, Some("JP")).await.unwrap();
+        assert_eq!(details["title"], "BIOHAZARD RE:2 Z Version");
+        assert_eq!(cc.as_deref(), Some("JP"));
+        let localized = steam_localized_details_for_appid(&http, 895950, "japanese", cc.as_deref())
+            .await
+            .unwrap();
+        assert_eq!(localized["description"], "日本語の説明");
+        http.assert_drained();
+    }
+
+    #[tokio::test]
+    async fn appdetails_try_the_us_once_after_the_default_store_fails() {
+        let us = format!("{APP_DETAILS_URL}&cc=US");
+        let http = Http::fixtures(vec![
+            Fixture::failure(APP_DETAILS_URL),
+            Fixture::failure(&us),
+            json_fixture(APP_DETAILS_URL, json!({"15100":{"success":true}})),
+            Fixture::json(us, json!({"15100":{"success":true,"data":{"name":"Assassin's Creed"}}})),
+        ]);
+        assert!(steam_appdetails_for_appid(&http, 15100, Some("US")).await.is_none());
+        let (details, cc) = steam_appdetails_for_appid(&http, 15100, None).await.unwrap();
+        assert_eq!(cc.as_deref(), Some("US"));
+        assert_eq!(details["title"], "Assassin's Creed");
+        http.assert_drained();
     }
 
     #[tokio::test]
@@ -1502,10 +1613,10 @@ mod tests {
             "https://store.steampowered.com/api/appdetails?appids=42&l=english",
             json!({"42":{"success":true,"data":{"name":"No extras"}}}),
         )]);
-        assert!(steam_appdetails_for_appid(&http, 0).await.is_none());
-        assert!(steam_appdetails_for_appid(&http, -1).await.is_none());
+        assert!(steam_appdetails_for_appid(&http, 0, None).await.is_none());
+        assert!(steam_appdetails_for_appid(&http, -1, None).await.is_none());
         assert_eq!(
-            steam_appdetails_for_appid(&http, 42).await.unwrap(),
+            steam_appdetails_for_appid(&http, 42, None).await.unwrap().0,
             json!({"title":"No extras","steam_store_name":"No extras","steam_dlc_appids":[],"has_points_shop":false,"screenshots":[]})
         );
         http.assert_drained();
@@ -1549,10 +1660,10 @@ mod tests {
             ),
         ]);
         assert_eq!(
-            steam_appdetails_for_appid(&http, 15100).await.unwrap()["title"],
+            steam_appdetails_for_appid(&http, 15100, None).await.unwrap().0["title"],
             "Cyberpunk 2077"
         );
-        let localized = steam_localized_details_for_appid(&http, 15100, "schinese")
+        let localized = steam_localized_details_for_appid(&http, 15100, "schinese", None)
             .await
             .unwrap();
         assert_eq!(localized["description"], "中文简介");
@@ -1568,11 +1679,11 @@ mod tests {
         for language in ["english", "klingon"] {
             let http = Http::fixtures(vec![json_fixture(APP_DETAILS_URL, english.clone())]);
             assert_eq!(
-                steam_appdetails_for_appid(&http, 15100).await.unwrap()["release_date"],
+                steam_appdetails_for_appid(&http, 15100, None).await.unwrap().0["release_date"],
                 "2020-12-09"
             );
             assert_eq!(
-                steam_localized_details_for_appid(&http, 15100, language).await,
+                steam_localized_details_for_appid(&http, 15100, language, None).await,
                 None
             );
             http.assert_drained();
@@ -1580,7 +1691,7 @@ mod tests {
         // A failed or empty localized response keeps the English values.
         let failure = Http::fixtures(vec![Fixture::failure(localized_url)]);
         assert_eq!(
-            steam_localized_details_for_appid(&failure, 15100, "schinese").await,
+            steam_localized_details_for_appid(&failure, 15100, "schinese", None).await,
             None
         );
         failure.assert_drained();
@@ -1591,7 +1702,7 @@ mod tests {
             }}}),
         )]);
         assert_eq!(
-            steam_localized_details_for_appid(&empty, 15100, "schinese").await,
+            steam_localized_details_for_appid(&empty, 15100, "schinese", None).await,
             None
         );
         empty.assert_drained();
@@ -1609,7 +1720,7 @@ mod tests {
                 json!({"success": 1, "results": {"resolved_category": 3}}),
             ),
         ]);
-        let (appid, _) = resolve_steam_appid_for_title(&http, "Portal", None).await;
+        let (appid, _) = resolve_steam_appid_for_title(&http, "Portal", None, "english", None).await;
         assert_eq!(appid, Some(400));
         assert_eq!(
             steam_deck_compat_lookup_for_appid(&http, 400)
@@ -1694,6 +1805,195 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn automatic_matching_scores_local_store_names_before_english() {
+        let persona = "ペルソナ５ ザ・ロイヤル";
+        for (title, language, name, expected) in [
+            ("ペルソナ5 ザ・ロイヤル", "japanese", persona, 1687950),
+            ("ペルソナ５ ザ・ロイヤル", "japanese", persona, 1687950),
+            ("ペルソナ5ザ・ロイヤル", "japanese", persona, 1687950),
+            ("黑神话：悟空", "schinese", "黑神话：悟空", 2358720),
+            ("데이브 더 다이버", "koreana", "데이브 더 다이버", 1868140),
+            (
+                "Ведьмак 3: Дикая Охота",
+                "russian",
+                "Ведьмак 3: Дикая Охота — Обновлённое издание",
+                292030,
+            ),
+            (
+                "Ведьмак3: Дикая Охота",
+                "russian",
+                "Ведьмак 3: Дикая Охота – Обновлённое издание",
+                292030,
+            ),
+            ("巫师3：狂猎", "schinese", "巫师3：狂猎 — 重制版", 292030),
+            ("Die Siedler: Neue Allianzen", "german", "Die Siedler: Neue Allianzen", 2750080),
+        ] {
+            let http = Http::fixtures(vec![search_fixture(
+                title,
+                language,
+                "US",
+                json!([{"id":1,"name":format!("{title} Demo")},{"id":expected,"name":name}]),
+            )]);
+            assert_eq!(
+                resolve_steam_appid_for_title(&http, title, None, language, Some("JP")).await.0,
+                Some(expected),
+                "{title}"
+            );
+            http.assert_drained();
+        }
+    }
+
+    #[tokio::test]
+    async fn automatic_matching_rejects_local_spin_offs_and_dlc() {
+        // US storesearch results for Minecraft, reduced to IDs and names in Steam's order.
+        for (title, language, items) in [
+            ("Minecraft", "german", json!([
+                {"id":1912410,"name":"Minecraft Dungeons II"},
+                {"id":1672970,"name":"Minecraft Dungeons"},
+                {"id":1928870,"name":"Minecraft Legends"},
+                {"id":1672985,"name":"Minecraft Dungeons: Hallende Leere"},
+                {"id":1672980,"name":"Minecraft Dungeons: Der Dschungel erwacht"},
+                {"id":1672981,"name":"Minecraft Dungeons: Schleichender Winter"},
+                {"id":3565190,"name":"Sonic Racing: CrossWorlds – Minecraft-Pack"},
+                {"id":1672986,"name":"Minecraft Dungeons Hero DLC"},
+                {"id":1672982,"name":"Minecraft Dungeons: Heulende Gipfel"},
+                {"id":1672984,"name":"Minecraft Dungeons: Versteckte Tiefen"}
+            ])),
+            ("我的世界", "schinese", json!([
+                {"id":1672985,"name":"《我的世界：地下城》：回荡虚空"},
+                {"id":1672983,"name":"《我的世界：地下城》：下界烈焰"},
+                {"id":1672980,"name":"《我的世界：地下城》：丛林觉醒"},
+                {"id":1672981,"name":"《我的世界：地下城》：惊悚寒冬"},
+                {"id":1672982,"name":"《我的世界：地下城》：怒号山峰"},
+                {"id":1672984,"name":"《我的世界：地下城》：水下深渊"},
+                {"id":1776550,"name":"《我的世界：地下城》：多云攀登冒险通行证"},
+                {"id":1979530,"name":"《我的世界：地下城》：动物制造冒险通行证"},
+                {"id":1850660,"name":"《我的世界：地下城》：发光之夜冒险通行证"}
+            ])),
+        ] {
+            let http = Http::fixtures(vec![
+                search_fixture(title, language, "US", items),
+                search_fixture(title, "english", "US", json!([])),
+            ]);
+            assert_eq!(
+                resolve_steam_appid_for_title(&http, title, None, language, None).await.0,
+                None,
+                "{title}"
+            );
+            http.assert_drained();
+        }
+    }
+
+    #[test]
+    fn local_similarity_requires_distinctive_query_tokens() {
+        let title = "Die Siedler: Neue Allianzen";
+        let payload = json!({"items":[{"id":1,"name":"Die Siedler: Neue Allianz"}]});
+        assert_eq!(
+            best_steam_appid(&payload, title, &matching::normalise_local_title(title), true),
+            None
+        );
+    }
+
+    #[tokio::test]
+    async fn digit_only_titles_skip_only_the_local_search() {
+        let title = "2048";
+        let http = Http::fixtures(vec![search_fixture(
+            title, "english", "US", json!([{"id":123,"name":title}]),
+        )]);
+        assert_eq!(
+            resolve_steam_appid_for_title(&http, title, None, "japanese", None).await.0,
+            Some(123)
+        );
+        http.assert_drained();
+    }
+
+    #[tokio::test]
+    async fn automatic_matching_rejects_digit_collisions() {
+        let http = Http::fixtures(vec![
+            search_fixture("３", "english", "US", json!([])),
+            search_fixture("3", "english", "US", json!([])),
+            search_fixture("仙剑奇侠传3", "schinese", "US", json!([
+                {"id":292030,"name":"巫师3：狂猎 — 重制版"},
+                {"id":5006530,"name":"巫师3: 狂猎 — 旧时曲"}
+            ])),
+            json_fixture(SEARCH_URL, json!({"items":[{"id":400,"name":"Portal"}]})),
+        ]);
+        for title in ["３", "3", "仙剑奇侠传3"] {
+            assert_eq!(
+                resolve_steam_appid_for_title(&http, title, None, "schinese", None).await,
+                (None, String::new())
+            );
+        }
+        // Leave a different request queued to detect any unwanted English fallback.
+        assert_eq!(
+            resolve_steam_appid_for_title(&http, "Portal", None, "english", None).await.0,
+            Some(400)
+        );
+        http.assert_drained();
+    }
+
+    #[tokio::test]
+    async fn automatic_matching_falls_back_to_english_without_duplicate_searches() {
+        let title = "Persona 5 Royal";
+        let english = || search_fixture(title, "english", "US", json!([{"id":1687950,"name":title}]));
+        let http = Http::fixtures(vec![
+            search_fixture(title, "japanese", "US", json!([{"id":1687950,"name":"ペルソナ５ ザ・ロイヤル"}])),
+            english(),
+            search_fixture(title, "english", "US", json!([])),
+            english(),
+        ]);
+        assert_eq!(
+            resolve_steam_appid_for_title(&http, title, None, "japanese", None).await,
+            (Some(1687950), "https://store.steampowered.com/app/1687950/".to_owned())
+        );
+        assert_eq!(
+            resolve_steam_appid_for_title(&http, title, None, "english", Some("US")).await.0,
+            None
+        );
+        assert_eq!(
+            resolve_steam_appid_for_title(&http, title, None, "unknown", None).await.0,
+            Some(1687950)
+        );
+        http.assert_drained();
+    }
+
+    #[tokio::test]
+    async fn automatic_matching_repeats_both_searches_in_the_account_store_after_us_misses() {
+        let title = "BIOHAZARD RE:2 Z Version";
+        let http = Http::fixtures(vec![
+            search_fixture(title, "japanese", "US", json!([])),
+            search_fixture(title, "english", "US", json!([])),
+            search_fixture(title, "japanese", "JP", json!([])),
+            search_fixture(title, "english", "JP", json!([{"id":895950,"name":title}])),
+        ]);
+        assert_eq!(
+            resolve_steam_appid_for_title(&http, title, None, "japanese", Some("JP")).await.0,
+            Some(895950)
+        );
+        http.assert_drained();
+    }
+
+    #[tokio::test]
+    async fn steam_automatic_matching_skips_a_single_word_left_from_a_non_latin_title() {
+        // The resolver swallows request errors, so a skipped title must leave this fixture for Portal.
+        let http = Http::fixtures(vec![json_fixture(
+            SEARCH_URL,
+            json!({"items":[{"id":400,"name":"Portal"}]}),
+        )]);
+        for title in ["异度神剑X 终极版", "麦动 Deck"] {
+            assert_eq!(
+                resolve_steam_appid_for_title(&http, title, None, "english", None).await,
+                (None, String::new())
+            );
+        }
+        assert_eq!(
+            resolve_steam_appid_for_title(&http, "Portal", None, "english", None).await.0,
+            Some(400)
+        );
+        http.assert_drained();
+    }
+
+    #[tokio::test]
     async fn steam_automatic_matching_uses_distinctive_tokens_variants_rank_and_pinned_ids() {
         let http = Http::fixtures(vec![json_fixture(
             "https://store.steampowered.com/api/storesearch/?term=Warhammer+40%2C000%3A+Space+Marine&l=english&cc=US",
@@ -1705,7 +2005,7 @@ mod tests {
             ]}),
         )]);
         assert_eq!(
-            resolve_steam_appid_for_title(&http, "Warhammer 40,000: Space Marine", None).await,
+            resolve_steam_appid_for_title(&http, "Warhammer 40,000: Space Marine", None, "english", None).await,
             (
                 Some(55150),
                 "https://store.steampowered.com/app/55150/".to_owned()
@@ -1719,6 +2019,8 @@ mod tests {
                 &pinned,
                 "Different title",
                 Some(&json!({"steam_store_url":"https://store.steampowered.com/app/10/","source_url":"https://store.steampowered.com/app/999/"})),
+                "japanese",
+                Some("JP"),
             )
             .await,
             (Some(999), "https://store.steampowered.com/app/999/".to_owned())
@@ -1728,6 +2030,8 @@ mod tests {
                 &pinned,
                 "Different title",
                 Some(&json!({"id":"http://store.steampowered.com/app/123/news"})),
+                "english",
+                None,
             )
             .await,
             (
@@ -1742,7 +2046,7 @@ mod tests {
             json!({"items":[{"id":15100,"name":"Assassin's Creed: Director's Cut Edition"}]}),
         )]);
         assert_eq!(
-            resolve_steam_appid_for_title(&wrong_tokens, "Assassin's Creed Valhalla", None).await,
+            resolve_steam_appid_for_title(&wrong_tokens, "Assassin's Creed Valhalla", None, "english", None).await,
             (None, String::new())
         );
         wrong_tokens.assert_drained();
@@ -1757,7 +2061,7 @@ mod tests {
             json_fixture(url, json!({"items":[{"id":1211020,"name":"Wobbly Life"}]})),
         ]);
         assert_eq!(
-            resolve_steam_appid_for_title(&retry, "Wobbly Life", None).await,
+            resolve_steam_appid_for_title(&retry, "Wobbly Life", None, "english", None).await,
             (
                 Some(1211020),
                 "https://store.steampowered.com/app/1211020/".to_owned()
@@ -1770,7 +2074,7 @@ mod tests {
             Fixture::failure(url),
         ]);
         assert_eq!(
-            resolve_steam_appid_for_title(&exhausted, "Wobbly Life", None).await,
+            resolve_steam_appid_for_title(&exhausted, "Wobbly Life", None, "english", None).await,
             (None, String::new())
         );
         exhausted.assert_drained();
@@ -1781,7 +2085,7 @@ mod tests {
         items.push(json!({"id":777,"name":"Portal"}));
         let beyond_limit = Http::fixtures(vec![json_fixture(SEARCH_URL, json!({"items":items}))]);
         assert_eq!(
-            resolve_steam_appid_for_title(&beyond_limit, "Portal", None).await,
+            resolve_steam_appid_for_title(&beyond_limit, "Portal", None, "english", None).await,
             (None, String::new())
         );
         beyond_limit.assert_drained();

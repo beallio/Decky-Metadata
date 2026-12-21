@@ -1,7 +1,7 @@
 import { routerHook } from "@decky/api";
 import { findInReactTree, findModuleChild } from "@decky/ui";
 import { findSteamVar } from "./steamUiModules";
-import { cloneElement } from "react";
+import { cloneElement, createElement, type ReactElement, useEffect, useState } from "react";
 import { frontendLog } from "../backend";
 import * as log from "../log";
 import {
@@ -38,8 +38,10 @@ import {
   isQuickLinksElement,
   isReactElement,
 } from "./reactTreeWalk";
-import { transformMatchedQuickLinks } from "./quickLinkPolicy";
+import { type QuickLinkDescriptor, transformMatchedQuickLinks } from "./quickLinkPolicy";
 import { resolveQuickLinkResources } from "./quickLinkResources";
+import { cachedStoreUnavailable, storeUnavailableInCountry } from "./storeAvailability";
+import { accountStoreCountry } from "./storeCountry";
 
 type RouterPatchDeps = {
   ensureMetadataCache: () => Promise<void>;
@@ -83,6 +85,8 @@ const quickLinkRuntime = (): QuickLinkRuntime => {
 };
 
 export const installNonSteamQuickLinkPolicy = (unpatchers: Unpatch[]) => {
+  // Discover Steam's config before the first quick-link render.
+  accountStoreCountry();
   const maxAttempts = 5;
   let attempts = 0;
   let cancelled = false;
@@ -155,25 +159,37 @@ export const installNonSteamQuickLinkPolicy = (unpatchers: Unpatch[]) => {
     return wrapper;
   };
 
-  const renderQuickLinks = (original: any, props: any) => {
-    const nativeOutput = original(props);
+  // Keep plugin hooks off Steam's retained wrapper: it also renders without a policy on unload.
+  const MatchedQuickLinks = ({ appId, nativeOutput }: {
+    appId: number;
+    nativeOutput: ReactElement<{ links: QuickLinkDescriptor[] }>;
+  }) => {
+    const metadata = metadataCache[String(appId)];
+    const steamAppid = Number(metadata?.steam_appid);
+    const country = steamAppid > 0 && metadata.steam_store_state !== "delisted" ? accountStoreCountry() : null;
+    const unavailable = country ? cachedStoreUnavailable(steamAppid, country) : undefined;
+    const [, setRevision] = useState(0);
+    useEffect(() => {
+      if (!country || unavailable !== undefined) return;
+      let mounted = true;
+      void storeUnavailableInCountry(steamAppid, country).then((restricted) => {
+        if (restricted && mounted && !cancelled && runtime.owner === runtimeOwner) {
+          setRevision((revision) => revision + 1);
+        }
+      });
+      return () => { mounted = false; };
+    }, [steamAppid, country, unavailable]);
+
+    if (!(steamAppid > 0)) return nativeOutput;
     try {
-      const appId = Number(props?.overview?.appid);
-      const metadata = metadataCache[String(appId)];
-      if (!metadata || !isNonSteamApp(props?.overview) || !(Number(metadata.steam_appid) > 0)) {
-        return nativeOutput;
-      }
-      if (!isReactElement(nativeOutput) || !Array.isArray(nativeOutput.props?.links)) {
-        warnPolicyFailure("matched quick-links output shape changed", { appId });
-        return nativeOutput;
-      }
       quickLinkResources ??= resolveQuickLinkResources();
       const links = transformMatchedQuickLinks(
         nativeOutput.props.links,
         {
           isNonSteamShortcut: true,
-          steamAppid: Number(metadata.steam_appid),
+          steamAppid,
           steamStoreState: metadata.steam_store_state || "unknown",
+          storeUnavailableInCountry: unavailable ?? false,
           hasDlc: Array.isArray(metadata.steam_dlc_appids) && metadata.steam_dlc_appids.length > 0,
           hasPointsShop: metadata.has_points_shop === true,
         },
@@ -182,11 +198,22 @@ export const installNonSteamQuickLinkPolicy = (unpatchers: Unpatch[]) => {
       return cloneElement(nativeOutput, { links });
     } catch (error) {
       warnPolicyFailure("matched quick-links transformation failed", {
-        appId: Number(props?.overview?.appid) || 0,
+        appId,
         error: error instanceof Error ? error.message : String(error),
       });
       return nativeOutput;
     }
+  };
+
+  const renderQuickLinks: QuickLinkRuntime["renderQuickLinks"] = (original, props) => {
+    const nativeOutput = original(props);
+    if (!isNonSteamApp(props?.overview)) return nativeOutput;
+    const appId = Number(props.overview.appid);
+    if (!isReactElement(nativeOutput) || !Array.isArray(nativeOutput.props?.links)) {
+      warnPolicyFailure("matched quick-links output shape changed", { appId });
+      return nativeOutput;
+    }
+    return createElement(MatchedQuickLinks, { appId, nativeOutput });
   };
 
   const renderInfoSection = (original: any, props: any) => {

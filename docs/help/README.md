@@ -7,7 +7,8 @@ setup steps.
 ## Set up and choose games
 
 - [Install Decky Metadata](installation.md) — install the latest release and open the plugin.
-- [Match and edit games](editing-games.md) — choose the right Steam game, change details, load Steam text in your language, or restore a shortcut name.
+- [Match and edit games](editing-games.md) — choose the right Steam game, change details, [choose a Steam text language](editing-games.md#choose-a-steam-text-language), or restore a shortcut name.
+- [Match games automatically](editing-games.md#match-games-automatically) — let Decky Metadata find matches when you open games and refresh news, or turn automatic matching off and match games yourself.
 
 ## Choose what appears
 

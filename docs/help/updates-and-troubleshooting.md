@@ -95,4 +95,4 @@ In **Logs**, select **View Logs** to see recent plugin logs. Turn on **Debug Log
 
 Include the values shown in **Versions** as well: Decky Metadata, Decky, and SteamOS. If an update check fails, include the message shown in **Status** and any retry time shown with it. The status may say **Check interrupted** or **Failed to check**; if a retry time is displayed, wait until then before trying again.
 
-For a problem with missing Community posts or news, see [Community posts and news](community-and-news.md). For missing matched-game layouts, see [Controller layouts](controller-layouts.md).
+For a missing **Store** link, see [Why is the Store link missing?](editing-games.md#why-is-the-store-link-missing). For missing Community posts or news, see [Community posts and news](community-and-news.md). For missing matched-game layouts, see [Controller layouts](controller-layouts.md).

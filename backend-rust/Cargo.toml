@@ -1,6 +1,6 @@
 [package]
 name = "decky-metadata-backend"
-version = "0.8.1"
+version = "0.8.2"
 edition = "2024"
 rust-version = "1.99"
 license = "GPL-3.0-or-later"
@@ -17,6 +17,7 @@ tokio-tungstenite = "0.29"
 futures-util = "0.3"
 regex = "1"
 unicode-casefold = "0.2"
+unicode-normalization = "0.1"
 web_atoms = "0.3"
 chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
 crc32fast = "1"

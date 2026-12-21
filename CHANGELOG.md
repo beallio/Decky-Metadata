@@ -4,6 +4,57 @@ All notable changes to this project are documented here in Keep a Changelog form
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-21
+
+Better game matching and Steam language support
+
+### Added
+
+- **Match games automatically** toggle under **Settings → Metadata** (on by
+  default). Turn it off to stop background matching: unmatched non-Steam games
+  no longer look up on open, and Steam news no longer searches for a match.
+  Saved matches and edits stay; **Refresh metadata** and **Edit Metadata...**
+  still work. (#118)
+- **Steam text language** under **Settings → Metadata** sets the language for
+  Steam descriptions, genres, and news on matched non-Steam games (default:
+  **Use Steam language**). Changing it keeps saved descriptions; to load the
+  new language, select it under **Edit Metadata... → Game Match → Load Steam
+  text in** and save.
+- **Local-name and store-region matching.** Background Steam matching (news
+  and **Refresh metadata**) searches in your **Steam text language**, then
+  English, including Japanese, Chinese, Korean, and Russian names, and falls
+  back to your account's store country when the US store has no match.
+  Opening an unmatched game still searches IGN in English, and name search in
+  **Edit Metadata...** stays English. **Refresh metadata** skips games that
+  already have complete details.
+
+### Changed
+
+- Opening **Settings** is faster when many non-Steam games have saved
+  metadata. (#129)
+- **Clear cache** under **Settings → Metadata** removes saved matches and
+  metadata and resets games you removed from matching; it no longer starts a
+  scan. Select **Refresh metadata** to match games again.
+- **Game Info** hides the **Store** link on a non-Steam game when Steam does
+  not sell the matched game in your account's store country.
+
+### Fixed
+
+- Decky Metadata finds the **Options** menu more reliably on newer Steam
+  clients, keeping **Edit Metadata...** and related items visible.
+- Non-Steam games whose names mix non-Latin and Latin text no longer match the
+  wrong game from one leftover word (for example, `异度神剑X 终极版` no longer
+  matches "X", and `麦动 Deck` no longer matches "Deck 'Em!"). Match these
+  games in **Edit Metadata...**. (#118)
+- Non-Steam games whose names have no letters, such as numbers only, still
+  search in English and your account's store country instead of skipping
+  matching.
+- **Refresh metadata** now keeps your saved Steam App ID when filling missing
+  game details.
+- Steam game details now try your account's store country and then the United
+  States when the default store request fails, so games sold only in your
+  account's store country can load details and localized text.
+
 ## [0.8.1] - 2026-12-17
 
 PlayTime, finished games, and fixes for the latest Steam update

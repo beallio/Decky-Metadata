@@ -1,3 +1,4 @@
+import type * as React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -8,6 +9,10 @@ const mocks = vi.hoisted(() => ({
   }),
   removePatch: vi.fn(),
   findModuleChild: vi.fn(),
+  country: vi.fn(),
+  fetchNoCors: vi.fn(),
+  useEffect: vi.fn<(effect: () => void | (() => void)) => void>(),
+  setRevision: vi.fn(),
   afterPatch: vi.fn((target: Record<string, unknown>, method: string, handler: Function) => {
     const original = target[method] as (...args: unknown[]) => unknown;
     target[method] = function (this: unknown, ...args: unknown[]) {
@@ -17,7 +22,14 @@ const mocks = vi.hoisted(() => ({
   }),
 }));
 
+vi.mock("react", async (importOriginal) => ({
+  ...await importOriginal<typeof React>(),
+  useEffect: mocks.useEffect,
+  useState: () => [0, mocks.setRevision],
+}));
+vi.mock("./storeCountry", () => ({ accountStoreCountry: mocks.country }));
 vi.mock("@decky/api", () => ({
+  fetchNoCors: mocks.fetchNoCors,
   routerHook: {
     addPatch: mocks.addPatch,
     removePatch: mocks.removePatch,
@@ -56,6 +68,10 @@ afterEach(() => {
   mocks.removePatch.mockClear();
   mocks.afterPatch.mockClear();
   mocks.findModuleChild.mockReset();
+  mocks.country.mockReset();
+  mocks.fetchNoCors.mockReset();
+  mocks.useEffect.mockReset();
+  mocks.setRevision.mockReset();
   Object.keys(metadataCache).forEach((key) => delete metadataCache[key]);
   metadataState.compatibilityRevision = 0;
   metadataState.lastObservedGameDetailAppId = 0;
@@ -358,7 +374,7 @@ describe("router compatibility publication", () => {
     metadataUnpatchers.reverse().forEach((unpatch) => unpatch());
   });
 
-  it("keeps retained quick-link wrappers single across a plugin reimport", () => {
+  const quickLinkFixture = () => {
     const appId = 9713;
     const overview = {
       appid: appId,
@@ -368,7 +384,14 @@ describe("router compatibility publication", () => {
     };
     const details = {};
     const reactElement = Symbol.for("react.element");
-    const OriginalQuickLinks = () => null;
+    const OriginalQuickLinks = () => ({
+      $$typeof: reactElement,
+      type: "div",
+      props: { links: [
+        { label: "Store Page", url: "https://store.steampowered.com/app/55150/" },
+        { label: "Community Hub", link: "GameHub" },
+      ] },
+    });
     let quickLinksElement: any;
     const OriginalInfoBoundary = () => quickLinksElement;
     quickLinksElement = {
@@ -399,8 +422,50 @@ describe("router compatibility publication", () => {
     mocks.findModuleChild.mockImplementation((predicate: (module: unknown) => unknown) =>
       predicate({ InfoSectionHost })
     );
-    metadataCache[String(appId)] = { steam_appid: 55150 } as any;
+    metadataCache[String(appId)] = {
+      id: appId, title: "Shortcut", description: "", store_categories: [],
+      steam_appid: 55150, steam_store_state: "available", steam_dlc_appids: [], has_points_shop: false,
+    };
+    return { appId, overview, details, OriginalInfoBoundary, OriginalQuickLinks, InfoSectionHost, infoBoundaryElement, quickLinksElement };
+  };
 
+  it("updates the mounted row after a country restriction arrives without changing the saved listing", async () => {
+    const { appId, InfoSectionHost, infoBoundaryElement, quickLinksElement } = quickLinkFixture();
+    const unpatchers: Array<() => void> = [];
+    installNonSteamQuickLinkPolicy(unpatchers);
+    try {
+      new InfoSectionHost().render();
+      infoBoundaryElement.type(infoBoundaryElement.props);
+      const row = quickLinksElement.type(quickLinksElement.props);
+      const labels = () => row.type(row.props).props.links.map((link: { label: string }) => link.label);
+      mocks.country.mockReturnValue(null);
+      expect(labels()).toEqual(["Store Page", "Community Hub"]);
+      mocks.useEffect.mock.lastCall![0]();
+      expect(mocks.fetchNoCors).not.toHaveBeenCalled();
+
+      mocks.country.mockReturnValue("VN");
+      mocks.fetchNoCors.mockResolvedValue({
+        status: 200,
+        json: async () => ({ response: { store_items: [{ unvailable_for_country_restriction: true }] } }),
+      });
+      expect(labels()).toEqual(["Store Page", "Community Hub"]);
+      const cleanup = mocks.useEffect.mock.lastCall![0]();
+      await vi.waitFor(() => expect(mocks.setRevision).toHaveBeenCalledOnce());
+      expect(labels()).toEqual(["Community Hub"]);
+      expect(metadataCache[String(appId)].steam_store_state).toBe("available");
+      if (cleanup) cleanup();
+
+      mocks.country.mockReturnValue("US");
+      expect(labels()).toEqual(["Store Page", "Community Hub"]);
+    } finally {
+      unpatchers.reverse().forEach((unpatch) => unpatch());
+    }
+  });
+
+  it("keeps retained quick-link wrappers single across a plugin reimport", () => {
+    const {
+      overview, details, OriginalInfoBoundary, OriginalQuickLinks, InfoSectionHost, infoBoundaryElement, quickLinksElement,
+    } = quickLinkFixture();
     const firstLifetime: Array<() => void> = [];
     installNonSteamQuickLinkPolicy(firstLifetime);
     new InfoSectionHost().render();
