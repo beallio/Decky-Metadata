@@ -454,7 +454,7 @@ beforeEach(() => {
   state.api.removeGameTrackingStatus.mockResolvedValue(true);
   state.api.setGameTrackingStatus.mockResolvedValue(true);
   state.api.getAllGameAssociations.mockResolvedValue([{ parentGameId: "parent", parentGameName: "Parent Game", childGameId: "child", childGameName: "Child Game", createdAt: null }]);
-  state.api.getAssociationCandidates.mockResolvedValue([{ game, duration: 3600 }]);
+  state.api.getAssociationCandidates.mockResolvedValue([{ game, duration: 3600, devices: [] }]);
   state.api.getGameAssociationComponent.mockResolvedValue({ success: true, data: { anchorGameId: game.id, expectedParentGameId: null, existingMembers: [{ gameId: game.id, gameName: game.name }], fingerprint: "fingerprint", status: "unassociated", aliases: [] } });
   state.api.confirmGameAssociationComponent.mockResolvedValue({ success: true, data: {} });
   state.api.detachGameAssociationMember.mockResolvedValue({ success: true });
@@ -1092,8 +1092,8 @@ describe("PlayTime screens", () => {
       { parentGameId: "1145350", parentGameName: "Hades II", childGameId: "3430092508", childGameName: "Hades II (Epic)", createdAt: null },
     ]);
     state.api.getAssociationCandidates.mockResolvedValue([
-      { game: { id: "1145350", name: "Hades II" }, duration: 5400 },
-      { game: { id: "3430092508", name: "Hades II (Epic)" }, duration: 1800 },
+      { game: { id: "1145350", name: "Hades II" }, duration: 5400, devices: [] },
+      { game: { id: "3430092508", name: "Hades II (Epic)" }, duration: 1800, devices: [] },
     ]);
     let tree = nodes(await renderWithEffects(() => AssociationsPage()));
     const collapsedCard = tree.find((node) => node.props["data-assoc-group"] === "1145350")!;
@@ -2774,12 +2774,12 @@ describe("PlayTime screens", () => {
   });
 
   it("does not open the association editor when its page unmounts while candidates load", async () => {
-    const pending = Promise.withResolvers<Array<{ game: typeof game; duration: number }>>();
+    const pending = Promise.withResolvers<Array<{ game: typeof game; duration: number; devices: string[] }>>();
     state.api.getAssociationCandidates.mockImplementationOnce(() => pending.promise);
     const tree = nodes(await renderWithEffects(() => AssociationsPage()));
     (tree.find((node) => node.type === "ButtonItem" && node.props["data-assoc-create"] !== undefined)!.props.onClick as () => void)();
     for (const cleanup of state.effectCleanup) cleanup?.();
-    pending.resolve([{ game, duration: 3600 }]);
+    pending.resolve([{ game, duration: 3600, devices: [] }]);
     await Promise.resolve();
     await Promise.resolve();
     expect(state.ui.showModal).not.toHaveBeenCalled();
@@ -4194,12 +4194,12 @@ describe("PlayTime screens", () => {
       { parentGameId: "292030", parentGameName: "The Witcher 3", childGameId: "3430092513", childGameName: "Witcher 3 (Beta)", createdAt: null },
     ]);
     state.api.getAssociationCandidates.mockResolvedValue([
-      { game: { id: "1145350", name: "Hades II" }, duration: 5400 },
-      { game: { id: "3430092508", name: "Hades II (Epic)" }, duration: 1800 },
-      { game: { id: "292030", name: "The Witcher 3" }, duration: 7200 },
-      { game: { id: "3430092512", name: "Witcher 3 (GOG)" }, duration: 3600 },
-      { game: { id: "3430092513", name: "Witcher 3 (Beta)" }, duration: 1800 },
-      { game: { id: "413150", name: "Stardew Valley" }, duration: 900 },
+      { game: { id: "1145350", name: "Hades II" }, duration: 5400, devices: [] },
+      { game: { id: "3430092508", name: "Hades II (Epic)" }, duration: 1800, devices: [] },
+      { game: { id: "292030", name: "The Witcher 3" }, duration: 7200, devices: [] },
+      { game: { id: "3430092512", name: "Witcher 3 (GOG)" }, duration: 3600, devices: [] },
+      { game: { id: "3430092513", name: "Witcher 3 (Beta)" }, duration: 1800, devices: [] },
+      { game: { id: "413150", name: "Stardew Valley" }, duration: 900, devices: [] },
     ]);
     state.api.resolveCovers.mockResolvedValue({
       covers: { "3430092508": "https://cdn.example/hades-epic.jpg" },
@@ -4285,8 +4285,8 @@ describe("PlayTime screens", () => {
       createdAt: null,
     }));
     const candidatesList = records.flatMap((rec) => [
-      { game: { id: rec.parentGameId, name: rec.parentGameName }, duration: 3600 },
-      { game: { id: rec.childGameId, name: rec.childGameName }, duration: 1800 },
+      { game: { id: rec.parentGameId, name: rec.parentGameName }, duration: 3600, devices: [] },
+      { game: { id: rec.childGameId, name: rec.childGameName }, duration: 1800, devices: [] },
     ]);
     state.api.getAllGameAssociations.mockResolvedValue(records);
     state.api.getAssociationCandidates.mockResolvedValue(candidatesList);
@@ -4311,10 +4311,10 @@ describe("PlayTime screens", () => {
       { parentGameId: "p2", parentGameName: "Parent Two", childGameId: "c2", childGameName: "Child Two", createdAt: null },
     ]);
     state.api.getAssociationCandidates.mockResolvedValue([
-      { game: { id: "p1", name: "Parent One" }, duration: 3600 },
-      { game: { id: "c1", name: "Child One" }, duration: 1800 },
-      { game: { id: "p2", name: "Parent Two" }, duration: 3600 },
-      { game: { id: "c2", name: "Child Two" }, duration: 1800 },
+      { game: { id: "p1", name: "Parent One" }, duration: 3600, devices: [] },
+      { game: { id: "c1", name: "Child One" }, duration: 1800, devices: [] },
+      { game: { id: "p2", name: "Parent Two" }, duration: 3600, devices: [] },
+      { game: { id: "c2", name: "Child Two" }, duration: 1800, devices: [] },
     ]);
     const tree = nodes(await renderWithEffects(() => AssociationsPage()));
     press(tree.find((node) => node.props["data-assoc-action"] === "more")!);
@@ -4338,7 +4338,7 @@ describe("PlayTime screens", () => {
     state.api.getAllGameAssociations.mockResolvedValue([
       { parentGameId: parentGame.id, parentGameName: parentGame.name, childGameId: childGame.id, childGameName: childGame.name, createdAt: null },
     ]);
-    const pendingCandidates = Promise.withResolvers<Array<{ game: typeof parentGame; duration: number }>>();
+    const pendingCandidates = Promise.withResolvers<Array<{ game: typeof parentGame; duration: number; devices: string[] }>>();
     state.api.getAssociationCandidates.mockImplementationOnce(() => pendingCandidates.promise);
     state.api.getGameAssociationComponent.mockResolvedValue({
       success: true,
@@ -4380,8 +4380,8 @@ describe("PlayTime screens", () => {
     expect(state.ui.showModal).not.toHaveBeenCalled();
 
     pendingCandidates.resolve([
-      { game: parentGame, duration: 5400 },
-      { game: childGame, duration: 1800 },
+      { game: parentGame, duration: 5400, devices: [] },
+      { game: childGame, duration: 1800, devices: [] },
     ]);
     await settleAsync();
     tree = nodes(await renderWithEffects(() => AssociationsPage()));
@@ -4422,10 +4422,10 @@ describe("PlayTime screens", () => {
       .mockResolvedValueOnce([secondRecord])
       .mockResolvedValue([]);
     state.api.getAssociationCandidates.mockResolvedValue([
-      { game: { id: "p1", name: "Parent One" }, duration: 3600 },
-      { game: { id: "c1", name: "Child One" }, duration: 1800 },
-      { game: { id: "p2", name: "Parent Two" }, duration: 3600 },
-      { game: { id: "c2", name: "Child Two" }, duration: 1800 },
+      { game: { id: "p1", name: "Parent One" }, duration: 3600, devices: [] },
+      { game: { id: "c1", name: "Child One" }, duration: 1800, devices: [] },
+      { game: { id: "p2", name: "Parent Two" }, duration: 3600, devices: [] },
+      { game: { id: "c2", name: "Child Two" }, duration: 1800, devices: [] },
     ]);
     state.api.dissolveGameAssociationComponent
       .mockResolvedValueOnce({ success: true })
@@ -4466,9 +4466,9 @@ describe("PlayTime screens", () => {
       { parentGameId: parentGame.id, parentGameName: parentGame.name, childGameId: childGame.id, childGameName: childGame.name, createdAt: null },
     ]);
     state.api.getAssociationCandidates.mockResolvedValue([
-      { game: parentGame, duration: 5400 },
-      { game: childGame, duration: 1800 },
-      { game: unlinkedGame, duration: 1200 },
+      { game: parentGame, duration: 5400, devices: [] },
+      { game: childGame, duration: 1800, devices: [] },
+      { game: unlinkedGame, duration: 1200, devices: [] },
     ]);
     state.api.getGameAssociationComponent.mockResolvedValue({
       success: true,
@@ -4522,8 +4522,8 @@ describe("PlayTime screens", () => {
         { parentGameId: newMain.id, parentGameName: newMain.name, childGameId: oldMain.id, childGameName: oldMain.name, createdAt: null },
       ]);
     state.api.getAssociationCandidates.mockResolvedValue([
-      { game: oldMain, duration: 5400 },
-      { game: newMain, duration: 1800 },
+      { game: oldMain, duration: 5400, devices: [] },
+      { game: newMain, duration: 1800, devices: [] },
     ]);
     state.api.getGameAssociationComponent.mockResolvedValue({
       success: true,
@@ -4609,14 +4609,71 @@ describe("PlayTime screens", () => {
     }
   });
 
+  it("shows which sync device recorded each link picker candidate and hides the line for a single device", async () => {
+    const localCopy = { id: "shortcut-local", name: "Retro Game" };
+    const remoteCopy = { id: "shortcut-remote", name: "Retro Game" };
+    const syncStatusBase = {
+      device_name: "Deck",
+      mode: "folder",
+      folder: { folder_id: "folder-1", path: "/sync", default_path: "/sync", exists: true, peer_file_count: 1 },
+      r2: { configured: false, bucket: null, endpoint_host: null },
+      last_publish_at: null,
+      last_sync_at: null,
+      last_error: null,
+    };
+    state.api.getAllGameAssociations.mockResolvedValue([]);
+    state.api.getAssociationCandidates.mockResolvedValue([
+      { game: localCopy, duration: 3600, devices: ["local-device-id"] },
+      { game: remoteCopy, duration: 1200, devices: ["peer-1"] },
+    ]);
+    state.api.syncStatus.mockResolvedValue({
+      ...syncStatusBase,
+      device_id: "local-device-id",
+      peers: [{ device_id: "peer-1", imported_at: 1, mtime: 1, device_name: "Living Room PC" }],
+    });
+    resetHooks();
+    const pageTree = nodes(await renderWithEffects(() => AssociationsPage()));
+    press(pageTree.find((node) => node.type === "ButtonItem" && node.props["data-assoc-create"] !== undefined)!);
+    const openEditor = async (): Promise<TestElement[]> => {
+      resetHooks();
+      const modal = lastModal();
+      const renderEditor = () => (modal.type as React.FunctionComponent<Record<string, unknown>>)({
+        ...modal.props,
+        closeModal: vi.fn(),
+      }) as React.ReactNode;
+      return nodes(await renderWithEffects(renderEditor));
+    };
+    let editorTree = await openEditor();
+    expect(editorTree.find((node) => node.props["data-assoc-device-source"] === localCopy.id)!.props.children)
+      .toBe("playtimeScreens.thisDeviceNamed");
+    expect(editorTree.find((node) => node.props["data-assoc-device-source"] === remoteCopy.id)!.props.children)
+      .toBe("Living Room PC");
+
+    // A configured sync with only the local device still shows no device line.
+    state.api.getAssociationCandidates.mockResolvedValue([
+      { game: localCopy, duration: 3600, devices: ["local-device-id"] },
+      { game: remoteCopy, duration: 1200, devices: ["local-device-id"] },
+    ]);
+    state.api.syncStatus.mockResolvedValue({
+      ...syncStatusBase,
+      device_id: "local-device-id",
+      peers: [],
+    });
+    resetHooks();
+    const singleDeviceTree = nodes(await renderWithEffects(() => AssociationsPage()));
+    press(singleDeviceTree.find((node) => node.type === "ButtonItem" && node.props["data-assoc-create"] !== undefined)!);
+    editorTree = await openEditor();
+    expect(editorTree.some((node) => node.props["data-assoc-device-source"] !== undefined)).toBe(false);
+  });
+
   it("adds only unlinked candidates and never duplicates a group's existing members", async () => {
     state.api.getAllGameAssociations.mockResolvedValue([
       { parentGameId: "p1", parentGameName: "Parent One", childGameId: "c1", childGameName: "Child One", createdAt: null },
     ]);
     state.api.getAssociationCandidates.mockResolvedValue([
-      { game: { id: "p1", name: "Parent One" }, duration: 5400 },
-      { game: { id: "c1", name: "Child One" }, duration: 1800 },
-      { game: { id: "n1", name: "Newcomer" }, duration: 3600 },
+      { game: { id: "p1", name: "Parent One" }, duration: 5400, devices: [] },
+      { game: { id: "c1", name: "Child One" }, duration: 1800, devices: [] },
+      { game: { id: "n1", name: "Newcomer" }, duration: 3600, devices: [] },
     ]);
     state.api.getGameAssociationComponent.mockResolvedValue({
       success: true,
@@ -4693,9 +4750,9 @@ describe("PlayTime screens", () => {
   it("supports two-step group creation with Filter modal, back navigation, and Change parent radio selection", async () => {
     state.api.getAllGameAssociations.mockResolvedValue([]);
     state.api.getAssociationCandidates.mockResolvedValue([
-      { game: { id: "502500", name: "Ace Combat 7" }, duration: 5400 },
-      { game: { id: "nonsteam-1", name: "Ace Combat Zero" }, duration: 1800 },
-      { game: { id: "48190", name: "Assassin's Creed" }, duration: 3600 },
+      { game: { id: "502500", name: "Ace Combat 7" }, duration: 5400, devices: [] },
+      { game: { id: "nonsteam-1", name: "Ace Combat Zero" }, duration: 1800, devices: [] },
+      { game: { id: "48190", name: "Assassin's Creed" }, duration: 3600, devices: [] },
     ]);
     state.api.getGameAssociationComponent.mockResolvedValue({
       success: true,

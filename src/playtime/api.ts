@@ -72,7 +72,7 @@ export type GameSessionsPage = {
 };
 export type TrackingStatus = "default" | "pause" | "hidden" | "ignore";
 export type TrackingConfig = { gameId: string; gameName: string | null; status: TrackingStatus };
-export type GameAssociationCandidate = { game: PlaytimeGame; duration: number };
+export type GameAssociationCandidate = { game: PlaytimeGame; duration: number; devices: string[] };
 export type AssociationError = { success: false; error: { code: string; message: string } };
 export type AssociationMutationResult = { success: true } | AssociationError;
 export type GameAssociationMember = { gameId: string; gameName: string };
