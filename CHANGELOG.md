@@ -32,6 +32,8 @@ All notable changes to this project are documented here in Keep a Changelog form
 
 ### Fixed
 
+- Decky Metadata finds the game **Options** menu more reliably on newer Steam
+  clients, so **Edit Metadata...** and its related items keep appearing there.
 - Non-Steam games whose names mix non-Latin and Latin text no longer match the
   wrong game from one leftover word. For example, `异度神剑X 终极版` no longer
   matches "X", and `麦动 Deck` no longer matches "Deck 'Em!". Match these games

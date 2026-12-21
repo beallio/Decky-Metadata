@@ -562,4 +562,46 @@ describe("contextMenuPatch", () => {
     decky.fakeRenderComponent.mockReturnValueOnce({ type: FakeViteMenu });
     expect(resolveLibraryContextMenu()).toBe(FakeViteMenu);
   });
+
+  it("prefers the LibraryContextMenu class found by findVar over the wrapper lookups", () => {
+    class NativeMenu {
+      render() {}
+      AddToNewCollection() {}
+      AddToFavorites() {}
+      BuildManageSubmenu() {}
+    }
+    // A class missing BuildManageSubmenu must not match.
+    class OtherMenu {
+      render() {}
+      AddToNewCollection() {}
+      AddToFavorites() {}
+    }
+    vi.stubGlobal("DFL", {
+      findVar: (predicate: (value: unknown) => boolean) => [OtherMenu, NativeMenu].find(predicate),
+    });
+    decky.findModuleByExport.mockClear();
+    try {
+      expect(resolveLibraryContextMenu()).toBe(NativeMenu);
+      expect(decky.findModuleByExport).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("tries the Vite and findVar wrapper lookups when the webpack module has no wrapper member", () => {
+    class FakeViteMenu {}
+    const viteWrapper = (e: object) => ({ navigator: 1, instance: 2, ...e });
+    vi.stubGlobal("DFL", {
+      findVar: (predicate: (value: unknown) => boolean) => [viteWrapper].find(predicate),
+    });
+    decky.findModuleByExport.mockReturnValueOnce({ unrelated: () => "no wrapper here" });
+    decky.findModuleExport.mockReturnValueOnce(undefined);
+    decky.fakeRenderComponent.mockReturnValueOnce({ type: FakeViteMenu });
+    try {
+      expect(resolveLibraryContextMenu()).toBe(FakeViteMenu);
+      expect(decky.fakeRenderComponent).toHaveBeenLastCalledWith(viteWrapper);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });
