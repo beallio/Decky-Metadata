@@ -2844,6 +2844,34 @@ describe("native memo grid dispatcher reload ownership", () => {
     if (typeof unmount === "function") unmount();
     cleanup();
   });
+  it("redraws a mounted icon only when something was published after its render", () => {
+    const target = makeTarget();
+    const listeners = new Set<() => void>();
+    const cleanup = installNativeGridCompatibilityDispatcher(target, {
+      patch,
+      decorate: (_args, output, Owned) => decorateGridCompatibility(output, Native, Owned, "grid-icons", "grid-compat"),
+      render: () => createElement(Native, { category: 3 }),
+      subscribeRevision: (listener) => { listeners.add(listener); return () => { listeners.delete(listener); }; },
+    });
+    const mount = (publishBeforeEffect: boolean) => {
+      reactHooks.effects.length = 0;
+      reactHooks.useState.mockClear();
+      renderedCategory(target.type());
+      const rendered = reactHooks.useState.mock.results[0].value[0];
+      if (publishBeforeEffect) listeners.forEach((listener) => listener());
+      reactHooks.setRevision.mockClear();
+      const unmount = reactHooks.effects[0]();
+      const caughtUp = reactHooks.setRevision.mock.calls[0][0];
+      if (typeof unmount === "function") unmount();
+      return { rendered, caughtUp };
+    };
+    // React skips a state update that equals the rendered value.
+    const quiet = mount(false);
+    expect(quiet.caughtUp).toBe(quiet.rendered);
+    const changed = mount(true);
+    expect(changed.caughtUp).not.toBe(changed.rendered);
+    cleanup();
+  });
   it("does not restore a removed Decky predecessor on unload or reload", () => {
     const debug = vi.spyOn(console, "debug").mockImplementation(() => {});
     try {
