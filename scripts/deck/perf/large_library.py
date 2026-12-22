@@ -5,17 +5,19 @@
   DECKY_DECK_HOST=steamdeck-vm large_library.py measure [--runs 3] [--max-freeze-ms 1500]
   DECKY_DECK_HOST=steamdeck-vm large_library.py restore
 
-seed and restore need Steam stopped; measure needs it running with the tunnel open.
+seed and restore need Steam stopped; measure needs it running and opens its own tunnel.
 seed clones the saved metadata records already on the VM. It changes only
 shortcuts.vdf and the plugin settings folder, and keeps a backup for restore.
-The host has no default, and seed and restore refuse a machine that is not virtual.
+The host has no default, and every command refuses a machine that is not virtual.
 """
 
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os
+import socket
 import struct
 import subprocess
 import sys
@@ -173,10 +175,39 @@ STATE = """({
 })"""
 
 
-def measure(runs: int, window: float, limit: int) -> int:
+@contextlib.contextmanager
+def debugger_on(host: str):
+    """CDP client on a private tunnel, so a tunnel to another device is never reused."""
+    if subprocess.run(["ssh", host, "systemd-detect-virt", "--quiet"], check=False).returncode:
+        raise SystemExit(f"large_library: refusing: {host} is unreachable or not a virtual machine")
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     import cdp
 
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]
+    cdp.HOST, cdp.PORT = "127.0.0.1", port
+    tunnel = subprocess.Popen(
+        ["ssh", "-N", "-o", "ExitOnForwardFailure=yes", "-L", f"127.0.0.1:{port}:localhost:8080", host]
+    )
+    try:
+        for _attempt in range(30):
+            if tunnel.poll() is not None:
+                raise SystemExit("large_library: the tunnel closed")
+            try:
+                cdp.http_json("/json/version")
+                break
+            except OSError:
+                time.sleep(1)
+        else:
+            raise SystemExit("large_library: the Steam debugger does not answer; is Steam running?")
+        yield cdp
+    finally:
+        tunnel.terminate()
+        tunnel.wait()
+
+
+def measure(cdp, runs: int, window: float, limit: int) -> int:
     target = "SharedJSContext"
 
     def evaluate(expression: str):
@@ -190,13 +221,13 @@ def measure(runs: int, window: float, limit: int) -> int:
     worst = 0
     # The first run only warms Steam's caches after the library changed.
     for run in range(runs + 1):
-        socket = cdp.target_socket(target)
-        socket.settimeout(120)
-        cdp.rpc(socket, 1, "Page.enable")
-        cdp.rpc(socket, 2, "Page.addScriptToEvaluateOnNewDocument", {"source": HEARTBEAT})
-        cdp.rpc(socket, 3, "Page.reload", {"ignoreCache": True})
+        page = cdp.target_socket(target)
+        page.settimeout(120)
+        cdp.rpc(page, 1, "Page.enable")
+        cdp.rpc(page, 2, "Page.addScriptToEvaluateOnNewDocument", {"source": HEARTBEAT})
+        cdp.rpc(page, 3, "Page.reload", {"ignoreCache": True})
         time.sleep(window)
-        socket.close()
+        page.close()
         result = {"startup": summarize(evaluate("window.__largeLibraryGaps")), **evaluate(STATE)}
         result["qam"] = step("DFL.Navigation.OpenQuickAccessMenu()", 5)
         evaluate("DFL.Navigation.CloseSideMenus(); 1")
@@ -234,7 +265,8 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("set DECKY_DECK_HOST to the SteamOS VM; there is no default")
     if args.command == "measure":
         try:
-            return measure(args.runs, args.window, args.max_freeze_ms)
+            with debugger_on(host) as cdp:
+                return measure(cdp, args.runs, args.window, args.max_freeze_ms)
         except TimeoutError:
             # Steam's Quick Access Menu can loop forever even without this plugin.
             print("large_library: the Steam UI stopped responding; restart it and repeat", file=sys.stderr)

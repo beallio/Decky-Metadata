@@ -44,3 +44,11 @@ def test_host_must_be_named_and_physical_devices_are_refused(monkeypatch):
         with pytest.raises(SystemExit, match="not a virtual machine"):
             command()
     assert calls == [["systemd-detect-virt", "--quiet"]] * 2
+
+
+def test_measure_refuses_a_physical_device_before_opening_a_tunnel(monkeypatch):
+    monkeypatch.setenv("DECKY_DECK_HOST", "steamdeck")
+    monkeypatch.setattr(subprocess, "run", lambda args, **_kwargs: subprocess.CompletedProcess(args, 1))
+    monkeypatch.setattr(subprocess, "Popen", lambda *_args, **_kwargs: pytest.fail("must not open a tunnel"))
+    with pytest.raises(SystemExit, match="not a virtual machine"):
+        large_library.main(["measure"])

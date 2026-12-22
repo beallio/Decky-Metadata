@@ -664,12 +664,12 @@ compatibility publication, or anything else that loops over all games. Save
 metadata for a few games on the VM first; the tool copies those records.
 
 ```bash
-export DECKY_DECK_HOST=steamdeck-vm CDP_PORT=18129
+export DECKY_DECK_HOST=steamdeck-vm
 steamos-ui down
 scripts/deck/perf/large_library.py seed --games 2600
-steamos-ui up && scripts/deck/tunnel.sh up
+steamos-ui up
 scripts/deck/perf/large_library.py measure --runs 3   # exit 1 over 1,500 ms
-steamos-ui down && scripts/deck/tunnel.sh down
+steamos-ui down
 scripts/deck/perf/large_library.py restore
 ```
 
@@ -681,7 +681,8 @@ Exit 2 means that the Steam UI stopped responding. Steam's Quick Access Menu can
 do this without the plugin (`Trying to change focus to already selected tab`
 repeats in `webhelper_js.txt`); restart the UI and repeat.
 
-`seed` and `restore` refuse a physical device, and `restore` puts back
+Every command refuses a physical device. `measure` opens its own tunnel to
+`DECKY_DECK_HOST`, so it cannot reuse one to another device. `restore` puts back
 `shortcuts.vdf` and the plugin settings from before `seed`.
 
 ## Debugging beyond the suite
