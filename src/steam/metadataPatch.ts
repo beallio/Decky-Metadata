@@ -13,6 +13,7 @@ import {
 import { clearDeckyNativeActivityForApp, fullMetadataForApp } from "./activity";
 import { decideBIsModOrShortcut } from "./spoofDecision";
 import { withInCallTruth } from "./inCallTruth";
+import { setFieldChangeTrace, writeTraced } from "./fieldChangeTrace";
 import { hasMatchedSteamAppId, matchedSteamAppId, reassertMatchedAppData } from "./detailsReassert";
 import { nativeReleaseDate } from "./releaseDate";
 import { refreshNativeReleaseDateView } from "./releaseDateView";
@@ -98,11 +99,44 @@ const traceBIsModDecision = (
 };
 
 
+const fieldChangeTraces = new Map<string, { at: number; changes: number }>();
+
+const fieldTraceValue = (value: unknown): string =>
+  Array.isArray(value) ? `[${value.length} items]`
+    : value !== null && typeof value === "object" ? "[object]"
+      : String(value).slice(0, 60);
+
+/**
+ * Name each field this plugin changes on the open game page. `changes` counts writes since
+ * the last line for that field, so a page that redraws without end shows a high count (issue #134).
+ */
+const traceFieldChange = (appId: number, field: string, previous: unknown, next: unknown, result: unknown) => {
+  if (gameDetailAppIdFromPath(currentRoutePath()) !== appId) return;
+  const key = `${appId}-${field}`;
+  const last = fieldChangeTraces.get(key) ?? { at: 0, changes: 0 };
+  fieldChangeTraces.set(key, last);
+  last.changes += 1;
+  const now = Date.now();
+  if (now - last.at < 1000) return;
+  void frontendLog("trace", "steam field changed", {
+    appId,
+    field,
+    previous: fieldTraceValue(previous),
+    next: fieldTraceValue(next),
+    result: fieldTraceValue(result),
+    changes: last.changes,
+  }).catch(() => undefined);
+  last.at = now;
+  last.changes = 0;
+};
+
 export const setBypassTraceEnabled = (enabled: boolean) => {
   bypassTraceEnabled = !!enabled;
+  setFieldChangeTrace(bypassTraceEnabled ? traceFieldChange : null);
   if (!bypassTraceEnabled) {
     Object.keys(bypassArmTraceAt).forEach((key) => delete bypassArmTraceAt[key]);
     Object.keys(bIsModTraceAt).forEach((key) => delete bIsModTraceAt[key]);
+    fieldChangeTraces.clear();
   }
 };
 
@@ -156,17 +190,17 @@ const ensureDetailsOverviewSafeFields = (appId: number) => {
     // in the local library. Keep it tied to the actual shortcut AppID so SteamUI never
     // dereferences a null overview during the first open.
     if (!detailsOverview) {
-      details.unAppID = appId;
+      writeTraced(appId, details, "unAppID", appId);
     }
 
     // Some SteamUI reactions iterate these arrays while details are still being
     // bootstrapped. Non-Steam shortcut details can miss them on first render.
-    if (!Array.isArray(details.vecDLC)) details.vecDLC = [];
-    if (!Array.isArray(details.vecChildConfigApps)) details.vecChildConfigApps = [];
-    if (!Array.isArray(details.vecScreenShots)) details.vecScreenShots = [];
+    if (!Array.isArray(details.vecDLC)) writeTraced(appId, details, "vecDLC", []);
+    if (!Array.isArray(details.vecChildConfigApps)) writeTraced(appId, details, "vecChildConfigApps", []);
+    if (!Array.isArray(details.vecScreenShots)) writeTraced(appId, details, "vecScreenShots", []);
 
-    if (details.appid == null) details.appid = appId;
-    if (details.nAppID == null) details.nAppID = appId;
+    if (details.appid == null) writeTraced(appId, details, "appid", appId);
+    if (details.nAppID == null) writeTraced(appId, details, "nAppID", appId);
   } catch (_error) {
     // Best-effort guard only; never block Steam's native bootstrap.
   }
@@ -396,7 +430,7 @@ const applyCompatibilityPacked = (
     // Keep bits >= 10 from Steam's original packed state.
     const nextPacked = (previousPacked & ~COMPATIBILITY_BITS_MASK) | bits;
     if (nextPacked === previousPacked) return false;
-    overview.steam_hw_compat_category_packed = nextPacked;
+    writeTraced(appId, overview, "steam_hw_compat_category_packed", nextPacked);
     return packedCompatibilityValue(overview) === nextPacked;
   } catch {
     // Steam objects are not always writable during early bootstrap.
@@ -477,7 +511,7 @@ const applyCompatibilityToOverview = (
       // hook lifetime ended. Restore only the held view state in place: the
       // pending policy still waits for Game Info to exit, and this active
       // object must not be republished under a new identity.
-      overview.steam_hw_compat_category_packed = heldPacked;
+      writeTraced(appId, overview, "steam_hw_compat_category_packed", heldPacked);
     } catch {
       // Steam can replace this private object while the active view is held.
     }
@@ -1068,8 +1102,8 @@ const applyReleaseDateToOverview = (appId: number, overview: SteamOverview): boo
   const changed = overview.rt_original_release_date !== releaseDate || overview.rt_steam_release_date !== releaseDate;
   if (!changed) return false;
   try {
-    overview.rt_original_release_date = releaseDate;
-    overview.rt_steam_release_date = releaseDate;
+    writeTraced(appId, overview, "rt_original_release_date", releaseDate);
+    writeTraced(appId, overview, "rt_steam_release_date", releaseDate);
     overview.__cachedReleaseYearString = undefined;
     if (isCurrentGameInfoRoute(currentRoutePath(), appId)) {
       const generation = metadataState.compatibilityLifecycleGeneration;
@@ -1129,7 +1163,7 @@ const applyMetadataToOverview = (appId: number, overview: any) => {
   let compatibilityChanged = false;
   try {
     if (typeof metadata.rating === "number" && overview.metacritic_score !== metadata.rating) {
-      overview.metacritic_score = metadata.rating;
+      writeTraced(appId, overview, "metacritic_score", metadata.rating);
     }
     compatibilityChanged = applyCompatibilityToOverview(appId, overview);
     syncStoreCategories(overview, metadata.store_categories);
@@ -1146,7 +1180,7 @@ const applyMetadataToOverview = (appId: number, overview: any) => {
   ensureDetailsOverviewSafeFields(appId);
 
   const screenshots = steamScreenshotsFromMetadata(appId, metadata, appData.details?.vecScreenShots);
-  reassertMatchedAppData(appData, metadata, screenshots);
+  reassertMatchedAppData(appData, metadata, screenshots, appId);
 
 
   const metadataKey = String(appId);
@@ -1488,7 +1522,8 @@ export const installMetadataPatches = (unpatchers: Unpatch[]) => {
           reassertMatchedAppData(
             appData,
             metadata,
-            steamScreenshotsFromMetadata(appId, metadata, details.vecScreenShots)
+            steamScreenshotsFromMetadata(appId, metadata, details.vecScreenShots),
+            appId
           );
         }
         return appData;

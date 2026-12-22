@@ -11,6 +11,8 @@ All notable changes to this project are documented here in Keep a Changelog form
   Without a name, the device still shows as **Other device**.
 - PlayTime **Linked games** now sync between devices. Links, unlinks, and
   undone automatic links reach your other devices on their next sync.
+- **Debug Logging** now names each game page field that Decky Metadata changes,
+  and how often. This helps find the cause of game pages that freeze. (#134)
 - Developer tools: `scripts/deck/perf/large_library.py` measures Steam UI
   freezes on a SteamOS VM with a library of thousands of games. (#129)
 

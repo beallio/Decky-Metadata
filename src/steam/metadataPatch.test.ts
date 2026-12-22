@@ -46,6 +46,7 @@ import {
   metadataState,
   subscribeCompatibilityRevision,
 } from "./core";
+import { frontendLog } from "../backend";
 import { setPlaytimeOverviewProvider } from "../playtime/overviewProvider";
 import { refreshDeckyNativeActivityForApp } from "./activity";
 import {
@@ -69,6 +70,7 @@ import {
   tryFetchMetadataForApp,
   restoreAllCompatibilityBaselines,
   retainCompatibilityBaselinesForReload,
+  setBypassTraceEnabled,
 } from "./metadataPatch";
 
 type Overview = {
@@ -647,6 +649,63 @@ describe("GetAppData PlayTime overview lookup", () => {
 });
 
 describe("compatibility metadata application", () => {
+  it("names a field that another plugin keeps changing back, only on its open page with debug logging on", () => {
+    const appId = 91000;
+    const overview = Object.assign(installCompatibilityOverview(appId, 0), { minutes_playtime_forever: 20 });
+    metadataCache[String(appId)] = compatibilityMetadata(null, null);
+    setPlaytimeOverviewProvider({
+      get: (id) => id === appId
+        ? { secondsForever: 120, secondsLastTwoWeeks: 0, lastPlayedUnix: 0, isMerged: false }
+        : undefined,
+      appIds: () => [appId],
+      isMergedPlaytimeEnabled: () => false,
+    });
+    const now = vi.spyOn(Date, "now");
+    const lines = () => vi.mocked(frontendLog).mock.calls
+      .filter(([, message, details]) => message === "steam field changed" && details?.field === "minutes_playtime_forever")
+      .map(([, , details]) => details);
+    const redraw = (times: number, startMs: number) => {
+      for (let index = 0; index < times; index += 1) {
+        now.mockReturnValue(startMs + index * 30);
+        overview.minutes_playtime_forever = 20;
+        applyMetadata(appId);
+      }
+    };
+    vi.mocked(frontendLog).mockClear();
+    try {
+      setRoute(`/library/app/${appId}`);
+      redraw(3, 1_000_000);
+      expect(lines()).toEqual([]);
+
+      setBypassTraceEnabled(true);
+      setRoute("/library/home");
+      redraw(3, 1_010_000);
+      expect(lines()).toEqual([]);
+
+      setRoute(`/library/app/${appId}`);
+      redraw(35, 1_020_000);
+      expect(lines()).toEqual([
+        { appId, field: "minutes_playtime_forever", previous: "20", next: "2", result: "2", changes: 1 },
+        { appId, field: "minutes_playtime_forever", previous: "20", next: "2", result: "2", changes: 34 },
+      ]);
+
+      // A settled page writes nothing more.
+      now.mockReturnValue(1_030_000);
+      applyMetadata(appId);
+      expect(lines()).toHaveLength(2);
+
+      // A write that another plugin blocks still names the field.
+      Object.defineProperty(overview, "minutes_playtime_forever", { get: () => 20, set: () => undefined });
+      now.mockReturnValue(1_040_000);
+      applyMetadata(appId);
+      expect(lines()[2]).toMatchObject({ previous: "20", next: "2", result: "20" });
+    } finally {
+      setBypassTraceEnabled(false);
+      setPlaytimeOverviewProvider(null);
+      now.mockRestore();
+    }
+  });
+
   it("reapplies PlayTime provider changes through native map publication and restores Steam's values", () => {
     const appId = 91001;
     class PlaytimeOverview {
