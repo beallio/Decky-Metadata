@@ -545,6 +545,11 @@ const clearDeckyNativePartnerEventsForApp = (appId: number) => {
     deckyNativePartnerEventKeys(event).forEach((id) => ids.add(id));
     eventGids.add(String(event.GID));
   }
+  // Most games have no injected events; do not walk Steam's event maps for them.
+  if (!ids.size) {
+    idsByApp.delete(appId);
+    return;
+  }
 
   for (const id of ids) {
     const event = cache.get(id);

@@ -81,14 +81,15 @@ export class MetadataScanStore {
     this.publish({ progress, busy: true });
     this.ensurePolling();
   }
-  async refreshCounts(games: GameOption[]): Promise<void> {
+  /** `metadataReady` lets the startup preload share the load that is already running. */
+  async refreshCounts(games: GameOption[], metadataReady?: Promise<unknown>): Promise<void> {
     this.scanGames = games;
     const generation = this.generation;
     const revision = ++this.countRevision;
     const current = () => generation === this.generation && revision === this.countRevision;
     // Independent RPCs: each can wait seconds on a busy Decky connection, so they run together.
     const [, missingCount] = await Promise.all([
-      this.deps.refreshMetadataCache(),
+      metadataReady ?? this.deps.refreshMetadataCache(),
       this.deps.getMissingMetadataCount(games).catch((error) => {
         if (current()) log.warn("bridge", "missing metadata count load failed", error);
         return this.snapshot.missingCount;

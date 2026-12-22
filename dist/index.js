@@ -54190,6 +54190,11 @@ const clearDeckyNativePartnerEventsForApp = (appId) => {
         deckyNativePartnerEventKeys(event).forEach((id) => ids.add(id));
         eventGids.add(String(event.GID));
     }
+    // Most games have no injected events; do not walk Steam's event maps for them.
+    if (!ids.size) {
+        idsByApp.delete(appId);
+        return;
+    }
     for (const id of ids) {
         const event = cache.get(id);
         if (event?.__deckyNativePartnerEvent && Number(event.appid) === appId)
@@ -56136,7 +56141,9 @@ const createCompatibilityReplacement = (overview) => {
 };
 /**
  * Steam's compatibility collections observe m_mapApps, not the plugin's
- * revision listeners. Publish only after a completed linear write batch.
+ * revision listeners. Publish only after a completed linear write batch, in one
+ * MobX transaction: each separate write makes Steam sort its collections again,
+ * which froze a 2,600-shortcut library for seconds (issue #129).
  */
 const publishCompatibilityReplacements = (updates) => {
     let published = false;
@@ -56144,33 +56151,46 @@ const publishCompatibilityReplacements = (updates) => {
         const overviews = appStore?.m_mapApps;
         if (!overviews || typeof overviews.get !== "function" || typeof overviews.set !== "function")
             return false;
+        const replacements = new Map();
         for (const { appId, overview, allowNativeSteamGame } of updates) {
             // Never publish a stale entry, an alias, or an ineligible Steam overview.
             if (overviews.get(appId) !== overview ||
                 (!isNativeNonSteamShortcut(overview) && !(allowNativeSteamGame && isNativeSteamGame(overview))))
                 continue;
             const replacement = createCompatibilityReplacement(overview);
-            if (!replacement)
-                continue;
-            // Another plugin can decorate the observable map setter. This replacement
-            // already copies every current native field, so re-entering a foreign
-            // decorator can replay its side effects; a decorator that rewrites the
-            // compatibility category bits then makes every publication trigger
-            // another one (issue #35, Unifideck). Publish through an explicitly
-            // preserved `originalSet`, else the map's own prototype setter when the
-            // instance setter was replaced; both still emit the replacement Steam
-            // observes.
-            const nativeSet = typeof overviews.originalSet === "function"
-                ? overviews.originalSet
-                : Object.getPrototypeOf(overviews)?.set;
-            if (typeof nativeSet === "function" && nativeSet !== overviews.set) {
-                nativeSet.call(overviews, appId, replacement);
-            }
-            else {
-                overviews.set(appId, replacement);
-            }
-            published = true;
+            if (replacement)
+                replacements.set(appId, replacement);
         }
+        if (!replacements.size)
+            return false;
+        // Another plugin can decorate the observable map setter. This replacement
+        // already copies every current native field, so re-entering a foreign
+        // decorator can replay its side effects; a decorator that rewrites the
+        // compatibility category bits then makes every publication trigger
+        // another one (issue #35, Unifideck). Publish through an explicitly
+        // preserved `originalSet`, else the map's own prototype setter when the
+        // instance setter was replaced; both still emit the replacement Steam
+        // observes.
+        const prototype = Object.getPrototypeOf(overviews);
+        const nativeSet = typeof overviews.originalSet === "function"
+            ? overviews.originalSet
+            : prototype?.set ?? overviews.set;
+        const write = (replacement, appId) => {
+            nativeSet.call(overviews, appId, replacement);
+            replacements.delete(appId);
+            published = true;
+        };
+        // Steam does not expose MobX's transaction. ObservableMap.merge runs one and
+        // writes through its receiver, so this receiver routes each write to nativeSet.
+        if (replacements.size > 1 && typeof prototype?.merge === "function") {
+            try {
+                prototype.merge.call({ set: (appId, replacement) => write(replacement, appId) }, replacements);
+            }
+            catch {
+                // A changed merge leaves the unwritten entries for the direct writes below.
+            }
+        }
+        replacements.forEach(write);
     }
     catch {
         // Steam can replace this private map during a batch. The current objects
@@ -56472,8 +56492,51 @@ const ensureMetadataCache = async () => {
     }
     await metadataState.metadataLoadPromise;
 };
+/** Startup load that other startup work can share. A reload still replaces its retained cache. */
+const loadStartupMetadata = () => metadataState.metadataLoaded ? refreshMetadataCache() : ensureMetadataCache();
+/** False while Steam refuses the write or an open Game Info page holds the old value. */
+const isOverviewApplied = (appId, overview, metadata) => {
+    if (typeof metadata?.rating === "number" && overview.metacritic_score !== metadata.rating)
+        return false;
+    const releaseDate = nativeReleaseDate(metadata?.release_date);
+    if (releaseDate !== undefined &&
+        (overview.rt_original_release_date !== releaseDate || overview.rt_steam_release_date !== releaseDate))
+        return false;
+    if (metadata?.store_categories?.some((category) => !overview.m_setStoreCategories?.has(Number(category))))
+        return false;
+    const current = packedCompatibilityValue(overview) & COMPATIBILITY_BITS_MASK;
+    const packed = effectiveCompatibilityPacked(metadata, metadataState.compatibilityDefault, metadataState.compatibilityDefaultScope, metadataState.compatibilityBaselines[String(appId)] ?? current);
+    return packed === null || packed === current;
+};
+/**
+ * One bootstrap pass. Steam can add, replace or unlock overviews for some time after
+ * startup, so passes repeat, but each one skips shortcuts that already hold their values.
+ */
+const applyUnsettledShortcuts = (settled) => {
+    let changed = false;
+    const publications = [];
+    for (const [appId, overview] of nativeShortcutOverviewsById()) {
+        const metadata = metadataCache[String(appId)];
+        const previous = settled.get(appId);
+        if (previous?.overview === overview && previous.metadata === metadata)
+            continue;
+        const applied = metadata
+            ? applyMetadataToOverview(appId, overview)
+            : applyCompatibilityToOverview(appId, overview);
+        if (applied) {
+            changed = true;
+            publications.push({ appId, overview });
+        }
+        else if (isOverviewApplied(appId, overview, metadata)) {
+            settled.set(appId, { overview, metadata });
+        }
+    }
+    publishCompatibilityReplacements(publications);
+    return changed;
+};
 const startMetadataBootstrap = () => {
     let cancelled = false;
+    const settled = new Map();
     let attempts = 0;
     let refreshedInitialDateView = false;
     const lifecycleGeneration = metadataState.compatibilityLifecycleGeneration;
@@ -56494,9 +56557,7 @@ const startMetadataBootstrap = () => {
             }
             if (cancelled || lifecycleGeneration !== metadataState.compatibilityLifecycleGeneration)
                 return;
-            const metadataChanged = applyMetadataBatch(Object.keys(metadataCache));
-            const compatibilityChanged = applyCompatibilityDefault();
-            if (metadataChanged || compatibilityChanged)
+            if (applyUnsettledShortcuts(settled))
                 notifyCompatibilityRevision();
             if (!refreshedInitialDateView) {
                 refreshNativeReleaseDateView(gameDetailAppIdFromPath(currentRoutePath()));
@@ -68289,14 +68350,15 @@ class MetadataScanStore {
         this.publish({ progress, busy: true });
         this.ensurePolling();
     }
-    async refreshCounts(games) {
+    /** `metadataReady` lets the startup preload share the load that is already running. */
+    async refreshCounts(games, metadataReady) {
         this.scanGames = games;
         const generation = this.generation;
         const revision = ++this.countRevision;
         const current = () => generation === this.generation && revision === this.countRevision;
         // Independent RPCs: each can wait seconds on a busy Decky connection, so they run together.
         const [, missingCount] = await Promise.all([
-            this.deps.refreshMetadataCache(),
+            metadataReady ?? this.deps.refreshMetadataCache(),
             this.deps.getMissingMetadataCount(games).catch((error) => {
                 if (current())
                     warn("bridge", "missing metadata count load failed", error);
@@ -84882,10 +84944,10 @@ var index = DFL.definePlugin(() => {
     const stopNativeCssClasses = setupOptional("startNativeCssClasses", startNativeCssClasses, noCleanup);
     // Pre-warm outside any React render so MetadataPage uses Steam's OSK-plumbed textarea immediately.
     setupOptional("preloadGamepadTextArea", getGamepadTextArea, null);
-    void refreshMetadataCache();
+    const metadataReady = loadStartupMetadata();
     // The first QAM open then shows counts at once instead of waiting for its own Decky calls.
     void loadNonSteamGames()
-        .then((games) => metadataScanStore.refreshCounts(games))
+        .then((games) => metadataScanStore.refreshCounts(games, metadataReady))
         .catch((error) => warn("bridge", "metadata count preload failed", error));
     void ensureCompatibilityDefault().catch((error) => warn("bridge", "compatibility default load failed", error));
     resetProtonDbAppIdResolution();

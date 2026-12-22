@@ -231,6 +231,13 @@ describe("MetadataScanStore", () => {
   });
 
 
+  it("waits for a shared startup load instead of loading all metadata again", async () => {
+    const setupResult = setup();
+    await setupResult.store.refreshCounts([], Promise.resolve());
+    expect(setupResult.refreshMetadataCache).not.toHaveBeenCalled();
+    expect(setupResult.getMissingMetadataCount).toHaveBeenCalledTimes(1);
+  });
+
   it("continues polling after the last subscriber unsubscribes", async () => {
     const setupResult = setup();
     setupResult.getScanProgress
