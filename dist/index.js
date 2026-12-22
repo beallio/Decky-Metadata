@@ -81811,10 +81811,6 @@ function DailyReportPage({ date }) {
             }
         }
         : undefined;
-    const activeScopeSummary = `${formatPlaytimeDuration(dayTotal, displayTime)} · ${t("playtimeSetup.gameCount", {
-        count: gameGroups.length,
-        value: formatNumber(gameGroups.length),
-    })}`;
     let topBar;
     let content;
     if (!snapshot.settingsLoaded) {
@@ -81827,7 +81823,7 @@ function DailyReportPage({ date }) {
     }
     else {
         topBar = (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("style", { children: playtimeReportsCss }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__header`, children: SP_JSX.jsx("div", { className: `${playtimeReportsClass}__header-inner`, children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__activity-header-row`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__activity-title-block`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__activity-subtitle`, children: t("playtimeScreens.dailyReportTitle") }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__activity-title`, children: fullDateTitle })] }), SP_JSX.jsx(TriggerPeriodNav, { dataAttribute: "data-daily-nav", label: shortDateLabel, hasPrevious: hasPrevDay, hasNext: hasNextDay, onPrevious: () => stepDay(-1), onNext: () => stepDay(1) })] }) }) })] }));
-        content = (SP_JSX.jsx("div", { className: playtimeReportsClass, children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__body`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__scope-row`, children: [SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__scope-pills`, navEntryPreferPosition: DFL.NavEntryPositionPreferences.PREFERRED_CHILD, children: [SP_JSX.jsxs(DFL.Focusable, { "data-daily-scope": "all", className: `${playtimeReportsClass}__scope-pill${snapshot.scope === "all" ? " is-selected" : ""}`, noFocusRing: true, preferredFocus: snapshot.scope === "all", onGamepadFocus: () => changeScope("all"), onActivate: () => changeScope("all"), onClick: () => changeScope("all"), onOKActionDescription: t("playtimeScreens.allDevices"), children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-icon`, children: allDevicesIcon$2 }), SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-text`, children: [SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-title`, children: [t("playtimeScreens.allDevices"), snapshot.scope === "all" ? SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-star`, "aria-hidden": "true", children: "\u2605" }) : null] }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-sub`, children: snapshot.scope === "all" && hasLoaded ? activeScopeSummary : t("playtimeScreens.allDevicesHint") })] })] }), SP_JSX.jsxs(DFL.Focusable, { "data-daily-scope": "device", className: `${playtimeReportsClass}__scope-pill${snapshot.scope === "device" ? " is-selected" : ""}`, noFocusRing: true, preferredFocus: snapshot.scope === "device", onGamepadFocus: () => changeScope("device"), onActivate: () => changeScope("device"), onClick: () => changeScope("device"), onOKActionDescription: t("playtimeScreens.thisDevice"), children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-icon`, children: thisDeviceIcon$2 }), SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-text`, children: [SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-title`, children: [t("playtimeScreens.thisDevice"), snapshot.scope === "device" ? SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-star`, "aria-hidden": "true", children: "\u2605" }) : null] }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-sub`, children: snapshot.scope === "device" && hasLoaded ? activeScopeSummary : t("playtimeScreens.thisDeviceHint") })] })] })] }), hasLoaded && !error ? (SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi-strip`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, children: formatPlaytimeDuration(dayTotal, displayTime) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: t("playtimeScreens.total") })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, children: formatNumber(gameGroups.length) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: t("playtimeScreens.gamesHeading") })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, children: formatNumber(totalSessions) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: t("playtimeScreens.sessions") })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, children: formatPlaytimeDuration(longestSeconds, displayTime) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: t("playtimeScreens.longestLabel") })] })] })) : null] }), showFullSpinner ? SP_JSX.jsx(PlayTimeLoadingState, {}) : error ? (SP_JSX.jsxs(PlayTimeMessage, { error: true, children: [SP_JSX.jsx("span", { children: error }), SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: () => setRefreshCount((c) => c + 1), children: t("settings.action.refresh") })] })) : gameGroups.length === 0 ? (SP_JSX.jsx(PlayTimeMessage, { children: t("playtimeScreens.noDayActivity") })) : (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__usage-block`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__usage-eyebrow`, children: [SP_JSX.jsx("span", { children: `${t("playtimeScreens.dayBreakdownHeading")} · ${snapshot.scope === "all" ? t("playtimeScreens.allDevices") : t("playtimeScreens.thisDevice")}` }), SP_JSX.jsx("span", { children: t("playtimeSetup.gameCount", { count: gameGroups.length, value: formatNumber(gameGroups.length) }) })] }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__usage-track`, children: gameGroups.map((group) => (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__usage-seg`, style: {
+        content = (SP_JSX.jsx("div", { className: playtimeReportsClass, children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__body`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__scope-row`, children: [SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__scope-pills`, navEntryPreferPosition: DFL.NavEntryPositionPreferences.PREFERRED_CHILD, children: [SP_JSX.jsxs(DFL.Focusable, { "data-daily-scope": "all", className: `${playtimeReportsClass}__scope-pill${snapshot.scope === "all" ? " is-selected" : ""}`, noFocusRing: true, preferredFocus: snapshot.scope === "all", onGamepadFocus: () => changeScope("all"), onActivate: () => changeScope("all"), onClick: () => changeScope("all"), onOKActionDescription: t("playtimeScreens.allDevices"), children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-icon`, children: allDevicesIcon$2 }), SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-text`, children: [SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-title`, children: [t("playtimeScreens.allDevices"), snapshot.scope === "all" ? SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-star`, "aria-hidden": "true", children: "\u2605" }) : null] }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-sub`, children: t("playtimeScreens.allDevicesHint") })] })] }), SP_JSX.jsxs(DFL.Focusable, { "data-daily-scope": "device", className: `${playtimeReportsClass}__scope-pill${snapshot.scope === "device" ? " is-selected" : ""}`, noFocusRing: true, preferredFocus: snapshot.scope === "device", onGamepadFocus: () => changeScope("device"), onActivate: () => changeScope("device"), onClick: () => changeScope("device"), onOKActionDescription: t("playtimeScreens.thisDevice"), children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-icon`, children: thisDeviceIcon$2 }), SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-text`, children: [SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-title`, children: [t("playtimeScreens.thisDevice"), snapshot.scope === "device" ? SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-star`, "aria-hidden": "true", children: "\u2605" }) : null] }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-sub`, children: t("playtimeScreens.thisDeviceHint") })] })] })] }), hasLoaded && !error ? (SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi-strip`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, children: formatPlaytimeDuration(dayTotal, displayTime) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: t("playtimeScreens.total") })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, children: formatNumber(gameGroups.length) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: t("playtimeScreens.gamesHeading") })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, children: formatNumber(totalSessions) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: t("playtimeScreens.sessions") })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, children: formatPlaytimeDuration(longestSeconds, displayTime) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: t("playtimeScreens.longestLabel") })] })] })) : null] }), showFullSpinner ? SP_JSX.jsx(PlayTimeLoadingState, {}) : error ? (SP_JSX.jsxs(PlayTimeMessage, { error: true, children: [SP_JSX.jsx("span", { children: error }), SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: () => setRefreshCount((c) => c + 1), children: t("settings.action.refresh") })] })) : gameGroups.length === 0 ? (SP_JSX.jsx(PlayTimeMessage, { children: t("playtimeScreens.noDayActivity") })) : (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__usage-block`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__usage-eyebrow`, children: [SP_JSX.jsx("span", { children: `${t("playtimeScreens.dayBreakdownHeading")} · ${snapshot.scope === "all" ? t("playtimeScreens.allDevices") : t("playtimeScreens.thisDevice")}` }), SP_JSX.jsx("span", { children: t("playtimeSetup.gameCount", { count: gameGroups.length, value: formatNumber(gameGroups.length) }) })] }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__usage-track`, children: gameGroups.map((group) => (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__usage-seg`, style: {
                                                 width: `${Math.max(2, (group.totalTime / Math.max(1, dayTotal)) * 100)}%`,
                                                 background: group.color,
                                             } }, group.game.id))) }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__usage-legend`, children: gameGroups.map((group) => (SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__usage-item`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__usage-dot`, style: { background: group.color } }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__usage-name`, children: group.game.name }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__usage-num`, children: formatPlaytimeDuration(group.totalTime, displayTime) })] }, group.game.id))) })] }), timelineSessions.length > 0 ? (SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__daily-card`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__daily-header`, children: [SP_JSX.jsx("span", { children: t("playtimeScreens.dayTimelineHeading") }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__daily-detail`, children: activeTimelineItem
@@ -82608,10 +82604,6 @@ function ReportsPage() {
         setOffset((value) => value + delta);
     };
     const displayTime = snapshot.settings.displayTime;
-    const activeScopeSummary = `${formatPlaytimeDuration(totalTime, displayTime)} · ${t("playtimeSetup.gameCount", {
-        count: allPeriodGames.length,
-        value: formatNumber(allPeriodGames.length),
-    })}`;
     const activeSortLabel = t(`playtimeSetup.sort_${snapshot.settings.selectedSortByOption}`);
     let topBar;
     let content;
@@ -82658,7 +82650,7 @@ function ReportsPage() {
                                                         : "playtimeScreens.allTime";
                                                 return (SP_JSX.jsx(DFL.Focusable, { "data-reports-tab": itemTab, className: `${playtimeReportsClass}__tab${itemTab === tab ? " is-active" : ""}`, preferredFocus: itemTab === tab, noFocusRing: true, onGamepadFocus: () => changeTab(itemTab), onActivate: () => changeTab(itemTab), onClick: () => changeTab(itemTab), children: t(labelKey) }, itemTab));
                                             }) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__bumper`, "aria-label": t("editor.artwork.bumperRight"), onClick: () => cycleTab(1), children: SP_JSX.jsx(SteamActionGlyph, { button: SteamActionButton.RightBumper }) })] }), tab !== "allTime" ? (SP_JSX.jsx(TriggerPeriodNav, { dataAttribute: "data-reports-period", label: reportLabel(tab, range), hasPrevious: hasPreviousPeriod, hasNext: hasNextPeriod, onPrevious: () => stepPeriod(-1), onNext: () => stepPeriod(1) })) : null] }) }) })] }));
-        content = (SP_JSX.jsx("div", { className: playtimeReportsClass, children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__body`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__scope-row`, children: [SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__scope-pills`, navEntryPreferPosition: DFL.NavEntryPositionPreferences.PREFERRED_CHILD, children: [SP_JSX.jsxs(DFL.Focusable, { "data-reports-scope": "all", className: `${playtimeReportsClass}__scope-pill${snapshot.scope === "all" ? " is-selected" : ""}`, noFocusRing: true, preferredFocus: snapshot.scope === "all", onGamepadFocus: () => changeScope("all"), onActivate: () => changeScope("all"), onClick: () => changeScope("all"), onOKActionDescription: t("playtimeScreens.allDevices"), children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-icon`, children: allDevicesIcon$1 }), SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-text`, children: [SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-title`, children: [t("playtimeScreens.allDevices"), snapshot.scope === "all" ? SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-star`, "aria-hidden": "true", children: "\u2605" }) : null] }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-sub`, children: snapshot.scope === "all" && hasLoaded ? activeScopeSummary : t("playtimeScreens.allDevicesHint") })] })] }), SP_JSX.jsxs(DFL.Focusable, { "data-reports-scope": "device", className: `${playtimeReportsClass}__scope-pill${snapshot.scope === "device" ? " is-selected" : ""}`, noFocusRing: true, preferredFocus: snapshot.scope === "device", onGamepadFocus: () => changeScope("device"), onActivate: () => changeScope("device"), onClick: () => changeScope("device"), onOKActionDescription: t("playtimeScreens.thisDevice"), children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-icon`, children: thisDeviceIcon$1 }), SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-text`, children: [SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-title`, children: [t("playtimeScreens.thisDevice"), snapshot.scope === "device" ? SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-star`, "aria-hidden": "true", children: "\u2605" }) : null] }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-sub`, children: snapshot.scope === "device" && hasLoaded ? activeScopeSummary : t("playtimeScreens.thisDeviceHint") })] })] })] }), hasLoaded && !error ? (SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi-strip`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, children: formatPlaytimeDuration(totalTime, displayTime) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: t("playtimeScreens.total") })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, children: formatPlaytimeDuration(dailyAverage, displayTime) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: t("playtimeScreens.dailyAverage") })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, children: formatNumber(activeDays) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: t("playtimeScreens.activeDays") })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, children: formatNumber(totalSessions) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: t("playtimeScreens.sessions") })] })] })) : null] }), !hasLoaded && loading ? SP_JSX.jsx(PlayTimeLoadingState, {}) : error ? (SP_JSX.jsxs(PlayTimeMessage, { error: true, children: [SP_JSX.jsx("span", { children: error }), SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: refreshReports, children: t("settings.action.refresh") })] })) : (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__usage-block`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__usage-eyebrow`, children: [SP_JSX.jsx("span", { children: `${t("playtimeScreens.playtimeShareHeading")} · ${snapshot.scope === "all" ? t("playtimeScreens.allDevices") : t("playtimeScreens.thisDevice")}` }), SP_JSX.jsx("span", { children: t("playtimeSetup.gameCount", { count: allPeriodGames.length, value: formatNumber(allPeriodGames.length) }) })] }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__usage-track`, children: usageSegments.map((segment) => (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__usage-seg`, style: {
+        content = (SP_JSX.jsx("div", { className: playtimeReportsClass, children: SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__body`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__scope-row`, children: [SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__scope-pills`, navEntryPreferPosition: DFL.NavEntryPositionPreferences.PREFERRED_CHILD, children: [SP_JSX.jsxs(DFL.Focusable, { "data-reports-scope": "all", className: `${playtimeReportsClass}__scope-pill${snapshot.scope === "all" ? " is-selected" : ""}`, noFocusRing: true, preferredFocus: snapshot.scope === "all", onGamepadFocus: () => changeScope("all"), onActivate: () => changeScope("all"), onClick: () => changeScope("all"), onOKActionDescription: t("playtimeScreens.allDevices"), children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-icon`, children: allDevicesIcon$1 }), SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-text`, children: [SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-title`, children: [t("playtimeScreens.allDevices"), snapshot.scope === "all" ? SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-star`, "aria-hidden": "true", children: "\u2605" }) : null] }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-sub`, children: t("playtimeScreens.allDevicesHint") })] })] }), SP_JSX.jsxs(DFL.Focusable, { "data-reports-scope": "device", className: `${playtimeReportsClass}__scope-pill${snapshot.scope === "device" ? " is-selected" : ""}`, noFocusRing: true, preferredFocus: snapshot.scope === "device", onGamepadFocus: () => changeScope("device"), onActivate: () => changeScope("device"), onClick: () => changeScope("device"), onOKActionDescription: t("playtimeScreens.thisDevice"), children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-icon`, children: thisDeviceIcon$1 }), SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-text`, children: [SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-title`, children: [t("playtimeScreens.thisDevice"), snapshot.scope === "device" ? SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-star`, "aria-hidden": "true", children: "\u2605" }) : null] }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-sub`, children: t("playtimeScreens.thisDeviceHint") })] })] })] }), hasLoaded && !error ? (SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi-strip`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, children: formatPlaytimeDuration(totalTime, displayTime) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: t("playtimeScreens.total") })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, children: formatPlaytimeDuration(dailyAverage, displayTime) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: t("playtimeScreens.dailyAverage") })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, children: formatNumber(activeDays) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: t("playtimeScreens.activeDays") })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, children: formatNumber(totalSessions) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: t("playtimeScreens.sessions") })] })] })) : null] }), !hasLoaded && loading ? SP_JSX.jsx(PlayTimeLoadingState, {}) : error ? (SP_JSX.jsxs(PlayTimeMessage, { error: true, children: [SP_JSX.jsx("span", { children: error }), SP_JSX.jsx(DFL.DialogButton, { className: `${playtimeReportsClass}__action-btn`, onClick: refreshReports, children: t("settings.action.refresh") })] })) : (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__usage-block`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__usage-eyebrow`, children: [SP_JSX.jsx("span", { children: `${t("playtimeScreens.playtimeShareHeading")} · ${snapshot.scope === "all" ? t("playtimeScreens.allDevices") : t("playtimeScreens.thisDevice")}` }), SP_JSX.jsx("span", { children: t("playtimeSetup.gameCount", { count: allPeriodGames.length, value: formatNumber(allPeriodGames.length) }) })] }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__usage-track`, children: usageSegments.map((segment) => (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__usage-seg`, style: {
                                                 width: `${Math.max(2, (segment.seconds / Math.max(1, totalTime)) * 100)}%`,
                                                 background: segment.color,
                                             } }, segment.id))) }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__usage-legend`, children: usageSegments.length > 0 ? usageSegments.map((segment) => (SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__usage-item`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__usage-dot`, style: { background: segment.color } }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__usage-name`, children: segment.name }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__usage-num`, children: formatPlaytimeDuration(segment.seconds, displayTime) })] }, segment.id))) : (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__usage-item`, children: SP_JSX.jsx("span", { className: `${playtimeReportsClass}__usage-num`, children: t("playtimeScreens.noPeriodActivity") }) })) })] }), tab !== "allTime" ? (dailyRows.length > 0 ? (SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__daily-card`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__daily-header`, children: [SP_JSX.jsx("span", { children: t("playtimeScreens.byDay") }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__daily-detail`, children: activeDaySummary })] }), SP_JSX.jsx(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__daily-bars${tab === "monthly" ? " is-monthly" : ""}`, style: { gridTemplateColumns: `repeat(${dailyRows.length}, minmax(0, 1fr))` }, children: dailyRows.map((day) => {
@@ -82797,26 +82789,28 @@ function GameActivityPage({ gameId }) {
     const [sessionSort, setSessionSort] = SP_REACT.useState("newest");
     const [offset, setOffset] = SP_REACT.useState(0);
     const [refreshCount, setRefreshCount] = SP_REACT.useState(0);
-    const [daily, setDaily] = SP_REACT.useState(null);
-    const [sessions, setSessions] = SP_REACT.useState(null);
-    const [report, setReport] = SP_REACT.useState(null);
+    // Each payload records the account and scope it was loaded for, so a scope switch never shows the other scope's values.
+    const [dailyState, setDaily] = SP_REACT.useState(null);
+    const [sessionsState, setSessions] = SP_REACT.useState(null);
+    const [overall, setOverall] = SP_REACT.useState(null);
     const [togglingFinished, setTogglingFinished] = SP_REACT.useState(false);
-    const [hasLoaded, setHasLoaded] = SP_REACT.useState(false);
     const [loading, setLoading] = SP_REACT.useState(true);
     const [dailyLoading, setDailyLoading] = SP_REACT.useState(true);
-    const [totalLoading, setTotalLoading] = SP_REACT.useState(true);
     const [overallError, setOverallError] = SP_REACT.useState("");
     const [dailyError, setDailyError] = SP_REACT.useState("");
     const [sessionsError, setSessionsError] = SP_REACT.useState("");
     const shellRef = SP_REACT.useRef(null);
     const pendingPageScrollResetRef = SP_REACT.useRef(false);
     const dailyCacheRef = SP_REACT.useRef(new Map());
+    const sessionsCacheRef = SP_REACT.useRef(new Map());
+    const overallCacheRef = SP_REACT.useRef(new Map());
     const requestedCoverRef = SP_REACT.useRef("");
     const shownGameIdRef = SP_REACT.useRef(gameId);
     // L1/R1 can fire twice before a re-render; read the latest view, not the render's closure.
     const activeViewRef = SP_REACT.useRef(view);
     activeViewRef.current = view;
     const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
+    const scopeKey = `${snapshot.currentUser ?? ""}|${snapshot.scope}`;
     SP_REACT.useEffect(() => {
         if (!available)
             return;
@@ -82874,44 +82868,43 @@ function GameActivityPage({ gameId }) {
         requestedCoverRef.current = "";
     }, [gameId]);
     SP_REACT.useEffect(() => {
-        if (!available || !gameId) {
-            setTotalLoading(false);
+        if (!available || !gameId)
+            return;
+        const cacheKey = `${scopeKey}|${refreshCount}`;
+        const cached = overallCacheRef.current.get(cacheKey);
+        setOverallError("");
+        if (cached) {
+            setOverall(cached);
             return;
         }
         let cancelled = false;
-        setTotalLoading(true);
-        setOverallError("");
         const summaryPromise = typeof allTimeSummary === "function"
             ? allTimeSummary(snapshot.scope).catch(() => null)
             : Promise.resolve(null);
         void Promise.all([perGameOverallStatistics(snapshot.scope), summaryPromise]).then(([items, summary]) => {
             if (cancelled)
                 return;
-            const game = items.find((item) => item.game.id === gameId
-                || (item.linkedNames && Object.prototype.hasOwnProperty.call(item.linkedNames, gameId)));
-            setReport({ gameId, game, firstSessionDate: summary?.first_sessions?.[game?.game.id ?? gameId] });
-            setTotalLoading(false);
-            setHasLoaded(true);
+            const entry = { key: scopeKey, items, firstSessions: summary?.first_sessions ?? {} };
+            overallCacheRef.current.set(cacheKey, entry);
+            setOverall(entry);
         }).catch((cause) => {
             if (cancelled)
                 return;
             setOverallError(translateBackendError(cause));
-            setTotalLoading(false);
         });
         return () => { cancelled = true; };
-    }, [available, gameId, refreshCount, snapshot.currentUser, snapshot.scope]);
+    }, [available, gameId, refreshCount, scopeKey]);
     SP_REACT.useEffect(() => {
         if (!available || !gameId) {
             setDailyLoading(false);
             return;
         }
-        const cacheKey = `${snapshot.currentUser ?? ""}|${snapshot.scope}|${gameId}|${dateKey(range.start)}|${dateKey(range.end)}|${refreshCount}`;
+        const cacheKey = `${scopeKey}|${gameId}|${dateKey(range.start)}|${dateKey(range.end)}|${refreshCount}`;
         const cached = dailyCacheRef.current.get(cacheKey);
         if (cached) {
-            setDaily(cached);
+            setDaily({ key: scopeKey, period: cached });
             setDailyError("");
             setDailyLoading(false);
-            setHasLoaded(true);
             return;
         }
         let cancelled = false;
@@ -82921,9 +82914,8 @@ function GameActivityPage({ gameId }) {
             if (cancelled)
                 return;
             dailyCacheRef.current.set(cacheKey, period);
-            setDaily(period);
+            setDaily({ key: scopeKey, period });
             setDailyLoading(false);
-            setHasLoaded(true);
         }).catch((cause) => {
             if (cancelled)
                 return;
@@ -82931,26 +82923,33 @@ function GameActivityPage({ gameId }) {
             setDailyLoading(false);
         });
         return () => { cancelled = true; };
-    }, [available, gameId, range, refreshCount, snapshot.currentUser, snapshot.scope]);
+    }, [available, gameId, range, refreshCount, scopeKey]);
     SP_REACT.useEffect(() => {
         if (!available || !gameId) {
             setLoading(false);
             return;
         }
-        let cancelled = false;
-        setLoading(true);
-        setSessionsError("");
         const startText = dateKey(sessionRange.start);
         const endText = dateKey(sessionRange.end);
+        const cacheKey = `${scopeKey}|${gameId}|${startText}|${endText}|${sessionSort}|${offset}|${refreshCount}`;
+        const cached = sessionsCacheRef.current.get(cacheKey);
+        setSessionsError("");
+        if (cached) {
+            setSessions({ key: scopeKey, page: cached });
+            setLoading(false);
+            return;
+        }
+        let cancelled = false;
+        setLoading(true);
         const request = sessionSort === "newest"
             ? gameSessions(gameId, startText, endText, snapshot.scope, offset, SESSION_LIMIT)
             : gameSessions(gameId, startText, endText, snapshot.scope, offset, SESSION_LIMIT, sessionSort);
         void request.then((page) => {
             if (cancelled)
                 return;
-            setSessions(page);
+            sessionsCacheRef.current.set(cacheKey, page);
+            setSessions({ key: scopeKey, page });
             setLoading(false);
-            setHasLoaded(true);
         }).catch((cause) => {
             if (cancelled)
                 return;
@@ -82958,7 +82957,7 @@ function GameActivityPage({ gameId }) {
             setLoading(false);
         });
         return () => { cancelled = true; };
-    }, [available, gameId, offset, sessionRange, sessionSort, refreshCount, snapshot.currentUser, snapshot.scope]);
+    }, [available, gameId, offset, sessionRange, sessionSort, refreshCount, scopeKey]);
     SP_REACT.useEffect(() => {
         if (!pendingPageScrollResetRef.current || loading)
             return;
@@ -82986,9 +82985,18 @@ function GameActivityPage({ gameId }) {
         const timer = setTimeout(resetScrollAndFocus, 25);
         return () => clearTimeout(timer);
     }, [loading, offset]);
-    const { game, firstSessionDate } = report?.gameId === gameId ? report : {};
-    const savedName = game?.game.id === gameId ? game.game.name : game?.linkedNames?.[gameId];
-    const gameName = savedName || resolveNativeGameName(gameId) || game?.game.name || gameId;
+    const scopedOverall = overall?.key === scopeKey ? overall : null;
+    const daily = dailyState?.key === scopeKey ? dailyState.period : null;
+    const sessions = sessionsState?.key === scopeKey ? sessionsState.page : null;
+    // A linked shortcut opens its group's report: match the game or one of its linked names.
+    const matchesGame = (item) => item.game.id === gameId
+        || Boolean(item.linkedNames && Object.prototype.hasOwnProperty.call(item.linkedNames, gameId));
+    const game = scopedOverall?.items.find(matchesGame);
+    const firstSessionDate = scopedOverall?.firstSessions[game?.game.id ?? gameId] ?? null;
+    // The name does not depend on scope, so keep it while the other scope loads.
+    const nameGame = game ?? overall?.items.find(matchesGame);
+    const savedName = nameGame?.game.id === gameId ? nameGame.game.name : nameGame?.linkedNames?.[gameId];
+    const gameName = savedName || resolveNativeGameName(gameId) || nameGame?.game.name || gameId;
     const source = classifyGameSource(gameId);
     const fallbackBg = fallbackTileGradient(`${gameId}:${gameName}`);
     const resolvedCoverUrl = resolvedCovers[gameId];
@@ -83311,13 +83319,10 @@ function GameActivityPage({ gameId }) {
     // Keep the loaded period's bounds while the next period loads, so the trigger glyphs do not flicker.
     const hasPreviousPeriod = Boolean(daily?.hasPrev);
     const hasNextPeriod = Boolean(daily?.hasNext);
-    const initialPending = !hasLoaded && (loading || dailyLoading || totalLoading);
     const hasError = Boolean(overallError || dailyError || sessionsError);
+    // All Time totals come from a slower library-wide query; do not hold the per-game chart and sessions behind them.
+    const scopePending = !hasError && !(daily && sessions);
     const totalSessionBadge = sessions?.total ?? displayedSessions.length;
-    const activeScopeSub = `${formatPlaytimeDuration(game?.totalTime ?? 0, displayTime)} · ${t("playtimeSetup.sessionCount", {
-        count: game?.totalSessions ?? periodSessionCount,
-        value: formatNumber(game?.totalSessions ?? periodSessionCount),
-    })}`;
     let topBar;
     let content;
     if (!snapshot.settingsLoaded) {
@@ -83351,7 +83356,7 @@ function GameActivityPage({ gameId }) {
                             setFailedHeroCover({ key: heroCoverKey, index: next });
                             if (next >= heroCoverUrls.length)
                                 requestMissingCover();
-                        } }, `${gameId}-hero-${heroUrlIndex}`)) : (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__hero-wash-tint`, style: { background: fallbackBg } })) }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__body ${playtimeReportsClass}__activity-body`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__scope-row`, children: [SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__scope-pills`, navEntryPreferPosition: DFL.NavEntryPositionPreferences.PREFERRED_CHILD, children: [SP_JSX.jsxs(DFL.Focusable, { "data-activity-scope": "all", className: `${playtimeReportsClass}__scope-pill${snapshot.scope === "all" ? " is-selected" : ""}`, noFocusRing: true, preferredFocus: snapshot.scope === "all", onGamepadFocus: () => changeScope("all"), onActivate: () => changeScope("all"), onClick: () => changeScope("all"), onOKActionDescription: t("playtimeScreens.allDevices"), children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-icon`, children: allDevicesIcon }), SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-text`, children: [SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-title`, children: [t("playtimeScreens.allDevices"), snapshot.scope === "all" ? SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-star`, "aria-hidden": "true", children: "\u2605" }) : null] }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-sub`, children: snapshot.scope === "all" ? activeScopeSub : t("playtimeScreens.allDevicesHint") })] })] }), SP_JSX.jsxs(DFL.Focusable, { "data-activity-scope": "device", className: `${playtimeReportsClass}__scope-pill${snapshot.scope === "device" ? " is-selected" : ""}`, noFocusRing: true, preferredFocus: snapshot.scope === "device", onGamepadFocus: () => changeScope("device"), onActivate: () => changeScope("device"), onClick: () => changeScope("device"), onOKActionDescription: t("playtimeScreens.thisDevice"), children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-icon`, children: thisDeviceIcon }), SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-text`, children: [SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-title`, children: [t("playtimeScreens.thisDevice"), snapshot.scope === "device" ? SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-star`, "aria-hidden": "true", children: "\u2605" }) : null] }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-sub`, children: snapshot.scope === "device" ? activeScopeSub : t("playtimeScreens.thisDeviceHint") })] })] })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi-strip`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, children: formatPlaytimeDuration(periodTotal, displayTime) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: view === "yearly" ? t("playtimeScreens.yearTotal", { year: String(year) }) : t("playtimeScreens.total") })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, children: formatPlaytimeDuration(game?.totalTime ?? 0, displayTime) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: t("playtimeScreens.allTime") })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, children: formatNumber(periodSessionCount) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: t("playtimeScreens.sessions") })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, children: formatPlaytimeDuration(avgSessionSeconds, displayTime) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: t("playtimeScreens.avgSessionLabel") })] })] })] }), initialPending ? (SP_JSX.jsx(PlayTimeLoadingState, {})) : hasError ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [overallError ? (SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.gameActivity"), focusable: false, childrenLayout: "below", children: SP_JSX.jsx(PlayTimeMessage, { error: true, children: overallError }) })) : null, dailyError ? (SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.monthlyActivity"), focusable: false, childrenLayout: "below", children: SP_JSX.jsx(PlayTimeMessage, { error: true, children: dailyError }) })) : null, sessionsError ? (SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.sessions"), focusable: false, childrenLayout: "below", children: SP_JSX.jsx(PlayTimeMessage, { error: true, children: sessionsError }) })) : null] })) : (SP_JSX.jsxs(SP_JSX.Fragment, { children: [shareSegments.length > 0 && shareTotal > 0 ? (SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__usage-block`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__usage-eyebrow`, children: [SP_JSX.jsxs("span", { children: [showDeviceShare ? t("playtimeScreens.playtimeByDevice") : t("playtimeScreens.weekdayVsWeekend"), " \u00B7 ", periodLabel] }), effectiveLongestSeconds > 0 ? (SP_JSX.jsx("span", { children: t("playtimeScreens.longestSession", {
+                        } }, `${gameId}-hero-${heroUrlIndex}`)) : (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__hero-wash-tint`, style: { background: fallbackBg } })) }), SP_JSX.jsxs(DFL.Focusable, { "flow-children": "column", className: `${playtimeReportsClass}__body ${playtimeReportsClass}__activity-body`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__scope-row`, children: [SP_JSX.jsxs(DFL.Focusable, { "flow-children": "row", className: `${playtimeReportsClass}__scope-pills`, navEntryPreferPosition: DFL.NavEntryPositionPreferences.PREFERRED_CHILD, children: [SP_JSX.jsxs(DFL.Focusable, { "data-activity-scope": "all", className: `${playtimeReportsClass}__scope-pill${snapshot.scope === "all" ? " is-selected" : ""}`, noFocusRing: true, preferredFocus: snapshot.scope === "all", onGamepadFocus: () => changeScope("all"), onActivate: () => changeScope("all"), onClick: () => changeScope("all"), onOKActionDescription: t("playtimeScreens.allDevices"), children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-icon`, children: allDevicesIcon }), SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-text`, children: [SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-title`, children: [t("playtimeScreens.allDevices"), snapshot.scope === "all" ? SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-star`, "aria-hidden": "true", children: "\u2605" }) : null] }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-sub`, children: t("playtimeScreens.allDevicesHint") })] })] }), SP_JSX.jsxs(DFL.Focusable, { "data-activity-scope": "device", className: `${playtimeReportsClass}__scope-pill${snapshot.scope === "device" ? " is-selected" : ""}`, noFocusRing: true, preferredFocus: snapshot.scope === "device", onGamepadFocus: () => changeScope("device"), onActivate: () => changeScope("device"), onClick: () => changeScope("device"), onOKActionDescription: t("playtimeScreens.thisDevice"), children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-icon`, children: thisDeviceIcon }), SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-text`, children: [SP_JSX.jsxs("span", { className: `${playtimeReportsClass}__scope-title`, children: [t("playtimeScreens.thisDevice"), snapshot.scope === "device" ? SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-star`, "aria-hidden": "true", children: "\u2605" }) : null] }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__scope-sub`, children: t("playtimeScreens.thisDeviceHint") })] })] })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi-strip`, style: scopePending ? { visibility: "hidden" } : undefined, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, children: formatPlaytimeDuration(periodTotal, displayTime) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: view === "yearly" ? t("playtimeScreens.yearTotal", { year: String(year) }) : t("playtimeScreens.total") })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, style: scopedOverall ? undefined : { visibility: "hidden" }, children: formatPlaytimeDuration(game?.totalTime ?? 0, displayTime) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: t("playtimeScreens.allTime") })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, children: formatNumber(periodSessionCount) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: t("playtimeScreens.sessions") })] }), SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__kpi`, children: [SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-value`, children: formatPlaytimeDuration(avgSessionSeconds, displayTime) }), SP_JSX.jsx("span", { className: `${playtimeReportsClass}__kpi-label`, children: t("playtimeScreens.avgSessionLabel") })] })] })] }), scopePending ? (SP_JSX.jsx(PlayTimeLoadingState, {})) : hasError ? (SP_JSX.jsxs(SP_JSX.Fragment, { children: [overallError ? (SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.gameActivity"), focusable: false, childrenLayout: "below", children: SP_JSX.jsx(PlayTimeMessage, { error: true, children: overallError }) })) : null, dailyError ? (SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.monthlyActivity"), focusable: false, childrenLayout: "below", children: SP_JSX.jsx(PlayTimeMessage, { error: true, children: dailyError }) })) : null, sessionsError ? (SP_JSX.jsx(DFL.Field, { label: t("playtimeScreens.sessions"), focusable: false, childrenLayout: "below", children: SP_JSX.jsx(PlayTimeMessage, { error: true, children: sessionsError }) })) : null] })) : (SP_JSX.jsxs(SP_JSX.Fragment, { children: [shareSegments.length > 0 && shareTotal > 0 ? (SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__usage-block`, children: [SP_JSX.jsxs("div", { className: `${playtimeReportsClass}__usage-eyebrow`, children: [SP_JSX.jsxs("span", { children: [showDeviceShare ? t("playtimeScreens.playtimeByDevice") : t("playtimeScreens.weekdayVsWeekend"), " \u00B7 ", periodLabel] }), effectiveLongestSeconds > 0 ? (SP_JSX.jsx("span", { children: t("playtimeScreens.longestSession", {
                                                         value: formatPlaytimeDuration(effectiveLongestSeconds, displayTime),
                                                     }) })) : null] }), SP_JSX.jsx("div", { className: `${playtimeReportsClass}__usage-track`, "aria-hidden": "true", children: shareSegments.map((segment) => (SP_JSX.jsx("div", { className: `${playtimeReportsClass}__usage-seg`, style: {
                                                     width: `${Math.max(1.5, (segment.seconds / shareTotal) * 100)}%`,

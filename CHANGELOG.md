@@ -12,8 +12,13 @@ All notable changes to this project are documented here in Keep a Changelog form
 - PlayTime **Linked games** now sync between devices. Links, unlinks, and
   undone automatic links reach your other devices on their next sync.
 
+### Changed
+
+- PlayTime reports now show totals only in the report, not on the **All devices** and **This device** buttons.
+
 ### Fixed
 
+- A game's PlayTime report no longer shows the other device scope's totals while you switch between **All devices** and **This device**. Switching back to a scope you already opened is instant.
 - Opening a PlayTime report from a linked shortcut now shows its name, the
   group's playtime and its first and last play dates in both device views.
 - PlayTime now syncs about 45 seconds after the device starts or wakes, and

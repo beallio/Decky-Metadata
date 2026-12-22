@@ -156,6 +156,7 @@ const resolveNativeGameName = (gameId: string): string | null => {
 };
 
 export type GameActivityPageProps = { gameId: string };
+type OverallEntry = { key: string; items: PlaytimeOverallStats[]; firstSessions: Record<string, string> };
 
 export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element {
   const t = useT();
@@ -186,24 +187,21 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
   const [sessionSort, setSessionSort] = useState<GameSessionSort>("newest");
   const [offset, setOffset] = useState(0);
   const [refreshCount, setRefreshCount] = useState(0);
-  const [daily, setDaily] = useState<DailyStatistics | null>(null);
-  const [sessions, setSessions] = useState<GameSessionsPage | null>(null);
-  const [report, setReport] = useState<{
-    gameId: string;
-    game: PlaytimeOverallStats | undefined;
-    firstSessionDate?: string;
-  } | null>(null);
+  // Each payload records the account and scope it was loaded for, so a scope switch never shows the other scope's values.
+  const [dailyState, setDaily] = useState<{ key: string; period: DailyStatistics } | null>(null);
+  const [sessionsState, setSessions] = useState<{ key: string; page: GameSessionsPage } | null>(null);
+  const [overall, setOverall] = useState<OverallEntry | null>(null);
   const [togglingFinished, setTogglingFinished] = useState(false);
-  const [hasLoaded, setHasLoaded] = useState(false);
   const [loading, setLoading] = useState(true);
   const [dailyLoading, setDailyLoading] = useState(true);
-  const [totalLoading, setTotalLoading] = useState(true);
   const [overallError, setOverallError] = useState("");
   const [dailyError, setDailyError] = useState("");
   const [sessionsError, setSessionsError] = useState("");
   const shellRef = useRef<HTMLDivElement | null>(null);
   const pendingPageScrollResetRef = useRef(false);
   const dailyCacheRef = useRef<Map<string, DailyStatistics>>(new Map());
+  const sessionsCacheRef = useRef<Map<string, GameSessionsPage>>(new Map());
+  const overallCacheRef = useRef<Map<string, OverallEntry>>(new Map());
   const requestedCoverRef = useRef<string>("");
   const shownGameIdRef = useRef(gameId);
   // L1/R1 can fire twice before a re-render; read the latest view, not the render's closure.
@@ -211,6 +209,7 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
   activeViewRef.current = view;
 
   const available = snapshot.settingsLoaded && snapshot.settings.enabled && !snapshot.conflict.pluginName && Boolean(snapshot.currentUser);
+  const scopeKey = `${snapshot.currentUser ?? ""}|${snapshot.scope}`;
   useEffect(() => {
     if (!available) return;
     void finishedBadgeController.refreshFromBackend();
@@ -275,43 +274,41 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
   }, [gameId]);
 
   useEffect(() => {
-    if (!available || !gameId) {
-      setTotalLoading(false);
+    if (!available || !gameId) return;
+    const cacheKey = `${scopeKey}|${refreshCount}`;
+    const cached = overallCacheRef.current.get(cacheKey);
+    setOverallError("");
+    if (cached) {
+      setOverall(cached);
       return;
     }
     let cancelled = false;
-    setTotalLoading(true);
-    setOverallError("");
     const summaryPromise = typeof allTimeSummary === "function"
       ? allTimeSummary(snapshot.scope).catch(() => null)
       : Promise.resolve(null);
     void Promise.all([perGameOverallStatistics(snapshot.scope), summaryPromise]).then(([items, summary]) => {
       if (cancelled) return;
-      const game = items.find((item) => item.game.id === gameId
-        || (item.linkedNames && Object.prototype.hasOwnProperty.call(item.linkedNames, gameId)));
-      setReport({ gameId, game, firstSessionDate: summary?.first_sessions?.[game?.game.id ?? gameId] });
-      setTotalLoading(false);
-      setHasLoaded(true);
+      const entry = { key: scopeKey, items, firstSessions: summary?.first_sessions ?? {} };
+      overallCacheRef.current.set(cacheKey, entry);
+      setOverall(entry);
     }).catch((cause: unknown) => {
       if (cancelled) return;
       setOverallError(translateBackendError(cause));
-      setTotalLoading(false);
     });
     return () => { cancelled = true; };
-  }, [available, gameId, refreshCount, snapshot.currentUser, snapshot.scope]);
+  }, [available, gameId, refreshCount, scopeKey]);
 
   useEffect(() => {
     if (!available || !gameId) {
       setDailyLoading(false);
       return;
     }
-    const cacheKey = `${snapshot.currentUser ?? ""}|${snapshot.scope}|${gameId}|${dateKey(range.start)}|${dateKey(range.end)}|${refreshCount}`;
+    const cacheKey = `${scopeKey}|${gameId}|${dateKey(range.start)}|${dateKey(range.end)}|${refreshCount}`;
     const cached = dailyCacheRef.current.get(cacheKey);
     if (cached) {
-      setDaily(cached);
+      setDaily({ key: scopeKey, period: cached });
       setDailyError("");
       setDailyLoading(false);
-      setHasLoaded(true);
       return;
     }
     let cancelled = false;
@@ -323,42 +320,48 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
     ).then((period) => {
       if (cancelled) return;
       dailyCacheRef.current.set(cacheKey, period);
-      setDaily(period);
+      setDaily({ key: scopeKey, period });
       setDailyLoading(false);
-      setHasLoaded(true);
     }).catch((cause: unknown) => {
       if (cancelled) return;
       setDailyError(translateBackendError(cause));
       setDailyLoading(false);
     });
     return () => { cancelled = true; };
-  }, [available, gameId, range, refreshCount, snapshot.currentUser, snapshot.scope]);
+  }, [available, gameId, range, refreshCount, scopeKey]);
 
   useEffect(() => {
     if (!available || !gameId) {
       setLoading(false);
       return;
     }
-    let cancelled = false;
-    setLoading(true);
-    setSessionsError("");
     const startText = dateKey(sessionRange.start);
     const endText = dateKey(sessionRange.end);
+    const cacheKey = `${scopeKey}|${gameId}|${startText}|${endText}|${sessionSort}|${offset}|${refreshCount}`;
+    const cached = sessionsCacheRef.current.get(cacheKey);
+    setSessionsError("");
+    if (cached) {
+      setSessions({ key: scopeKey, page: cached });
+      setLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setLoading(true);
     const request = sessionSort === "newest"
       ? gameSessions(gameId, startText, endText, snapshot.scope, offset, SESSION_LIMIT)
       : gameSessions(gameId, startText, endText, snapshot.scope, offset, SESSION_LIMIT, sessionSort);
     void request.then((page) => {
       if (cancelled) return;
-      setSessions(page);
+      sessionsCacheRef.current.set(cacheKey, page);
+      setSessions({ key: scopeKey, page });
       setLoading(false);
-      setHasLoaded(true);
     }).catch((cause: unknown) => {
       if (cancelled) return;
       setSessionsError(translateBackendError(cause));
       setLoading(false);
     });
     return () => { cancelled = true; };
-  }, [available, gameId, offset, sessionRange, sessionSort, refreshCount, snapshot.currentUser, snapshot.scope]);
+  }, [available, gameId, offset, sessionRange, sessionSort, refreshCount, scopeKey]);
 
   useEffect(() => {
     if (!pendingPageScrollResetRef.current || loading) return;
@@ -382,9 +385,18 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
     return () => clearTimeout(timer);
   }, [loading, offset]);
 
-  const { game, firstSessionDate } = report?.gameId === gameId ? report : {};
-  const savedName = game?.game.id === gameId ? game.game.name : game?.linkedNames?.[gameId];
-  const gameName = savedName || resolveNativeGameName(gameId) || game?.game.name || gameId;
+  const scopedOverall = overall?.key === scopeKey ? overall : null;
+  const daily = dailyState?.key === scopeKey ? dailyState.period : null;
+  const sessions = sessionsState?.key === scopeKey ? sessionsState.page : null;
+  // A linked shortcut opens its group's report: match the game or one of its linked names.
+  const matchesGame = (item: PlaytimeOverallStats) => item.game.id === gameId
+    || Boolean(item.linkedNames && Object.prototype.hasOwnProperty.call(item.linkedNames, gameId));
+  const game = scopedOverall?.items.find(matchesGame);
+  const firstSessionDate = scopedOverall?.firstSessions[game?.game.id ?? gameId] ?? null;
+  // The name does not depend on scope, so keep it while the other scope loads.
+  const nameGame = game ?? overall?.items.find(matchesGame);
+  const savedName = nameGame?.game.id === gameId ? nameGame.game.name : nameGame?.linkedNames?.[gameId];
+  const gameName = savedName || resolveNativeGameName(gameId) || nameGame?.game.name || gameId;
   const source = classifyGameSource(gameId);
   const fallbackBg = fallbackTileGradient(`${gameId}:${gameName}`);
   const resolvedCoverUrl = resolvedCovers[gameId];
@@ -760,13 +772,10 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
   // Keep the loaded period's bounds while the next period loads, so the trigger glyphs do not flicker.
   const hasPreviousPeriod = Boolean(daily?.hasPrev);
   const hasNextPeriod = Boolean(daily?.hasNext);
-  const initialPending = !hasLoaded && (loading || dailyLoading || totalLoading);
   const hasError = Boolean(overallError || dailyError || sessionsError);
+  // All Time totals come from a slower library-wide query; do not hold the per-game chart and sessions behind them.
+  const scopePending = !hasError && !(daily && sessions);
   const totalSessionBadge = sessions?.total ?? displayedSessions.length;
-  const activeScopeSub = `${formatPlaytimeDuration(game?.totalTime ?? 0, displayTime)} · ${t("playtimeSetup.sessionCount", {
-    count: game?.totalSessions ?? periodSessionCount,
-    value: formatNumber(game?.totalSessions ?? periodSessionCount),
-  })}`;
 
   let topBar: JSX.Element | undefined;
   let content: JSX.Element;
@@ -968,7 +977,7 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
                     {snapshot.scope === "all" ? <span className={`${playtimeReportsClass}__scope-star`} aria-hidden="true">★</span> : null}
                   </span>
                   <span className={`${playtimeReportsClass}__scope-sub`}>
-                    {snapshot.scope === "all" ? activeScopeSub : t("playtimeScreens.allDevicesHint")}
+                    {t("playtimeScreens.allDevicesHint")}
                   </span>
                 </span>
               </Focusable>
@@ -989,13 +998,13 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
                     {snapshot.scope === "device" ? <span className={`${playtimeReportsClass}__scope-star`} aria-hidden="true">★</span> : null}
                   </span>
                   <span className={`${playtimeReportsClass}__scope-sub`}>
-                    {snapshot.scope === "device" ? activeScopeSub : t("playtimeScreens.thisDeviceHint")}
+                    {t("playtimeScreens.thisDeviceHint")}
                   </span>
                 </span>
               </Focusable>
             </Focusable>
 
-            <div className={`${playtimeReportsClass}__kpi-strip`}>
+            <div className={`${playtimeReportsClass}__kpi-strip`} style={scopePending ? { visibility: "hidden" } : undefined}>
               <div className={`${playtimeReportsClass}__kpi`}>
                 <span className={`${playtimeReportsClass}__kpi-value`}>
                   {formatPlaytimeDuration(periodTotal, displayTime)}
@@ -1005,7 +1014,7 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
                 </span>
               </div>
               <div className={`${playtimeReportsClass}__kpi`}>
-                <span className={`${playtimeReportsClass}__kpi-value`}>
+                <span className={`${playtimeReportsClass}__kpi-value`} style={scopedOverall ? undefined : { visibility: "hidden" }}>
                   {formatPlaytimeDuration(game?.totalTime ?? 0, displayTime)}
                 </span>
                 <span className={`${playtimeReportsClass}__kpi-label`}>
@@ -1031,7 +1040,7 @@ export function GameActivityPage({ gameId }: GameActivityPageProps): JSX.Element
             </div>
           </div>
 
-          {initialPending ? (
+          {scopePending ? (
             <PlayTimeLoadingState />
           ) : hasError ? (
             <>
