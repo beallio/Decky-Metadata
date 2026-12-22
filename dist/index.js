@@ -43763,8 +43763,11 @@ function SiSteamdeck (props) {
   return GenIcon({"attr":{"role":"img","viewBox":"0 0 24 24"},"child":[{"tag":"path","attr":{"d":"M8.999 0v4.309c4.242 0 7.694 3.45 7.694 7.691s-3.452 7.691-7.694 7.691V24c6.617 0 12-5.383 12-12s-5.383-12-12-12Zm0 6.011c-3.313 0-6 2.687-5.998 6a5.999 5.999 0 1 0 5.998-6z"},"child":[]}]})(props);
 }
 
-/** Every record, without non-empty `steam_news`; `getMetadata` returns the full record. */
-const getAllMetadata = callable("get_all_metadata");
+/**
+ * Every record, without non-empty `steam_news`; `getMetadata` returns the full record.
+ * `records` is null when nothing changed since the `known` revision.
+ */
+const getMetadataIfChanged = callable("get_metadata_if_changed");
 const getNativeCssClassCandidates = callable("get_native_css_class_candidates");
 const getMetadata = callable("get_metadata");
 const saveMetadata = callable("save_metadata");
@@ -43888,7 +43891,6 @@ var backend = /*#__PURE__*/Object.freeze({
     forgetAppliedArtwork: forgetAppliedArtwork,
     frontendLog: frontendLog,
     getAllArtworkLocks: getAllArtworkLocks,
-    getAllMetadata: getAllMetadata,
     getAllSteamOverrides: getAllSteamOverrides,
     getArtworkLocked: getArtworkLocked,
     getArtworkSettings: getArtworkSettings,
@@ -43906,6 +43908,7 @@ var backend = /*#__PURE__*/Object.freeze({
     getLocalShortcuts: getLocalShortcuts,
     getMetadata: getMetadata,
     getMetadataAutoMatch: getMetadataAutoMatch,
+    getMetadataIfChanged: getMetadataIfChanged,
     getMiniAchievementsEnabled: getMiniAchievementsEnabled,
     getMissingMetadataCount: getMissingMetadataCount,
     getNativeCssClassCandidates: getNativeCssClassCandidates,
@@ -56453,12 +56456,21 @@ const applyCompatibilityToIncomingOverview = (overview) => {
         return false;
     }
 };
+/** Revision this module last put in the cache. A plugin reload starts at null and loads everything. */
+let cachedMetadataRevision = null;
 const refreshMetadataCache = async () => {
     const lifecycleGeneration = metadataState.compatibilityLifecycleGeneration;
     const wasLoaded = metadataState.metadataLoaded;
-    const all = await getAllMetadata();
+    const { revision, records: all } = await getMetadataIfChanged(cachedMetadataRevision);
     if (lifecycleGeneration !== metadataState.compatibilityLifecycleGeneration)
         return;
+    if (all === null) {
+        // Nothing to load, but still retry a baseline that Steam refused to restore earlier.
+        const unrestored = Object.keys(metadataState.compatibilityBaselines).filter((key) => !metadataCache[key]);
+        if (unrestored.length && applyMetadataBatch(unrestored))
+            notifyCompatibilityRevision();
+        return;
+    }
     const previousMetadata = { ...metadataCache };
     const affectedAppIds = new Set([
         ...Object.keys(previousMetadata),
@@ -56471,6 +56483,7 @@ const refreshMetadataCache = async () => {
     const policyChanged = [...affectedAppIds].some((key) => effectiveCompatibilityPacked(previousMetadata[key], metadataState.compatibilityDefault, metadataState.compatibilityDefaultScope) !==
         effectiveCompatibilityPacked((all || {})[key], metadataState.compatibilityDefault, metadataState.compatibilityDefaultScope));
     replaceMetadataCacheEntries(all || {});
+    cachedMetadataRevision = revision;
     metadataState.metadataLoaded = true;
     const compatibilityChanged = applyMetadataBatch(affectedAppIds);
     // A first successful load must wake mounted cards even if Steam has not made
@@ -60593,7 +60606,7 @@ const backendStore = {
     get: getFinishedBadgeSettings,
     set: setFinishedBadgeSettings,
     getAllSteamOverrides,
-    getAllMetadata,
+    refreshMetadata: refreshMetadataCache,
     getPlayTimeFinishedGames,
     setGameFinished,
 };
@@ -60822,11 +60835,8 @@ class FinishedBadgeController {
                     replaceSteamOverrides(entries);
             }, () => undefined));
         }
-        if (typeof this.store.getAllMetadata === "function") {
-            tasks.push(this.store.getAllMetadata().then((records) => {
-                if (this.isCurrent(lifecycle))
-                    replaceMetadataCacheEntries(records || {});
-            }, () => undefined));
+        if (typeof this.store.refreshMetadata === "function") {
+            tasks.push(this.store.refreshMetadata().catch(() => undefined));
         }
         if (typeof this.store.getPlayTimeFinishedGames === "function") {
             tasks.push(this.store.getPlayTimeFinishedGames().then((entries) => {
@@ -75625,6 +75635,8 @@ const installFinishedCoverBadges = () => {
 
 const HOST_CLASS = "decky-metadata-protondb-cover-host";
 const STYLE_ID = "decky-metadata-protondb-covers-style";
+// Longer than the gap between rows while a direction is held.
+const SCROLL_PAUSE_MS = 250;
 const buildCoverSelectors = () => {
     const resolved = resolveCoverClasses();
     const focusRules = buildCoverFocusSelector(resolved, "decky-metadata-protondb-cover--focus");
@@ -75734,6 +75746,19 @@ const installProtonDbCoverBadges = () => {
         if (hadHost)
             queueRender();
     };
+    // Scrolling a large library mounts thousands of covers. Only those still shown when it
+    // pauses may use the network; saved ratings show at once.
+    const waitingLoads = new Set();
+    let pauseTimer;
+    const loadAfterScroll = (load) => {
+        waitingLoads.add(load);
+        clearTimeout(pauseTimer);
+        pauseTimer = setTimeout(() => {
+            const loads = Array.from(waitingLoads);
+            waitingLoads.clear();
+            loads.forEach((run) => run());
+        }, SCROLL_PAUSE_MS);
+    };
     const loadTier = (cover, entry, overview) => {
         const revision = ++entry.revision;
         entry.disposeRating?.();
@@ -75744,8 +75769,9 @@ const installProtonDbCoverBadges = () => {
         syncEntryHost(entry);
         if (hadHost)
             queueRender();
+        const isCurrent = () => !disposed && surfaceEnabled(entry.surface) && hosts.get(cover) === entry && entry.revision === revision;
         const applySource = (sourceId) => {
-            if (disposed || !surfaceEnabled(entry.surface) || hosts.get(cover) !== entry || entry.revision !== revision || sourceId === null)
+            if (!isCurrent() || sourceId === null)
                 return;
             entry.sourceId = sourceId;
             const refresh = () => {
@@ -75758,14 +75784,29 @@ const installProtonDbCoverBadges = () => {
                 syncEntryHost(entry);
                 queueRender();
             };
-            entry.disposeRating = protonDbBadgeController.subscribeRating(sourceId, refresh);
-            refresh();
+            const subscribe = () => {
+                if (!isCurrent())
+                    return;
+                entry.disposeRating = protonDbBadgeController.subscribeRating(sourceId, refresh);
+                refresh();
+            };
+            const { status, updatedAt } = protonDbBadgeController.getRating(sourceId);
+            if (status === "ready" && updatedAt !== null && Date.now() - updatedAt < PROTONDB_RATING_TTL_MS) {
+                subscribe();
+            }
+            else {
+                refresh();
+                loadAfterScroll(subscribe);
+            }
         };
         const knownId = getResolvedProtonDbAppId(entry.appId, overview);
         if (knownId !== undefined)
             applySource(knownId);
         else
-            void resolveProtonDbAppId(entry.appId, overview).then(applySource);
+            loadAfterScroll(() => {
+                if (isCurrent())
+                    void resolveProtonDbAppId(entry.appId, overview).then(applySource);
+            });
     };
     const resolveParent = (cover) => {
         if (settings.coverPosition === "bottom-left") {
@@ -75815,6 +75856,8 @@ const installProtonDbCoverBadges = () => {
         }
     };
     const detachDocument = () => {
+        clearTimeout(pauseTimer);
+        waitingLoads.clear();
         stopMutations?.();
         stopMutations = null;
         cancelRender?.();

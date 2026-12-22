@@ -17,6 +17,11 @@ All notable changes to this project are documented here in Keep a Changelog form
 ### Changed
 
 - PlayTime reports now show totals only in the report, not on the **All devices** and **This device** buttons.
+- Opening **Settings** or a PlayTime report no longer loads all saved metadata
+  again when nothing changed. This helps most with thousands of games. (#129)
+- ProtonDB badges on library covers look up new games only after scrolling
+  pauses, so scrolling past games no longer sends a request for each one.
+  Saved ratings still show at once.
 
 ### Fixed
 

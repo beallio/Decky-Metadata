@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
     return { unpatch: () => { target[method] = original; } };
   }),
   getAllMetadata: vi.fn(),
+  metadataRevision: { current: null as string | null },
   getMetadata: vi.fn(),
   getCompatibilityDefault: vi.fn(),
   getCompatibilityDefaultScope: vi.fn(),
@@ -24,7 +25,12 @@ vi.mock("../backend", () => ({
   autoFetchMetadata: mocks.autoFetchMetadata,
   fetchMetadata: mocks.fetchMetadata,
   frontendLog: vi.fn(() => Promise.resolve()),
-  getAllMetadata: mocks.getAllMetadata,
+  // Tests set the records; `metadataRevision` turns on the "nothing changed" reply.
+  getMetadataIfChanged: async (known: string | null) => {
+    const records = await mocks.getAllMetadata();
+    const revision = mocks.metadataRevision.current;
+    return { revision, records: revision !== null && revision === known ? null : records };
+  },
   getMetadata: mocks.getMetadata,
   saveMetadataIfUnchanged: mocks.saveMetadata,
   getCompatibilityDefault: mocks.getCompatibilityDefault,
@@ -161,6 +167,7 @@ afterEach(() => {
   delete (globalThis as Record<string, unknown>).window;
   mocks.afterPatch.mockClear();
   mocks.getAllMetadata.mockReset();
+  mocks.metadataRevision.current = null;
   mocks.getMetadata.mockReset();
   mocks.getCompatibilityDefault.mockReset();
   mocks.getCompatibilityDefaultScope.mockReset();
@@ -473,6 +480,27 @@ describe("large library", () => {
       stop();
     },
   );
+
+  it("touches no game when a refresh finds nothing changed", async () => {
+    const { overviews, GetAppData } = installLibrary();
+    mocks.metadataRevision.current = "first";
+    await refreshMetadataCache();
+    const record = metadataCache["100000"];
+    GetAppData.mockClear();
+    const watcher = watchLibrary(overviews);
+
+    await refreshMetadataCache();
+    expect(GetAppData).not.toHaveBeenCalled();
+    expect(watcher.runs()).toBe(1);
+    watcher.stop();
+    expect(metadataCache["100000"]).toBe(record);
+
+    mocks.metadataRevision.current = "second";
+    mocks.getAllMetadata.mockResolvedValue({ 100_000: compatibilityMetadata(1, null) });
+    await refreshMetadataCache();
+    expect(overviews.get(100_000)?.steam_hw_compat_category_packed).toBe(0x15);
+    expect(metadataCache["100001"]).toBeUndefined();
+  });
 
   it("shares one full metadata load across startup work", async () => {
     vi.useFakeTimers();

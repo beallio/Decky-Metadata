@@ -4,7 +4,7 @@ import {
   autoFetchMetadata,
   fetchMetadata,
   frontendLog,
-  getAllMetadata,
+  getMetadataIfChanged,
   getCompatibilityDefault,
   getCompatibilityDefaultScope,
   getMetadata,
@@ -912,11 +912,20 @@ const applyCompatibilityToIncomingOverview = (overview: any) => {
   }
 };
 
+/** Revision this module last put in the cache. A plugin reload starts at null and loads everything. */
+let cachedMetadataRevision: string | null = null;
+
 export const refreshMetadataCache = async () => {
   const lifecycleGeneration = metadataState.compatibilityLifecycleGeneration;
   const wasLoaded = metadataState.metadataLoaded;
-  const all = await getAllMetadata();
+  const { revision, records: all } = await getMetadataIfChanged(cachedMetadataRevision);
   if (lifecycleGeneration !== metadataState.compatibilityLifecycleGeneration) return;
+  if (all === null) {
+    // Nothing to load, but still retry a baseline that Steam refused to restore earlier.
+    const unrestored = Object.keys(metadataState.compatibilityBaselines).filter((key) => !metadataCache[key]);
+    if (unrestored.length && applyMetadataBatch(unrestored)) notifyCompatibilityRevision();
+    return;
+  }
   const previousMetadata = { ...metadataCache };
   const affectedAppIds = new Set([
     ...Object.keys(previousMetadata),
@@ -939,6 +948,7 @@ export const refreshMetadataCache = async () => {
     )
   );
   replaceMetadataCacheEntries(all || {});
+  cachedMetadataRevision = revision;
   metadataState.metadataLoaded = true;
   const compatibilityChanged = applyMetadataBatch(affectedAppIds);
   // A first successful load must wake mounted cards even if Steam has not made
