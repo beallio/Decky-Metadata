@@ -1143,8 +1143,10 @@ const syncStoreCategories = (overview: any, categories: number[] | undefined) =>
 };
 
 const applyMetadataToOverview = (appId: number, overview: any) => {
-  const playtimeChanged = overview ? applyPlaytimeToOverview(appId, overview) : false;
-  if (!isNativeNonSteamShortcut(overview)) return playtimeChanged;
+  // Never write PlayTime here: this runs on every page redraw, so another plugin that writes
+  // its own playtime back would keep the page redrawing without end (issue #134). Steam's
+  // updates and provider changes already apply it.
+  if (!isNativeNonSteamShortcut(overview)) return false;
   const metadata = metadataCache[String(appId)];
   // An unloaded news list (no `steam_news` key) is not "no news"; only a loaded empty one is.
   if (!metadata || (Array.isArray(metadata.steam_news) && !metadata.steam_news.length)) {
@@ -1156,8 +1158,7 @@ const applyMetadataToOverview = (appId: number, overview: any) => {
     } catch {
       // Steam objects are not always writable during early bootstrap.
     }
-    const compatibilityChanged = applyCompatibilityToOverview(appId, overview);
-    return playtimeChanged || compatibilityChanged;
+    return applyCompatibilityToOverview(appId, overview);
   }
 
   let compatibilityChanged = false;
@@ -1175,7 +1176,7 @@ const applyMetadataToOverview = (appId: number, overview: any) => {
 
   const appData = appDetailsStore?.GetAppData?.(appId);
   if (!appData) {
-    return playtimeChanged || compatibilityChanged;
+    return compatibilityChanged;
   }
   ensureDetailsOverviewSafeFields(appId);
 
@@ -1211,7 +1212,7 @@ const applyMetadataToOverview = (appId: number, overview: any) => {
       // Cache writes can fail if the page has not finished creating app data.
     }
   }
-  return playtimeChanged || compatibilityChanged;
+  return compatibilityChanged;
 };
 
 /** Apply metadata records through one native-app lookup, never one full scan per record. */

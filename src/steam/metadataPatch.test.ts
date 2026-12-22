@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { autorun, observable, runInAction } from "mobx";
+import { autorun, makeObservable, observable, runInAction } from "mobx";
 import type { MetadataData } from "../types";
 
 const mocks = vi.hoisted(() => ({
@@ -649,25 +649,73 @@ describe("GetAppData PlayTime overview lookup", () => {
 });
 
 describe("compatibility metadata application", () => {
+  // NonSteamLaunchers writes Steam's own playtime back on every overview lookup (issue #134).
+  it.each([["plain", false], ["observable", true]])(
+    "settles a game page when another plugin rewrites playtime on each lookup (%s overview)",
+    async (_name, isObservable) => {
+      const appId = 91010;
+      class NativeOverview {
+        appid = appId;
+        app_type = 1073741824;
+        minutes_playtime_forever = 0;
+        minutes_playtime_last_two_weeks = 0;
+        rt_last_time_played = 100;
+        constructor() {
+          if (isObservable) makeObservable(this, { minutes_playtime_forever: observable, rt_last_time_played: observable });
+        }
+        BIsShortcut() { return true; }
+        BIsModOrShortcut() { return true; }
+      }
+      const overviews = observable.map<number, NativeOverview>([[appId, new NativeOverview()]], { deep: false });
+      const lookup = (id: number) => {
+        const overview = overviews.get(id);
+        if (overview) runInAction(() => {
+          overview.minutes_playtime_forever = 0;
+          overview.rt_last_time_played = 100;
+        });
+        return overview ?? null;
+      };
+      const host = globalThis as Record<string, unknown>;
+      host.appStore = { allApps: [overviews.get(appId)], m_mapApps: overviews, GetAppOverviewByAppID: lookup };
+      host.appDetailsStore = {};
+      metadataCache[String(appId)] = compatibilityMetadata(null, null);
+      unpatchers = [];
+      installMetadataPatches(unpatchers);
+      setPlaytimeOverviewProvider({
+        get: (id) => id === appId
+          ? { secondsForever: 3600, secondsLastTwoWeeks: 0, lastPlayedUnix: 1234, isMerged: false }
+          : undefined,
+        appIds: () => [appId],
+        isMergedPlaytimeEnabled: () => false,
+      });
+      expect(overviews.get(appId)?.minutes_playtime_forever).toBe(60);
+
+      let renders = 0;
+      const stop = autorun(() => {
+        renders += 1;
+        const overview = (host.appStore as { GetAppOverviewByAppID: typeof lookup }).GetAppOverviewByAppID(appId);
+        void overview?.minutes_playtime_forever;
+        if (renders < 50) queueMicrotask(() => { runInAction(() => applyMetadata(appId)); });
+      });
+      for (let turn = 0; turn < 200; turn += 1) await Promise.resolve();
+      stop();
+      setPlaytimeOverviewProvider(null);
+      expect(renders).toBeLessThan(5);
+    },
+  );
+
   it("names a field that another plugin keeps changing back, only on its open page with debug logging on", () => {
     const appId = 91000;
-    const overview = Object.assign(installCompatibilityOverview(appId, 0), { minutes_playtime_forever: 20 });
-    metadataCache[String(appId)] = compatibilityMetadata(null, null);
-    setPlaytimeOverviewProvider({
-      get: (id) => id === appId
-        ? { secondsForever: 120, secondsLastTwoWeeks: 0, lastPlayedUnix: 0, isMerged: false }
-        : undefined,
-      appIds: () => [appId],
-      isMergedPlaytimeEnabled: () => false,
-    });
+    const overview = Object.assign(installCompatibilityOverview(appId, 0), { metacritic_score: 20 });
+    metadataCache[String(appId)] = { ...compatibilityMetadata(null, null), rating: 2 };
     const now = vi.spyOn(Date, "now");
     const lines = () => vi.mocked(frontendLog).mock.calls
-      .filter(([, message, details]) => message === "steam field changed" && details?.field === "minutes_playtime_forever")
+      .filter(([, message, details]) => message === "steam field changed" && details?.field === "metacritic_score")
       .map(([, , details]) => details);
     const redraw = (times: number, startMs: number) => {
       for (let index = 0; index < times; index += 1) {
         now.mockReturnValue(startMs + index * 30);
-        overview.minutes_playtime_forever = 20;
+        overview.metacritic_score = 20;
         applyMetadata(appId);
       }
     };
@@ -685,8 +733,8 @@ describe("compatibility metadata application", () => {
       setRoute(`/library/app/${appId}`);
       redraw(35, 1_020_000);
       expect(lines()).toEqual([
-        { appId, field: "minutes_playtime_forever", previous: "20", next: "2", result: "2", changes: 1 },
-        { appId, field: "minutes_playtime_forever", previous: "20", next: "2", result: "2", changes: 34 },
+        { appId, field: "metacritic_score", previous: "20", next: "2", result: "2", changes: 1 },
+        { appId, field: "metacritic_score", previous: "20", next: "2", result: "2", changes: 34 },
       ]);
 
       // A settled page writes nothing more.
@@ -695,13 +743,12 @@ describe("compatibility metadata application", () => {
       expect(lines()).toHaveLength(2);
 
       // A write that another plugin blocks still names the field.
-      Object.defineProperty(overview, "minutes_playtime_forever", { get: () => 20, set: () => undefined });
+      Object.defineProperty(overview, "metacritic_score", { get: () => 20, set: () => undefined });
       now.mockReturnValue(1_040_000);
       applyMetadata(appId);
       expect(lines()[2]).toMatchObject({ previous: "20", next: "2", result: "20" });
     } finally {
       setBypassTraceEnabled(false);
-      setPlaytimeOverviewProvider(null);
       now.mockRestore();
     }
   });

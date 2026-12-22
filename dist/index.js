@@ -56693,9 +56693,11 @@ const syncStoreCategories = (overview, categories) => {
     pluginStoreCategories.set(native, added);
 };
 const applyMetadataToOverview = (appId, overview) => {
-    const playtimeChanged = overview ? applyPlaytimeToOverview(appId, overview) : false;
+    // Never write PlayTime here: this runs on every page redraw, so another plugin that writes
+    // its own playtime back would keep the page redrawing without end (issue #134). Steam's
+    // updates and provider changes already apply it.
     if (!isNativeNonSteamShortcut(overview))
-        return playtimeChanged;
+        return false;
     const metadata = metadataCache[String(appId)];
     // An unloaded news list (no `steam_news` key) is not "no news"; only a loaded empty one is.
     if (!metadata || (Array.isArray(metadata.steam_news) && !metadata.steam_news.length)) {
@@ -56709,8 +56711,7 @@ const applyMetadataToOverview = (appId, overview) => {
         catch {
             // Steam objects are not always writable during early bootstrap.
         }
-        const compatibilityChanged = applyCompatibilityToOverview(appId, overview);
-        return playtimeChanged || compatibilityChanged;
+        return applyCompatibilityToOverview(appId, overview);
     }
     let compatibilityChanged = false;
     try {
@@ -56726,7 +56727,7 @@ const applyMetadataToOverview = (appId, overview) => {
     applyReleaseDateToOverview(appId, overview);
     const appData = appDetailsStore?.GetAppData?.(appId);
     if (!appData) {
-        return playtimeChanged || compatibilityChanged;
+        return compatibilityChanged;
     }
     ensureDetailsOverviewSafeFields(appId);
     const screenshots = steamScreenshotsFromMetadata(appId, metadata, appData.details?.vecScreenShots);
@@ -56745,7 +56746,7 @@ const applyMetadataToOverview = (appId, overview) => {
             // Cache writes can fail if the page has not finished creating app data.
         }
     }
-    return playtimeChanged || compatibilityChanged;
+    return compatibilityChanged;
 };
 /** Apply metadata records through one native-app lookup, never one full scan per record. */
 const applyMetadataBatch = (appIds) => {
