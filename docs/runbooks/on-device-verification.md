@@ -655,6 +655,35 @@ and manifest hashes match that ZIP before each run.
 Run five measured runs per build after one warm-up run. Keep raw output under
 `$(./run.sh python3 scripts/deck/temp_paths.py root)/perf/`, not in the repository.
 
+### Large library
+
+A small test library hides any cost that grows with the number of games: the
+issue #129 freeze did not show with 4 non-Steam games and lasted seconds with
+2,600. Run this check on the SteamOS VM for changes to startup, `applyMetadata`,
+compatibility publication, or anything else that loops over all games. Save
+metadata for a few games on the VM first; the tool copies those records.
+
+```bash
+export DECKY_DECK_HOST=steamdeck-vm CDP_PORT=18129
+steamos-ui down
+scripts/deck/perf/large_library.py seed --games 2600
+steamos-ui up && scripts/deck/tunnel.sh up
+scripts/deck/perf/large_library.py measure --runs 3   # exit 1 over 1,500 ms
+steamos-ui down && scripts/deck/tunnel.sh down
+scripts/deck/perf/large_library.py restore
+```
+
+`measure` reloads the Steam UI and reports main-thread freezes over 50 ms for
+startup, a Quick Access Menu open, and a Settings open. Keep the build machine
+idle, because its load slows the VM. Also measure with the plugin folder removed:
+that is the baseline, and the first run after a seed is a discarded warm-up.
+Exit 2 means that the Steam UI stopped responding. Steam's Quick Access Menu can
+do this without the plugin (`Trying to change focus to already selected tab`
+repeats in `webhelper_js.txt`); restart the UI and repeat.
+
+`seed` and `restore` refuse a physical device, and `restore` puts back
+`shortcuts.vdf` and the plugin settings from before `seed`.
+
 ## Debugging beyond the suite
 
 - `cdp.py eval SharedJSContext @scripts/deck/js/state.js` — device state.
