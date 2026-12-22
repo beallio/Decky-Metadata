@@ -25,13 +25,17 @@ import {
   getAssociationCandidates,
   getGameAssociationComponent,
   resolveCovers,
+  syncStatus as fetchSyncStatus,
 } from "../api";
 import type {
   GameAssociationCandidate,
   GameAssociationComponent,
   GameAssociationRecord,
+  PlaytimeSyncStatus,
 } from "../api";
 import { playtimeController } from "../controller";
+import { deviceDisplayName } from "../deviceNames";
+import { playtimeSetupStore } from "../settings/store";
 import { nativeFocusedElement, takeNativeFocus } from "../../steam/nativeFocus";
 import { featureConflictNotice } from "../../pluginConflicts";
 import { formatNumber, translateBackendError, useT } from "../../i18n";
@@ -173,6 +177,8 @@ function AssociationEditorModal({
   initialCovers,
   blockedIds,
   displayTime,
+  syncStatus,
+  localDeviceId,
   onSaved,
   closeModal,
 }: {
@@ -183,6 +189,8 @@ function AssociationEditorModal({
   initialCovers?: Record<string, string>;
   blockedIds: ReadonlySet<string>;
   displayTime: PlaytimeDisplayTime;
+  syncStatus: PlaytimeSyncStatus | null;
+  localDeviceId: string;
   onSaved(parentGameId: string): void;
   closeModal?: () => void;
 }): JSX.Element {
@@ -262,6 +270,21 @@ function AssociationEditorModal({
   const selected = members.filter((member) => selectedIds.has(member.gameId));
   const linkable = members.filter((member) => !existingIds.has(member.gameId));
   const durationById = new Map(candidates.map(({ game, duration }) => [game.id, duration]));
+  const devicesById = new Map(candidates.map(({ game, devices }) => [game.id, devices]));
+  const showDeviceSources = Boolean(
+    syncStatus && syncStatus.mode !== "none" && localDeviceId
+    && candidates.some(({ devices }) => devices.some((id) => id !== localDeviceId)),
+  );
+  const deviceSourceFor = (gameId: string): string => {
+    if (!showDeviceSources) return "";
+    return (devicesById.get(gameId) ?? []).map((deviceId) => deviceDisplayName(
+      syncStatus,
+      deviceId,
+      localDeviceId,
+      t,
+      deviceId === localDeviceId ? t("playtimeScreens.thisDevice") : t("playtimeScreens.otherDevice"),
+    )).join(", ");
+  };
   const candidateNameById = new Map(candidates.map(({ game }) => [game.id, game.name]));
   const combined = selected.reduce((sum, member) => sum + (durationById.get(member.gameId) ?? 0), 0);
   const parentChanged = parentId !== component?.expectedParentGameId;
@@ -613,6 +636,9 @@ function AssociationEditorModal({
                             <div className={`${playtimeReportsClass}__session-item-title`}>{game.name}</div>
                             <div className={`${playtimeReportsClass}__session-item-meta`}>
                               <span>{sourceLabelFor(game.id)}</span>
+                              {deviceSourceFor(game.id) ? (
+                                <span data-assoc-device-source={game.id}>{deviceSourceFor(game.id)}</span>
+                              ) : null}
                             </div>
                           </div>
                         </div>
@@ -732,6 +758,9 @@ function AssociationEditorModal({
                             <div className={`${playtimeReportsClass}__tracking-mode-title`}>{member.gameName}</div>
                             <div className={`${playtimeReportsClass}__tracking-mode-desc`}>
                               {sourceLabelFor(member.gameId)} · {contributionLabel(durationById.get(member.gameId) ?? 0, combined, displayTime)}
+                              {deviceSourceFor(member.gameId) ? (
+                                <> · <span data-assoc-device-source={member.gameId}>{deviceSourceFor(member.gameId)}</span></>
+                              ) : null}
                             </div>
                           </div>
                         </Focusable>
@@ -804,6 +833,9 @@ function AssociationEditorModal({
                                   <div className={`${playtimeReportsClass}__session-item-title`}>{member.gameName}</div>
                                   <div className={`${playtimeReportsClass}__session-item-meta`}>
                                     <span>{sourceLabelFor(member.gameId)}</span>
+                                    {deviceSourceFor(member.gameId) ? (
+                                      <span data-assoc-device-source={member.gameId}>{deviceSourceFor(member.gameId)}</span>
+                                    ) : null}
                                   </div>
                                 </div>
                               </div>
@@ -858,6 +890,9 @@ function AssociationEditorModal({
                                 <div className={`${playtimeReportsClass}__session-item-title`}>{member.gameName}</div>
                                 <div className={`${playtimeReportsClass}__session-item-meta`}>
                                   <span>{member.gameId === parentId ? t("playtimeScreens.linkedMainBadge") : sourceLabelFor(member.gameId)}</span>
+                                  {deviceSourceFor(member.gameId) ? (
+                                    <span data-assoc-device-source={member.gameId}>{deviceSourceFor(member.gameId)}</span>
+                                  ) : null}
                                 </div>
                               </div>
                             </div>
@@ -912,8 +947,11 @@ function AssociationEditorModal({
 export function AssociationsPage(): JSX.Element {
   const t = useT();
   const snapshot = useSyncExternalStore(playtimeController.subscribe, playtimeController.getSnapshot);
+  const setupSnapshot = useSyncExternalStore(playtimeSetupStore.subscribe, playtimeSetupStore.getSnapshot);
   const showOwned = useOwnedModals();
   const shellRef = useRef<HTMLDivElement | null>(null);
+  const [localDeviceId, setLocalDeviceId] = useState<string>(setupSnapshot.syncStatus?.device_id ?? "");
+  const [localSyncStatus, setLocalSyncStatus] = useState<PlaytimeSyncStatus | null>(null);
   const mountedRef = useRef(true);
   const initialFocusDoneRef = useRef(false);
   const keepErrorOnNextLoadRef = useRef(false);
@@ -938,6 +976,19 @@ export function AssociationsPage(): JSX.Element {
     && snapshot.settings.enabled
     && !snapshot.conflict.pluginName
     && Boolean(account);
+  const syncStatus = setupSnapshot.syncStatus ?? localSyncStatus;
+  const resolvedLocalDeviceId = syncStatus?.device_id || localDeviceId;
+
+  useEffect(() => {
+    if (!available || resolvedLocalDeviceId || typeof fetchSyncStatus !== "function") return;
+    let cancelled = false;
+    void fetchSyncStatus().then((status) => {
+      if (cancelled || !status) return;
+      setLocalSyncStatus(status);
+      if (status.device_id) setLocalDeviceId(status.device_id);
+    }).catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [available, resolvedLocalDeviceId, account]);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -1132,6 +1183,8 @@ export function AssociationsPage(): JSX.Element {
       initialCovers={resolvedCovers}
       blockedIds={groupedIds}
       displayTime={displayTime}
+      syncStatus={syncStatus}
+      localDeviceId={resolvedLocalDeviceId}
       onSaved={(parentGameId) => {
         handleEditorSaved(parentGameId, previousParentId);
         if (previousParentId && parentGameId !== previousParentId) {

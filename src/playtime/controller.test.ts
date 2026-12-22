@@ -62,6 +62,48 @@ function setup(initial: Partial<PlaytimeSettings> = {}, legacy: unknown = undefi
 }
 
 describe("PlaytimeController", () => {
+  it("syncs devices once after start or wake, publishes at once before sleep, and stops cleanly", async () => {
+    vi.useFakeTimers();
+    try {
+      const syncNow = vi.fn(async () => null);
+      const afterDeviceSync = vi.fn(async () => undefined);
+      const controller = new PlaytimeController({
+        settingsStore: { get: async () => DEFAULT_PLAYTIME_SETTINGS, set: async (settings) => settings },
+        conflicts: { getConflict: () => ({ pluginName: null, detectionAvailable: true }), subscribe: () => () => undefined },
+        tracker: makeTracker(),
+        syncNow,
+        deviceSyncDelayMs: 1_000,
+      });
+      controller.start({ afterDeviceSync });
+
+      // A second wake before the delay ends restarts the wait instead of syncing twice.
+      controller.scheduleDeviceSync();
+      await vi.advanceTimersByTimeAsync(500);
+      controller.scheduleDeviceSync();
+      await vi.advanceTimersByTimeAsync(999);
+      expect(syncNow).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(1);
+      await flush();
+      expect(syncNow).toHaveBeenCalledOnce();
+      expect(afterDeviceSync).toHaveBeenCalledOnce();
+
+      // Sleeping cancels a pending wake sync and publishes immediately.
+      controller.scheduleDeviceSync();
+      controller.publishBeforeSleep();
+      expect(syncNow).toHaveBeenCalledTimes(2);
+      await vi.advanceTimersByTimeAsync(5_000);
+      expect(syncNow).toHaveBeenCalledTimes(2);
+
+      controller.scheduleDeviceSync();
+      controller.stop();
+      await vi.advanceTimersByTimeAsync(5_000);
+      expect(syncNow).toHaveBeenCalledTimes(2);
+      expect(afterDeviceSync).toHaveBeenCalledOnce();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("imports legacy settings once and saves the normalized backend shape", async () => {
     const harness = setup({ enabled: false, import_settings_done: false }, {
       reminderToTakeBreaksInterval: 30,

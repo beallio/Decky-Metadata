@@ -1,7 +1,7 @@
 //! Consistent SQLite snapshot creation and validation for synchronization.
 
 use ring::rand::{SecureRandom, SystemRandom};
-use rusqlite::{Connection, OpenFlags, params};
+use rusqlite::{Connection, OpenFlags, OptionalExtension, params};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -68,8 +68,21 @@ pub struct ImportReport {
 
 pub struct PeerFreshness {
     pub device_id: String,
+    pub device_name: Option<String>,
     pub imported_at: i64,
     pub mtime: i64,
+}
+
+/// Longest device name accepted from a peer snapshot or from the settings field.
+pub const MAX_DEVICE_NAME_CHARS: usize = 64;
+
+fn has_table(conn: &Connection, schema: &str, table: &str) -> bool {
+    conn.query_row(
+        &format!("SELECT EXISTS(SELECT 1 FROM {schema}.sqlite_master WHERE type='table' AND name=?1)"),
+        [table],
+        |row| row.get(0),
+    )
+    .unwrap_or(false)
 }
 
 fn valid_device_id(id: &str) -> bool {
@@ -103,7 +116,12 @@ fn read_only_uri(path: &Path) -> String {
     uri
 }
 
-fn create_snapshot(source_path: &Path, temp: &Path, device_id: &str) -> Result<(), String> {
+fn create_snapshot(
+    source_path: &Path,
+    temp: &Path,
+    device_id: &str,
+    device_name: &str,
+) -> Result<(), String> {
     let snapshot = Connection::open(temp).map_err(database_error)?;
     let source_uri = read_only_uri(source_path);
     snapshot
@@ -129,6 +147,35 @@ fn create_snapshot(source_path: &Path, temp: &Path, device_id: &str) -> Result<(
             [device_id],
         )
         .map_err(database_error)?;
+    transaction
+        .execute_batch("CREATE TABLE device_info(device_id TEXT PRIMARY KEY, name TEXT NOT NULL)")
+        .map_err(database_error)?;
+    transaction
+        .execute(
+            "INSERT INTO device_info(device_id, name) VALUES (?1, ?2)",
+            params![device_id, device_name],
+        )
+        .map_err(database_error)?;
+    // Schema 18 added link timestamps; older sources have nothing syncable here.
+    if has_table(&transaction, "source", "game_association_tombstone") {
+        transaction
+            .execute_batch(
+                "INSERT INTO game_dict(game_id, name)
+                 SELECT game_id, name FROM source.game_dict
+                 WHERE game_id NOT IN (SELECT game_id FROM game_dict)
+                   AND game_id IN (
+                      SELECT parent_game_id FROM source.game_association
+                      UNION SELECT child_game_id FROM source.game_association
+                   );
+                 CREATE TABLE game_association AS
+                 SELECT parent_game_id, child_game_id, updated_at FROM source.game_association;
+                 CREATE TABLE game_association_tombstone AS
+                 SELECT child_game_id, deleted_at FROM source.game_association_tombstone;
+                 CREATE TABLE game_external_id_optout AS
+                 SELECT game_id, updated_at, opted_out FROM source.game_external_id_optout;",
+            )
+            .map_err(database_error)?;
+    }
     let has_external_ids: bool = transaction
         .query_row(
             "SELECT EXISTS(SELECT 1 FROM source.sqlite_master WHERE type='table' AND name='game_external_id')",
@@ -212,7 +259,12 @@ fn create_snapshot(source_path: &Path, temp: &Path, device_id: &str) -> Result<(
     Ok(())
 }
 
-pub fn publish(source_path: &Path, sync_dir: &Path, device_id: &str) -> Result<PathBuf, String> {
+pub fn publish(
+    source_path: &Path,
+    sync_dir: &Path,
+    device_id: &str,
+    device_name: &str,
+) -> Result<PathBuf, String> {
     if !valid_device_id(device_id) {
         return Err("invalid device id".to_owned());
     }
@@ -226,7 +278,7 @@ pub fn publish(source_path: &Path, sync_dir: &Path, device_id: &str) -> Result<P
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
     let temp = sync_dir.join(format!(".playtime-tmp-{random}.db"));
-    if let Err(error) = create_snapshot(source_path, &temp, device_id) {
+    if let Err(error) = create_snapshot(source_path, &temp, device_id, device_name) {
         let _ = fs::remove_file(&temp);
         return Err(error);
     }
@@ -302,10 +354,27 @@ pub(crate) struct PeerFile {
 fn ensure_peer_state(conn: &Connection) -> Result<(), String> {
     conn.execute_batch(
         "CREATE TABLE IF NOT EXISTS sync_peer_state(
-            device_id TEXT PRIMARY KEY, mtime INTEGER, size INTEGER, imported_at INTEGER
+            device_id TEXT PRIMARY KEY, mtime INTEGER, size INTEGER, imported_at INTEGER, device_name TEXT
         )",
     )
-    .map_err(database_error)
+    .map_err(database_error)?;
+    if !has_columns(conn, "sync_peer_state", &["device_name"])? {
+        conn.execute_batch("ALTER TABLE sync_peer_state ADD COLUMN device_name TEXT")
+            .map_err(database_error)?;
+    }
+    Ok(())
+}
+
+/// Trims a device name and drops control characters; `None` when nothing printable remains.
+pub fn clean_device_name(raw: &str) -> Option<String> {
+    let name: String = raw
+        .trim()
+        .chars()
+        .filter(|character| !character.is_control())
+        .take(MAX_DEVICE_NAME_CHARS)
+        .collect();
+    let name = name.trim();
+    (!name.is_empty()).then(|| name.to_owned())
 }
 
 pub(crate) fn peer_files(
@@ -483,6 +552,64 @@ pub(crate) fn import_validated_peer_files(
                  )",
                 [&file.device_id],
             )?;
+            if has_table(conn, "peer", "game_association_tombstone")
+                && has_table(conn, "main", "game_association_tombstone")
+            {
+                // Per-child last-writer-wins: the newer of "linked to P" and "unlinked" wins;
+                // a tombstone wins a tie, and between two parents the larger ID wins a tie.
+                conn.execute_batch(
+                    "INSERT OR IGNORE INTO game_dict(game_id,name)
+                     SELECT game_id,name FROM peer.game_dict
+                     WHERE game_id IN (
+                        SELECT parent_game_id FROM peer.game_association
+                        UNION SELECT child_game_id FROM peer.game_association
+                     );
+                     DELETE FROM game_association WHERE EXISTS (
+                        SELECT 1 FROM peer.game_association_tombstone AS t
+                        WHERE t.child_game_id = game_association.child_game_id
+                          AND t.deleted_at >= game_association.updated_at
+                     );
+                     INSERT INTO game_association_tombstone(child_game_id, deleted_at)
+                     SELECT child_game_id, deleted_at FROM peer.game_association_tombstone WHERE true
+                     ON CONFLICT(child_game_id) DO UPDATE SET deleted_at = excluded.deleted_at
+                     WHERE excluded.deleted_at > game_association_tombstone.deleted_at;
+                     INSERT INTO game_association(parent_game_id, child_game_id, updated_at)
+                     SELECT e.parent_game_id, e.child_game_id, e.updated_at FROM peer.game_association AS e
+                     WHERE e.parent_game_id != e.child_game_id
+                       AND e.parent_game_id IN (SELECT game_id FROM game_dict)
+                       AND e.child_game_id IN (SELECT game_id FROM game_dict)
+                       AND NOT EXISTS (
+                          SELECT 1 FROM game_association_tombstone AS t
+                          WHERE t.child_game_id = e.child_game_id AND t.deleted_at >= e.updated_at
+                       )
+                     ON CONFLICT(child_game_id) DO UPDATE SET
+                        parent_game_id = excluded.parent_game_id,
+                        updated_at = excluded.updated_at
+                     WHERE excluded.updated_at > game_association.updated_at
+                        OR (excluded.updated_at = game_association.updated_at
+                            AND excluded.parent_game_id > game_association.parent_game_id);
+                     INSERT INTO game_external_id_optout(game_id, updated_at, opted_out)
+                     SELECT game_id, updated_at, opted_out FROM peer.game_external_id_optout
+                     WHERE opted_out IN (0, 1)
+                     ON CONFLICT(game_id) DO UPDATE SET
+                        updated_at = excluded.updated_at,
+                        opted_out = excluded.opted_out
+                     WHERE excluded.updated_at > game_external_id_optout.updated_at
+                        OR (excluded.updated_at = game_external_id_optout.updated_at
+                            AND excluded.opted_out > game_external_id_optout.opted_out);",
+                )?;
+            }
+            let peer_name: Option<String> = if has_table(conn, "peer", "device_info") {
+                conn.query_row(
+                    "SELECT name FROM peer.device_info WHERE device_id=?1",
+                    [&file.device_id],
+                    |row| row.get::<_, String>(0),
+                )
+                .optional()?
+                .and_then(|name| clean_device_name(&name))
+            } else {
+                None
+            };
             let peer_has_ext: bool = conn
                 .query_row(
                     "SELECT EXISTS(SELECT 1 FROM peer.sqlite_master WHERE type='table' AND name='game_external_id')",
@@ -572,9 +699,10 @@ pub(crate) fn import_validated_peer_files(
                 )?;
             }
             conn.execute(
-                "INSERT INTO sync_peer_state(device_id,mtime,size,imported_at) VALUES(?1,?2,?3,?4)
-                 ON CONFLICT(device_id) DO UPDATE SET mtime=excluded.mtime,size=excluded.size,imported_at=excluded.imported_at",
-                params![file.device_id, file.mtime, file.size, now()],
+                "INSERT INTO sync_peer_state(device_id,mtime,size,imported_at,device_name) VALUES(?1,?2,?3,?4,?5)
+                 ON CONFLICT(device_id) DO UPDATE SET mtime=excluded.mtime,size=excluded.size,
+                    imported_at=excluded.imported_at,device_name=excluded.device_name",
+                params![file.device_id, file.mtime, file.size, now(), peer_name],
             )?;
             conn.execute_batch("COMMIT")?;
             Ok(rows)
@@ -601,6 +729,19 @@ pub(crate) fn import_validated_peer_files(
             }
         }
     }
+    if report.peers.iter().any(|peer| peer.status == "imported") {
+        // Imported links, external IDs or flags can join games, so linked games share one flag.
+        let propagated = conn
+            .unchecked_transaction()
+            .map_err(database_error)
+            .and_then(|transaction| {
+                crate::playtime::db::identity::propagate_finished(&transaction)?;
+                transaction.commit().map_err(database_error)
+            });
+        if let Err(error) = propagated {
+            log::warn!("Unable to share finished flags across linked games: {error}");
+        }
+    }
     Ok(report)
 }
 
@@ -615,9 +756,12 @@ pub fn import_peers(
 }
 
 pub fn peer_freshness(conn: &Connection) -> Vec<PeerFreshness> {
-    let Ok(mut statement) = conn
-        .prepare("SELECT device_id, imported_at, mtime FROM sync_peer_state ORDER BY device_id")
-    else {
+    if ensure_peer_state(conn).is_err() {
+        return Vec::new();
+    }
+    let Ok(mut statement) = conn.prepare(
+        "SELECT device_id, imported_at, mtime, device_name FROM sync_peer_state ORDER BY device_id",
+    ) else {
         return Vec::new();
     };
     statement
@@ -626,6 +770,7 @@ pub fn peer_freshness(conn: &Connection) -> Vec<PeerFreshness> {
                 device_id: row.get(0)?,
                 imported_at: row.get(1)?,
                 mtime: row.get(2)?,
+                device_name: row.get(3)?,
             })
         })
         .and_then(|rows| rows.collect())
@@ -683,7 +828,7 @@ mod tests {
         let concurrent = Connection::open(&source).unwrap();
         play(&concurrent, device_id, "new-game", 9);
         play(&concurrent, "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "peer-game", 2);
-        let path = publish(&source, &dir, device_id).unwrap();
+        let path = publish(&source, &dir, device_id, "").unwrap();
         assert_eq!(path, dir.join(format!("{device_id}.db")));
         assert_eq!(
             fs::read_dir(&dir)
@@ -757,7 +902,7 @@ mod tests {
             )
             .unwrap();
 
-        let path = publish(&source, &dir, device_id).unwrap();
+        let path = publish(&source, &dir, device_id, "").unwrap();
         let snapshot = Connection::open(path).unwrap();
         let sessions = snapshot
             .query_row(
@@ -798,7 +943,7 @@ mod tests {
             (
                 Some("owned-game-0123456789abcdef0123456789abcdef"),
                 Some("owned-game"),
-                "game_dict,play_time",
+                "device_info,game_dict,play_time",
                 0
             )
         );
@@ -829,7 +974,7 @@ mod tests {
             )
             .unwrap();
 
-        let path = publish(&source, &dir, device_id).unwrap();
+        let path = publish(&source, &dir, device_id, "").unwrap();
         let snapshot = Connection::open(path).unwrap();
         let games = snapshot
             .query_row(
@@ -973,7 +1118,7 @@ mod tests {
         )
         .unwrap();
         drop(peer);
-        let published = publish(&source_path, &dir, peer_id).unwrap();
+        let published = publish(&source_path, &dir, peer_id, "").unwrap();
 
         let local = Connection::open_in_memory().unwrap();
         schema(&local);
@@ -1068,7 +1213,7 @@ mod tests {
             .unwrap();
         drop(peer_conn);
 
-        publish(&peer_source, &dir, peer_id).unwrap();
+        publish(&peer_source, &dir, peer_id, "").unwrap();
 
         let local = Connection::open_in_memory().unwrap();
         crate::playtime::db::migrate(&local, "local-dev").unwrap();
@@ -1105,6 +1250,99 @@ mod tests {
     }
 
     #[test]
+    fn snapshot_syncs_links_unlinks_optouts_names_and_linked_finished_flags() {
+        let dir = temp_dir();
+        let peer_id = "abababababababababababababababab";
+        let peer_source = dir.join("peer-links.db");
+        let peer = Connection::open(&peer_source).unwrap();
+        crate::playtime::db::migrate(&peer, peer_id).unwrap();
+        peer.execute_batch(&format!(
+            "INSERT INTO game_dict VALUES ('pc-copy', 'Hades II'), ('deck-copy', 'Hades II (Deck)'), ('demo', 'Demo');
+             INSERT INTO play_time(date_time, duration, game_id, session_id, device_id)
+               VALUES ('2026-01-01T10:00:00', 60, 'pc-copy', 'peer-s1', '{peer_id}');
+             INSERT INTO game_association(parent_game_id, child_game_id, updated_at)
+               VALUES ('pc-copy', 'deck-copy', 2000);
+             INSERT INTO game_association_tombstone(child_game_id, deleted_at) VALUES ('demo', 3000);
+             INSERT INTO game_external_id_optout(game_id, updated_at, opted_out) VALUES ('pc-copy', 2000, 0);
+             INSERT INTO game_finished(game_id, finished, updated_at, device_id)
+               VALUES ('pc-copy', 1, 4000, '{peer_id}');"
+        ))
+        .unwrap();
+        drop(peer);
+        publish(&peer_source, &dir, peer_id, "Gaming PC").unwrap();
+
+        let local = Connection::open_in_memory().unwrap();
+        crate::playtime::db::migrate(&local, "local-dev").unwrap();
+        local
+            .execute_batch(
+                "INSERT INTO game_dict VALUES ('pc-copy', 'Hades II'), ('demo', 'Demo');
+                 INSERT INTO game_association(parent_game_id, child_game_id, updated_at)
+                   VALUES ('pc-copy', 'demo', 1000);
+                 INSERT INTO game_external_id_optout(game_id, updated_at, opted_out) VALUES ('pc-copy', 1000, 1);",
+            )
+            .unwrap();
+        let report = import_peers(&local, &dir, "local-dev").unwrap();
+        assert_eq!(report.peers[0].status, "imported");
+
+        let edges: Vec<(String, String)> = local
+            .prepare("SELECT parent_game_id, child_game_id FROM game_association ORDER BY child_game_id")
+            .unwrap()
+            .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+            .unwrap()
+            .collect::<Result<_, _>>()
+            .unwrap();
+        // The peer's newer unlink removed 'demo'; its link brought in 'deck-copy' and its name.
+        assert_eq!(edges, [("pc-copy".to_owned(), "deck-copy".to_owned())]);
+        let optout: (i64, i64) = local
+            .query_row(
+                "SELECT opted_out, updated_at FROM game_external_id_optout WHERE game_id = 'pc-copy'",
+                [],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )
+            .unwrap();
+        assert_eq!(optout, (0, 2000));
+        let finished: (i64, i64) = local
+            .query_row(
+                "SELECT finished, updated_at FROM game_finished WHERE game_id = 'deck-copy'",
+                [],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )
+            .unwrap();
+        assert_eq!(finished, (1, 4000));
+        let peers = peer_freshness(&local);
+        assert_eq!(peers[0].device_name.as_deref(), Some("Gaming PC"));
+
+        // A newer local unlink beats the peer's older link.
+        let newer_unlink = Connection::open_in_memory().unwrap();
+        crate::playtime::db::migrate(&newer_unlink, "local-dev").unwrap();
+        newer_unlink
+            .execute_batch(
+                "INSERT INTO game_association_tombstone(child_game_id, deleted_at) VALUES ('deck-copy', 5000);",
+            )
+            .unwrap();
+        import_peers(&newer_unlink, &dir, "local-dev").unwrap();
+        let edge_count: i64 = newer_unlink
+            .query_row("SELECT count(*) FROM game_association", [], |row| row.get(0))
+            .unwrap();
+        assert_eq!(edge_count, 0);
+
+        drop(local);
+        drop(newer_unlink);
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn device_names_are_trimmed_bounded_and_printable() {
+        assert_eq!(clean_device_name("  Living room  ").as_deref(), Some("Living room"));
+        assert_eq!(clean_device_name(" \n\t "), None);
+        assert_eq!(clean_device_name("Deck\u{7}1").as_deref(), Some("Deck1"));
+        assert_eq!(
+            clean_device_name(&"x".repeat(100)).map(|name| name.chars().count()),
+            Some(MAX_DEVICE_NAME_CHARS)
+        );
+    }
+
+    #[test]
     fn snapshot_propagates_tombstones_and_prevents_resurrection() {
         let dir = temp_dir();
         let peer_id = "dddddddddddddddddddddddddddddddd";
@@ -1125,7 +1363,7 @@ mod tests {
             ))
             .unwrap();
         drop(peer_conn);
-        publish(&peer_source, &dir, peer_id).unwrap();
+        publish(&peer_source, &dir, peer_id, "").unwrap();
 
         // Local DB has its own session (tombstoned by peer) and already tombstoned one of peer's sessions locally.
         let local = Connection::open_in_memory().unwrap();

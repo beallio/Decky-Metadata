@@ -158,6 +158,37 @@ async fn sync_cycle_errors_are_saved_in_account_config() {
 }
 
 #[tokio::test]
+async fn device_name_is_validated_saved_and_reported() {
+    let root = TestRoot::new();
+    let runtime = root.path().join("runtime");
+    let db = active_db(&runtime, "100", DEVICE_A, "0", 0.0).await;
+    let sync = SyncState::new(runtime.clone());
+    assert_eq!(
+        sync.set_device_name(&db, "100", &json!("  Living room PC  ")).await.unwrap(),
+        json!({"device_name": "Living room PC"})
+    );
+    let status = sync.status(&db, "100").await.unwrap();
+    assert_eq!(status["device_name"], "Living room PC");
+    assert_eq!(
+        sync.set_device_name(&db, "100", &json!("Deck\n2")).await.unwrap_err(),
+        "invalid_device_name"
+    );
+    assert_eq!(
+        sync.set_device_name(&db, "100", &json!("x".repeat(65))).await.unwrap_err(),
+        "invalid_device_name"
+    );
+    assert_eq!(
+        sync.set_device_name(&db, "100", &json!("   ")).await.unwrap(),
+        json!({"device_name": null})
+    );
+    assert_eq!(
+        config::load(&config::config_path(&runtime, "100")).unwrap().device_name,
+        None
+    );
+    db.shutdown().await;
+}
+
+#[tokio::test]
 async fn r2_import_rejects_bad_files_and_saves_credentials_private() {
     use std::os::unix::fs::{PermissionsExt, symlink};
 
@@ -554,7 +585,7 @@ async fn r2_cycle_publishes_downloads_imports_and_skips_unchanged_etag() {
     let db_a = active_db(root_a.path(), "100", DEVICE_A, "1", 3600.0).await;
     active_db(root_b.path(), "100", DEVICE_B, "2", 5400.0).await;
     let source =
-        snapshot::publish(&db_path(root_b.path(), "100"), source_dir.path(), DEVICE_B)
+        snapshot::publish(&db_path(root_b.path(), "100"), source_dir.path(), DEVICE_B, "")
             .unwrap()
             .to_string_lossy()
             .into_owned();
@@ -639,7 +670,7 @@ async fn r2_download_error_does_not_skip_other_peers() {
     let db_a = active_db(root_a.path(), "100", DEVICE_A, "1", 3600.0).await;
     active_db(root_c.path(), "100", DEVICE_C, "3", 1800.0).await;
     let source =
-        snapshot::publish(&db_path(root_c.path(), "100"), source_dir.path(), DEVICE_C)
+        snapshot::publish(&db_path(root_c.path(), "100"), source_dir.path(), DEVICE_C, "")
             .unwrap()
             .to_string_lossy()
             .into_owned();
@@ -760,7 +791,7 @@ async fn folder_setup_creates_default_and_custom_dirs_with_stignore_and_disconne
     // Place a peer snapshot file and verify status detects it honestly from disk.
     let peer_root = TestRoot::new();
     let _peer_db = active_db(peer_root.path(), "100", DEVICE_B, "2", 900.0).await;
-    snapshot::publish(&db_path(peer_root.path(), "100"), &custom_dir, DEVICE_B).unwrap();
+    snapshot::publish(&db_path(peer_root.path(), "100"), &custom_dir, DEVICE_B, "").unwrap();
 
     let status = sync.status(&db, "100").await.unwrap();
     assert_eq!(status["mode"], "folder");
@@ -891,8 +922,8 @@ async fn concurrent_edits_with_unequal_piece_counts_converge_on_one_group() {
         // DEVICE_A has the lowest device ID, so its whole group wins everywhere.
         let winner = play_rows(&db_a).await;
         assert_eq!(winner.iter().map(|row| row.3).sum::<i64>(), 3600);
-        snapshot::publish(&db_path(root_a.path(), "100"), dir_a.path(), DEVICE_A).unwrap();
-        snapshot::publish(&db_path(root_b.path(), "100"), dir_b.path(), DEVICE_B).unwrap();
+        snapshot::publish(&db_path(root_a.path(), "100"), dir_a.path(), DEVICE_A, "").unwrap();
+        snapshot::publish(&db_path(root_b.path(), "100"), dir_b.path(), DEVICE_B, "").unwrap();
 
         import_from(&db_a, dir_b.path(), DEVICE_A).await;
         import_from(&db_b, dir_a.path(), DEVICE_B).await;

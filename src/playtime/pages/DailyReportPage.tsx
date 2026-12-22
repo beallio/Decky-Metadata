@@ -15,7 +15,7 @@ import {
   dailyStatisticsForPeriod,
   syncStatus as fetchSyncStatus,
 } from "../api";
-import type { DailyStatistics, PlaytimeGame, PlaytimeScope, PlaytimeSession } from "../api";
+import type { DailyStatistics, PlaytimeGame, PlaytimeScope, PlaytimeSession, PlaytimeSyncStatus } from "../api";
 import {
   fetchAndCachePlayTimeCovers,
   getCachedPlayTimeCover,
@@ -24,6 +24,7 @@ import {
   syncPlayTimeCoverCacheUser,
 } from "../coverCache";
 import { playtimeController } from "../controller";
+import { deviceDisplayName } from "../deviceNames";
 import { resolveAccentPalette } from "../../finished/colors";
 import { finishedBadgeController } from "../../finished/controller";
 import { shouldShowPlayTimeRowTag } from "../../finished/state";
@@ -175,6 +176,7 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
   const routeDate = ISO_DAY_PATTERN.test(date) ? date : formatIsoDate(new Date());
   const [initialReturn] = useState(() => consumeDailyReturnState(String(snapshot.currentUser ?? ""), routeDate));
   const [localDeviceId, setLocalDeviceId] = useState<string>(setupSnapshot.syncStatus?.device_id ?? "");
+  const [localSyncStatus, setLocalSyncStatus] = useState<PlaytimeSyncStatus | null>(null);
   const [currentDate, setCurrentDate] = useState<string>(() => initialReturn?.date ?? routeDate);
   const [daily, setDaily] = useState<DailyStatistics | null>(null);
   const [loading, setLoading] = useState(true);
@@ -197,7 +199,8 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
     if (!available) return;
     void finishedBadgeController.refreshFromBackend();
   }, [available, snapshot.currentUser]);
-  const resolvedLocalDeviceId = setupSnapshot.syncStatus?.device_id || localDeviceId;
+  const syncStatus = setupSnapshot.syncStatus ?? localSyncStatus;
+  const resolvedLocalDeviceId = syncStatus?.device_id || localDeviceId;
   const rankedColors = useRankedGameColors(available, `${snapshot.currentUser}:${refreshCount}`);
 
   useEffect(() => {
@@ -215,7 +218,9 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
     if (!available || resolvedLocalDeviceId || typeof fetchSyncStatus !== "function") return;
     let cancelled = false;
     void fetchSyncStatus().then((status) => {
-      if (!cancelled && status?.device_id) setLocalDeviceId(status.device_id);
+      if (cancelled || !status) return;
+      setLocalSyncStatus(status);
+      if (status.device_id) setLocalDeviceId(status.device_id);
     }).catch(() => undefined);
     return () => { cancelled = true; };
   }, [available, resolvedLocalDeviceId, snapshot.currentUser]);
@@ -913,11 +918,13 @@ export function DailyReportPage({ date }: DailyReportPageProps): JSX.Element {
                               const isRemote = Boolean(
                                 resolvedLocalDeviceId && item.session.deviceId && item.session.deviceId !== resolvedLocalDeviceId,
                               );
-                              const deviceLabel = !item.session.deviceId
-                                ? ""
-                                : isRemote
-                                  ? t("playtimeScreens.otherDevice")
-                                  : t("playtimeScreens.thisDevice");
+                              const deviceLabel = deviceDisplayName(
+                                syncStatus,
+                                item.session.deviceId,
+                                resolvedLocalDeviceId,
+                                t,
+                                isRemote ? t("playtimeScreens.otherDevice") : t("playtimeScreens.thisDevice"),
+                              );
                               const rowSelected = activeTimelineItem?.key === item.key;
                               const rowClass = `${playtimeReportsClass}__drawer-row${rowSelected ? " is-selected" : ""}`;
                               const rowContent = (

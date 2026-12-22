@@ -2,6 +2,7 @@ import { DropdownItem, Field } from "@decky/ui";
 import type { PlaytimeScope, PlaytimeSyncPeer, PlaytimeSyncStatus } from "../api";
 import { formatDateTime, useT } from "../../i18n";
 import { inlineStatusStyle } from "../../styles";
+import { deviceDisplayName } from "../deviceNames";
 
 type DeviceFreshnessListProps = {
   status: PlaytimeSyncStatus | null;
@@ -59,9 +60,16 @@ export function DeviceFreshnessList({ status, peerStatuses = [], scope, disabled
         const freshnessText = device.failed
           ? t("playtimeSetup.freshnessFailed")
           : synced ? t("playtimeSetup.freshnessSynced") : t("playtimeSetup.neverSynced");
+        const label = deviceDisplayName(
+          status,
+          device.device_id,
+          status.device_id,
+          t,
+          device.isLocal ? t("playtimeSetup.thisDevice") : shortDeviceId(device.device_id),
+        );
         return <Field
           key={device.device_id}
-          label={device.isLocal ? t("playtimeSetup.thisDevice") : shortDeviceId(device.device_id)}
+          label={label}
           description={synced ? t("playtimeSetup.lastSynced", { value: formatDateTime(new Date(timestamp * 1000)) }) : undefined}
           focusable={false}
         >
