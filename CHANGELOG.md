@@ -22,6 +22,8 @@ All notable changes to this project are documented here in Keep a Changelog form
 - ProtonDB badges on library covers look up new games only after scrolling
   pauses, so scrolling past games no longer sends a request for each one.
   Saved ratings still show at once.
+- Compatibility icons on library covers are drawn once instead of twice when a
+  game scrolls into view. (#129)
 
 ### Fixed
 
