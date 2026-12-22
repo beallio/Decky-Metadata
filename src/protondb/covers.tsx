@@ -21,9 +21,12 @@ import type { ProtonDbBadgeSettings, ProtonDbTier } from "../types";
 import { protonDbBadgeController } from "./controller";
 import { getResolvedProtonDbAppId, resolveProtonDbAppId } from "./identity";
 import { protonDbTierLabel, ProtonDbIcon } from "./Icon";
+import { PROTONDB_RATING_TTL_MS } from "./ratings";
 
 const HOST_CLASS = "decky-metadata-protondb-cover-host";
 const STYLE_ID = "decky-metadata-protondb-covers-style";
+// Longer than the gap between rows while a direction is held.
+const SCROLL_PAUSE_MS = 250;
 
 type CoverSelectors = {
   cover: string;
@@ -164,6 +167,20 @@ export const installProtonDbCoverBadges = (): (() => void) => {
     if (hadHost) queueRender();
   };
 
+  // Scrolling a large library mounts thousands of covers. Only those still shown when it
+  // pauses may use the network; saved ratings show at once.
+  const waitingLoads = new Set<() => void>();
+  let pauseTimer: ReturnType<typeof setTimeout> | undefined;
+  const loadAfterScroll = (load: () => void): void => {
+    waitingLoads.add(load);
+    clearTimeout(pauseTimer);
+    pauseTimer = setTimeout(() => {
+      const loads = Array.from(waitingLoads);
+      waitingLoads.clear();
+      loads.forEach((run) => run());
+    }, SCROLL_PAUSE_MS);
+  };
+
   const loadTier = (cover: Element, entry: HostEntry, overview: unknown): void => {
     const revision = ++entry.revision;
     entry.disposeRating?.();
@@ -173,8 +190,10 @@ export const installProtonDbCoverBadges = (): (() => void) => {
     entry.tier = null;
     syncEntryHost(entry);
     if (hadHost) queueRender();
+    const isCurrent = () =>
+      !disposed && surfaceEnabled(entry.surface) && hosts.get(cover) === entry && entry.revision === revision;
     const applySource = (sourceId: number | null): void => {
-      if (disposed || !surfaceEnabled(entry.surface) || hosts.get(cover) !== entry || entry.revision !== revision || sourceId === null) return;
+      if (!isCurrent() || sourceId === null) return;
       entry.sourceId = sourceId;
       const refresh = () => {
         if (disposed || hosts.get(cover) !== entry || entry.revision !== revision) return;
@@ -184,12 +203,24 @@ export const installProtonDbCoverBadges = (): (() => void) => {
         syncEntryHost(entry);
         queueRender();
       };
-      entry.disposeRating = protonDbBadgeController.subscribeRating(sourceId, refresh);
-      refresh();
+      const subscribe = () => {
+        if (!isCurrent()) return;
+        entry.disposeRating = protonDbBadgeController.subscribeRating(sourceId, refresh);
+        refresh();
+      };
+      const { status, updatedAt } = protonDbBadgeController.getRating(sourceId);
+      if (status === "ready" && updatedAt !== null && Date.now() - updatedAt < PROTONDB_RATING_TTL_MS) {
+        subscribe();
+      } else {
+        refresh();
+        loadAfterScroll(subscribe);
+      }
     };
     const knownId = getResolvedProtonDbAppId(entry.appId, overview);
     if (knownId !== undefined) applySource(knownId);
-    else void resolveProtonDbAppId(entry.appId, overview).then(applySource);
+    else loadAfterScroll(() => {
+      if (isCurrent()) void resolveProtonDbAppId(entry.appId, overview).then(applySource);
+    });
   };
 
   const resolveParent = (cover: Element): Element | null => {
@@ -238,6 +269,8 @@ export const installProtonDbCoverBadges = (): (() => void) => {
   };
 
   const detachDocument = (): void => {
+    clearTimeout(pauseTimer);
+    waitingLoads.clear();
     stopMutations?.();
     stopMutations = null;
     cancelRender?.();

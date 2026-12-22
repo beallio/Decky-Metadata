@@ -37,7 +37,7 @@ vi.mock("../i18n", async (importOriginal) => {
   return { ...i18n, useT: () => i18n.t };
 });
 vi.mock("../backend", () => ({
-  getAllMetadata: vi.fn(async () => ({})),
+  getMetadataIfChanged: vi.fn(async () => ({ revision: "", records: {} })),
   getAllSteamOverrides: vi.fn(async () => ({})),
   getFinishedBadgeSettings: vi.fn(),
   getPlayTimeFinishedGames: vi.fn(async () => ({})),
