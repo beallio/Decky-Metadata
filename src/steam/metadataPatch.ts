@@ -594,13 +594,16 @@ const createCompatibilityReplacement = (overview: any) => {
 
 /**
  * Steam's compatibility collections observe m_mapApps, not the plugin's
- * revision listeners. Publish only after a completed linear write batch.
+ * revision listeners. Publish only after a completed linear write batch, in one
+ * MobX transaction: each separate write makes Steam sort its collections again,
+ * which froze a 2,600-shortcut library for seconds (issue #129).
  */
 const publishCompatibilityReplacements = (updates: Iterable<CompatibilityPublication>) => {
   let published = false;
   try {
     const overviews = appStore?.m_mapApps;
     if (!overviews || typeof overviews.get !== "function" || typeof overviews.set !== "function") return false;
+    const replacements = new Map<number, object>();
     for (const { appId, overview, allowNativeSteamGame } of updates) {
       // Never publish a stale entry, an alias, or an ineligible Steam overview.
       if (
@@ -608,25 +611,36 @@ const publishCompatibilityReplacements = (updates: Iterable<CompatibilityPublica
         (!isNativeNonSteamShortcut(overview) && !(allowNativeSteamGame && isNativeSteamGame(overview)))
       ) continue;
       const replacement = createCompatibilityReplacement(overview);
-      if (!replacement) continue;
-      // Another plugin can decorate the observable map setter. This replacement
-      // already copies every current native field, so re-entering a foreign
-      // decorator can replay its side effects; a decorator that rewrites the
-      // compatibility category bits then makes every publication trigger
-      // another one (issue #35, Unifideck). Publish through an explicitly
-      // preserved `originalSet`, else the map's own prototype setter when the
-      // instance setter was replaced; both still emit the replacement Steam
-      // observes.
-      const nativeSet = typeof overviews.originalSet === "function"
-        ? overviews.originalSet
-        : Object.getPrototypeOf(overviews)?.set;
-      if (typeof nativeSet === "function" && nativeSet !== overviews.set) {
-        nativeSet.call(overviews, appId, replacement);
-      } else {
-        overviews.set(appId, replacement);
-      }
-      published = true;
+      if (replacement) replacements.set(appId, replacement);
     }
+    if (!replacements.size) return false;
+    // Another plugin can decorate the observable map setter. This replacement
+    // already copies every current native field, so re-entering a foreign
+    // decorator can replay its side effects; a decorator that rewrites the
+    // compatibility category bits then makes every publication trigger
+    // another one (issue #35, Unifideck). Publish through an explicitly
+    // preserved `originalSet`, else the map's own prototype setter when the
+    // instance setter was replaced; both still emit the replacement Steam
+    // observes.
+    const prototype = Object.getPrototypeOf(overviews);
+    const nativeSet = typeof overviews.originalSet === "function"
+      ? overviews.originalSet
+      : prototype?.set ?? overviews.set;
+    const write = (replacement: object, appId: number) => {
+      nativeSet.call(overviews, appId, replacement);
+      replacements.delete(appId);
+      published = true;
+    };
+    // Steam does not expose MobX's transaction. ObservableMap.merge runs one and
+    // writes through its receiver, so this receiver routes each write to nativeSet.
+    if (replacements.size > 1 && typeof prototype?.merge === "function") {
+      try {
+        prototype.merge.call({ set: (appId: number, replacement: object) => write(replacement, appId) }, replacements);
+      } catch {
+        // A changed merge leaves the unwritten entries for the direct writes below.
+      }
+    }
+    replacements.forEach(write);
   } catch {
     // Steam can replace this private map during a batch. The current objects
     // remain correct, and a later policy or metadata update can publish again.
@@ -946,8 +960,53 @@ export const ensureMetadataCache = async () => {
   await metadataState.metadataLoadPromise;
 };
 
+/** Startup load that other startup work can share. A reload still replaces its retained cache. */
+export const loadStartupMetadata = (): Promise<void> =>
+  metadataState.metadataLoaded ? refreshMetadataCache() : ensureMetadataCache();
+
+type SettledShortcut = { overview: object; metadata: MetadataData | undefined };
+
+/** False while Steam refuses the write or an open Game Info page holds the old value. */
+const isOverviewApplied = (appId: number, overview: any, metadata: MetadataData | undefined) => {
+  if (typeof metadata?.rating === "number" && overview.metacritic_score !== metadata.rating) return false;
+  const current = packedCompatibilityValue(overview) & COMPATIBILITY_BITS_MASK;
+  const packed = effectiveCompatibilityPacked(
+    metadata,
+    metadataState.compatibilityDefault,
+    metadataState.compatibilityDefaultScope,
+    metadataState.compatibilityBaselines[String(appId)] ?? current,
+  );
+  return packed === null || packed === current;
+};
+
+/**
+ * One bootstrap pass. Steam can add, replace or unlock overviews for some time after
+ * startup, so passes repeat, but each one skips shortcuts that already hold their values.
+ */
+const applyUnsettledShortcuts = (settled: Map<number, SettledShortcut>) => {
+  let changed = false;
+  const publications: CompatibilityPublication[] = [];
+  for (const [appId, overview] of nativeShortcutOverviewsById()) {
+    const metadata = metadataCache[String(appId)];
+    const previous = settled.get(appId);
+    if (previous?.overview === overview && previous.metadata === metadata) continue;
+    const applied = metadata
+      ? applyMetadataToOverview(appId, overview)
+      : applyCompatibilityToOverview(appId, overview);
+    if (applied) {
+      changed = true;
+      publications.push({ appId, overview });
+    } else if (isOverviewApplied(appId, overview, metadata)) {
+      settled.set(appId, { overview, metadata });
+    }
+  }
+  publishCompatibilityReplacements(publications);
+  return changed;
+};
+
 export const startMetadataBootstrap = (): Unpatch => {
   let cancelled = false;
+  const settled = new Map<number, SettledShortcut>();
   let attempts = 0;
   let refreshedInitialDateView = false;
   const lifecycleGeneration = metadataState.compatibilityLifecycleGeneration;
@@ -964,9 +1023,7 @@ export const startMetadataBootstrap = (): Unpatch => {
         log.warn("bridge", "compatibility default bootstrap failed", error);
       }
       if (cancelled || lifecycleGeneration !== metadataState.compatibilityLifecycleGeneration) return;
-      const metadataChanged = applyMetadataBatch(Object.keys(metadataCache));
-      const compatibilityChanged = applyCompatibilityDefault();
-      if (metadataChanged || compatibilityChanged) notifyCompatibilityRevision();
+      if (applyUnsettledShortcuts(settled)) notifyCompatibilityRevision();
       if (!refreshedInitialDateView) {
         refreshNativeReleaseDateView(gameDetailAppIdFromPath(currentRoutePath()));
         refreshedInitialDateView = true;

@@ -10,6 +10,7 @@ export {
   isCompatibilityDefaultEligible,
   ensureMetadataCache,
   flushDeferredCompatibilityPublications,
+  loadStartupMetadata,
   refreshMetadataCache,
   refreshCompatibilitySurfaces,
   retainCompatibilityBaselinesForReload,

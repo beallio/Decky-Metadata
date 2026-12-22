@@ -6,7 +6,14 @@ All notable changes to this project are documented here in Keep a Changelog form
 
 ### Fixed
 
+- Steam no longer freezes for several seconds, or stutters for the first 12
+  seconds, after startup when you have thousands of non-Steam games. (#129)
 - Developer tools: the on-device Community check now turns on debug logging while it runs, so it no longer fails when debug logging is off.
+
+### Added
+
+- Developer tools: `scripts/deck/perf/large_library.py` measures Steam UI
+  freezes on a SteamOS VM with a library of thousands of games. (#129)
 
 ## [0.9.0] - 2026-12-21
 
