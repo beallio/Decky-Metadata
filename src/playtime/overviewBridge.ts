@@ -1,4 +1,5 @@
 import { isNativeNonSteamShortcut, isNativeSteamGame } from "../steam/core";
+import { traceFieldChange } from "../steam/fieldChangeTrace";
 import type { PlaytimeOverviewEntry } from "./overviewProvider";
 import { getPlaytimeOverviewProvider } from "./overviewProvider";
 
@@ -113,6 +114,7 @@ const restoreFields = <K extends string>(
 };
 
 const applyFields = <K extends string>(
+  appId: number,
   fields: readonly K[],
   target: OverviewLike,
   values: Partial<Record<K, unknown>>,
@@ -122,12 +124,17 @@ const applyFields = <K extends string>(
   for (const field of fields) {
     if (Object.prototype.hasOwnProperty.call(values, field)) {
       const value = values[field];
-      if (!Object.is(readField(target, field), value) && writeField(target, field, value)) changed = true;
+      const previous = readField(target, field);
+      if (!Object.is(previous, value)) {
+        changed = writeField(target, field, value) || changed;
+        traceFieldChange(appId, field, previous, value, readField(target, field));
+      }
       if (Object.is(readField(target, field), value)) snapshot.applied[field] = value;
     } else if (Object.prototype.hasOwnProperty.call(snapshot.applied, field)) {
       const current = readField(target, field);
       if (Object.is(current, snapshot.applied[field]) && !Object.is(current, snapshot.original[field])) {
         changed = writeField(target, field, snapshot.original[field]) || changed;
+        traceFieldChange(appId, field, current, snapshot.original[field], readField(target, field));
       }
       delete snapshot.applied[field];
     }
@@ -181,7 +188,7 @@ export const applyPlaytimeToOverview = (appId: number, overview: OverviewLike): 
   if (!values) return existing ? restoreOverview(appId, overview, existing) : false;
 
   const snapshot = prepareSnapshot(overviewSnapshots, appId, OVERVIEW_FIELDS, overview);
-  return applyFields(OVERVIEW_FIELDS, overview, values, snapshot);
+  return applyFields(appId, OVERVIEW_FIELDS, overview, values, snapshot);
 };
 
 /** Apply merged/shortcut time to a details object when its native overview is eligible. */
@@ -213,7 +220,7 @@ export const applyPlaytimeToDetails = (
     detailValues.rtLastTimePlayed = values.rt_last_time_played;
   }
   const snapshot = prepareSnapshot(detailsSnapshots, appId, DETAILS_FIELDS, details!);
-  return applyFields(DETAILS_FIELDS, details!, detailValues, snapshot);
+  return applyFields(appId, DETAILS_FIELDS, details!, detailValues, snapshot);
 };
 
 /** Restore and forget one overview snapshot, including when its app left Steam's map. */

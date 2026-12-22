@@ -1,4 +1,5 @@
 import type { MetadataData } from "../types";
+import { writeTraced } from "./fieldChangeTrace";
 
 type SteamAppData = {
   details?: Record<string, any>;
@@ -61,7 +62,8 @@ const screenshotsMatch = (current: any, expected: any[]): boolean => {
 export const reassertMatchedAppData = (
   appData: SteamAppData,
   metadata: MetadataData,
-  screenshots: any[]
+  screenshots: any[],
+  appId = 0,
 ): boolean => {
   const details = appData?.details;
   if (!details) return false;
@@ -71,7 +73,7 @@ export const reassertMatchedAppData = (
     appData.descriptionsData?.strFullDescription !== description ||
     appData.descriptionsData?.strSnippet !== description
   ) {
-    appData.descriptionsData = { strFullDescription: description, strSnippet: description };
+    writeTraced(appId, appData, "descriptionsData", { strFullDescription: description, strSnippet: description });
   }
 
   const previousAssociations = appData.associationData;
@@ -87,28 +89,28 @@ export const reassertMatchedAppData = (
     previousAssociations?.rgPublishers !== publishers ||
     previousAssociations?.rgFranchises !== franchises
   ) {
-    appData.associationData = { rgDevelopers: developers, rgPublishers: publishers, rgFranchises: franchises };
+    writeTraced(appId, appData, "associationData", { rgDevelopers: developers, rgPublishers: publishers, rgFranchises: franchises });
   }
 
   // Peer getters can read these observables inside Steam's DLC autorun. New
   // equivalent arrays would invalidate that autorun and re-render this page.
-  if (details.strFullDescription !== description) details.strFullDescription = description;
-  if (details.strSnippet !== description) details.strSnippet = description;
-  if (!associationsMatch(details.rgDevelopers, metadata.developers)) details.rgDevelopers = developers;
-  if (!associationsMatch(details.rgPublishers, metadata.publishers)) details.rgPublishers = publishers;
-  if (!Array.isArray(details.rgFranchises) || details.rgFranchises.length !== 0) details.rgFranchises = franchises;
+  if (details.strFullDescription !== description) writeTraced(appId, details, "strFullDescription", description);
+  if (details.strSnippet !== description) writeTraced(appId, details, "strSnippet", description);
+  if (!associationsMatch(details.rgDevelopers, metadata.developers)) writeTraced(appId, details, "rgDevelopers", developers);
+  if (!associationsMatch(details.rgPublishers, metadata.publishers)) writeTraced(appId, details, "rgPublishers", publishers);
+  if (!Array.isArray(details.rgFranchises) || details.rgFranchises.length !== 0) writeTraced(appId, details, "rgFranchises", franchises);
 
   // A matched shortcut can inherit Steam screenshot metadata without becoming
   // the real Steam application. Never advertise the shortcut appid as a
   // Community Market target; the quick-link policy independently removes any
   // stale native descriptor that SteamUI may already have rendered.
   if (hasMatchedSteamAppId(metadata) && details.bCommunityMarketPresence !== false) {
-    details.bCommunityMarketPresence = false;
+    writeTraced(appId, details, "bCommunityMarketPresence", false);
   }
 
   if (screenshots.length) {
-    if (details.nScreenshots !== screenshots.length) details.nScreenshots = screenshots.length;
-    if (!screenshotsMatch(details.vecScreenShots, screenshots)) details.vecScreenShots = screenshots;
+    if (details.nScreenshots !== screenshots.length) writeTraced(appId, details, "nScreenshots", screenshots.length);
+    if (!screenshotsMatch(details.vecScreenShots, screenshots)) writeTraced(appId, details, "vecScreenShots", screenshots);
     const previousScreenshots = appData.screenshots;
     if (
       !screenshotsMatch(previousScreenshots?.rgScreenshots, screenshots) ||
@@ -116,12 +118,12 @@ export const reassertMatchedAppData = (
       !screenshotsMatch(previousScreenshots?.vecScreenshots, screenshots) ||
       !screenshotsMatch(previousScreenshots?.vecScreenShots, screenshots)
     ) {
-      appData.screenshots = {
+      writeTraced(appId, appData, "screenshots", {
         rgScreenshots: screenshots,
         screenshots,
         vecScreenshots: screenshots,
         vecScreenShots: screenshots,
-      };
+      });
     }
   }
 

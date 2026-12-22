@@ -45185,6 +45185,19 @@ const clearRouteShield = () => {
     metadataState.routeShield = null;
 };
 
+let trace = null;
+/** Debug logging registers its writer here; `null` turns the trace off. */
+const setFieldChangeTrace = (next) => {
+    trace = next;
+};
+const traceFieldChange$1 = (appId, field, previous, next, result) => trace?.(appId, field, previous, next, result);
+/** Write one field on a Steam object and report the change while debug logging is on. */
+const writeTraced = (appId, target, field, value) => {
+    const previous = trace ? target[field] : undefined;
+    target[field] = value;
+    trace?.(appId, field, previous, value, target[field]);
+};
+
 const matchedSteamAppId = (metadata) => {
     const raw = metadata?.steam_appid;
     if (typeof raw === "boolean" || raw === null || raw === undefined)
@@ -45237,14 +45250,14 @@ const screenshotsMatch = (current, expected) => {
  * otherwise observers can render the transient shortcut-only details and stay
  * there until a later navigation.
  */
-const reassertMatchedAppData = (appData, metadata, screenshots) => {
+const reassertMatchedAppData = (appData, metadata, screenshots, appId = 0) => {
     const details = appData?.details;
     if (!details)
         return false;
     const description = metadata.short_description?.trim() ? metadata.short_description : metadata.description || "";
     if (appData.descriptionsData?.strFullDescription !== description ||
         appData.descriptionsData?.strSnippet !== description) {
-        appData.descriptionsData = { strFullDescription: description, strSnippet: description };
+        writeTraced(appId, appData, "descriptionsData", { strFullDescription: description, strSnippet: description });
     }
     const previousAssociations = appData.associationData;
     const developers = associationValues(previousAssociations?.rgDevelopers, details.rgDevelopers, metadata.developers);
@@ -45257,43 +45270,43 @@ const reassertMatchedAppData = (appData, metadata, screenshots) => {
     if (previousAssociations?.rgDevelopers !== developers ||
         previousAssociations?.rgPublishers !== publishers ||
         previousAssociations?.rgFranchises !== franchises) {
-        appData.associationData = { rgDevelopers: developers, rgPublishers: publishers, rgFranchises: franchises };
+        writeTraced(appId, appData, "associationData", { rgDevelopers: developers, rgPublishers: publishers, rgFranchises: franchises });
     }
     // Peer getters can read these observables inside Steam's DLC autorun. New
     // equivalent arrays would invalidate that autorun and re-render this page.
     if (details.strFullDescription !== description)
-        details.strFullDescription = description;
+        writeTraced(appId, details, "strFullDescription", description);
     if (details.strSnippet !== description)
-        details.strSnippet = description;
+        writeTraced(appId, details, "strSnippet", description);
     if (!associationsMatch(details.rgDevelopers, metadata.developers))
-        details.rgDevelopers = developers;
+        writeTraced(appId, details, "rgDevelopers", developers);
     if (!associationsMatch(details.rgPublishers, metadata.publishers))
-        details.rgPublishers = publishers;
+        writeTraced(appId, details, "rgPublishers", publishers);
     if (!Array.isArray(details.rgFranchises) || details.rgFranchises.length !== 0)
-        details.rgFranchises = franchises;
+        writeTraced(appId, details, "rgFranchises", franchises);
     // A matched shortcut can inherit Steam screenshot metadata without becoming
     // the real Steam application. Never advertise the shortcut appid as a
     // Community Market target; the quick-link policy independently removes any
     // stale native descriptor that SteamUI may already have rendered.
     if (hasMatchedSteamAppId(metadata) && details.bCommunityMarketPresence !== false) {
-        details.bCommunityMarketPresence = false;
+        writeTraced(appId, details, "bCommunityMarketPresence", false);
     }
     if (screenshots.length) {
         if (details.nScreenshots !== screenshots.length)
-            details.nScreenshots = screenshots.length;
+            writeTraced(appId, details, "nScreenshots", screenshots.length);
         if (!screenshotsMatch(details.vecScreenShots, screenshots))
-            details.vecScreenShots = screenshots;
+            writeTraced(appId, details, "vecScreenShots", screenshots);
         const previousScreenshots = appData.screenshots;
         if (!screenshotsMatch(previousScreenshots?.rgScreenshots, screenshots) ||
             !screenshotsMatch(previousScreenshots?.screenshots, screenshots) ||
             !screenshotsMatch(previousScreenshots?.vecScreenshots, screenshots) ||
             !screenshotsMatch(previousScreenshots?.vecScreenShots, screenshots)) {
-            appData.screenshots = {
+            writeTraced(appId, appData, "screenshots", {
                 rgScreenshots: screenshots,
                 screenshots,
                 vecScreenshots: screenshots,
                 vecScreenShots: screenshots,
-            };
+            });
         }
     }
     return true;
@@ -55616,13 +55629,16 @@ const restoreFields = (fields, target, snapshot) => {
     }
     return changed;
 };
-const applyFields = (fields, target, values, snapshot) => {
+const applyFields = (appId, fields, target, values, snapshot) => {
     let changed = false;
     for (const field of fields) {
         if (Object.prototype.hasOwnProperty.call(values, field)) {
             const value = values[field];
-            if (!Object.is(readField(target, field), value) && writeField(target, field, value))
-                changed = true;
+            const previous = readField(target, field);
+            if (!Object.is(previous, value)) {
+                changed = writeField(target, field, value) || changed;
+                traceFieldChange$1(appId, field, previous, value, readField(target, field));
+            }
             if (Object.is(readField(target, field), value))
                 snapshot.applied[field] = value;
         }
@@ -55630,6 +55646,7 @@ const applyFields = (fields, target, values, snapshot) => {
             const current = readField(target, field);
             if (Object.is(current, snapshot.applied[field]) && !Object.is(current, snapshot.original[field])) {
                 changed = writeField(target, field, snapshot.original[field]) || changed;
+                traceFieldChange$1(appId, field, current, snapshot.original[field], readField(target, field));
             }
             delete snapshot.applied[field];
         }
@@ -55671,7 +55688,7 @@ const applyPlaytimeToOverview = (appId, overview) => {
     if (!values)
         return existing ? restoreOverview(appId, overview, existing) : false;
     const snapshot = prepareSnapshot(overviewSnapshots, appId, OVERVIEW_FIELDS, overview);
-    return applyFields(OVERVIEW_FIELDS, overview, values, snapshot);
+    return applyFields(appId, OVERVIEW_FIELDS, overview, values, snapshot);
 };
 /** Apply merged/shortcut time to a details object when its native overview is eligible. */
 const applyPlaytimeToDetails = (appId, details, overview) => {
@@ -55693,7 +55710,7 @@ const applyPlaytimeToDetails = (appId, details, overview) => {
         detailValues.rtLastTimePlayed = values.rt_last_time_played;
     }
     const snapshot = prepareSnapshot(detailsSnapshots, appId, DETAILS_FIELDS, details);
-    return applyFields(DETAILS_FIELDS, details, detailValues, snapshot);
+    return applyFields(appId, DETAILS_FIELDS, details, detailValues, snapshot);
 };
 /** Restore and forget one overview snapshot, including when its app left Steam's map. */
 const restorePlaytimeOverview = (appId, overview) => {
@@ -55743,11 +55760,42 @@ const traceBIsModDecision = (appId, path, originalRet, finalRet, reason, shieldS
         isCurrentMatchedRenderRoute,
     }).catch(() => undefined);
 };
+const fieldChangeTraces = new Map();
+const fieldTraceValue = (value) => Array.isArray(value) ? `[${value.length} items]`
+    : value !== null && typeof value === "object" ? "[object]"
+        : String(value).slice(0, 60);
+/**
+ * Name each field this plugin changes on the open game page. `changes` counts writes since
+ * the last line for that field, so a page that redraws without end shows a high count (issue #134).
+ */
+const traceFieldChange = (appId, field, previous, next, result) => {
+    if (gameDetailAppIdFromPath(currentRoutePath()) !== appId)
+        return;
+    const key = `${appId}-${field}`;
+    const last = fieldChangeTraces.get(key) ?? { at: 0, changes: 0 };
+    fieldChangeTraces.set(key, last);
+    last.changes += 1;
+    const now = Date.now();
+    if (now - last.at < 1000)
+        return;
+    void frontendLog("trace", "steam field changed", {
+        appId,
+        field,
+        previous: fieldTraceValue(previous),
+        next: fieldTraceValue(next),
+        result: fieldTraceValue(result),
+        changes: last.changes,
+    }).catch(() => undefined);
+    last.at = now;
+    last.changes = 0;
+};
 const setBypassTraceEnabled = (enabled) => {
     bypassTraceEnabled = !!enabled;
+    setFieldChangeTrace(bypassTraceEnabled ? traceFieldChange : null);
     if (!bypassTraceEnabled) {
         Object.keys(bypassArmTraceAt).forEach((key) => delete bypassArmTraceAt[key]);
         Object.keys(bIsModTraceAt).forEach((key) => delete bIsModTraceAt[key]);
+        fieldChangeTraces.clear();
     }
 };
 const isBypassTraceEnabled = () => bypassTraceEnabled;
@@ -55799,20 +55847,20 @@ const ensureDetailsOverviewSafeFields = (appId) => {
         // in the local library. Keep it tied to the actual shortcut AppID so SteamUI never
         // dereferences a null overview during the first open.
         if (!detailsOverview) {
-            details.unAppID = appId;
+            writeTraced(appId, details, "unAppID", appId);
         }
         // Some SteamUI reactions iterate these arrays while details are still being
         // bootstrapped. Non-Steam shortcut details can miss them on first render.
         if (!Array.isArray(details.vecDLC))
-            details.vecDLC = [];
+            writeTraced(appId, details, "vecDLC", []);
         if (!Array.isArray(details.vecChildConfigApps))
-            details.vecChildConfigApps = [];
+            writeTraced(appId, details, "vecChildConfigApps", []);
         if (!Array.isArray(details.vecScreenShots))
-            details.vecScreenShots = [];
+            writeTraced(appId, details, "vecScreenShots", []);
         if (details.appid == null)
-            details.appid = appId;
+            writeTraced(appId, details, "appid", appId);
         if (details.nAppID == null)
-            details.nAppID = appId;
+            writeTraced(appId, details, "nAppID", appId);
     }
     catch (_error) {
         // Best-effort guard only; never block Steam's native bootstrap.
@@ -55972,7 +56020,7 @@ const applyCompatibilityPacked = (appId, overview, bits) => {
         const nextPacked = (previousPacked & ~COMPATIBILITY_BITS_MASK) | bits;
         if (nextPacked === previousPacked)
             return false;
-        overview.steam_hw_compat_category_packed = nextPacked;
+        writeTraced(appId, overview, "steam_hw_compat_category_packed", nextPacked);
         return packedCompatibilityValue(overview) === nextPacked;
     }
     catch {
@@ -56037,7 +56085,7 @@ const applyCompatibilityToOverview = (appId, overview, routeContext = currentRou
             // hook lifetime ended. Restore only the held view state in place: the
             // pending policy still waits for Game Info to exit, and this active
             // object must not be republished under a new identity.
-            overview.steam_hw_compat_category_packed = heldPacked;
+            writeTraced(appId, overview, "steam_hw_compat_category_packed", heldPacked);
         }
         catch {
             // Steam can replace this private object while the active view is held.
@@ -56603,8 +56651,8 @@ const applyReleaseDateToOverview = (appId, overview) => {
     if (!changed)
         return false;
     try {
-        overview.rt_original_release_date = releaseDate;
-        overview.rt_steam_release_date = releaseDate;
+        writeTraced(appId, overview, "rt_original_release_date", releaseDate);
+        writeTraced(appId, overview, "rt_steam_release_date", releaseDate);
         overview.__cachedReleaseYearString = undefined;
         if (isCurrentGameInfoRoute(currentRoutePath(), appId)) {
             const generation = metadataState.compatibilityLifecycleGeneration;
@@ -56667,7 +56715,7 @@ const applyMetadataToOverview = (appId, overview) => {
     let compatibilityChanged = false;
     try {
         if (typeof metadata.rating === "number" && overview.metacritic_score !== metadata.rating) {
-            overview.metacritic_score = metadata.rating;
+            writeTraced(appId, overview, "metacritic_score", metadata.rating);
         }
         compatibilityChanged = applyCompatibilityToOverview(appId, overview);
         syncStoreCategories(overview, metadata.store_categories);
@@ -56682,7 +56730,7 @@ const applyMetadataToOverview = (appId, overview) => {
     }
     ensureDetailsOverviewSafeFields(appId);
     const screenshots = steamScreenshotsFromMetadata(appId, metadata, appData.details?.vecScreenShots);
-    reassertMatchedAppData(appData, metadata, screenshots);
+    reassertMatchedAppData(appData, metadata, screenshots, appId);
     const metadataKey = String(appId);
     if (metadataState.appliedMetadataRef[metadataKey] !== metadata) {
         try {
@@ -57003,7 +57051,7 @@ const installMetadataPatches = (unpatchers) => {
             const metadata = metadataCache[String(appId)];
             const overview = getOverview(appId);
             if (hasMatchedSteamAppId(metadata) && isNonSteamAppWithoutPatchedMethod(overview)) {
-                reassertMatchedAppData(appData, metadata, steamScreenshotsFromMetadata(appId, metadata, details.vecScreenShots));
+                reassertMatchedAppData(appData, metadata, steamScreenshotsFromMetadata(appId, metadata, details.vecScreenShots), appId);
             }
             return appData;
         }));
