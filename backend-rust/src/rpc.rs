@@ -1549,7 +1549,7 @@ mod tests {
 
         // Publish snapshot from A and import into B.
         let db_a = crate::playtime::db::db_path(&state_a.playtime.runtime_root, "76561198000000001");
-        crate::playtime::sync::snapshot::publish(&db_a, &sync_dir, dev_a).unwrap();
+        crate::playtime::sync::snapshot::publish(&db_a, &sync_dir, dev_a, "").unwrap();
         let sync_dir_b = sync_dir.clone();
         state_b
             .playtime
@@ -1583,7 +1583,7 @@ mod tests {
             .await
             .unwrap();
         let db_b = crate::playtime::db::db_path(&state_b.playtime.runtime_root, "76561198000000001");
-        crate::playtime::sync::snapshot::publish(&db_b, &sync_dir, dev_b).unwrap();
+        crate::playtime::sync::snapshot::publish(&db_b, &sync_dir, dev_b, "").unwrap();
         let sync_dir_a = sync_dir.clone();
         state_a
             .playtime

@@ -30,6 +30,8 @@ function setup(options: { enabled?: boolean; conflict?: boolean } = {}) {
     getCurrentUser: vi.fn(async (): Promise<string | null> => USER_A),
     addTime: vi.fn(async (_payload: AddTimeRequest) => null),
   };
+  const onArrived = vi.fn();
+  const onLeaving = vi.fn();
   const runtime: SessionRuntime = {
     getRunningApps: () => apps,
     getCurrentSteamUserId: () => USER_A,
@@ -47,10 +49,14 @@ function setup(options: { enabled?: boolean; conflict?: boolean } = {}) {
     getEnabled: () => options.enabled ?? true,
     hasConflict: () => options.conflict ?? false,
     getReminderInterval: () => -1,
+    onArrived,
+    onLeaving,
   });
   return {
     tracker,
     api,
+    onArrived,
+    onLeaving,
     setNow(value: number) { now = value; },
     setApps(next: Array<{ id: string; name: string }>) { apps = next; runningListener?.(next); },
     suspend() { suspendResumeListener?.onSuspend(); },
@@ -167,6 +173,38 @@ describe("PlaytimeSessionTracker", () => {
 
     expect(harness.api.addTime).toHaveBeenCalledTimes(2);
     expect(harness.api.addTime.mock.calls[1][0]).toMatchObject({ started_at: 11, ended_at: 21 });
+    harness.tracker.stop();
+  });
+
+  it("asks for a device sync on start and wake, and publishes after the suspend save", async () => {
+    const harness = setup();
+    await harness.tracker.start();
+    expect(harness.onArrived).toHaveBeenCalledOnce();
+
+    harness.setApps([{ id: "440", name: "Team Fortress 2" }]);
+    harness.setNow(11_000);
+    const save = deferred<null>();
+    harness.api.addTime.mockImplementationOnce(() => save.promise);
+    harness.suspend();
+    await flush();
+    expect(harness.onLeaving).not.toHaveBeenCalled();
+    save.resolve(null);
+    await flush();
+    expect(harness.onLeaving).toHaveBeenCalledOnce();
+
+    harness.resume();
+    expect(harness.onArrived).toHaveBeenCalledTimes(2);
+    harness.tracker.stop();
+  });
+
+  it("does not ask for device syncs while PlayTime is disabled", async () => {
+    const harness = setup({ enabled: false });
+    await harness.tracker.start();
+    harness.suspend();
+    await flush();
+    harness.resume();
+    expect(harness.onArrived).not.toHaveBeenCalled();
+    expect(harness.onLeaving).not.toHaveBeenCalled();
     harness.tracker.stop();
   });
 

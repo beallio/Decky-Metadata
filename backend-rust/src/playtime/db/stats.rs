@@ -543,13 +543,25 @@ pub fn per_game_overall_statistics(
         .filter(|(game_id, _)| !hidden.contains(game_id))
         .map(
             |(game_id, (total_time, total_sessions, fallback, last_session))| {
-                let name = report_name(&identities, identities.component(&game_id), &fallback);
-                json!({
+                let component = identities.component(&game_id);
+                let name = report_name(&identities, component, &fallback);
+                let mut row = json!({
                     "game": {"id": game_id, "name": name},
                     "totalTime": total_time,
                     "totalSessions": total_sessions,
                     "lastSession": last_session.map(|session| session.value()),
-                })
+                });
+                // A shortcut can open this report by any member ID, not just the main game's.
+                if let Some(group) = component.filter(|group| group.members.len() > 1) {
+                    let mut names = serde_json::Map::new();
+                    for id in &group.members {
+                        if id != &game_id {
+                            names.insert(id.clone(), json!(identities.names_by_id.get(id)));
+                        }
+                    }
+                    row["linkedNames"] = Value::Object(names);
+                }
+                row
             },
         )
         .collect::<Vec<_>>();
@@ -1083,6 +1095,7 @@ mod tests {
         let overall = per_game_overall_statistics(&connection, "all", "device-a").unwrap();
         assert_eq!(overall.as_array().unwrap().len(), 1);
         assert_eq!(overall[0]["game"]["id"], "parent");
+        assert_eq!(overall[0]["linkedNames"], json!({"child": "Child"}));
         assert_eq!(overall[0]["totalTime"], 12.0);
         assert_eq!(overall[0]["totalSessions"], 2);
         assert!(overall[0].get("sessions").is_none());

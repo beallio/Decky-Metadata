@@ -34,10 +34,11 @@ const harness = vi.hoisted(() => {
     snapshot: state,
     syncStatusValue: {
       device_id: "local-device-id",
+      device_name: null as string | null,
       mode: "none" as "none" | "folder" | "r2",
       folder: { folder_id: "playtime-1234", path: null as string | null, default_path: "/home/deck/homebrew/data/Decky-Metadata/playtime-sync/playtime-1234", exists: false, peer_file_count: 0 },
       r2: { configured: false, bucket: null, endpoint_host: null },
-      peers: [] as Array<{ device_id: string; imported_at: number; mtime: number }>,
+      peers: [] as Array<{ device_id: string; imported_at: number; mtime: number; device_name: string | null }>,
       last_publish_at: null as number | null,
       last_sync_at: null as number | null,
       last_error: null as string | null,
@@ -77,6 +78,10 @@ const harness = vi.hoisted(() => {
     syncR2ImportConfig: vi.fn(async () => ({ bucket: "playtime", endpoint_host: "r2.example.test", access_key_prefix: "ABCD" })),
     syncR2Test: vi.fn(async () => ({ ok: true as const })),
     syncDisconnect: vi.fn(async () => ({ mode: "none" as const })),
+    setSyncDeviceName: vi.fn(async (name: string | null) => {
+      mock.syncStatusValue = { ...mock.syncStatusValue, device_name: name };
+      return { device_name: name };
+    }),
     syncNow: vi.fn(async () => ({ published: true, peers: { peers: [] } })),
     backupExport: vi.fn(async (format: string, destDir?: string | null) => ({
       path: `${destDir || "/home/deck/Downloads"}/Decky-Metadata-PlayTime-76561198000000001.${format}`,
@@ -147,6 +152,7 @@ vi.mock("@decky/ui", () => ({
   ScrollPanel: "ScrollPanel",
   ScrollPanelGroup: "ScrollPanelGroup",
   ProgressBarWithInfo: "ProgressBarWithInfo",
+  TextField: "TextField",
   ToggleField: "ToggleField",
   showModal: vi.fn((modal: ReactModule.ReactElement<{ modal: unknown }>, _parent: unknown, props?: Record<string, unknown>) => {
     harness.modal = modal.props.modal;
@@ -250,7 +256,7 @@ beforeEach(async () => {
     lastError: "",
   };
   harness.syncStatusValue = {
-    device_id: "local-device-id", mode: "none",
+    device_id: "local-device-id", device_name: null, mode: "none",
     folder: { folder_id: "playtime-1234", path: null, default_path: "/home/deck/homebrew/data/Decky-Metadata/playtime-sync/playtime-1234", exists: false, peer_file_count: 0 },
     r2: { configured: false, bucket: null, endpoint_host: null }, peers: [],
     last_publish_at: null, last_sync_at: null, last_error: null,
@@ -959,10 +965,50 @@ describe("PlayTime settings setup", () => {
     expect(harness.closeModal).toHaveBeenCalledOnce();
   });
 
+  it("shows the device name field only when sync is configured and saves trimmed or cleared names on commit", async () => {
+    const unconfigured = await mountedSection();
+    expect(nodes(unconfigured).some((node) => node.type === "Field" && node.props?.label === "playtimeSetup.deviceNameLabel")).toBe(false);
+
+    harness.syncStatusValue = {
+      ...harness.syncStatusValue,
+      mode: "folder",
+      folder: { folder_id: "folder", path: "/sync", default_path: "/sync", exists: true, peer_file_count: 0 },
+    };
+    await playtimeSetupStore.refreshSyncStatus();
+    let tree = await mountedSection();
+    const nameField = () => nodes(tree).find((node) => node.type === "TextField");
+    expect(nodes(tree).some((node) => node.type === "Field" && node.props?.label === "playtimeSetup.deviceNameLabel")).toBe(true);
+
+    (nameField()?.props?.onChange as (event: { currentTarget: { value: string } }) => void)({ currentTarget: { value: "  Living Room  " } });
+    tree = renderSection();
+    (nodes(tree).find((node) => node.type === "TextField")?.props?.onBlur as () => void)();
+    await settle();
+    expect(harness.api.setSyncDeviceName).toHaveBeenCalledWith("Living Room");
+
+    tree = await mountedSection();
+    const statusCalls = harness.api.syncStatus.mock.calls.length;
+    (nodes(tree).find((node) => node.type === "TextField")?.props?.onChange as (event: { currentTarget: { value: string } }) => void)({ currentTarget: { value: "   " } });
+    tree = renderSection();
+    (nodes(tree).find((node) => node.type === "TextField")?.props?.onBlur as () => void)();
+    await settle();
+    expect(harness.api.setSyncDeviceName).toHaveBeenLastCalledWith(null);
+    expect(harness.api.syncStatus.mock.calls.length).toBeGreaterThan(statusCalls);
+
+    harness.api.setSyncDeviceName.mockRejectedValueOnce(new Error("invalid_device_name"));
+    tree = await mountedSection();
+    (nodes(tree).find((node) => node.type === "TextField")?.props?.onChange as (event: { currentTarget: { value: string } }) => void)({ currentTarget: { value: "Bad" } });
+    tree = renderSection();
+    (nodes(tree).find((node) => node.type === "TextField")?.props?.onBlur as () => void)();
+    await settle();
+    tree = renderSection();
+    expect(nodes(tree).some((node) => node.type === "div" && node.props?.style?.status === "error" && node.props?.children === "invalid_device_name")).toBe(true);
+  });
+
   it("hides freshness warning rows when Sync is not configured", () => {
     const tree = DeviceFreshnessList({
       status: {
         device_id: "local-device-12345678",
+        device_name: null,
         mode: "none",
         folder: { folder_id: null, path: null, default_path: null, exists: false, peer_file_count: 0 },
         r2: { configured: false, bucket: null, endpoint_host: null },
@@ -984,19 +1030,20 @@ describe("PlayTime settings setup", () => {
     const tree = DeviceFreshnessList({
       status: {
         device_id: "local",
+        device_name: null,
         mode: "folder",
         folder: { folder_id: "f", path: "/p", default_path: "/p", exists: true, peer_file_count: 1 },
         r2: { configured: false, bucket: null, endpoint_host: null },
         peers: [
-          { device_id: "device-b", imported_at: 1_700_000_000, mtime: 1_700_000_000_000_000_000 },
+          { device_id: "device-b", imported_at: 1_700_000_000, mtime: 1_700_000_000_000_000_000, device_name: null },
         ],
         last_publish_at: null,
         last_sync_at: null,
         last_error: "global sync failed",
       },
       peerStatuses: [
-        { device_id: "device-a", rows: 0, status: "invalid", error: "bad snapshot" },
-        { device_id: "device-b", rows: 2, status: "imported", error: null },
+        { device_id: "device-a", rows: 0, status: "invalid", error: "bad snapshot", device_name: null },
+        { device_id: "device-b", rows: 2, status: "imported", error: null, device_name: null },
       ],
       scope: "all",
       onScopeChange: vi.fn(),

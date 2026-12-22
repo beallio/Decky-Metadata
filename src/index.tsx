@@ -127,7 +127,7 @@ export default definePlugin(() => {
   finishedBadgeController.mount();
   artworkController.mount();
   hltbController.mount();
-  playtimeController.start();
+  playtimeController.start({ afterDeviceSync: () => finishedBadgeController.refreshFromBackend() });
   // Both features started their one shared read of the saved cache.
   releaseProviderCache();
   let unpatchSteam: (() => void) | undefined;

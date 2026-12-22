@@ -38,6 +38,7 @@ export type AddTimeRequest = {
 export type PlaytimeScope = "device" | "all";
 export type PlaytimeGameStats = { game: PlaytimeGame; totalTime: number };
 export type PlaytimeOverallStats = PlaytimeGameStats & {
+  linkedNames?: Record<string, string | null>;
   totalSessions: number;
   lastSession: PlaytimeSession | null;
 };
@@ -72,7 +73,7 @@ export type GameSessionsPage = {
 };
 export type TrackingStatus = "default" | "pause" | "hidden" | "ignore";
 export type TrackingConfig = { gameId: string; gameName: string | null; status: TrackingStatus };
-export type GameAssociationCandidate = { game: PlaytimeGame; duration: number };
+export type GameAssociationCandidate = { game: PlaytimeGame; duration: number; devices: string[] };
 export type AssociationError = { success: false; error: { code: string; message: string } };
 export type AssociationMutationResult = { success: true } | AssociationError;
 export type GameAssociationMember = { gameId: string; gameName: string };
@@ -208,9 +209,10 @@ export const importRun = callable<[
   request: { accounts: string[]; legacy_target: string | null },
 ], PlaytimeImportReport>("playtime_import_run");
 
-export type PlaytimeSyncPeer = { device_id: string; rows: number; status: string; error: string | null };
+export type PlaytimeSyncPeer = { device_id: string; rows: number; status: string; error: string | null; device_name: string | null };
 export type PlaytimeSyncStatus = {
   device_id: string;
+  device_name: string | null;
   mode: "none" | "folder" | "r2";
   folder: {
     folder_id: string | null;
@@ -220,7 +222,7 @@ export type PlaytimeSyncStatus = {
     peer_file_count: number;
   };
   r2: { configured: boolean; bucket: string | null; endpoint_host: string | null };
-  peers: Array<{ device_id: string; imported_at: number; mtime: number }>;
+  peers: Array<{ device_id: string; imported_at: number; mtime: number; device_name: string | null }>;
   last_publish_at: number | null;
   last_sync_at: number | null;
   last_error: string | null;
@@ -231,6 +233,7 @@ export type R2ConfigSummary = { bucket: string; endpoint_host: string | null; ac
 export type R2TestResult = { ok: true } | { ok: false; error: string };
 export type SyncRunResult = { published: boolean; peers: { peers: PlaytimeSyncPeer[] } };
 export const syncStatus = callable<[], PlaytimeSyncStatus>("playtime_sync_status");
+export const setSyncDeviceName = callable<[name: string | null], { device_name: string | null }>("playtime_sync_set_device_name");
 export const syncFolderSetup = callable<[request?: FolderSyncSetupRequest], FolderSyncSetupResult>("playtime_sync_folder_setup");
 export const syncR2ImportConfig = callable<[filePath: string], R2ConfigSummary>("playtime_sync_r2_import_config");
 export const syncR2Test = callable<[], R2TestResult>("playtime_sync_r2_test");

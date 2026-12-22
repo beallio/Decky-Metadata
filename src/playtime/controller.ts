@@ -3,6 +3,7 @@ export type { PlaytimeSettings } from "../backend";
 import {
   fetchPlaytimeInformation,
   statisticsForLastTwoWeeks,
+  syncNow,
   type PlaytimeInformation,
   type PlaytimePeriodStats,
   type PlaytimeScope,
@@ -55,6 +56,12 @@ export type PlaytimeControllerOptions = {
   tracker?: TrackerPort;
   readLegacySettings?: () => Promise<unknown>;
   api?: OverviewApi;
+  syncNow?: () => Promise<unknown>;
+  deviceSyncDelayMs?: number;
+};
+export type PlaytimeStartOptions = {
+  /** Runs after the start/wake sync so other screens can reload what it imported. */
+  afterDeviceSync?: () => Promise<void>;
 };
 
 const settingsStore: SettingsStore = {
@@ -65,6 +72,8 @@ const overviewApi: OverviewApi = { fetchPlaytimeInformation, statisticsForLastTw
 const LEGACY_SETTINGS_KEY = "decky-loader-SDH-Playtime";
 const SORT_OPTIONS = ["name", "recentlyLaunched", "firstPlaytime", "mostPlayed", "leastPlayed", "mostLaunched", "leastLaunched", "mostAverageTimePlayed", "leastAverageTimePlayed"];
 const BREAK_INTERVALS = [-1, 15, 30, 60, 120];
+// Another device's changes matter only once this one starts or wakes; Wi-Fi and Syncthing need time first.
+const DEVICE_SYNC_DELAY_MS = 45_000;
 
 function initialSnapshot(conflict: FeatureConflict): PlaytimeSnapshot {
   return Object.freeze({
@@ -161,6 +170,10 @@ export class PlaytimeController {
   private readonly tracker: TrackerPort;
   private readonly readLegacySettings: () => Promise<unknown>;
   private readonly api: OverviewApi;
+  private readonly syncNow: () => Promise<unknown>;
+  private readonly deviceSyncDelayMs: number;
+  private afterDeviceSync: () => Promise<void> = async () => undefined;
+  private deviceSyncTimer: ReturnType<typeof setTimeout> | undefined;
   private unsubscribeConflicts: (() => void) | undefined;
   private unsubscribeUser: (() => void) | undefined;
   private confirmed: PlaytimeSettings | undefined;
@@ -183,11 +196,15 @@ export class PlaytimeController {
     this.settingsBackend = options.settingsStore ?? settingsStore;
     this.readLegacySettings = options.readLegacySettings ?? defaultLegacySettings;
     this.api = options.api ?? overviewApi;
+    this.syncNow = options.syncNow ?? (() => syncNow());
+    this.deviceSyncDelayMs = options.deviceSyncDelayMs ?? DEVICE_SYNC_DELAY_MS;
     this.tracker = options.tracker ?? new PlaytimeSessionTracker({
       getEnabled: () => this.snapshot.settingsLoaded && this.snapshot.settings.enabled,
       hasConflict: () => Boolean(this.snapshot.conflict.pluginName),
       getReminderInterval: () => this.snapshot.settings.reminderToTakeBreaksInterval,
       onCommitted: () => { void this.refreshOverview(); },
+      onArrived: () => this.scheduleDeviceSync(),
+      onLeaving: () => this.publishBeforeSleep(),
       onError: (error) => this.publish({ lastError: translateBackendError(error) }),
     });
   }
@@ -204,9 +221,10 @@ export class PlaytimeController {
     return () => { this.listeners.delete(listener); };
   };
 
-  start(): void {
+  start(options: PlaytimeStartOptions = {}): void {
     if (this.mounted) return;
     this.mounted = true;
+    this.afterDeviceSync = options.afterDeviceSync ?? (async () => undefined);
     const generation = ++this.generation;
     this.unsubscribeConflicts = this.conflicts.subscribe(() => {
       const conflict = this.conflicts.getConflict("playtime");
@@ -240,6 +258,7 @@ export class PlaytimeController {
     this.unsubscribeConflicts = undefined;
     this.unsubscribeUser?.();
     this.unsubscribeUser = undefined;
+    this.cancelDeviceSync();
     this.tracker.stop();
     this.clearProvider();
     this.publish({ settingsLoaded: false, busy: false });
@@ -365,6 +384,39 @@ export class PlaytimeController {
       return;
     }
     if (this.isCurrent(generation)) await this.refreshOverview();
+  }
+
+  /** Imports other devices' changes shortly after start or wake, then reloads what they can change. */
+  scheduleDeviceSync(): void {
+    this.cancelDeviceSync();
+    const generation = this.generation;
+    this.deviceSyncTimer = setTimeout(() => {
+      this.deviceSyncTimer = undefined;
+      void this.syncDevices(generation);
+    }, this.deviceSyncDelayMs);
+  }
+
+  /** Publishes this device's last sessions now; the automatic sync waits 60 s and would miss sleep. */
+  publishBeforeSleep(): void {
+    this.cancelDeviceSync();
+    // Best effort: Steam does not wait for it. Failures are saved as the sync's last error.
+    void this.syncNow().catch(() => undefined);
+  }
+
+  private async syncDevices(generation: number): Promise<void> {
+    try {
+      await this.syncNow();
+    } catch {
+      return; // The backend saves the error; the sync status shows it.
+    }
+    if (!this.isCurrent(generation)) return;
+    await Promise.all([this.afterDeviceSync().catch(() => undefined), this.refreshOverview()]);
+  }
+
+  private cancelDeviceSync(): void {
+    if (this.deviceSyncTimer === undefined) return;
+    clearTimeout(this.deviceSyncTimer);
+    this.deviceSyncTimer = undefined;
   }
 
   /** Steam rejects GetJSON with "Not found" when the old plugin never saved settings; that means nothing to import. */

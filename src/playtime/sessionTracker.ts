@@ -27,6 +27,10 @@ export type SessionTrackerOptions = {
   hasConflict?: () => boolean;
   getReminderInterval?: () => number;
   onCommitted?: () => void;
+  /** This device started or woke with an active PlayTime user; other devices' changes may be waiting. */
+  onArrived?: () => void;
+  /** This device is about to sleep and its open sessions are saved. */
+  onLeaving?: () => void;
   onError?: (error: unknown) => void;
   now?: () => number;
   notify?: (kind: "warning", heading: string, body: string) => void;
@@ -174,6 +178,8 @@ export class PlaytimeSessionTracker implements TrackerPort {
   private readonly getConflict: () => boolean;
   private readonly getReminderInterval: () => number;
   private readonly onCommitted: () => void;
+  private readonly onArrived: () => void;
+  private readonly onLeaving: () => void;
   private readonly onError: (error: unknown) => void;
   private readonly now: () => number;
   private readonly breakReminder: BreakReminder;
@@ -202,6 +208,8 @@ export class PlaytimeSessionTracker implements TrackerPort {
     this.getConflict = options.hasConflict ?? (() => false);
     this.getReminderInterval = options.getReminderInterval ?? (() => -1);
     this.onCommitted = options.onCommitted ?? (() => undefined);
+    this.onArrived = options.onArrived ?? (() => undefined);
+    this.onLeaving = options.onLeaving ?? (() => undefined);
     this.onError = options.onError ?? (() => undefined);
     this.now = options.now ?? Date.now;
     this.breakReminder = new BreakReminder(this.getReminderInterval, options.notify);
@@ -225,7 +233,9 @@ export class PlaytimeSessionTracker implements TrackerPort {
     }));
     this.onRunningApps(this.runtime.getRunningApps());
     await this.initializeUser();
-    if (this.started && this.lifecycle === lifecycle) this.beginIntervalsForRunningGames();
+    if (!this.started || this.lifecycle !== lifecycle) return;
+    this.beginIntervalsForRunningGames();
+    if (this.hasSyncUser()) this.onArrived();
   }
 
   stop(): void {
@@ -440,12 +450,18 @@ export class PlaytimeSessionTracker implements TrackerPort {
     this.suspended = true;
     this.breakReminder.setActive(false);
     try { await this.commitAll(this.now(), this.enabled && !this.conflicted); } catch (error) { this.onError(error); }
+    if (this.hasSyncUser()) this.onLeaving();
   }
 
   private resume(): void {
     this.suspended = false;
     this.beginIntervalsForRunningGames();
     this.syncBreakReminder();
+    if (this.hasSyncUser()) this.onArrived();
+  }
+
+  private hasSyncUser(): boolean {
+    return this.started && this.enabled && !this.conflicted && this.activeUserId !== null;
   }
 
   private syncBreakReminder(): void {

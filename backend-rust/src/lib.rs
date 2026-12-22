@@ -23,6 +23,7 @@ pub use state::AppState;
 use std::sync::Arc;
 
 pub fn plugin(state: Arc<AppState>) -> Plugin {
+    state.playtime.sync.attach_app(Arc::downgrade(&state));
     let migration = Arc::clone(&state);
     let unload = Arc::clone(&state);
     let mut plugin = Plugin::new();

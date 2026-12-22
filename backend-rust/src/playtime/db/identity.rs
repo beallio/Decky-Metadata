@@ -267,7 +267,7 @@ pub fn load(connection: &Connection) -> Result<GameIdentityMap, String> {
     let mut opted_out = HashSet::new();
     if table_exists(connection, "game_external_id_optout")? {
         let mut statement = connection
-            .prepare("SELECT game_id FROM game_external_id_optout")
+            .prepare("SELECT game_id FROM game_external_id_optout WHERE opted_out = 1")
             .map_err(|error| error.to_string())?;
         let rows = statement
             .query_map([], |row| row.get::<_, String>(0))
@@ -387,6 +387,52 @@ pub fn load(connection: &Connection) -> Result<GameIdentityMap, String> {
         });
     }
     Ok(result)
+}
+
+/// Gives every member of a linked group the newest finished flag. Uses the same order as sync
+/// imports (updated_at, then device_id), so every device converges on the same value.
+pub fn propagate_finished(connection: &Connection) -> Result<usize, String> {
+    if !table_exists(connection, "game_finished")? {
+        return Ok(0);
+    }
+    let identities = load(connection)?;
+    let mut statement = connection
+        .prepare("SELECT game_id, updated_at, device_id, finished FROM game_finished")
+        .map_err(|error| error.to_string())?;
+    let rows = statement
+        .query_map([], |row| {
+            Ok((
+                row.get::<_, String>(0)?,
+                (row.get::<_, i64>(1)?, row.get::<_, String>(2)?, row.get::<_, i64>(3)?),
+            ))
+        })
+        .map_err(|error| error.to_string())?
+        .collect::<Result<HashMap<_, _>, _>>()
+        .map_err(|error| error.to_string())?;
+    drop(statement);
+    let mut changed = 0;
+    for component in identities.components.iter().filter(|component| component.members.len() > 1) {
+        let Some(winner) = component.members.iter().filter_map(|member| rows.get(member)).max() else {
+            continue;
+        };
+        for member in &component.members {
+            if rows.get(member) == Some(winner) {
+                continue;
+            }
+            changed += connection
+                .execute(
+                    "INSERT INTO game_finished(game_id, finished, updated_at, device_id)
+                     VALUES (?1, ?2, ?3, ?4)
+                     ON CONFLICT(game_id) DO UPDATE SET
+                        finished = excluded.finished,
+                        updated_at = excluded.updated_at,
+                        device_id = excluded.device_id",
+                    params![member, winner.2, winner.0, winner.1],
+                )
+                .map_err(|error| error.to_string())?;
+        }
+    }
+    Ok(changed)
 }
 
 struct UnionFind {

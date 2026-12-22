@@ -4,16 +4,33 @@ All notable changes to this project are documented here in Keep a Changelog form
 
 ## [Unreleased]
 
+### Added
+
+- **Device name** in PlayTime sync settings. Other devices show this name in
+  their device list and in **Playtime by device** instead of **Other device**.
+  Without a name, the device still shows as **Other device**.
+- PlayTime **Linked games** now sync between devices. Links, unlinks, and
+  undone automatic links reach your other devices on their next sync.
+- Developer tools: `scripts/deck/perf/large_library.py` measures Steam UI
+  freezes on a SteamOS VM with a library of thousands of games. (#129)
+
+### Changed
+
+- PlayTime reports now show totals only in the report, not on the **All devices** and **This device** buttons.
+
 ### Fixed
 
 - Steam no longer freezes for several seconds, or stutters for the first 12
   seconds, after startup when you have thousands of non-Steam games. (#129)
+- A game's PlayTime report no longer shows the other device scope's totals while you switch between **All devices** and **This device**. Switching back to a scope you already opened is instant.
+- Opening a PlayTime report from a linked shortcut now shows its name, the
+  group's playtime and its first and last play dates in both device views.
+- PlayTime now syncs about 45 seconds after the device starts or wakes, and
+  publishes your last session before the device sleeps. **Finished** flags
+  from other devices then appear without **Sync now** or a restart. Linked
+  games, including the same game on two devices, now share one **Finished**
+  flag.
 - Developer tools: the on-device Community check now turns on debug logging while it runs, so it no longer fails when debug logging is off.
-
-### Added
-
-- Developer tools: `scripts/deck/perf/large_library.py` measures Steam UI
-  freezes on a SteamOS VM with a library of thousands of games. (#129)
 
 ## [0.9.0] - 2026-12-21
 

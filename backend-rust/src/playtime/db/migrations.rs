@@ -1,6 +1,6 @@
 use rusqlite::Connection;
 
-const MAX_VERSION: i64 = 17;
+const MAX_VERSION: i64 = 18;
 const MIGRATIONS: &[(i64, &[&str])] = &[
     (
         1,
@@ -180,6 +180,18 @@ const MIGRATIONS: &[(i64, &[&str])] = &[
             )",
         ],
     ),
+    (
+        18,
+        &[
+            // Manual links and auto-link opt-outs sync as last-writer-wins registers (unix ms).
+            "ALTER TABLE game_association ADD COLUMN updated_at INTEGER NOT NULL DEFAULT 0",
+            "CREATE TABLE IF NOT EXISTS game_association_tombstone(
+                child_game_id TEXT PRIMARY KEY,
+                deleted_at INTEGER NOT NULL DEFAULT 0
+            )",
+            "ALTER TABLE game_external_id_optout ADD COLUMN opted_out INTEGER NOT NULL DEFAULT 1",
+        ],
+    ),
 ];
 
 pub fn migrate(connection: &Connection, device_id: &str) -> Result<i64, String> {
@@ -337,7 +349,7 @@ mod tests {
                 [],
             )
             .unwrap();
-        assert_eq!(migrate(&connection, "abcdef0123456789abcdef0123456789").unwrap(), 17);
+        assert_eq!(migrate(&connection, "abcdef0123456789abcdef0123456789").unwrap(), 18);
 
         let row: (String, String, Option<i64>, Option<i64>, i64, String) = connection
             .query_row(
@@ -391,7 +403,7 @@ mod tests {
         let version: i64 = connection
             .query_row("SELECT max(id) FROM migration", [], |row| row.get(0))
             .unwrap();
-        assert_eq!(version, 17);
+        assert_eq!(version, 18);
         let has_tombstone: bool = connection
             .query_row(
                 "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'play_time_tombstone')",
@@ -428,7 +440,7 @@ mod tests {
                    ('2025-01-03T10:00:00', 900, '42', NULL, 'sess-live-2', 'dev1', 1735898400, 0);",
             )
             .unwrap();
-        assert_eq!(migrate(&connection, "dev1").unwrap(), 17);
+        assert_eq!(migrate(&connection, "dev1").unwrap(), 18);
         let remaining: Vec<String> = connection
             .prepare("SELECT session_id FROM play_time ORDER BY rowid")
             .unwrap()
@@ -445,7 +457,7 @@ mod tests {
         let connection = Connection::open_in_memory().unwrap();
         connection
             .execute_batch(
-                "CREATE TABLE migration (id INT PRIMARY KEY); INSERT INTO migration VALUES (18);",
+                "CREATE TABLE migration (id INT PRIMARY KEY); INSERT INTO migration VALUES (19);",
             )
             .unwrap();
         assert!(
