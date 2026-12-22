@@ -969,6 +969,12 @@ type SettledShortcut = { overview: object; metadata: MetadataData | undefined };
 /** False while Steam refuses the write or an open Game Info page holds the old value. */
 const isOverviewApplied = (appId: number, overview: any, metadata: MetadataData | undefined) => {
   if (typeof metadata?.rating === "number" && overview.metacritic_score !== metadata.rating) return false;
+  const releaseDate = nativeReleaseDate(metadata?.release_date);
+  if (
+    releaseDate !== undefined &&
+    (overview.rt_original_release_date !== releaseDate || overview.rt_steam_release_date !== releaseDate)
+  ) return false;
+  if (metadata?.store_categories?.some((category) => !overview.m_setStoreCategories?.has(Number(category)))) return false;
   const current = packedCompatibilityValue(overview) & COMPATIBILITY_BITS_MASK;
   const packed = effectiveCompatibilityPacked(
     metadata,

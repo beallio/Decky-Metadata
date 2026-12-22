@@ -56309,6 +56309,12 @@ const loadStartupMetadata = () => metadataState.metadataLoaded ? refreshMetadata
 const isOverviewApplied = (appId, overview, metadata) => {
     if (typeof metadata?.rating === "number" && overview.metacritic_score !== metadata.rating)
         return false;
+    const releaseDate = nativeReleaseDate(metadata?.release_date);
+    if (releaseDate !== undefined &&
+        (overview.rt_original_release_date !== releaseDate || overview.rt_steam_release_date !== releaseDate))
+        return false;
+    if (metadata?.store_categories?.some((category) => !overview.m_setStoreCategories?.has(Number(category))))
+        return false;
     const current = packedCompatibilityValue(overview) & COMPATIBILITY_BITS_MASK;
     const packed = effectiveCompatibilityPacked(metadata, metadataState.compatibilityDefault, metadataState.compatibilityDefaultScope, metadataState.compatibilityBaselines[String(appId)] ?? current);
     return packed === null || packed === current;

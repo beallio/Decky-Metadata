@@ -445,6 +445,35 @@ describe("large library", () => {
     stop();
   });
 
+  it.each(["rt_original_release_date", "rt_steam_release_date", "m_setStoreCategories"])(
+    "retries an unrated game until Steam accepts %s",
+    async (field) => {
+      vi.useFakeTimers();
+      const { overviews } = installLibrary();
+      const overview = overviews.get(100_000)!;
+      let value: unknown;
+      let writable = false;
+      Object.defineProperty(overview, field, {
+        configurable: true,
+        get: () => value,
+        set: (next: unknown) => {
+          if (!writable) throw new Error("overview is not writable yet");
+          value = next;
+        },
+      });
+      mocks.getAllMetadata.mockResolvedValue({
+        100_000: { ...compatibilityMetadata(null, null), release_date: "2008-04-09", store_categories: [2] },
+      });
+      const stop = startMetadataBootstrap();
+      await vi.advanceTimersByTimeAsync(1_000);
+      expect(value).toBeUndefined();
+      writable = true;
+      await vi.advanceTimersByTimeAsync(500);
+      expect(value).toEqual(field === "m_setStoreCategories" ? new Set([2]) : expect.any(Number));
+      stop();
+    },
+  );
+
   it("shares one full metadata load across startup work", async () => {
     vi.useFakeTimers();
     installLibrary();
