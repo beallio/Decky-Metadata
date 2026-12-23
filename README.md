@@ -132,3 +132,5 @@ The screenshots above show examples from SteamOS Gaming Mode; artwork and layout
 Decky Metadata is licensed under the [GNU General Public License v3.0 or later](LICENSE).
 
 It is a fork of [Playhub Metadata](https://github.com/LoZazaMastro/Playhub-Metadata) by ZazaMastro and started from the [Decky Plugin Template](https://github.com/SteamDeckHomebrew/decky-plugin-template). HowLongToBeat times follow [HLTB for Deck](https://github.com/morwy/hltb-for-deck) by hulkrelax, morwy, and contributors (MIT). The game-menu integration is based on [decky-steamgriddb](https://github.com/SteamGridDB/decky-steamgriddb) by the SteamGridDB project.
+
+<!-- Test of the pull request builds; this pull request will be closed. -->
