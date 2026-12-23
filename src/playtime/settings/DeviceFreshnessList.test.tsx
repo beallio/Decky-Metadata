@@ -7,7 +7,8 @@ vi.mock("@decky/ui", () => ({
 }));
 vi.mock("../../i18n", () => ({
   formatDateTime: (value: Date) => value.toISOString(),
-  useT: () => (key: string, options?: { value?: string }) => options?.value ? `${key}:${options.value}` : key,
+  useT: () => (key: string, options?: Record<string, string>) =>
+    options && Object.keys(options).length > 0 ? `${key}:${Object.values(options).join(" ")}` : key,
 }));
 vi.mock("../../styles", () => ({ inlineStatusStyle: (status: string) => ({ status }) }));
 
@@ -25,6 +26,7 @@ const nodes = (value: unknown): Node[] => {
 };
 const syncStatus = (overrides: Partial<PlaytimeSyncStatus> = {}): PlaytimeSyncStatus => ({
   device_id: "local",
+  device_name: null,
   mode: "folder",
   folder: { folder_id: "folder", path: "/sync", default_path: "/sync", exists: true, peer_file_count: 0 },
   r2: { configured: false, bucket: null, endpoint_host: null },
@@ -34,10 +36,11 @@ const syncStatus = (overrides: Partial<PlaytimeSyncStatus> = {}): PlaytimeSyncSt
   last_error: null,
   ...overrides,
 });
-const peer = (device_id: string, imported_at: number): PlaytimeSyncStatus["peers"][number] => ({
+const peer = (device_id: string, imported_at: number, device_name: string | null = null): PlaytimeSyncStatus["peers"][number] => ({
   device_id,
   imported_at,
   mtime: imported_at * 1_000_000,
+  device_name,
 });
 const statusOf = (tree: unknown, label: string) => {
   const field = nodes(tree).find((node) => node.type === "Field" && node.props?.label === label);
@@ -49,7 +52,7 @@ describe("DeviceFreshnessList", () => {
   it("reports failed peers as failed and keeps idle previously-synced peers healthy instead of stale", () => {
     const now = Date.now() / 1000;
     const peerStatuses: PlaytimeSyncPeer[] = [
-      { device_id: "device-failed", rows: 0, status: "invalid", error: "bad snapshot" },
+      { device_id: "device-failed", rows: 0, status: "invalid", error: "bad snapshot", device_name: null },
     ];
     const tree = DeviceFreshnessList({
       status: syncStatus({
@@ -84,7 +87,7 @@ describe("DeviceFreshnessList", () => {
   it("lists a failed peer that status.peers omits exactly once", () => {
     const tree = DeviceFreshnessList({
       status: syncStatus({ mode: "r2", peers: [], last_sync_at: null }),
-      peerStatuses: [{ device_id: "device-remote", rows: 0, status: "error", error: "unreadable" }],
+      peerStatuses: [{ device_id: "device-remote", rows: 0, status: "error", error: "unreadable", device_name: null }],
       scope: "all",
       onScopeChange: vi.fn(),
     });
@@ -92,6 +95,29 @@ describe("DeviceFreshnessList", () => {
 
     expect(nodes(tree).filter((node) => node.type === "Field" && node.props?.label === "device-remote")).toHaveLength(1);
     expect(remote).toMatchObject({ status: "error", text: "playtimeSetup.freshnessFailed" });
+  });
+
+  it("shows the local and peer names when published", () => {
+    const now = Date.now() / 1000;
+    const tree = DeviceFreshnessList({
+      status: syncStatus({
+        device_id: "local",
+        device_name: "Living Room",
+        peers: [peer("device-bedroom", now - 10, "Bedroom Deck")],
+        last_sync_at: now - 5,
+      }),
+      scope: "all",
+      onScopeChange: vi.fn(),
+    });
+
+    expect(statusOf(tree, "playtimeScreens.thisDeviceNamed:Living Room")).toMatchObject({
+      status: "success",
+      text: "playtimeSetup.freshnessSynced",
+    });
+    expect(statusOf(tree, "Bedroom Deck")).toMatchObject({
+      status: "success",
+      text: "playtimeSetup.freshnessSynced",
+    });
   });
 
   it("marks a local device with a sync error as failed and a never synced device as never", () => {

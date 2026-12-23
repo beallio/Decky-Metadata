@@ -4,6 +4,66 @@ All notable changes to this project are documented here in Keep a Changelog form
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-23
+
+Faster Steam with large libraries, and better PlayTime sync
+
+**PlayTime users:** this version updates the PlayTime database. If you go back to
+0.9.0 or older, PlayTime does not work until you update again. Your playtime
+history is kept.
+
+### Added
+
+- **Device name** in PlayTime sync settings. Other devices show this name in
+  their device list and in **Playtime by device** instead of **Other device**.
+  Without a name, the device still shows as **Other device**.
+- PlayTime **Linked games** now sync between devices. Links, unlinks, and
+  undone automatic links reach your other devices on their next sync.
+- **Debug Logging** now names each game page field that Decky Metadata changes,
+  and how often. This helps find the cause of game pages that freeze. (#134)
+- Logs now record the Decky Metadata, Decky Loader, SteamOS and Steam client
+  versions each time the plugin starts. (#129)
+- Developer tools: `scripts/deck/perf/large_library.py` measures Steam UI
+  freezes on a SteamOS VM with a library of thousands of games. (#129)
+
+### Changed
+
+- Test builds of pull requests are also listed on the **Testing** page of
+  Decky Loader, in versions of the loader that support plugin test builds.
+- PlayTime reports now show totals only in the report, not on the **All devices** and **This device** buttons.
+- Opening **Settings** or a PlayTime report no longer loads all saved metadata
+  again when nothing changed. This helps most with thousands of games. (#129)
+- ProtonDB badges on library covers look up new games only after scrolling
+  pauses, so scrolling past games no longer sends a request for each one.
+  Saved ratings still show at once.
+- Compatibility icons on library covers are drawn once instead of twice when a
+  game scrolls into view. (#129)
+
+### Fixed
+
+- Trailers now play in Gaming Mode in every Steam language. Before, they did not
+  start when Steam translated the name of its main window, for example in
+  Simplified Chinese. (#147)
+- Game pages no longer freeze Steam when **PlayTime** is on and another plugin,
+  such as NonSteamLaunchers, also changes a game's playtime. (#134)
+- Freezes when Steam starts, and when you turn the plugin back on, are much
+  shorter with thousands of non-Steam games. (#129)
+- A game's PlayTime report no longer shows the other device scope's totals while you switch between **All devices** and **This device**. Switching back to a scope you already opened is instant.
+- Opening a PlayTime report from a linked shortcut now shows its name, the
+  group's playtime and its first and last play dates in both device views.
+- PlayTime now syncs about 45 seconds after the device starts or wakes, and
+  publishes your last session before the device sleeps. **Finished** flags
+  from other devices then appear without **Sync now** or a restart. Linked
+  games, including the same game on two devices, now share one **Finished**
+  flag.
+- Developer tools: the on-device Community check now turns on debug logging while it runs, so it no longer fails when debug logging is off.
+- IGN trailers now play for paired releases such as Pokemon Scarlet and
+  Pokemon Violet, and for games whose trailers use a short name such as GTA 6.
+  (#144)
+- ProtonDB and **Finished** badges on library covers now appear at once in every
+  Steam language. Before, they could be up to 2 seconds late when you went back
+  to the Library and Steam was not in English. (#149)
+
 ## [0.9.0] - 2026-12-21
 
 Better game matching and Steam language support

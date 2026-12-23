@@ -44,10 +44,14 @@ import type { HltbSettings } from "./hltb/settings";
 import type { PlaytimeScope } from "./playtime/api";
 
 
-/** Every record, without non-empty `steam_news`; `getMetadata` returns the full record. */
-export const getAllMetadata = callable<[], Record<string, MetadataData>>(
-  "get_all_metadata"
-);
+/**
+ * Every record, without non-empty `steam_news`; `getMetadata` returns the full record.
+ * `records` is null when nothing changed since the `known` revision.
+ */
+export const getMetadataIfChanged = callable<
+  [known: string | null],
+  { revision: string; records: Record<string, MetadataData> | null }
+>("get_metadata_if_changed");
 export const getNativeCssClassCandidates = callable<
   [refresh?: boolean],
   Record<string, string[]>

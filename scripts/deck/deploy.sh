@@ -12,6 +12,14 @@
 #   CDP_PORT         local tunnel port         (default: 18081)
 set -euo pipefail
 
+# Check options first: an ignored option such as --help must never deploy.
+usage="usage: deploy.sh [--no-build]"
+case "$*" in
+  ""|--no-build) ;;
+  -h|--help) echo "$usage"; exit 0 ;;
+  *) echo "$usage" >&2; exit 2 ;;
+esac
+
 repo_root="$(git rev-parse --show-toplevel)"
 cd "$repo_root"
 

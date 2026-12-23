@@ -736,6 +736,11 @@ describe("native PartnerEvent store discovery cache", () => {
     find.mockReturnValueOnce(undefined).mockReturnValue(store);
     const unpatchers: Array<() => void> = [];
     try {
+      const event = { __deckyNativePartnerEvent: true, appid: 1, GID: "old_announce_123" };
+      // A game without injected events needs no store, so a full library does no scans.
+      clearDeckyNativeActivityForApp(1);
+      expect(find).not.toHaveBeenCalled();
+      deckyNativePartnerEventCache().set("old_announce_123", event as unknown as NativePartnerEvent);
       clearDeckyNativeActivityForApp(1);
       expect(find).toHaveBeenCalledTimes(1);
 
@@ -743,7 +748,6 @@ describe("native PartnerEvent store discovery cache", () => {
       expect(find).toHaveBeenCalledTimes(2);
       expect(Reflect.get(store, "__deckyNativePartnerEventsPatched")).toBe(true);
 
-      const event = { __deckyNativePartnerEvent: true, appid: 1, GID: "old_announce_123" };
       deckyNativePartnerEventCache().set("old_announce_123", event as unknown as NativePartnerEvent);
       store.m_mapExistingEvents.set("old_announce_123", event);
       clearDeckyNativeActivityForApp(1);

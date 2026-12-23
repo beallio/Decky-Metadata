@@ -4,7 +4,7 @@ import {
   autoFetchMetadata,
   fetchMetadata,
   frontendLog,
-  getAllMetadata,
+  getMetadataIfChanged,
   getCompatibilityDefault,
   getCompatibilityDefaultScope,
   getMetadata,
@@ -13,6 +13,7 @@ import {
 import { clearDeckyNativeActivityForApp, fullMetadataForApp } from "./activity";
 import { decideBIsModOrShortcut } from "./spoofDecision";
 import { withInCallTruth } from "./inCallTruth";
+import { setFieldChangeTrace, writeTraced } from "./fieldChangeTrace";
 import { hasMatchedSteamAppId, matchedSteamAppId, reassertMatchedAppData } from "./detailsReassert";
 import { nativeReleaseDate } from "./releaseDate";
 import { refreshNativeReleaseDateView } from "./releaseDateView";
@@ -98,11 +99,44 @@ const traceBIsModDecision = (
 };
 
 
+const fieldChangeTraces = new Map<string, { at: number; changes: number }>();
+
+const fieldTraceValue = (value: unknown): string =>
+  Array.isArray(value) ? `[${value.length} items]`
+    : value !== null && typeof value === "object" ? "[object]"
+      : String(value).slice(0, 60);
+
+/**
+ * Name each field this plugin changes on the open game page. `changes` counts writes since
+ * the last line for that field, so a page that redraws without end shows a high count (issue #134).
+ */
+const traceFieldChange = (appId: number, field: string, previous: unknown, next: unknown, result: unknown) => {
+  if (gameDetailAppIdFromPath(currentRoutePath()) !== appId) return;
+  const key = `${appId}-${field}`;
+  const last = fieldChangeTraces.get(key) ?? { at: 0, changes: 0 };
+  fieldChangeTraces.set(key, last);
+  last.changes += 1;
+  const now = Date.now();
+  if (now - last.at < 1000) return;
+  void frontendLog("trace", "steam field changed", {
+    appId,
+    field,
+    previous: fieldTraceValue(previous),
+    next: fieldTraceValue(next),
+    result: fieldTraceValue(result),
+    changes: last.changes,
+  }).catch(() => undefined);
+  last.at = now;
+  last.changes = 0;
+};
+
 export const setBypassTraceEnabled = (enabled: boolean) => {
   bypassTraceEnabled = !!enabled;
+  setFieldChangeTrace(bypassTraceEnabled ? traceFieldChange : null);
   if (!bypassTraceEnabled) {
     Object.keys(bypassArmTraceAt).forEach((key) => delete bypassArmTraceAt[key]);
     Object.keys(bIsModTraceAt).forEach((key) => delete bIsModTraceAt[key]);
+    fieldChangeTraces.clear();
   }
 };
 
@@ -156,17 +190,17 @@ const ensureDetailsOverviewSafeFields = (appId: number) => {
     // in the local library. Keep it tied to the actual shortcut AppID so SteamUI never
     // dereferences a null overview during the first open.
     if (!detailsOverview) {
-      details.unAppID = appId;
+      writeTraced(appId, details, "unAppID", appId);
     }
 
     // Some SteamUI reactions iterate these arrays while details are still being
     // bootstrapped. Non-Steam shortcut details can miss them on first render.
-    if (!Array.isArray(details.vecDLC)) details.vecDLC = [];
-    if (!Array.isArray(details.vecChildConfigApps)) details.vecChildConfigApps = [];
-    if (!Array.isArray(details.vecScreenShots)) details.vecScreenShots = [];
+    if (!Array.isArray(details.vecDLC)) writeTraced(appId, details, "vecDLC", []);
+    if (!Array.isArray(details.vecChildConfigApps)) writeTraced(appId, details, "vecChildConfigApps", []);
+    if (!Array.isArray(details.vecScreenShots)) writeTraced(appId, details, "vecScreenShots", []);
 
-    if (details.appid == null) details.appid = appId;
-    if (details.nAppID == null) details.nAppID = appId;
+    if (details.appid == null) writeTraced(appId, details, "appid", appId);
+    if (details.nAppID == null) writeTraced(appId, details, "nAppID", appId);
   } catch (_error) {
     // Best-effort guard only; never block Steam's native bootstrap.
   }
@@ -396,7 +430,7 @@ const applyCompatibilityPacked = (
     // Keep bits >= 10 from Steam's original packed state.
     const nextPacked = (previousPacked & ~COMPATIBILITY_BITS_MASK) | bits;
     if (nextPacked === previousPacked) return false;
-    overview.steam_hw_compat_category_packed = nextPacked;
+    writeTraced(appId, overview, "steam_hw_compat_category_packed", nextPacked);
     return packedCompatibilityValue(overview) === nextPacked;
   } catch {
     // Steam objects are not always writable during early bootstrap.
@@ -477,7 +511,7 @@ const applyCompatibilityToOverview = (
       // hook lifetime ended. Restore only the held view state in place: the
       // pending policy still waits for Game Info to exit, and this active
       // object must not be republished under a new identity.
-      overview.steam_hw_compat_category_packed = heldPacked;
+      writeTraced(appId, overview, "steam_hw_compat_category_packed", heldPacked);
     } catch {
       // Steam can replace this private object while the active view is held.
     }
@@ -594,13 +628,16 @@ const createCompatibilityReplacement = (overview: any) => {
 
 /**
  * Steam's compatibility collections observe m_mapApps, not the plugin's
- * revision listeners. Publish only after a completed linear write batch.
+ * revision listeners. Publish only after a completed linear write batch, in one
+ * MobX transaction: each separate write makes Steam sort its collections again,
+ * which froze a 2,600-shortcut library for seconds (issue #129).
  */
 const publishCompatibilityReplacements = (updates: Iterable<CompatibilityPublication>) => {
   let published = false;
   try {
     const overviews = appStore?.m_mapApps;
     if (!overviews || typeof overviews.get !== "function" || typeof overviews.set !== "function") return false;
+    const replacements = new Map<number, object>();
     for (const { appId, overview, allowNativeSteamGame } of updates) {
       // Never publish a stale entry, an alias, or an ineligible Steam overview.
       if (
@@ -608,25 +645,36 @@ const publishCompatibilityReplacements = (updates: Iterable<CompatibilityPublica
         (!isNativeNonSteamShortcut(overview) && !(allowNativeSteamGame && isNativeSteamGame(overview)))
       ) continue;
       const replacement = createCompatibilityReplacement(overview);
-      if (!replacement) continue;
-      // Another plugin can decorate the observable map setter. This replacement
-      // already copies every current native field, so re-entering a foreign
-      // decorator can replay its side effects; a decorator that rewrites the
-      // compatibility category bits then makes every publication trigger
-      // another one (issue #35, Unifideck). Publish through an explicitly
-      // preserved `originalSet`, else the map's own prototype setter when the
-      // instance setter was replaced; both still emit the replacement Steam
-      // observes.
-      const nativeSet = typeof overviews.originalSet === "function"
-        ? overviews.originalSet
-        : Object.getPrototypeOf(overviews)?.set;
-      if (typeof nativeSet === "function" && nativeSet !== overviews.set) {
-        nativeSet.call(overviews, appId, replacement);
-      } else {
-        overviews.set(appId, replacement);
-      }
-      published = true;
+      if (replacement) replacements.set(appId, replacement);
     }
+    if (!replacements.size) return false;
+    // Another plugin can decorate the observable map setter. This replacement
+    // already copies every current native field, so re-entering a foreign
+    // decorator can replay its side effects; a decorator that rewrites the
+    // compatibility category bits then makes every publication trigger
+    // another one (issue #35, Unifideck). Publish through an explicitly
+    // preserved `originalSet`, else the map's own prototype setter when the
+    // instance setter was replaced; both still emit the replacement Steam
+    // observes.
+    const prototype = Object.getPrototypeOf(overviews);
+    const nativeSet = typeof overviews.originalSet === "function"
+      ? overviews.originalSet
+      : prototype?.set ?? overviews.set;
+    const write = (replacement: object, appId: number) => {
+      nativeSet.call(overviews, appId, replacement);
+      replacements.delete(appId);
+      published = true;
+    };
+    // Steam does not expose MobX's transaction. ObservableMap.merge runs one and
+    // writes through its receiver, so this receiver routes each write to nativeSet.
+    if (replacements.size > 1 && typeof prototype?.merge === "function") {
+      try {
+        prototype.merge.call({ set: (appId: number, replacement: object) => write(replacement, appId) }, replacements);
+      } catch {
+        // A changed merge leaves the unwritten entries for the direct writes below.
+      }
+    }
+    replacements.forEach(write);
   } catch {
     // Steam can replace this private map during a batch. The current objects
     // remain correct, and a later policy or metadata update can publish again.
@@ -898,11 +946,20 @@ const applyCompatibilityToIncomingOverview = (overview: any) => {
   }
 };
 
+/** Revision this module last put in the cache. A plugin reload starts at null and loads everything. */
+let cachedMetadataRevision: string | null = null;
+
 export const refreshMetadataCache = async () => {
   const lifecycleGeneration = metadataState.compatibilityLifecycleGeneration;
   const wasLoaded = metadataState.metadataLoaded;
-  const all = await getAllMetadata();
+  const { revision, records: all } = await getMetadataIfChanged(cachedMetadataRevision);
   if (lifecycleGeneration !== metadataState.compatibilityLifecycleGeneration) return;
+  if (all === null) {
+    // Nothing to load, but still retry a baseline that Steam refused to restore earlier.
+    const unrestored = Object.keys(metadataState.compatibilityBaselines).filter((key) => !metadataCache[key]);
+    if (unrestored.length && applyMetadataBatch(unrestored)) notifyCompatibilityRevision();
+    return;
+  }
   const previousMetadata = { ...metadataCache };
   const affectedAppIds = new Set([
     ...Object.keys(previousMetadata),
@@ -925,6 +982,7 @@ export const refreshMetadataCache = async () => {
     )
   );
   replaceMetadataCacheEntries(all || {});
+  cachedMetadataRevision = revision;
   metadataState.metadataLoaded = true;
   const compatibilityChanged = applyMetadataBatch(affectedAppIds);
   // A first successful load must wake mounted cards even if Steam has not made
@@ -946,8 +1004,59 @@ export const ensureMetadataCache = async () => {
   await metadataState.metadataLoadPromise;
 };
 
+/** Startup load that other startup work can share. A reload still replaces its retained cache. */
+export const loadStartupMetadata = (): Promise<void> =>
+  metadataState.metadataLoaded ? refreshMetadataCache() : ensureMetadataCache();
+
+type SettledShortcut = { overview: object; metadata: MetadataData | undefined };
+
+/** False while Steam refuses the write or an open Game Info page holds the old value. */
+const isOverviewApplied = (appId: number, overview: any, metadata: MetadataData | undefined) => {
+  if (typeof metadata?.rating === "number" && overview.metacritic_score !== metadata.rating) return false;
+  const releaseDate = nativeReleaseDate(metadata?.release_date);
+  if (
+    releaseDate !== undefined &&
+    (overview.rt_original_release_date !== releaseDate || overview.rt_steam_release_date !== releaseDate)
+  ) return false;
+  if (metadata?.store_categories?.some((category) => !overview.m_setStoreCategories?.has(Number(category)))) return false;
+  const current = packedCompatibilityValue(overview) & COMPATIBILITY_BITS_MASK;
+  const packed = effectiveCompatibilityPacked(
+    metadata,
+    metadataState.compatibilityDefault,
+    metadataState.compatibilityDefaultScope,
+    metadataState.compatibilityBaselines[String(appId)] ?? current,
+  );
+  return packed === null || packed === current;
+};
+
+/**
+ * One bootstrap pass. Steam can add, replace or unlock overviews for some time after
+ * startup, so passes repeat, but each one skips shortcuts that already hold their values.
+ */
+const applyUnsettledShortcuts = (settled: Map<number, SettledShortcut>) => {
+  let changed = false;
+  const publications: CompatibilityPublication[] = [];
+  for (const [appId, overview] of nativeShortcutOverviewsById()) {
+    const metadata = metadataCache[String(appId)];
+    const previous = settled.get(appId);
+    if (previous?.overview === overview && previous.metadata === metadata) continue;
+    const applied = metadata
+      ? applyMetadataToOverview(appId, overview)
+      : applyCompatibilityToOverview(appId, overview);
+    if (applied) {
+      changed = true;
+      publications.push({ appId, overview });
+    } else if (isOverviewApplied(appId, overview, metadata)) {
+      settled.set(appId, { overview, metadata });
+    }
+  }
+  publishCompatibilityReplacements(publications);
+  return changed;
+};
+
 export const startMetadataBootstrap = (): Unpatch => {
   let cancelled = false;
+  const settled = new Map<number, SettledShortcut>();
   let attempts = 0;
   let refreshedInitialDateView = false;
   const lifecycleGeneration = metadataState.compatibilityLifecycleGeneration;
@@ -964,9 +1073,7 @@ export const startMetadataBootstrap = (): Unpatch => {
         log.warn("bridge", "compatibility default bootstrap failed", error);
       }
       if (cancelled || lifecycleGeneration !== metadataState.compatibilityLifecycleGeneration) return;
-      const metadataChanged = applyMetadataBatch(Object.keys(metadataCache));
-      const compatibilityChanged = applyCompatibilityDefault();
-      if (metadataChanged || compatibilityChanged) notifyCompatibilityRevision();
+      if (applyUnsettledShortcuts(settled)) notifyCompatibilityRevision();
       if (!refreshedInitialDateView) {
         refreshNativeReleaseDateView(gameDetailAppIdFromPath(currentRoutePath()));
         refreshedInitialDateView = true;
@@ -995,8 +1102,8 @@ const applyReleaseDateToOverview = (appId: number, overview: SteamOverview): boo
   const changed = overview.rt_original_release_date !== releaseDate || overview.rt_steam_release_date !== releaseDate;
   if (!changed) return false;
   try {
-    overview.rt_original_release_date = releaseDate;
-    overview.rt_steam_release_date = releaseDate;
+    writeTraced(appId, overview, "rt_original_release_date", releaseDate);
+    writeTraced(appId, overview, "rt_steam_release_date", releaseDate);
     overview.__cachedReleaseYearString = undefined;
     if (isCurrentGameInfoRoute(currentRoutePath(), appId)) {
       const generation = metadataState.compatibilityLifecycleGeneration;
@@ -1036,8 +1143,10 @@ const syncStoreCategories = (overview: any, categories: number[] | undefined) =>
 };
 
 const applyMetadataToOverview = (appId: number, overview: any) => {
-  const playtimeChanged = overview ? applyPlaytimeToOverview(appId, overview) : false;
-  if (!isNativeNonSteamShortcut(overview)) return playtimeChanged;
+  // Never write PlayTime here: this runs on every page redraw, so another plugin that writes
+  // its own playtime back would keep the page redrawing without end (issue #134). Steam's
+  // updates and provider changes already apply it.
+  if (!isNativeNonSteamShortcut(overview)) return false;
   const metadata = metadataCache[String(appId)];
   // An unloaded news list (no `steam_news` key) is not "no news"; only a loaded empty one is.
   if (!metadata || (Array.isArray(metadata.steam_news) && !metadata.steam_news.length)) {
@@ -1049,14 +1158,13 @@ const applyMetadataToOverview = (appId: number, overview: any) => {
     } catch {
       // Steam objects are not always writable during early bootstrap.
     }
-    const compatibilityChanged = applyCompatibilityToOverview(appId, overview);
-    return playtimeChanged || compatibilityChanged;
+    return applyCompatibilityToOverview(appId, overview);
   }
 
   let compatibilityChanged = false;
   try {
     if (typeof metadata.rating === "number" && overview.metacritic_score !== metadata.rating) {
-      overview.metacritic_score = metadata.rating;
+      writeTraced(appId, overview, "metacritic_score", metadata.rating);
     }
     compatibilityChanged = applyCompatibilityToOverview(appId, overview);
     syncStoreCategories(overview, metadata.store_categories);
@@ -1068,12 +1176,12 @@ const applyMetadataToOverview = (appId: number, overview: any) => {
 
   const appData = appDetailsStore?.GetAppData?.(appId);
   if (!appData) {
-    return playtimeChanged || compatibilityChanged;
+    return compatibilityChanged;
   }
   ensureDetailsOverviewSafeFields(appId);
 
   const screenshots = steamScreenshotsFromMetadata(appId, metadata, appData.details?.vecScreenShots);
-  reassertMatchedAppData(appData, metadata, screenshots);
+  reassertMatchedAppData(appData, metadata, screenshots, appId);
 
 
   const metadataKey = String(appId);
@@ -1104,7 +1212,7 @@ const applyMetadataToOverview = (appId: number, overview: any) => {
       // Cache writes can fail if the page has not finished creating app data.
     }
   }
-  return playtimeChanged || compatibilityChanged;
+  return compatibilityChanged;
 };
 
 /** Apply metadata records through one native-app lookup, never one full scan per record. */
@@ -1415,7 +1523,8 @@ export const installMetadataPatches = (unpatchers: Unpatch[]) => {
           reassertMatchedAppData(
             appData,
             metadata,
-            steamScreenshotsFromMetadata(appId, metadata, details.vecScreenShots)
+            steamScreenshotsFromMetadata(appId, metadata, details.vecScreenShots),
+            appId
           );
         }
         return appData;

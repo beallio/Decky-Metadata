@@ -166,7 +166,7 @@ normal preferences. If the UI already stopped responding and no game runs,
 
 `run_all.sh` reads the scratch store when `DECKY_TEST_HOMEBREW` names the scratch
 homebrew. Its Community smoke needs the plugin's debug-level `feed selected` log
-line, so enable debug logging for that run and disable it afterward.
+line, so it turns on debug logging for its run and turns it back off afterward.
 
 A timed run needs the original and Rust ZIPs to share `dist/index.js`. When the
 frontend has changed, time a copy of the Rust ZIP that keeps the original

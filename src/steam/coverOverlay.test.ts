@@ -1,14 +1,22 @@
 import { describe, expect, it, vi } from "vitest";
 
+const steam = vi.hoisted(() => ({
+  router: {} as { WindowStore?: unknown },
+  documents: [] as unknown[],
+}));
+
 vi.mock("@decky/ui", () => ({
   createModuleMapping: () => new Map(),
   findClassModule: () => undefined,
-  Router: {},
+  Router: steam.router,
 }));
 vi.mock("./nativeCssClasses", () => ({ getNativeCssClass: () => undefined }));
-vi.mock("./steamUiHost", () => ({ findSteamUiDocumentMatch: () => undefined }));
+vi.mock("./steamUiHost", () => ({
+  findSteamUiDocumentMatch: (finder: (doc: unknown) => unknown) =>
+    steam.documents.map(finder).find((match) => match !== undefined),
+}));
 
-import { subscribeCoverMutations } from "./coverOverlay";
+import { findBigPictureCoverDocument, subscribeCoverMutations } from "./coverOverlay";
 
 type FakeElement = {
   nodeType: number;
@@ -42,6 +50,30 @@ const makeElement = (opts: {
   };
   return el;
 };
+
+describe("findBigPictureCoverDocument", () => {
+  const makeDocument = (title: string, hasCover = false) => ({
+    querySelector: (selector: string) =>
+      selector === "title" ? { textContent: title } : hasCover && selector === ".cover" ? {} : null,
+  });
+
+  it("keeps the main window on pages without covers when Steam translates its title", () => {
+    const shared = makeDocument("SharedJSContext");
+    const main = makeDocument("Steam 大屏幕模式");
+    steam.documents = [shared, main];
+    steam.router.WindowStore = { GamepadUIMainWindowInstance: { m_BrowserWindow: { document: main } } };
+    expect(findBigPictureCoverDocument(".cover")).toBe(main);
+  });
+
+  it("falls back to a window with covers when there is no Gaming Mode window", () => {
+    const covers = makeDocument("Steam", true);
+    steam.documents = [makeDocument("SharedJSContext"), covers];
+    steam.router.WindowStore = undefined;
+    expect(findBigPictureCoverDocument(".cover")).toBe(covers);
+    steam.documents = [makeDocument("SharedJSContext")];
+    expect(findBigPictureCoverDocument(".cover")).toBeNull();
+  });
+});
 
 describe("subscribeCoverMutations", () => {
   it("incrementally scans addedNodes without querying large ancestor targets, prunes removals, and ignores host mutations", () => {

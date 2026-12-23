@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const native = vi.hoisted(() => ({
   findClassModule: vi.fn(),
@@ -14,7 +14,7 @@ const native = vi.hoisted(() => ({
     focusOnly: false,
     coverPosition: "top-left" as "bottom-left" | "top-left" | "top-right",
   },
-  ratings: new Map<number, { tier: "platinum" | "gold" | null }>(),
+  ratings: new Map<number, { tier: "platinum" | "gold" | null; status?: string; updatedAt?: number }>(),
   ratingListeners: new Map<number, Set<() => void>>(),
   settingsListeners: new Set<() => void>(),
   getNativeOverview: vi.fn(),
@@ -103,6 +103,8 @@ beforeEach(() => {
   resetCoverClassModuleCacheForTests();
 });
 
+afterEach(() => vi.useRealTimers());
+
 describe("ProtonDB cover selectors", () => {
   it("keeps classic selectors on a miss and retries when the library classes appear", () => {
     native.findClassModule.mockReturnValueOnce(undefined).mockReturnValue({
@@ -128,6 +130,7 @@ describe("ProtonDB cover selectors", () => {
   });
 
   it("defers DOM host mounting until a tier resolves, mounts top corners on overlay instead of footer, and skips repeated overview reads", async () => {
+    vi.useFakeTimers();
     const makeContainer = () => {
       const children: any[] = [];
       const el: any = {
@@ -175,6 +178,7 @@ describe("ProtonDB cover selectors", () => {
       createElement: () => makeContainer(),
       querySelectorAll: () => [cover],
     };
+    let shownAppId = "440";
     const cover: any = {
       nodeType: 1,
       isConnected: true,
@@ -182,7 +186,7 @@ describe("ProtonDB cover selectors", () => {
       classList: { contains: () => false },
       childElementCount: 1,
       closest: (sel: string) => {
-        if (sel === "[data-id]") return { getAttribute: () => "440" };
+        if (sel === "[data-id]") return { getAttribute: () => shownAppId };
         if (sel.includes("_1pwP4eeP1zQD7PEgmsep0W")) return cover;
         return null;
       },
@@ -210,6 +214,26 @@ describe("ProtonDB cover selectors", () => {
     observerCb?.([{ type: "attributes", target: cover, addedNodes: [], removedNodes: [] } as unknown as MutationRecord]);
     await Promise.resolve();
     expect(native.getNativeOverview).toHaveBeenCalledTimes(2);
+
+    // Scrolling reuses the cover for the next game: the passed game is never looked up.
+    native.getNativeOverview.mockImplementation((appid: number) => ({ appid, app_type: 1, display_name: "Game" }));
+    const change = () => observerCb?.([{ type: "attributes", target: cover, addedNodes: [], removedNodes: [] } as unknown as MutationRecord]);
+    shownAppId = "570";
+    await vi.advanceTimersByTimeAsync(200);
+    change();
+    await vi.advanceTimersByTimeAsync(200);
+    expect(native.ratingListeners.size).toBe(0);
+    await vi.advanceTimersByTimeAsync(100);
+    expect(Array.from(native.ratingListeners.keys())).toEqual([570]);
+
+    // A saved rating does not wait.
+    native.ratings.set(440, { tier: "gold", status: "ready", updatedAt: Date.now() });
+    shownAppId = "440";
+    change();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(native.ratingListeners.get(440)?.size).toBe(1);
+    expect(overlay.children).toHaveLength(1);
+    expect(native.ratingListeners.get(570)?.size).toBe(0);
 
     // Tier resolves -> mounts host on overlay (NOT Steam's blurred footer) for top-left.
     native.ratings.set(440, { tier: "platinum" });

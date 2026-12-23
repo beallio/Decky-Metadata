@@ -9,7 +9,10 @@ use crate::{
 use decky_plugin::{MethodResult, RawMethodResult};
 use serde::{Serialize, Serializer};
 use serde_json::{Value, json};
-use std::sync::Arc;
+use std::{
+    hash::{Hash, Hasher},
+    sync::Arc,
+};
 
 pub const METHODS: &[&str] = &[
     "get_platform_capabilities",
@@ -72,6 +75,7 @@ pub const METHODS: &[&str] = &[
     "clear_hltb_cache",
     "get_metadata",
     "get_all_metadata",
+    "get_metadata_if_changed",
     "get_all_steam_overrides",
     "get_steam_override",
     "save_steam_override",
@@ -146,7 +150,13 @@ fn update_failure(error: String, check: bool) -> Value {
 
 /// Store reads that return large parts of the settings file. They serialize straight
 /// from the locked store, so a reply never needs a full in-memory copy of it.
-pub const RAW_METHODS: &[&str] = &["get_state", "get_metadata", "get_all_metadata", "get_provider_cache"];
+pub const RAW_METHODS: &[&str] = &[
+    "get_state",
+    "get_metadata",
+    "get_all_metadata",
+    "get_metadata_if_changed",
+    "get_provider_cache",
+];
 
 pub async fn dispatch_raw(state: &AppState, method: &str, args: &[Value]) -> RawMethodResult {
     if method == "get_provider_cache" {
@@ -170,9 +180,31 @@ pub async fn dispatch_raw(state: &AppState, method: &str, args: &[Value]) -> Raw
             return serde_json::value::to_raw_value(&WithoutNews(&data["metadata"]))
                 .map_err(|error| error.to_string());
         }
+        "get_metadata_if_changed" => {
+            arity(args, 1, 1)?;
+            let records = serde_json::value::to_raw_value(&WithoutNews(&data["metadata"]))
+                .map_err(|error| error.to_string())?;
+            let mut hasher = std::hash::DefaultHasher::new();
+            records.get().hash(&mut hasher);
+            let revision = format!("{:016x}", hasher.finish());
+            let changed = args[0].as_str() != Some(revision.as_str());
+            return serde_json::value::to_raw_value(&MetadataReply {
+                revision,
+                records: changed.then_some(&*records),
+            })
+            .map_err(|error| error.to_string());
+        }
         _ => return Err(format!("Plugin has no method {method}")),
     };
     serde_json::value::to_raw_value(value).map_err(|error| error.to_string())
+}
+
+/// `records` is null when the caller already holds `revision`, so a large library is not
+/// sent again to a screen that only checks for changes.
+#[derive(Serialize)]
+struct MetadataReply<'a> {
+    revision: String,
+    records: Option<&'a serde_json::value::RawValue>,
 }
 
 /// The all-records reply leaves out non-empty `steam_news`, most of its bytes; the frontend
@@ -1236,6 +1268,33 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn metadata_is_sent_again_only_after_a_change() {
+        let (root, state) = test_state(None).await;
+        let save = |record: Value| dispatch(Arc::clone(&state), "save_metadata", vec![json!(1), record]);
+        let read = |known: Value| {
+            let state = Arc::clone(&state);
+            async move {
+                let raw = dispatch_raw(&state, "get_metadata_if_changed", &[known]).await.unwrap();
+                serde_json::from_str::<Value>(raw.get()).unwrap()
+            }
+        };
+        save(json!({"title":"First"})).await.unwrap();
+        let first = read(Value::Null).await;
+        assert_eq!(first["records"]["1"]["title"], "First");
+        let unchanged = read(first["revision"].clone()).await;
+        assert_eq!(unchanged, json!({"revision": first["revision"], "records": null}));
+
+        save(json!({"title":"Second"})).await.unwrap();
+        let second = read(first["revision"].clone()).await;
+        assert_ne!(second["revision"], first["revision"]);
+        assert_eq!(second["records"]["1"]["title"], "Second");
+        dispatch(Arc::clone(&state), "remove_metadata", vec![json!(1)]).await.unwrap();
+        assert_eq!(read(second["revision"].clone()).await["records"], json!({}));
+        state.shutdown().await.unwrap();
+        let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[tokio::test]
     async fn steam_text_language_persists_only_valid_choices() {
         let (root, state) = test_state(None).await;
         let call = |method: &'static str, args| dispatch(Arc::clone(&state), method, args);
@@ -1549,7 +1608,7 @@ mod tests {
 
         // Publish snapshot from A and import into B.
         let db_a = crate::playtime::db::db_path(&state_a.playtime.runtime_root, "76561198000000001");
-        crate::playtime::sync::snapshot::publish(&db_a, &sync_dir, dev_a).unwrap();
+        crate::playtime::sync::snapshot::publish(&db_a, &sync_dir, dev_a, "").unwrap();
         let sync_dir_b = sync_dir.clone();
         state_b
             .playtime
@@ -1583,7 +1642,7 @@ mod tests {
             .await
             .unwrap();
         let db_b = crate::playtime::db::db_path(&state_b.playtime.runtime_root, "76561198000000001");
-        crate::playtime::sync::snapshot::publish(&db_b, &sync_dir, dev_b).unwrap();
+        crate::playtime::sync::snapshot::publish(&db_b, &sync_dir, dev_b, "").unwrap();
         let sync_dir_a = sync_dir.clone();
         state_a
             .playtime

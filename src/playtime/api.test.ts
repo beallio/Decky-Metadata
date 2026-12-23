@@ -8,7 +8,7 @@ vi.mock("@decky/api", () => ({
   },
 }));
 
-import { addTime, cleanupShortSessions, detachGameAssociationMember, dissolveGameAssociationComponent, getGameAssociationComponent, setCurrentUser } from "./api";
+import { addTime, cleanupShortSessions, detachGameAssociationMember, dissolveGameAssociationComponent, getGameAssociationComponent, setCurrentUser, setSyncDeviceName } from "./api";
 
 describe("PlayTime RPC bindings", () => {
   it("binds every backend PlayTime method", () => {
@@ -23,7 +23,7 @@ describe("PlayTime RPC bindings", () => {
       "playtime_create_game_association", "playtime_get_game_association_component", "playtime_confirm_game_association_component",
       "playtime_detach_game_association_member", "playtime_dissolve_game_association_component", "playtime_get_all_game_associations",
       "playtime_resolve_covers",
-      "playtime_import_scan", "playtime_import_run", "playtime_sync_status", "playtime_sync_folder_setup",
+      "playtime_import_scan", "playtime_import_run", "playtime_sync_status", "playtime_sync_set_device_name", "playtime_sync_folder_setup",
       "playtime_sync_r2_import_config", "playtime_sync_r2_test",
       "playtime_sync_disconnect", "playtime_sync_now",
       "playtime_backup_export", "playtime_backup_inspect", "playtime_backup_restore",
@@ -55,5 +55,7 @@ describe("PlayTime RPC bindings", () => {
     expect(await getGameAssociationComponent("42")).toEqual({ method: "playtime_get_game_association_component", args: ["42"] });
     expect(await detachGameAssociationMember("42")).toEqual({ method: "playtime_detach_game_association_member", args: ["42"] });
     expect(await dissolveGameAssociationComponent("42")).toEqual({ method: "playtime_dissolve_game_association_component", args: ["42"] });
+    expect(await setSyncDeviceName("Living Room Deck")).toEqual({ method: "playtime_sync_set_device_name", args: ["Living Room Deck"] });
+    expect(await setSyncDeviceName(null)).toEqual({ method: "playtime_sync_set_device_name", args: [null] });
   });
 });

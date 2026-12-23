@@ -4,6 +4,7 @@ import {
   DialogControlsSection,
   DropdownItem,
   Field,
+  TextField,
   ToggleField,
 } from "@decky/ui";
 import { useEffect, useRef, useState, type ComponentProps, type FC } from "react";
@@ -26,6 +27,7 @@ import { PLAYTIME_ROUTES } from "../routes";
 import {
   backupExport,
   backupInspect,
+  setSyncDeviceName,
   syncDisconnect,
   syncNow,
   syncR2ImportConfig,
@@ -85,11 +87,15 @@ export function PlayTimeSection() {
   const showOwned = useOwnedModals();
   const pickerAbort = useRef<AbortController | null>(null);
   const activeUser = useRef(snapshot.currentUser);
+  const deviceNameSavingRef = useRef(false);
   const feedbackUser = useRef(snapshot.currentUser);
   const accountUser = useRef(snapshot.currentUser);
   const previousSyncMode = useRef<string | null>(null);
   const [syncBusy, setSyncBusy] = useState(false);
   const [syncResult, setSyncResult] = useState<{ text: string; tone: "success" | "error" } | null>(null);
+  const [deviceNameDraft, setDeviceNameDraft] = useState("");
+  const [deviceNameSaving, setDeviceNameSaving] = useState(false);
+  const [deviceNameError, setDeviceNameError] = useState("");
   const [r2Busy, setR2Busy] = useState(false);
   const [exportDir, setExportDir] = useState<string>("");
   const [backupBusy, setBackupBusy] = useState<PlaytimeBackupFormat | "restore" | "folder" | null>(null);
@@ -113,6 +119,10 @@ export function PlayTimeSection() {
     }
   }, [snapshot.settings.enabled, snapshot.conflict.pluginName, snapshot.currentUser]);
   const { syncStatus, syncLoading, syncError, scan, scanError } = setup;
+  useEffect(() => {
+    setDeviceNameDraft(syncStatus?.device_name ?? "");
+    setDeviceNameError("");
+  }, [syncStatus?.device_name, syncStatus?.device_id, snapshot.currentUser]);
   // Saves queue and coalesce in the controller; disabling during a save made every other control flicker.
   const controlsDisabled = !snapshot.settingsLoaded;
   const settings = snapshot.settings;
@@ -137,6 +147,32 @@ export function PlayTimeSection() {
     updateSettings((current) => ({ ...current, [key]: value }));
   const updateDisplayTime = (key: keyof PlaytimeSettings["displayTime"], value: boolean) =>
     updateSettings((current) => ({ ...current, displayTime: { ...current.displayTime, [key]: value } }));
+
+  const saveDeviceName = async (value = deviceNameDraft) => {
+    if (
+      !syncStatus
+      || syncStatus.mode === "none"
+      || deviceNameSavingRef.current
+      || toolsDisabled
+      || !snapshot.currentUser
+    ) return;
+    const trimmed = value.trim();
+    if (trimmed === (syncStatus.device_name ?? "").trim()) return;
+    const user = snapshot.currentUser;
+    deviceNameSavingRef.current = true;
+    setDeviceNameSaving(true);
+    setDeviceNameError("");
+    try {
+      await setSyncDeviceName(trimmed || null);
+      if (activeUser.current !== user) return;
+      await refreshSyncStatus();
+    } catch (error) {
+      if (activeUser.current === user) setDeviceNameError(translateBackendError(error));
+    } finally {
+      deviceNameSavingRef.current = false;
+      setDeviceNameSaving(false);
+    }
+  };
 
   const openFolderSyncSetup = () => {
     let modal: ModalHandle | undefined;
@@ -508,6 +544,31 @@ export function PlayTimeSection() {
         {syncLoading ? <Field label={t("playtimeSetup.syncStatus")} focusable={false}>{t("playtimeSetup.loading")}</Field> : syncStatus ? <Field label={t("playtimeSetup.syncStatus")} focusable={false}>
           {t(`playtimeSetup.syncMode_${syncStatus.mode}`)}
         </Field> : <Field label={t("playtimeSetup.syncStatus")} focusable={false}>{t("common.unknown")}</Field>}
+        {syncStatus && syncStatus.mode !== "none" ? <>
+          <Field
+            label={t("playtimeSetup.deviceNameLabel")}
+            description={t("playtimeSetup.deviceNameHint")}
+            childrenLayout="below"
+            childrenContainerWidth="max"
+          >
+            <TextField
+              value={deviceNameDraft}
+              disabled={toolsDisabled || !snapshot.currentUser || deviceNameSaving}
+              onChange={(event) => {
+                setDeviceNameDraft(event.currentTarget?.value ?? event.target?.value ?? "");
+                if (deviceNameError) setDeviceNameError("");
+              }}
+              onBlur={() => void saveDeviceName(deviceNameDraft)}
+              onKeyDown={(event) => {
+                if (event.key !== "Enter") return;
+                event.preventDefault();
+                void saveDeviceName(deviceNameDraft);
+                event.currentTarget?.blur?.();
+              }}
+            />
+          </Field>
+          {deviceNameError ? <Field focusable={false} childrenLayout="below"><div style={inlineStatusStyle("error")}>{deviceNameError}</div></Field> : null}
+        </> : null}
         {folderActive && folderPathDisplay ? <Field
           label={t("playtimeSetup.folderSyncPath")}
           description={folderPathDisplay}

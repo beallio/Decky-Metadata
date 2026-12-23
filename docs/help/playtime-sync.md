@@ -1,8 +1,9 @@
 # Sync play time between devices
 
 Sync lets PlayTime combine data from devices signed in to the same Steam
-account. Sync is not a live connection: data moves when a sync runs,
-automatically about a minute after you finish playing or when you select
+account. Sync is not a live connection: data moves when a sync runs. A sync
+runs automatically about a minute after you finish playing, before the device
+sleeps, and about 45 seconds after it starts or wakes. You can also select
 **Sync now**. To view local or combined totals, use the **This device** /
 **All devices** switch in PlayTime.
 
@@ -109,6 +110,11 @@ Disconnecting removes the saved credentials; your recorded sessions are kept.
 Each device row shows when data last arrived from that device. That is the last
 known import, not whether the device is online. Select **Sync now** after fixing
 a problem to retry; imported history is kept.
+
+To tell devices apart, type a name in **Device name**, for example
+`Living room PC`. Your other devices show the new name after their next sync, in
+this list and in the **Playtime by device** part of reports. Devices without a
+name, or on an older plugin version, show as **Other device**.
 
 ## Import old PlayTime plugin data
 

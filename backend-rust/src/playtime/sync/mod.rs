@@ -10,7 +10,7 @@ use crate::playtime::db::db_path;
 use config::{R2State, account_dir, config_path};
 use decky_plugin::MethodResult;
 use serde_json::{Value, json};
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock, Weak};
 use std::{
     fs::{self, OpenOptions},
     io::Read,
@@ -34,6 +34,7 @@ pub const METHODS: &[&str] = &[
     "playtime_sync_r2_test",
     "playtime_sync_disconnect",
     "playtime_sync_now",
+    "playtime_sync_set_device_name",
 ];
 
 const DEBOUNCE: Duration = Duration::from_secs(60);
@@ -44,6 +45,8 @@ pub struct SyncState {
     background: Mutex<Option<JoinHandle<()>>>,
     cancel: CancellationToken,
     cycle_lock: Arc<AsyncMutex<()>>,
+    /// Set once the app exists, so background imports can update Metadata finished flags.
+    app: Arc<OnceLock<Weak<AppState>>>,
 }
 
 impl Default for SyncState {
@@ -59,7 +62,12 @@ impl SyncState {
             background: Mutex::new(None),
             cancel: CancellationToken::new(),
             cycle_lock: Arc::new(AsyncMutex::new(())),
+            app: Arc::new(OnceLock::new()),
         }
+    }
+
+    pub fn attach_app(&self, app: Weak<AppState>) {
+        let _ = self.app.set(app);
     }
 
     pub fn start_background(&self, db: DbState) {
@@ -79,9 +87,10 @@ impl SyncState {
         let root = self.runtime_root.clone();
         let cancel = self.cancel.clone();
         let cycle_lock = Arc::clone(&self.cycle_lock);
+        let app = Arc::clone(&self.app);
         let notify = db.write_notify();
         *task = Some(handle.spawn(async move {
-            background_loop(root, db, notify, cancel, cycle_lock).await;
+            background_loop(root, db, notify, cancel, cycle_lock, app).await;
         }));
     }
 
@@ -106,6 +115,7 @@ impl SyncState {
         if !config.is_folder_mode() {
             return;
         }
+        let device_name = config.published_device_name();
         let Some(folder) = config.folder.path else {
             return;
         };
@@ -118,6 +128,7 @@ impl SyncState {
             publish_folder(
                 db_path(&self.runtime_root, &user),
                 &device_id,
+                &device_name,
                 &folder,
             ),
         )
@@ -144,6 +155,7 @@ impl SyncState {
                     .map(|peer| {
                         json!({
                             "device_id": peer.device_id,
+                            "device_name": peer.device_name,
                             "imported_at": peer.imported_at,
                             "mtime": peer.mtime,
                         })
@@ -181,6 +193,7 @@ impl SyncState {
             .map(|credentials| r2_summary(credentials));
         Ok(json!({
             "device_id": device_id,
+            "device_name": config.device_name,
             "mode": config.normalized_mode(),
             "folder": {
                 "folder_id": config.folder.folder_id.unwrap_or(default_folder_id),
@@ -281,6 +294,28 @@ impl SyncState {
         }
     }
 
+    async fn set_device_name(&self, db: &DbState, user: &str, raw: &Value) -> Result<Value, String> {
+        let device_name = match raw {
+            Value::Null => None,
+            Value::String(raw) if raw.chars().any(char::is_control) => {
+                return Err("invalid_device_name".to_owned());
+            }
+            Value::String(raw) if raw.trim().chars().count() > snapshot::MAX_DEVICE_NAME_CHARS => {
+                return Err("invalid_device_name".to_owned());
+            }
+            Value::String(raw) => snapshot::clean_device_name(raw),
+            _ => return Err("device name must be a string or null".to_owned()),
+        };
+        let _guard = self.cycle_lock.lock().await;
+        let path = config_path(&self.runtime_root, user);
+        let mut config = config::load(&path)?;
+        config.device_name = device_name.clone();
+        config::save(&path, &config)?;
+        // Republish so peers pick up the new name on their next sync.
+        db.notify_write();
+        Ok(json!({"device_name": device_name}))
+    }
+
     async fn disconnect(&self, user: &str) -> Result<Value, String> {
         let _guard = self.cycle_lock.lock().await;
         let account = account_dir(&self.runtime_root, user);
@@ -355,6 +390,7 @@ async fn background_loop(
     notify: Arc<Notify>,
     cancel: CancellationToken,
     cycle_lock: Arc<AsyncMutex<()>>,
+    app: Arc<OnceLock<Weak<AppState>>>,
 ) {
     let mut last_cycle = None;
     loop {
@@ -382,8 +418,17 @@ async fn background_loop(
         if db.current_user().as_deref() != Some(user.as_str()) {
             continue;
         }
-        if let Err(error) = perform_cycle(&db, &runtime_root, &user).await {
-            log::warn!("Automatic PlayTime sync failed: {error}");
+        match perform_cycle(&db, &runtime_root, &user).await {
+            Ok(result) => {
+                let imported = result.peers.peers.iter().any(|peer| peer.status == "imported");
+                if let Some(app) = app.get().and_then(Weak::upgrade).filter(|_| imported) {
+                    drop(_guard);
+                    if let Err(error) = crate::metadata::reconcile_finished_with_playtime(&app).await {
+                        log::warn!("Unable to apply synced finished flags: {error}");
+                    }
+                }
+            }
+            Err(error) => log::warn!("Automatic PlayTime sync failed: {error}"),
         }
         last_cycle = Some(Instant::now());
     }
@@ -415,12 +460,14 @@ async fn debounce_window(
 async fn publish_folder(
     source: PathBuf,
     device_id: &str,
+    device_name: &str,
     folder: &Path,
 ) -> Result<(), String> {
     let folder = folder.to_path_buf();
     let device_id = device_id.to_owned();
+    let device_name = device_name.to_owned();
     tokio::task::spawn_blocking(move || {
-        snapshot::publish(&source, &folder, &device_id).map(|_| ())
+        snapshot::publish(&source, &folder, &device_id, &device_name).map(|_| ())
     })
     .await
     .map_err(|error| error.to_string())?
@@ -445,6 +492,13 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
         }
         "playtime_sync_r2_test" => Ok(state.playtime.sync.test_r2(&user).await),
         "playtime_sync_disconnect" => state.playtime.sync.disconnect(&user).await,
+        "playtime_sync_set_device_name" => {
+            state
+                .playtime
+                .sync
+                .set_device_name(db, &user, arg(&args, 0)?)
+                .await
+        }
         "playtime_sync_now" => {
             let _ = crate::metadata::reconcile_finished_with_playtime(&state).await;
             let result = state.playtime.sync.run_now(db, &user).await?;

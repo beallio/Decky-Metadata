@@ -1793,6 +1793,8 @@ type NativeGridDispatcher = {
   render?: NativeGridDispatcherOptions["render"];
   unsubscribe?: Unpatch;
   listeners: Set<() => void>;
+  /** Counts publications; absent when an older bundle created this shared state. */
+  version?: number;
 };
 
 /**
@@ -1818,12 +1820,13 @@ export const installNativeGridCompatibilityDispatcher = (
     // These listeners belong to mounted React leaves. No Steam subscription or
     // monitoring survives unload; the small bridge only publishes activation.
     created.indicator = function LiveGridCompatibilityIndicator(props: any) {
-      const [, setRevision] = useState(0);
+      const [, setVersion] = useState(() => created.version ?? 0);
       useEffect(() => {
-        const update = () => setRevision((revision) => revision + 1);
+        const update = () => setVersion(created.version ?? 0);
         created.listeners.add(update);
         // Hydration can publish after render but before this passive effect.
-        // Catch up once attached, as the regular compatibility hook does.
+        // Catch up once attached. React skips an equal version, so a card that
+        // scrolls into view draws its icon once, not twice.
         update();
         return () => { created.listeners.delete(update); };
       }, []);
@@ -1833,7 +1836,10 @@ export const installNativeGridCompatibilityDispatcher = (
     state = created;
   }
   const current = state;
-  const publish = () => current.listeners.forEach((listener) => listener());
+  const publish = () => {
+    current.version = (current.version ?? 0) + 1;
+    current.listeners.forEach((listener) => listener());
+  };
   const owner = Symbol("decky-metadata-grid-generation");
   current.unsubscribe?.();
   current.owner = owner;

@@ -13,6 +13,7 @@ import {
 import contextMenuPatch, { LibraryContextMenu } from "./contextMenuPatch";
 import { frontendLog, getDebugLogging } from "./backend";
 import * as log from "./log";
+import { logSteamClientVersion } from "./steam/clientVersion";
 import { startNativeCssClasses } from "./steam/nativeCssClassesController";
 import { getGamepadTextArea } from "./steam/gamepadTextArea";
 import { metadataScanStore } from "./metadataScan";
@@ -40,7 +41,7 @@ import {
   cancelCompatibilityDefaultLoad,
   discardRetainedCompatibilityState,
   ensureCompatibilityDefault,
-  refreshMetadataCache,
+  loadStartupMetadata,
   retainCompatibilityBaselinesForReload,
   restoreAllCompatibilityBaselines,
   startMetadataBootstrap,
@@ -91,6 +92,7 @@ const installInPlaceReloadGuard = (onFailedReload: () => void) => {
 
 export default definePlugin(() => {
   void refreshLanguage();
+  void logSteamClientVersion();
   const stopPluginConflicts = startPluginConflicts();
   beginCompatibilityLifecycle();
   let retainedReloadBaselines = false;
@@ -113,10 +115,10 @@ export default definePlugin(() => {
   );
   // Pre-warm outside any React render so MetadataPage uses Steam's OSK-plumbed textarea immediately.
   setupOptional("preloadGamepadTextArea", getGamepadTextArea, null);
-  void refreshMetadataCache();
+  const metadataReady = loadStartupMetadata();
   // The first QAM open then shows counts at once instead of waiting for its own Decky calls.
   void loadNonSteamGames()
-    .then((games) => metadataScanStore.refreshCounts(games))
+    .then((games) => metadataScanStore.refreshCounts(games, metadataReady))
     .catch((error) => log.warn("bridge", "metadata count preload failed", error));
   void ensureCompatibilityDefault().catch((error) =>
     log.warn("bridge", "compatibility default load failed", error)
@@ -127,7 +129,7 @@ export default definePlugin(() => {
   finishedBadgeController.mount();
   artworkController.mount();
   hltbController.mount();
-  playtimeController.start();
+  playtimeController.start({ afterDeviceSync: () => finishedBadgeController.refreshFromBackend() });
   // Both features started their one shared read of the saved cache.
   releaseProviderCache();
   let unpatchSteam: (() => void) | undefined;

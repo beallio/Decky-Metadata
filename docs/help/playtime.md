@@ -30,6 +30,11 @@ If the separate **PlayTime** Decky plugin is installed and enabled, Decky
 Metadata shows a notice and does not record time. Disable or uninstall that
 plugin first to avoid counting time twice.
 
+If another plugin, such as NonSteamLaunchers, also tracks playtime, Steam's game
+page may show that plugin's number. Your PlayTime history is not changed. To see
+Decky Metadata's number, turn off playtime in the other plugin and restart your
+Deck.
+
 ## Controls
 
 - Use the D-pad or stick to move, **A** to select, and **B** to go back.
@@ -129,6 +134,16 @@ never deletes sessions.
 - To change a group, use **Add games**, **Change parent**, **Detach**, or
   **Dissolve**.
 - Detaching a member or dissolving a group leaves every session in place.
+
+When sync is on, the game list also shows games played on your other devices,
+with the device that recorded each one, for example **This device** or
+**Living room PC**. To add this device's copy to a group made on another device,
+open that group and use **Add games**. Links and unlinks reach your other
+devices on their next sync.
+If two devices change the same game's link, the newest change wins. Games that
+Decky Metadata matched to the same Steam game link by themselves, so the same
+non-Steam game on two devices counts as one game. Linked games share one
+**Finished** flag: marking any of them finished marks the whole group.
 
 Under **Tracking**, **Show merged playtime on parent games** shows the combined
 time on the parent game in your Steam Library. Reports always combine linked

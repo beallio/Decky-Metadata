@@ -8,7 +8,8 @@
 # no stored screenshots. Uses the plugin's own `feed selected` log line as the
 # source of truth for what the fallback served, then asserts the DOM rendered
 # matching cards. When the fixture has no stored screenshots, rendering nothing is
-# correct (PASS with a note).
+# correct (PASS with a note). That log line is DEBUG level, so the check turns on
+# Metadata debug logging for the run and turns it back off when it was off.
 input_fail() { printf 'FAIL: %s\n' "$1" >&2; exit 2; }
 appid="${1:-}"
 [[ "$appid" =~ ^[1-9][0-9]*$ ]] || input_fail "usage: smoke_community.sh <never-on-steam-appid>"
@@ -28,6 +29,19 @@ remote_python() {
   done
   ssh "$host" "$command"
 }
+
+metadata_rpc() { # metadata_rpc <method> [JSON argument]
+  cdp eval SharedJSContext "(async()=>String(await DeckyBackend.call(\"loader/call_plugin_method\",\"Decky Metadata\",\"$1\"${2:+,$2})))()"
+}
+debug_before="$(metadata_rpc get_debug_logging)" || fail "could not read Metadata debug logging"
+case "$debug_before" in
+  true) ;;
+  false)
+    trap '[[ "$(metadata_rpc set_debug_logging false)" == false ]] || echo "WARN: could not turn Metadata debug logging back off" >&2' EXIT
+    [[ "$(metadata_rpc set_debug_logging true)" == true ]] || fail "could not turn on Metadata debug logging"
+    ;;
+  *) fail "unexpected Metadata debug logging value: $debug_before" ;;
+esac
 
 remote_homebrew="$(ssh "$host" "realpath -e -- $(printf %q "$homebrew")")" || fail "remote homebrew is unavailable"
 [[ "$remote_homebrew" == /* && "$remote_homebrew" != / ]] || fail "remote homebrew did not resolve to an absolute non-root path"

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { autorun, observable, runInAction } from "mobx";
+import { autorun, makeObservable, observable, runInAction } from "mobx";
 import type { MetadataData } from "../types";
 
 const mocks = vi.hoisted(() => ({
@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
     return { unpatch: () => { target[method] = original; } };
   }),
   getAllMetadata: vi.fn(),
+  metadataRevision: { current: null as string | null },
   getMetadata: vi.fn(),
   getCompatibilityDefault: vi.fn(),
   getCompatibilityDefaultScope: vi.fn(),
@@ -24,7 +25,12 @@ vi.mock("../backend", () => ({
   autoFetchMetadata: mocks.autoFetchMetadata,
   fetchMetadata: mocks.fetchMetadata,
   frontendLog: vi.fn(() => Promise.resolve()),
-  getAllMetadata: mocks.getAllMetadata,
+  // Tests set the records; `metadataRevision` turns on the "nothing changed" reply.
+  getMetadataIfChanged: async (known: string | null) => {
+    const records = await mocks.getAllMetadata();
+    const revision = mocks.metadataRevision.current;
+    return { revision, records: revision !== null && revision === known ? null : records };
+  },
   getMetadata: mocks.getMetadata,
   saveMetadataIfUnchanged: mocks.saveMetadata,
   getCompatibilityDefault: mocks.getCompatibilityDefault,
@@ -40,6 +46,7 @@ import {
   metadataState,
   subscribeCompatibilityRevision,
 } from "./core";
+import { frontendLog } from "../backend";
 import { setPlaytimeOverviewProvider } from "../playtime/overviewProvider";
 import { refreshDeckyNativeActivityForApp } from "./activity";
 import {
@@ -53,6 +60,7 @@ import {
   cancelCompatibilityDefaultLoad,
   ensureCompatibilityDefault,
   ensureMetadataCache,
+  loadStartupMetadata,
   refreshCompatibilitySurfaces,
   refreshMetadataCache,
   setConfirmedCompatibilityDefault,
@@ -62,6 +70,7 @@ import {
   tryFetchMetadataForApp,
   restoreAllCompatibilityBaselines,
   retainCompatibilityBaselinesForReload,
+  setBypassTraceEnabled,
 } from "./metadataPatch";
 
 type Overview = {
@@ -160,6 +169,7 @@ afterEach(() => {
   delete (globalThis as Record<string, unknown>).window;
   mocks.afterPatch.mockClear();
   mocks.getAllMetadata.mockReset();
+  mocks.metadataRevision.current = null;
   mocks.getMetadata.mockReset();
   mocks.getCompatibilityDefault.mockReset();
   mocks.getCompatibilityDefaultScope.mockReset();
@@ -360,6 +370,156 @@ const installCompatibilityOverview = (appId: number, packed: number, nonSteam = 
   return overview;
 };
 
+// Issue #129: these count work, not time, so they catch a per-game cost on any machine.
+describe("large library", () => {
+  const size = 2600;
+  class LibraryOverview {
+    app_type = 1073741824;
+    steam_hw_compat_category_packed = 0;
+    constructor(public appid = 0) {}
+    BIsShortcut() { return true; }
+    BIsModOrShortcut() { return true; }
+  }
+  const installLibrary = () => {
+    const overviews = observable.map(
+      Array.from({ length: size }, (_, index): [number, LibraryOverview] => [100_000 + index, new LibraryOverview(100_000 + index)]),
+      { deep: false },
+    );
+    const GetAppData = vi.fn(() => undefined);
+    const host = globalThis as Record<string, unknown>;
+    host.appStore = {
+      m_mapApps: overviews,
+      get allApps() { return Array.from(overviews.values()); },
+      GetAppOverviewByAppID: (appId: number) => overviews.get(appId) ?? null,
+    };
+    host.appDetailsStore = { GetAppData };
+    setRoute("/library/home");
+    host.window = globalThis;
+    const records = Object.fromEntries(
+      Array.from(overviews.keys(), (appId) => [appId, compatibilityMetadata(3, null)]),
+    );
+    mocks.getAllMetadata.mockResolvedValue(records);
+    mocks.getCompatibilityDefault.mockResolvedValue(null);
+    return { overviews, GetAppData };
+  };
+  const watchLibrary = (overviews: { values: () => Iterable<LibraryOverview> }) => {
+    let runs = 0;
+    const stop = autorun(() => {
+      Array.from(overviews.values());
+      runs += 1;
+    });
+    return { stop, runs: () => runs };
+  };
+
+  it("lets Steam's collections recompute once for a whole-library publication", async () => {
+    const { overviews } = installLibrary();
+    const watcher = watchLibrary(overviews);
+    await refreshMetadataCache();
+    watcher.stop();
+    expect(watcher.runs()).toBe(2);
+    expect(Array.from(overviews.values()).every((item) => item.steam_hw_compat_category_packed === 0x2f)).toBe(true);
+  });
+
+  it("publishes a batch past a foreign setter and survives a changed merge", async () => {
+    const { overviews } = installLibrary();
+    const originals = Array.from(overviews.values());
+    const foreignSet = vi.fn();
+    Object.assign(overviews, { set: foreignSet });
+    const merge = vi.spyOn(Object.getPrototypeOf(overviews) as { merge: () => void }, "merge")
+      .mockImplementation(() => { throw new Error("changed merge"); });
+    try {
+      await refreshMetadataCache();
+    } finally {
+      merge.mockRestore();
+    }
+    expect(foreignSet).not.toHaveBeenCalled();
+    expect(Array.from(overviews.values()).every((item, index) => item !== originals[index])).toBe(true);
+  });
+
+  it("stops touching settled games between bootstrap passes but applies a replaced one", async () => {
+    vi.useFakeTimers();
+    const { overviews, GetAppData } = installLibrary();
+    const stop = startMetadataBootstrap();
+    await vi.advanceTimersByTimeAsync(1_000);
+    GetAppData.mockClear();
+    const watcher = watchLibrary(overviews);
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(GetAppData).not.toHaveBeenCalled();
+    expect(watcher.runs()).toBe(1);
+    watcher.stop();
+
+    overviews.set(100_000, new LibraryOverview(100_000));
+    await vi.advanceTimersByTimeAsync(500);
+    expect(overviews.get(100_000)?.steam_hw_compat_category_packed).toBe(0x2f);
+    stop();
+  });
+
+  it.each(["rt_original_release_date", "rt_steam_release_date", "m_setStoreCategories"])(
+    "retries an unrated game until Steam accepts %s",
+    async (field) => {
+      vi.useFakeTimers();
+      const { overviews } = installLibrary();
+      const overview = overviews.get(100_000)!;
+      let value: unknown;
+      let writable = false;
+      Object.defineProperty(overview, field, {
+        configurable: true,
+        get: () => value,
+        set: (next: unknown) => {
+          if (!writable) throw new Error("overview is not writable yet");
+          value = next;
+        },
+      });
+      mocks.getAllMetadata.mockResolvedValue({
+        100_000: { ...compatibilityMetadata(null, null), release_date: "2008-04-09", store_categories: [2] },
+      });
+      const stop = startMetadataBootstrap();
+      await vi.advanceTimersByTimeAsync(1_000);
+      expect(value).toBeUndefined();
+      writable = true;
+      await vi.advanceTimersByTimeAsync(500);
+      expect(value).toEqual(field === "m_setStoreCategories" ? new Set([2]) : expect.any(Number));
+      stop();
+    },
+  );
+
+  it("touches no game when a refresh finds nothing changed", async () => {
+    const { overviews, GetAppData } = installLibrary();
+    mocks.metadataRevision.current = "first";
+    await refreshMetadataCache();
+    const record = metadataCache["100000"];
+    GetAppData.mockClear();
+    const watcher = watchLibrary(overviews);
+
+    await refreshMetadataCache();
+    expect(GetAppData).not.toHaveBeenCalled();
+    expect(watcher.runs()).toBe(1);
+    watcher.stop();
+    expect(metadataCache["100000"]).toBe(record);
+
+    mocks.metadataRevision.current = "second";
+    mocks.getAllMetadata.mockResolvedValue({ 100_000: compatibilityMetadata(1, null) });
+    await refreshMetadataCache();
+    expect(overviews.get(100_000)?.steam_hw_compat_category_packed).toBe(0x15);
+    expect(metadataCache["100001"]).toBeUndefined();
+  });
+
+  it("shares one full metadata load across startup work", async () => {
+    vi.useFakeTimers();
+    installLibrary();
+    const ready = loadStartupMetadata();
+    const stop = startMetadataBootstrap();
+    await ready;
+    await vi.advanceTimersByTimeAsync(2_000);
+    stop();
+    expect(mocks.getAllMetadata).toHaveBeenCalledTimes(1);
+
+    // An in-place reload keeps the old cache and must still replace it.
+    await loadStartupMetadata();
+    expect(mocks.getAllMetadata).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe("observable metadata screenshots", () => {
   it("keeps gallery readers stable across repeated application and still displays changed images", () => {
     const appId = 9470;
@@ -489,6 +649,110 @@ describe("GetAppData PlayTime overview lookup", () => {
 });
 
 describe("compatibility metadata application", () => {
+  // NonSteamLaunchers writes Steam's own playtime back on every overview lookup (issue #134).
+  it.each([["plain", false], ["observable", true]])(
+    "settles a game page when another plugin rewrites playtime on each lookup (%s overview)",
+    async (_name, isObservable) => {
+      const appId = 91010;
+      class NativeOverview {
+        appid = appId;
+        app_type = 1073741824;
+        minutes_playtime_forever = 0;
+        minutes_playtime_last_two_weeks = 0;
+        rt_last_time_played = 100;
+        constructor() {
+          if (isObservable) makeObservable(this, { minutes_playtime_forever: observable, rt_last_time_played: observable });
+        }
+        BIsShortcut() { return true; }
+        BIsModOrShortcut() { return true; }
+      }
+      const overviews = observable.map<number, NativeOverview>([[appId, new NativeOverview()]], { deep: false });
+      const lookup = (id: number) => {
+        const overview = overviews.get(id);
+        if (overview) runInAction(() => {
+          overview.minutes_playtime_forever = 0;
+          overview.rt_last_time_played = 100;
+        });
+        return overview ?? null;
+      };
+      const host = globalThis as Record<string, unknown>;
+      host.appStore = { allApps: [overviews.get(appId)], m_mapApps: overviews, GetAppOverviewByAppID: lookup };
+      host.appDetailsStore = {};
+      metadataCache[String(appId)] = compatibilityMetadata(null, null);
+      unpatchers = [];
+      installMetadataPatches(unpatchers);
+      setPlaytimeOverviewProvider({
+        get: (id) => id === appId
+          ? { secondsForever: 3600, secondsLastTwoWeeks: 0, lastPlayedUnix: 1234, isMerged: false }
+          : undefined,
+        appIds: () => [appId],
+        isMergedPlaytimeEnabled: () => false,
+      });
+      expect(overviews.get(appId)?.minutes_playtime_forever).toBe(60);
+
+      let renders = 0;
+      const stop = autorun(() => {
+        renders += 1;
+        const overview = (host.appStore as { GetAppOverviewByAppID: typeof lookup }).GetAppOverviewByAppID(appId);
+        void overview?.minutes_playtime_forever;
+        if (renders < 50) queueMicrotask(() => { runInAction(() => applyMetadata(appId)); });
+      });
+      for (let turn = 0; turn < 200; turn += 1) await Promise.resolve();
+      stop();
+      setPlaytimeOverviewProvider(null);
+      expect(renders).toBeLessThan(5);
+    },
+  );
+
+  it("names a field that another plugin keeps changing back, only on its open page with debug logging on", () => {
+    const appId = 91000;
+    const overview = Object.assign(installCompatibilityOverview(appId, 0), { metacritic_score: 20 });
+    metadataCache[String(appId)] = { ...compatibilityMetadata(null, null), rating: 2 };
+    const now = vi.spyOn(Date, "now");
+    const lines = () => vi.mocked(frontendLog).mock.calls
+      .filter(([, message, details]) => message === "steam field changed" && details?.field === "metacritic_score")
+      .map(([, , details]) => details);
+    const redraw = (times: number, startMs: number) => {
+      for (let index = 0; index < times; index += 1) {
+        now.mockReturnValue(startMs + index * 30);
+        overview.metacritic_score = 20;
+        applyMetadata(appId);
+      }
+    };
+    vi.mocked(frontendLog).mockClear();
+    try {
+      setRoute(`/library/app/${appId}`);
+      redraw(3, 1_000_000);
+      expect(lines()).toEqual([]);
+
+      setBypassTraceEnabled(true);
+      setRoute("/library/home");
+      redraw(3, 1_010_000);
+      expect(lines()).toEqual([]);
+
+      setRoute(`/library/app/${appId}`);
+      redraw(35, 1_020_000);
+      expect(lines()).toEqual([
+        { appId, field: "metacritic_score", previous: "20", next: "2", result: "2", changes: 1 },
+        { appId, field: "metacritic_score", previous: "20", next: "2", result: "2", changes: 34 },
+      ]);
+
+      // A settled page writes nothing more.
+      now.mockReturnValue(1_030_000);
+      applyMetadata(appId);
+      expect(lines()).toHaveLength(2);
+
+      // A write that another plugin blocks still names the field.
+      Object.defineProperty(overview, "metacritic_score", { get: () => 20, set: () => undefined });
+      now.mockReturnValue(1_040_000);
+      applyMetadata(appId);
+      expect(lines()[2]).toMatchObject({ previous: "20", next: "2", result: "20" });
+    } finally {
+      setBypassTraceEnabled(false);
+      now.mockRestore();
+    }
+  });
+
   it("reapplies PlayTime provider changes through native map publication and restores Steam's values", () => {
     const appId = 91001;
     class PlaytimeOverview {

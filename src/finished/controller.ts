@@ -1,5 +1,4 @@
 import {
-  getAllMetadata,
   getAllSteamOverrides,
   getFinishedBadgeSettings,
   getPlayTimeFinishedGames,
@@ -12,12 +11,9 @@ import {
   subscribeSteamOverrides,
 } from "../hltb/steamOverrides";
 import { t, translateBackendError } from "../i18n";
-import {
-  replaceMetadataCacheEntries,
-  setMetadataCacheEntry,
-  subscribeMetadataFinishedChanges,
-} from "../steam/core";
-import type { FinishedBadgeSettings, MetadataData, SetGameFinishedResult } from "../types";
+import { setMetadataCacheEntry, subscribeMetadataFinishedChanges } from "../steam/core";
+import { refreshMetadataCache } from "../steam/metadataPatch";
+import type { FinishedBadgeSettings, SetGameFinishedResult } from "../types";
 import { normalizeHexColor } from "./colors";
 import {
   isGameFinished as readGameFinished,
@@ -36,7 +32,7 @@ export type FinishedBadgeSettingsStore = {
   get: () => Promise<FinishedBadgeSettings>;
   set: (settings: FinishedBadgeSettings) => Promise<FinishedBadgeSettings>;
   getAllSteamOverrides: () => Promise<Record<string, { hltb_game_id?: number | null; finished?: boolean }>>;
-  getAllMetadata?: () => Promise<Record<string, MetadataData>>;
+  refreshMetadata?: () => Promise<void>;
   getPlayTimeFinishedGames?: () => Promise<Record<string, boolean>>;
   setGameFinished: (appId: number | string, finished: boolean, titleHint?: string) => Promise<SetGameFinishedResult>;
 };
@@ -61,7 +57,7 @@ const backendStore: FinishedBadgeSettingsStore = {
   get: getFinishedBadgeSettings,
   set: setFinishedBadgeSettings,
   getAllSteamOverrides,
-  getAllMetadata,
+  refreshMetadata: refreshMetadataCache,
   getPlayTimeFinishedGames,
   setGameFinished,
 };
@@ -255,15 +251,8 @@ export class FinishedBadgeController {
         ),
       );
     }
-    if (typeof this.store.getAllMetadata === "function") {
-      tasks.push(
-        this.store.getAllMetadata().then(
-          (records) => {
-            if (this.isCurrent(lifecycle)) replaceMetadataCacheEntries(records || {});
-          },
-          () => undefined,
-        ),
-      );
+    if (typeof this.store.refreshMetadata === "function") {
+      tasks.push(this.store.refreshMetadata().catch(() => undefined));
     }
     if (typeof this.store.getPlayTimeFinishedGames === "function") {
       tasks.push(
