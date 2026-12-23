@@ -10,6 +10,7 @@ use std::{
     sync::LazyLock,
     time::Duration,
 };
+use unicode_normalization::{char::is_combining_mark, UnicodeNormalization};
 
 pub const IGN_GRAPHQL_URL: &str = "https://mollusk.apis.ign.com/graphql";
 pub const IGN_BASE_URL: &str = "https://www.ign.com";
@@ -133,6 +134,40 @@ const TRAILER_REJECT_TITLE_WORDS: &[&str] = &[
     "ii",
     "iii",
     "iv",
+];
+
+const EVENT_YEAR_PREVIOUS_WORDS: &[&str] = &[
+    "e3",
+    "direct",
+    "play",
+    "fest",
+    "gamescom",
+    "showcase",
+    "awards",
+    "january",
+    "february",
+    "march",
+    "april",
+    "may",
+    "june",
+    "july",
+    "august",
+    "september",
+    "october",
+    "november",
+    "december",
+    "jan",
+    "feb",
+    "mar",
+    "apr",
+    "jun",
+    "jul",
+    "aug",
+    "sep",
+    "sept",
+    "oct",
+    "nov",
+    "dec",
 ];
 
 fn truthy_string(value: &Value) -> String {
@@ -552,17 +587,11 @@ fn ign_thumbnail_url(value: &Value) -> Option<String> {
     Some(url.into())
 }
 
-/// Search IGN games and return its raw, mapped search-result envelope.
-pub async fn search_metadata(
+async fn search_nodes(
     http: &Http,
-    query: &Value,
-    limit: &Value,
+    cleaned: &str,
+    count: i64,
 ) -> Result<Vec<Value>, String> {
-    let cleaned = matching::clean_game_title(&truthy_string(query));
-    if cleaned.is_empty() {
-        return Ok(Vec::new());
-    }
-    let count = search_count(limit)?;
     let gql = r#"
     query SearchObjectsByName($name: String!, $count: Int!, $type: ObjectType!) {
       searchObjectsByName(name: $name, count: $count, type: $type) {
@@ -573,7 +602,7 @@ pub async fn search_metadata(
             url
             type
             metadata {
-              names { name short }
+              names { name short alt }
               descriptions { short }
             }
             primaryReview { score }
@@ -606,9 +635,26 @@ pub async fn search_metadata(
         Some(Value::Array(edges)) => edges,
         Some(_) => return Err("IGN search edges is not an array".into()),
     };
+    Ok(edges
+        .iter()
+        .map(|edge| edge["node"].clone())
+        .collect())
+}
+
+/// Search IGN games and return its raw, mapped search-result envelope.
+pub async fn search_metadata(
+    http: &Http,
+    query: &Value,
+    limit: &Value,
+) -> Result<Vec<Value>, String> {
+    let cleaned = matching::clean_game_title(&truthy_string(query));
+    if cleaned.is_empty() {
+        return Ok(Vec::new());
+    }
+    let count = search_count(limit)?;
+    let nodes = search_nodes(http, &cleaned, count).await?;
     let mut results = Vec::new();
-    for edge in edges {
-        let node = &edge["node"];
+    for node in &nodes {
         let names = &node["metadata"]["names"];
         let title = truthy(
             names.get("name").unwrap_or(&Value::Null),
@@ -925,7 +971,11 @@ pub fn canonical_game_slug(value: Option<&str>) -> String {
 
 fn title_tokens(value: &str) -> Vec<String> {
     let decoded = matching::decode_html_entities(value).into_owned();
-    let folded = casefold(&decoded).replace('&', " and ");
+    let folded: String = casefold(&decoded)
+        .nfkd()
+        .filter(|character| !is_combining_mark(*character))
+        .collect();
+    let folded = folded.replace('&', " and ");
     let mut tokens = RX_ASCII_TITLE_WORDS
         .find_iter(&folded)
         .map(|matched| matched.as_str().to_owned())
@@ -952,32 +1002,52 @@ fn same_game_title(left: &str, right: &str) -> bool {
     !left.is_empty() && left == title_tokens(&title_without_platform_suffix(right))
 }
 
+fn collect_title_value(value: &Value, titles: &mut Vec<String>) {
+    match value {
+        Value::String(value) => {
+            let value = value.trim();
+            if !value.is_empty() {
+                titles.push(value.to_owned());
+            }
+        }
+        Value::Array(values) => {
+            for value in values {
+                collect_title_value(value, titles);
+            }
+        }
+        _ => {}
+    }
+}
+
 fn game_titles(game: &Value) -> Vec<String> {
     let names = &game["metadata"]["names"];
-    let values: Vec<&Value> = if names.is_object() {
-        [names.get("name"), names.get("short"), names.get("alt")]
-            .into_iter()
-            .flatten()
-            .collect()
+    let mut titles = Vec::new();
+    if names.is_object() {
+        for key in ["name", "short", "alt"] {
+            if let Some(value) = names.get(key) {
+                collect_title_value(value, &mut titles);
+            }
+        }
     } else if let Some(values) = names.as_array() {
-        values
-            .iter()
-            .map(|value| {
-                value
-                    .as_object()
-                    .and_then(|object| object.get("name"))
-                    .unwrap_or(value)
-            })
-            .collect()
-    } else {
-        Vec::new()
-    };
-    values
+        for value in values {
+            let value = value
+                .as_object()
+                .and_then(|object| object.get("name"))
+                .unwrap_or(value);
+            collect_title_value(value, &mut titles);
+        }
+    }
+    titles
+}
+
+fn unique_titles(titles: Vec<String>) -> Vec<String> {
+    let mut seen = HashSet::new();
+    titles
         .into_iter()
-        .filter_map(Value::as_str)
-        .map(str::trim)
-        .filter(|value| !value.is_empty())
-        .map(str::to_owned)
+        .map(|title| title_without_platform_suffix(&title))
+        .filter(|title| !title.trim().is_empty())
+        .filter(|title| seen.insert(title.clone()))
+        .take(16)
         .collect()
 }
 
@@ -985,7 +1055,7 @@ fn game_titles(game: &Value) -> Vec<String> {
 struct GameIdentity {
     id: String,
     slug: String,
-    title: String,
+    titles: Vec<String>,
 }
 
 fn game_identity(game: &Value, requested_slug: &str, title: &str) -> Option<GameIdentity> {
@@ -1018,20 +1088,20 @@ fn game_identity(game: &Value, requested_slug: &str, title: &str) -> Option<Game
             return None;
         }
     }
-    let titles = game_titles(game);
-    if titles.is_empty()
+    let raw_titles = game_titles(game);
+    if raw_titles.is_empty()
         || (!title.is_empty()
-            && !titles
+            && !raw_titles
                 .iter()
                 .any(|candidate| same_game_title(title, candidate)))
     {
         return None;
     }
-    Some(GameIdentity {
-        id,
-        slug,
-        title: title_without_platform_suffix(&titles[0]),
-    })
+    let titles = unique_titles(raw_titles);
+    if titles.is_empty() {
+        return None;
+    }
+    Some(GameIdentity { id, slug, titles })
 }
 
 async fn fetch_game_by_slug(
@@ -1087,22 +1157,48 @@ async fn resolve_game_identity(
     if !saved_slug.is_empty() {
         return fetch_game_by_slug(http, &saved_slug, "").await;
     }
-    let results = search_metadata(http, &Value::String(cleaned.clone()), &json!(12)).await?;
-    let exact = results.into_iter().filter(|result| {
-        same_game_title(
-            &cleaned,
-            result.get("title").and_then(Value::as_str).unwrap_or(""),
-        )
-    });
+    let nodes = search_nodes(http, &cleaned, 12).await?;
+    let main_title = |node: &Value| {
+        let names = &node["metadata"]["names"];
+        truthy_string(truthy(
+            names.get("name").unwrap_or(&Value::Null),
+            truthy(
+                names.get("short").unwrap_or(&Value::Null),
+                node.get("slug").unwrap_or(&Value::Null),
+            ),
+        ))
+    };
+    let has_main_match = nodes
+        .iter()
+        .any(|node| same_game_title(&cleaned, &main_title(node)));
+    let short_name_fallback = title_tokens(&cleaned).len() >= 2;
+    let exact: Vec<&Value> = nodes
+        .iter()
+        .filter(|node| {
+            if has_main_match {
+                return same_game_title(&cleaned, &main_title(node));
+            }
+            if !short_name_fallback {
+                return false;
+            }
+            let names = &node["metadata"]["names"];
+            if same_game_title(&cleaned, &truthy_string(&names["short"])) {
+                return true;
+            }
+            array(&names["alt"])
+                .iter()
+                .any(|name| same_game_title(&cleaned, &truthy_string(name)))
+        })
+        .collect();
     let mut found: HashMap<String, GameIdentity> = HashMap::new();
     let mut seen_slugs = HashSet::new();
-    for result in exact {
+    for node in exact {
         if http.cancel.is_cancelled() {
             return Err("backend stopping".into());
         }
         let result_slug = truthy(
-            result.get("slug").unwrap_or(&Value::Null),
-            result.get("url").unwrap_or(&Value::Null),
+            node.get("slug").unwrap_or(&Value::Null),
+            node.get("url").unwrap_or(&Value::Null),
         );
         let slug = canonical_game_slug(Some(&truthy_string(result_slug)));
         if slug.is_empty() || !seen_slugs.insert(slug.clone()) {
@@ -1111,12 +1207,15 @@ async fn resolve_game_identity(
         let Some(identity) = fetch_game_by_slug(http, &slug, &cleaned).await? else {
             continue;
         };
-        if result.get("id").is_some_and(|id| !id.is_null())
-            && matching::py_string(&result["id"]).trim() != identity.id
+        if node.get("id").is_some_and(|id| !id.is_null())
+            && matching::py_string(&node["id"]).trim() != identity.id
         {
             continue;
         }
         found.insert(identity.id.clone(), identity);
+        if found.len() > 1 {
+            return Ok(None);
+        }
     }
     if found.len() == 1 {
         Ok(found.into_values().next())
@@ -1152,21 +1251,134 @@ pub fn canonical_video_page_url(value: &str) -> String {
     format!("https://www.ign.com{}", parsed.path)
 }
 
-/// Score a video title only when its game identity and trailer-specific wording are exact.
-pub fn trailer_title_score(game_title: &str, video_title: &str) -> Option<i32> {
-    let game_words = title_tokens(game_title);
-    let mut video_words = title_tokens(video_title);
-    if game_words.is_empty() || video_words.is_empty() {
+fn dedupe_phrases(phrases: Vec<Vec<String>>) -> Vec<Vec<String>> {
+    let mut seen = HashSet::new();
+    phrases
+        .into_iter()
+        .filter(|phrase| !phrase.is_empty() && seen.insert(phrase.clone()))
+        .collect()
+}
+
+fn own_title_phrases(titles: &[String]) -> Vec<Vec<String>> {
+    let tokenized: Vec<Vec<String>> = titles
+        .iter()
+        .map(|title| title_tokens(title))
+        .filter(|tokens| !tokens.is_empty())
+        .collect();
+    let mut phrases = tokenized.clone();
+    for (index, first) in tokenized.iter().enumerate() {
+        for (other, second) in tokenized.iter().enumerate() {
+            if index == other {
+                continue;
+            }
+            let mut phrase = first.clone();
+            phrase.extend(second.iter().cloned());
+            phrases.push(phrase);
+        }
+    }
+    dedupe_phrases(phrases)
+}
+
+fn proper_prefix_without_and(left: &[String], right: &[String]) -> bool {
+    let (shorter, longer) = if left.len() < right.len() {
+        (left, right)
+    } else {
+        (right, left)
+    };
+    shorter.len() < longer.len()
+        && shorter == &longer[..shorter.len()]
+        && longer[shorter.len()].as_str() != "and"
+}
+
+fn paired_title_phrases(own_titles: &[String], sibling_titles: &[String]) -> Vec<Vec<String>> {
+    let own: Vec<Vec<String>> = own_titles
+        .iter()
+        .map(|title| title_tokens(title))
+        .filter(|tokens| !tokens.is_empty())
+        .collect();
+    let sibling: Vec<Vec<String>> = sibling_titles
+        .iter()
+        .map(|title| title_tokens(title))
+        .filter(|tokens| !tokens.is_empty())
+        .collect();
+    let own_plain: Vec<Vec<String>> = own
+        .iter()
+        .map(|tokens| without_version_token(tokens))
+        .collect();
+    let sibling_plain: Vec<Vec<String>> = sibling
+        .iter()
+        .map(|tokens| without_version_token(tokens))
+        .collect();
+    if own_plain.iter().any(|left| {
+        sibling_plain
+            .iter()
+            .any(|right| proper_prefix_without_and(left, right))
+    }) {
+        return Vec::new();
+    }
+    let mut phrases = Vec::new();
+    for left in &own {
+        for right in &sibling {
+            let prefix = left
+                .iter()
+                .zip(right.iter())
+                .take_while(|(left, right)| left == right)
+                .count();
+            // A name that is only a longer version of the other is a sequel, not a pair.
+            if prefix == 0 || prefix >= left.len() || prefix >= right.len() {
+                continue;
+            }
+            for (first, second) in [(left, right), (right, left)] {
+                for index in 0..=prefix {
+                    let mut plain = first.clone();
+                    plain.extend(second[index..].iter().cloned());
+                    phrases.push(plain);
+                    let mut joined = first.clone();
+                    joined.push("and".to_owned());
+                    joined.extend(second[index..].iter().cloned());
+                    phrases.push(joined);
+                }
+            }
+        }
+    }
+    dedupe_phrases(phrases)
+}
+
+fn without_version_token(tokens: &[String]) -> Vec<String> {
+    let kept: Vec<String> = tokens
+        .iter()
+        .filter(|token| token.as_str() != "version")
+        .cloned()
+        .collect();
+    if kept.is_empty() {
+        tokens.to_vec()
+    } else {
+        kept
+    }
+}
+
+fn is_event_year(word: &str, previous: &str) -> bool {
+    word.len() == 4
+        && word.bytes().all(|byte| byte.is_ascii_digit())
+        && word
+            .parse::<u16>()
+            .is_ok_and(|year| (1990..=2099).contains(&year))
+        && EVENT_YEAR_PREVIOUS_WORDS.contains(&previous)
+}
+
+fn score_title_phrase(
+    phrase: &[String],
+    video_words: &[String],
+    allow_event_years: bool,
+) -> Option<i32> {
+    if phrase.is_empty() || video_words.is_empty() {
         return None;
     }
-    if video_words.last().is_some_and(|word| word == "ign") {
-        video_words.pop();
-    }
     let start = video_words
-        .windows(game_words.len())
-        .position(|window| window == game_words.as_slice())?;
+        .windows(phrase.len())
+        .position(|window| window == phrase)?;
     let before = &video_words[..start];
-    let after = &video_words[start + game_words.len()..];
+    let after = &video_words[start + phrase.len()..];
     let surrounding = before
         .iter()
         .chain(after.iter())
@@ -1209,6 +1421,9 @@ pub fn trailer_title_score(game_title: &str, video_title: &str) -> Option<i32> {
         {
             continue;
         }
+        if allow_event_years && is_event_year(word, previous) {
+            continue;
+        }
         return None;
     }
     let mut score = if surrounding.contains(&"trailer") {
@@ -1247,6 +1462,33 @@ pub fn trailer_title_score(game_title: &str, video_title: &str) -> Option<i32> {
         0
     };
     Some(score)
+}
+
+/// Score a video title against game token phrases when its wording is exact.
+pub fn trailer_title_score(
+    game_phrases: &[Vec<String>],
+    video_title: &str,
+    allow_event_years: bool,
+) -> Option<i32> {
+    let phrases: Vec<Vec<String>> = game_phrases
+        .iter()
+        .map(|phrase| without_version_token(phrase))
+        .filter(|phrase| !phrase.is_empty())
+        .collect();
+    if phrases.is_empty() {
+        return None;
+    }
+    let mut video_words = without_version_token(&title_tokens(video_title));
+    if video_words.is_empty() {
+        return None;
+    }
+    if video_words.last().is_some_and(|word| word == "ign") {
+        video_words.pop();
+    }
+    phrases
+        .iter()
+        .filter_map(|phrase| score_title_phrase(phrase, &video_words, allow_event_years))
+        .max()
 }
 
 /// Validate and canonicalize an allowed HTTPS IGN MP4 asset URL for host diagnostics.
@@ -1349,6 +1591,7 @@ async fn fetch_trailers_by_slug(http: &Http, slug: &str) -> Result<Value, String
                 title
                 url
                 primaryObject { id type slug }
+                objects { id type metadata { names { name short alt } } }
               }
               assets { url height width }
             }
@@ -1375,6 +1618,33 @@ fn truncate_chars(value: &str, count: usize) -> String {
     value.chars().take(count).collect()
 }
 
+fn pair_sibling<'a>(objects: &'a Value, own_id: &str) -> Option<&'a Value> {
+    let entries = objects.as_array()?;
+    if entries.len() != 2 {
+        return None;
+    }
+    for entry in entries {
+        if !entry.is_object() || casefold(&truthy_string(&entry["type"])) != "game" {
+            return None;
+        }
+        if truthy_string(&entry["id"]).trim().is_empty() {
+            return None;
+        }
+    }
+    let first_id = truthy_string(&entries[0]["id"]);
+    let second_id = truthy_string(&entries[1]["id"]);
+    if first_id.eq_ignore_ascii_case(&second_id) {
+        return None;
+    }
+    if first_id.eq_ignore_ascii_case(own_id) {
+        Some(&entries[1])
+    } else if second_id.eq_ignore_ascii_case(own_id) {
+        Some(&entries[0])
+    } else {
+        None
+    }
+}
+
 /// Find a verified trailer; provider/network errors and misses intentionally return `None`.
 pub async fn find_trailer(http: &Http, title: &str, game_url: Option<&str>) -> Option<Value> {
     if http.cancel.is_cancelled() {
@@ -1385,6 +1655,13 @@ pub async fn find_trailer(http: &Http, title: &str, game_url: Option<&str>) -> O
         let game = resolve_game_identity(http, &cleaned_title, game_url)
             .await
             .ok()??;
+        // Event years are only safe with a saved game URL: a plain title can
+        // belong to an older release with the same name, such as the 1998
+        // Ocarina of Time, and must not get the remake's trailer.
+        let allow_event_years = game_url.is_some_and(|url| !url.is_empty());
+        // Videos matching the main name keep priority over alternate-name matches.
+        let main_phrase = [title_tokens(&game.titles[0])];
+        let own_phrases = own_title_phrases(&game.titles);
         let object = fetch_trailers_by_slug(http, &game.slug).await.ok()?;
         let object_id = truthy_string(&object["id"]);
         let object_slug = canonical_game_slug(Some(&truthy_string(&object["slug"])));
@@ -1395,7 +1672,7 @@ pub async fn find_trailer(http: &Http, title: &str, game_url: Option<&str>) -> O
             return None;
         }
         let feed_items = array(&object["contentFeed"]["feedItems"]);
-        let mut ranked: Vec<(i32, usize, String, Vec<Value>)> = Vec::new();
+        let mut ranked: Vec<(bool, i32, bool, usize, String, Vec<Value>)> = Vec::new();
         for (index, item) in feed_items.iter().take(TRAILER_LISTING_MAX_ITEMS).enumerate() {
             if http.cancel.is_cancelled() {
                 return None;
@@ -1423,12 +1700,36 @@ pub async fn find_trailer(http: &Http, title: &str, game_url: Option<&str>) -> O
             let primary = &content["primaryObject"];
             if !primary.is_object()
                 || casefold(&truthy_string(&primary["type"])) != "game"
-                || !truthy_string(&primary["id"]).eq_ignore_ascii_case(&game.id)
             {
                 continue;
             }
+            let primary_id = truthy_string(&primary["id"]);
+            let own_primary = primary_id.eq_ignore_ascii_case(&game.id);
+            let sibling = pair_sibling(&content["objects"], &game.id);
+            let sibling_primary = sibling.is_some_and(|sibling| {
+                primary_id.eq_ignore_ascii_case(&truthy_string(&sibling["id"]))
+            });
+            if !own_primary && !sibling_primary {
+                continue;
+            }
             let raw_title = truthy_string(&content["title"]);
-            let Some(score) = trailer_title_score(&game.title, raw_title.trim()) else {
+            let title_text = raw_title.trim();
+            let main_score = own_primary
+                .then(|| trailer_title_score(&main_phrase, title_text, false))
+                .flatten();
+            let main_match = main_score.is_some();
+            let score = main_score.or_else(|| {
+                let own_score = own_primary
+                    .then(|| trailer_title_score(&own_phrases, title_text, allow_event_years))
+                    .flatten();
+                let paired_score = sibling.and_then(|sibling| {
+                    let sibling_titles = unique_titles(game_titles(sibling));
+                    let paired = paired_title_phrases(&game.titles, &sibling_titles);
+                    trailer_title_score(&paired, title_text, allow_event_years)
+                });
+                own_score.max(paired_score)
+            });
+            let Some(score) = score else {
                 continue;
             };
             let candidates = page_assets(&item["assets"]);
@@ -1443,15 +1744,24 @@ pub async fn find_trailer(http: &Http, title: &str, game_url: Option<&str>) -> O
             if name.is_empty() {
                 continue;
             }
-            ranked.push((score, index, truncate_chars(&name, 200), candidates));
+            ranked.push((
+                main_match,
+                score,
+                own_primary,
+                index,
+                truncate_chars(&name, 200),
+                candidates,
+            ));
         }
         if http.cancel.is_cancelled() {
             return None;
         }
         let best = ranked
             .into_iter()
-            .max_by_key(|(score, index, _, _)| (*score, std::cmp::Reverse(*index)))?;
-        Some(json!({"name": best.2, "candidates": best.3}))
+            .max_by_key(|(main_match, score, own_primary, index, _, _)| {
+                (*main_match, *score, *own_primary, std::cmp::Reverse(*index))
+            })?;
+        Some(json!({"name": best.4, "candidates": best.5}))
     }
     .await;
     result
@@ -1577,6 +1887,78 @@ mod tests {
                 }
             }
         })
+    }
+
+    fn named_game(
+        id: &str,
+        slug: &str,
+        name: &str,
+        short: Option<&str>,
+        alt: &[&str],
+    ) -> Value {
+        json!({
+            "id": id,
+            "slug": slug,
+            "url": format!("https://www.ign.com/games/{slug}"),
+            "type": "Game",
+            "metadata": {"names": {"name": name, "short": short, "alt": alt}}
+        })
+    }
+
+    fn named_search_node(
+        name: &str,
+        short: Option<&str>,
+        alt: &[&str],
+        slug: &str,
+        id: &str,
+    ) -> Value {
+        let mut node = search_node(name, slug, id);
+        node["metadata"]["names"] = json!({"name": name, "short": short, "alt": alt});
+        node
+    }
+
+    fn named_object(id: &str, name: &str, short: Option<&str>, alt: &[&str]) -> Value {
+        json!({
+            "id": id,
+            "type": "Game",
+            "metadata": {"names": {"name": name, "short": short, "alt": alt}}
+        })
+    }
+
+    fn paired_trailer(
+        video_id: &str,
+        url: &str,
+        title: &str,
+        primary_id: &str,
+        objects: Value,
+    ) -> Value {
+        let mut item = trailer_item(
+            primary_id,
+            video_id,
+            url,
+            title,
+            json!([{"url": "https://assets14.ign.com/trailer.mp4", "height": 1080}]),
+        );
+        item["content"]["objects"] = objects;
+        item
+    }
+
+    async fn find_trailer_from_feed(
+        title: &str,
+        search: Value,
+        game: Value,
+        trailer: Value,
+    ) -> Option<Value> {
+        let slug = truthy_string(&game["slug"]);
+        let game_id = truthy_string(&game["id"]);
+        let http = Http::fixtures(vec![
+            graphql_json(search_reply(vec![search])),
+            graphql_json(json!({"data": {"objectSelectByTypeAndSlug": game}})),
+            graphql_json(trailers_reply(&game_id, &slug, vec![trailer])),
+        ]);
+        let result = find_trailer(&http, title, None).await;
+        http.assert_drained();
+        result
     }
 
     #[tokio::test]
@@ -2310,20 +2692,740 @@ mod tests {
         assert!(slug_candidates("The Game of the Year Edition").is_empty());
         assert!(
             trailer_title_score(
-                "Sonic Unleashed",
-                "Sonic Unleashed Xbox 360 Trailer - New Sonic"
+                &[title_tokens("Sonic Unleashed")],
+                "Sonic Unleashed Xbox 360 Trailer - New Sonic",
+                false
             )
             .is_some()
         );
-        assert!(trailer_title_score("Hades", "Hades - v1.0 Launch Trailer").is_some());
-        assert!(trailer_title_score("Deadpool", "Deadpool Pinball Trailer").is_none());
         assert!(
             trailer_title_score(
-                "Metroid Prime Remastered",
-                "Metroid Prime Remastered Reveal Trailer"
+                &[title_tokens("Hades")],
+                "Hades - v1.0 Launch Trailer",
+                false
             )
             .is_some()
         );
-        assert!(trailer_title_score("Metroid Prime", "Metroid Prime 4 Reveal Trailer").is_none());
+        assert!(
+            trailer_title_score(
+                &[title_tokens("Deadpool")],
+                "Deadpool Pinball Trailer",
+                false
+            )
+            .is_none()
+        );
+        assert!(
+            trailer_title_score(
+                &[title_tokens("Metroid Prime Remastered")],
+                "Metroid Prime Remastered Reveal Trailer",
+                false
+            )
+            .is_some()
+        );
+        assert!(
+            trailer_title_score(
+                &[title_tokens("Metroid Prime")],
+                "Metroid Prime 4 Reveal Trailer",
+                false
+            )
+            .is_none()
+        );
+    }
+
+    #[tokio::test]
+    async fn ign_trailer_consumer_matches_paired_releases_and_accented_titles() {
+        let violet_objects = json!([
+            named_object("game-violet", "Pokemon Violet", Some("Pokemon Violet"), &[]),
+            named_object("game-scarlet", "Pokemon Scarlet", Some("Pokemon Scarlet"), &[]),
+        ]);
+        let violet = find_trailer_from_feed(
+            "Pokemon Violet",
+            named_search_node(
+                "Pokemon Violet",
+                Some("Pokemon Violet"),
+                &[],
+                "pokemon-violet",
+                "game-violet",
+            ),
+            named_game(
+                "game-violet",
+                "pokemon-violet",
+                "Pokemon Violet",
+                Some("Pokemon Violet"),
+                &[],
+            ),
+            paired_trailer(
+                "video-violet",
+                "/videos/pokemon-scarlet-and-violet-launch-trailer",
+                "Pokemon Scarlet and Pokemon Violet - Official Launch Trailer",
+                "game-scarlet",
+                violet_objects,
+            ),
+        )
+        .await
+        .unwrap();
+        assert_eq!(
+            violet["name"],
+            "Pokemon Scarlet and Pokemon Violet - Official Launch Trailer"
+        );
+
+        let moon_objects = json!([
+            named_object(
+                "game-ultra-moon",
+                "Pokemon Ultra Moon Version",
+                Some("Pokemon Ultra Moon"),
+                &[],
+            ),
+            named_object(
+                "game-ultra-sun",
+                "Pokemon Ultra Sun Version",
+                Some("Pokemon Ultra Sun"),
+                &[],
+            ),
+        ]);
+        let moon = find_trailer_from_feed(
+            "Pokemon Ultra Moon",
+            named_search_node(
+                "Pokemon Ultra Moon Version",
+                Some("Pokemon Ultra Moon"),
+                &[],
+                "pokemon-ultra-moon",
+                "game-ultra-moon",
+            ),
+            named_game(
+                "game-ultra-moon",
+                "pokemon-ultra-moon",
+                "Pokemon Ultra Moon Version",
+                Some("Pokemon Ultra Moon"),
+                &[],
+            ),
+            paired_trailer(
+                "video-ultra",
+                "/videos/pokemon-ultra-sun-and-moon-launch-trailer",
+                "Pokemon Ultra Sun and Ultra Moon Official Launch Trailer",
+                "game-ultra-sun",
+                moon_objects,
+            ),
+        )
+        .await
+        .unwrap();
+        assert_eq!(
+            moon["name"],
+            "Pokemon Ultra Sun and Ultra Moon Official Launch Trailer"
+        );
+
+        let white_objects = json!([
+            named_object(
+                "game-white-2",
+                "Pokemon White Version 2",
+                Some("Pokemon White 2"),
+                &[],
+            ),
+            named_object(
+                "game-black-2",
+                "Pokemon Black Version 2",
+                Some("Pokemon Black 2"),
+                &[],
+            ),
+        ]);
+        let white = find_trailer_from_feed(
+            "Pokemon White 2",
+            named_search_node(
+                "Pokemon White Version 2",
+                Some("Pokemon White 2"),
+                &[],
+                "pokemon-white-2",
+                "game-white-2",
+            ),
+            named_game(
+                "game-white-2",
+                "pokemon-white-2",
+                "Pokemon White Version 2",
+                Some("Pokemon White 2"),
+                &[],
+            ),
+            paired_trailer(
+                "video-white-2",
+                "/videos/pokemon-black-2-and-white-2-trailer",
+                "Pokemon Black 2 and White 2 - First Trailer",
+                "game-black-2",
+                white_objects,
+            ),
+        )
+        .await
+        .unwrap();
+        assert_eq!(white["name"], "Pokemon Black 2 and White 2 - First Trailer");
+
+        let x_objects = json!([
+            named_object("game-x", "Pokemon X", Some("Pokemon X"), &[]),
+            named_object("game-y", "Pokemon Y", Some("Pokemon Y"), &[]),
+        ]);
+        for (game_title, own_id, own_slug, trailer_title) in [
+            (
+                "Pokemon X",
+                "game-x",
+                "pokemon-x",
+                "Pokemon X/Y - Diancie Trailer",
+            ),
+            (
+                "Pokemon Y",
+                "game-y",
+                "pokemon-y",
+                "Pokemon X Version, Pokemon Y Version Battle Trailer",
+            ),
+        ] {
+            let primary_id = if own_id == "game-x" { "game-y" } else { "game-x" };
+            let result = find_trailer_from_feed(
+                game_title,
+                named_search_node(game_title, Some(game_title), &[], own_slug, own_id),
+                named_game(own_id, own_slug, game_title, Some(game_title), &[]),
+                paired_trailer(
+                    &format!("video-{own_slug}"),
+                    &format!("/videos/{own_slug}-trailer"),
+                    trailer_title,
+                    primary_id,
+                    x_objects.clone(),
+                ),
+            )
+            .await
+            .unwrap();
+            assert_eq!(result["name"], trailer_title);
+        }
+
+        let sword = find_trailer_from_feed(
+            "Pokemon Sword",
+            named_search_node("Pokémon Sword", None, &[], "pokemon-sword", "game-sword"),
+            named_game("game-sword", "pokemon-sword", "Pokémon Sword", None, &[]),
+            trailer_item(
+                "game-sword",
+                "video-sword",
+                "/videos/pokemon-sword-trailer",
+                "Pokémon Sword - Sirfetch’d Trailer",
+                json!([{"url": "https://assets14.ign.com/sword.mp4", "height": 720}]),
+            ),
+        )
+        .await
+        .unwrap();
+        assert_eq!(sword["name"], "Pokémon Sword - Sirfetch’d Trailer");
+    }
+
+    #[tokio::test]
+    async fn ign_trailer_consumer_rejects_unpaired_siblings_and_dlc() {
+        let violet_search = || {
+            named_search_node(
+                "Pokemon Violet",
+                Some("Pokemon Violet"),
+                &[],
+                "pokemon-violet",
+                "game-violet",
+            )
+        };
+        let violet_game = || {
+            named_game(
+                "game-violet",
+                "pokemon-violet",
+                "Pokemon Violet",
+                Some("Pokemon Violet"),
+                &[],
+            )
+        };
+        let three_objects = json!([
+            named_object("game-violet", "Pokemon Violet", Some("Pokemon Violet"), &[]),
+            named_object("game-scarlet", "Pokemon Scarlet", Some("Pokemon Scarlet"), &[]),
+            named_object("game-extra", "Pokemon Extra", Some("Pokemon Extra"), &[]),
+        ]);
+        assert!(
+            find_trailer_from_feed(
+                "Pokemon Violet",
+                violet_search(),
+                violet_game(),
+                paired_trailer(
+                    "video-three",
+                    "/videos/pokemon-three-trailer",
+                    "Pokemon Scarlet and Pokemon Violet - Official Launch Trailer",
+                    "game-scarlet",
+                    three_objects,
+                ),
+            )
+            .await
+            .is_none()
+        );
+
+        let pair_objects = json!([
+            named_object("game-violet", "Pokemon Violet", Some("Pokemon Violet"), &[]),
+            named_object("game-scarlet", "Pokemon Scarlet", Some("Pokemon Scarlet"), &[]),
+        ]);
+        assert!(
+            find_trailer_from_feed(
+                "Pokemon Violet",
+                violet_search(),
+                violet_game(),
+                paired_trailer(
+                    "video-scarlet",
+                    "/videos/pokemon-scarlet-trailer",
+                    "Pokemon Scarlet - Official Launch Trailer",
+                    "game-scarlet",
+                    pair_objects.clone(),
+                ),
+            )
+            .await
+            .is_none()
+        );
+
+        assert!(
+            find_trailer_from_feed(
+                "Pokemon Violet",
+                violet_search(),
+                violet_game(),
+                paired_trailer(
+                    "video-dlc",
+                    "/videos/pokemon-dlc-trailer",
+                    "Pokemon Scarlet and Pokemon Violet - DLC Trailer",
+                    "game-violet",
+                    pair_objects,
+                ),
+            )
+            .await
+            .is_none()
+        );
+
+        let war_objects = json!([
+            named_object("game-gow", "God of War", Some("God of War"), &[]),
+            named_object(
+                "game-ragnarok",
+                "God of War Ragnarok",
+                Some("God of War Ragnarok"),
+                &[],
+            ),
+        ]);
+        assert!(
+            find_trailer_from_feed(
+                "God of War",
+                named_search_node(
+                    "God of War",
+                    Some("God of War"),
+                    &[],
+                    "god-of-war",
+                    "game-gow",
+                ),
+                named_game(
+                    "game-gow",
+                    "god-of-war",
+                    "God of War",
+                    Some("God of War"),
+                    &[],
+                ),
+                paired_trailer(
+                    "video-ragnarok",
+                    "/videos/god-of-war-ragnarok-launch-trailer",
+                    "God of War Ragnarok - Official Launch Trailer",
+                    "game-ragnarok",
+                    war_objects,
+                ),
+            )
+            .await
+            .is_none()
+        );
+
+        assert!(
+            find_trailer_from_feed(
+                "Deadpool",
+                search_node("Deadpool", "deadpool", "game-deadpool"),
+                verified_game("game-deadpool", "deadpool", "Deadpool"),
+                trailer_item(
+                    "game-deadpool",
+                    "video-deadpool-wolverine",
+                    "/videos/deadpool-and-wolverine-trailer",
+                    "Deadpool and Wolverine - Official Trailer",
+                    json!([{"url": "https://assets14.ign.com/deadpool.mp4", "height": 720}]),
+                ),
+            )
+            .await
+            .is_none()
+        );
+    }
+
+    #[tokio::test]
+    async fn ign_trailer_consumer_matches_short_and_alternate_names() {
+        let gta_search = || {
+            named_search_node(
+                "Grand Theft Auto VI",
+                Some("GTA 6"),
+                &["GTA 6", "Grand Theft Auto 6", "GTAVI"],
+                "grand-theft-auto-vi",
+                "game-gta-6",
+            )
+        };
+        let gta_game = || {
+            named_game(
+                "game-gta-6",
+                "grand-theft-auto-vi",
+                "Grand Theft Auto VI",
+                Some("GTA 6"),
+                &["GTA 6", "Grand Theft Auto 6", "GTAVI"],
+            )
+        };
+        for (title, trailer_title) in [
+            (
+                "Grand Theft Auto VI",
+                "GTA 6 (Grand Theft Auto 6) - Official Launch Trailer",
+            ),
+            (
+                "GTA 6",
+                "GTA 6 (Grand Theft Auto VI) - Official Trailer",
+            ),
+        ] {
+            let result = find_trailer_from_feed(
+                title,
+                gta_search(),
+                gta_game(),
+                trailer_item(
+                    "game-gta-6",
+                    "video-gta-6",
+                    "/videos/gta-6-trailer",
+                    trailer_title,
+                    json!([{"url": "https://assets14.ign.com/gta-6.mp4", "height": 1080}]),
+                ),
+            )
+            .await
+            .unwrap();
+            assert_eq!(result["name"], trailer_title);
+        }
+    }
+
+    #[tokio::test]
+    async fn ign_trailer_consumer_rejects_ambiguous_short_name() {
+        let http = Http::fixtures(vec![
+            graphql_json(search_reply(vec![
+                named_search_node(
+                    "The Legend of Zelda: Ocarina of Time",
+                    Some("Zelda: Ocarina of Time"),
+                    &[],
+                    "the-legend-of-zelda-ocarina-of-time",
+                    "game-oot-1998",
+                ),
+                named_search_node(
+                    "The Legend of Zelda: Ocarina of Time 3D",
+                    Some("Zelda: Ocarina of Time"),
+                    &[],
+                    "the-legend-of-zelda-ocarina-of-time-3d",
+                    "game-oot-3d",
+                ),
+            ])),
+            graphql_json(json!({"data": {"objectSelectByTypeAndSlug": named_game(
+                "game-oot-1998",
+                "the-legend-of-zelda-ocarina-of-time",
+                "The Legend of Zelda: Ocarina of Time",
+                Some("Zelda: Ocarina of Time"),
+                &[],
+            )}})),
+            graphql_json(json!({"data": {"objectSelectByTypeAndSlug": named_game(
+                "game-oot-3d",
+                "the-legend-of-zelda-ocarina-of-time-3d",
+                "The Legend of Zelda: Ocarina of Time 3D",
+                Some("Zelda: Ocarina of Time"),
+                &[],
+            )}})),
+        ]);
+        assert!(
+            find_trailer(&http, "Zelda: Ocarina of Time", None)
+                .await
+                .is_none()
+        );
+        http.assert_drained();
+    }
+
+    #[tokio::test]
+    async fn ign_trailer_consumer_allows_event_years_only_with_a_saved_url() {
+        let slug = "the-legend-of-zelda-ocarina-of-time";
+        let saved_url = format!("https://www.ign.com/games/{slug}");
+        let game = || {
+            verified_game(
+                "game-oot",
+                slug,
+                "The Legend of Zelda: Ocarina of Time",
+            )
+        };
+        let search = || {
+            named_search_node(
+                "The Legend of Zelda: Ocarina of Time",
+                None,
+                &[],
+                slug,
+                "game-oot",
+            )
+        };
+        let trailer = |title: &str| {
+            trailer_item(
+                "game-oot",
+                "video-oot",
+                "/videos/ocarina-of-time-trailer",
+                title,
+                json!([{"url": "https://assets14.ign.com/oot.mp4", "height": 1080}]),
+            )
+        };
+        let event_title =
+            "The Legend of Zelda: Ocarina of Time - Official Announcement Trailer | Nintendo Direct June 2026";
+        let late_year_title =
+            "The Legend of Zelda: Ocarina of Time - Official Trailer 2026";
+
+        let http = Http::fixtures(vec![
+            graphql_json(json!({"data": {"objectSelectByTypeAndSlug": game()}})),
+            graphql_json(trailers_reply("game-oot", slug, vec![trailer(event_title)])),
+        ]);
+        let result = find_trailer(
+            &http,
+            "The Legend of Zelda: Ocarina of Time",
+            Some(&saved_url),
+        )
+        .await
+        .unwrap();
+        http.assert_drained();
+        assert_eq!(result["name"], event_title);
+
+        assert!(
+            find_trailer_from_feed(
+                "The Legend of Zelda: Ocarina of Time",
+                search(),
+                game(),
+                trailer(event_title),
+            )
+            .await
+            .is_none()
+        );
+
+        let http = Http::fixtures(vec![
+            graphql_json(json!({"data": {"objectSelectByTypeAndSlug": game()}})),
+            graphql_json(trailers_reply(
+                "game-oot",
+                slug,
+                vec![trailer(late_year_title)],
+            )),
+        ]);
+        assert!(
+            find_trailer(
+                &http,
+                "The Legend of Zelda: Ocarina of Time",
+                Some(&saved_url),
+            )
+            .await
+            .is_none()
+        );
+        http.assert_drained();
+
+        assert!(
+            find_trailer_from_feed(
+                "The Legend of Zelda: Ocarina of Time",
+                search(),
+                game(),
+                trailer(late_year_title),
+            )
+            .await
+            .is_none()
+        );
+    }
+
+    #[tokio::test]
+    async fn ign_trailer_consumer_prefers_own_primary_on_equal_scores() {
+        let objects = json!([
+            named_object("game-violet", "Pokemon Violet", Some("Pokemon Violet"), &[]),
+            named_object("game-scarlet", "Pokemon Scarlet", Some("Pokemon Scarlet"), &[]),
+        ]);
+        let assets = json!([{"url": "https://assets14.ign.com/violet.mp4", "height": 1080}]);
+        let mut sibling = trailer_item(
+            "game-scarlet",
+            "video-sibling",
+            "/videos/pokemon-pair-sibling-trailer",
+            "Pokemon Scarlet and Pokemon Violet - Official Launch Trailer",
+            assets.clone(),
+        );
+        sibling["content"]["objects"] = objects.clone();
+        let mut own = trailer_item(
+            "game-violet",
+            "video-own",
+            "/videos/pokemon-pair-own-trailer",
+            "Pokemon Scarlet and Pokemon Violet - Launch Official Trailer",
+            assets,
+        );
+        own["content"]["objects"] = objects;
+        let http = Http::fixtures(vec![
+            graphql_json(search_reply(vec![named_search_node(
+                "Pokemon Violet",
+                Some("Pokemon Violet"),
+                &[],
+                "pokemon-violet",
+                "game-violet",
+            )])),
+            graphql_json(json!({"data": {"objectSelectByTypeAndSlug": named_game(
+                "game-violet",
+                "pokemon-violet",
+                "Pokemon Violet",
+                Some("Pokemon Violet"),
+                &[],
+            )}})),
+            graphql_json(trailers_reply(
+                "game-violet",
+                "pokemon-violet",
+                vec![sibling, own],
+            )),
+        ]);
+        let result = find_trailer(&http, "Pokemon Violet", None)
+            .await
+            .unwrap();
+        http.assert_drained();
+        assert_eq!(
+            result["name"],
+            "Pokemon Scarlet and Pokemon Violet - Launch Official Trailer"
+        );
+    }
+
+    #[tokio::test]
+    async fn ign_trailer_consumer_rejects_expansion_pairs() {
+        let objects = json!([
+            named_object(
+                "game-world",
+                "Monster Hunter World",
+                Some("Monster Hunter World"),
+                &["Monster Hunter: Iceborne"],
+            ),
+            named_object(
+                "game-iceborne",
+                "Monster Hunter: Iceborne",
+                Some("Monster Hunter Iceborne"),
+                &["Monster Hunter World: Iceborne"],
+            ),
+        ]);
+        assert!(
+            find_trailer_from_feed(
+                "Monster Hunter World",
+                named_search_node(
+                    "Monster Hunter World",
+                    Some("Monster Hunter World"),
+                    &["Monster Hunter: Iceborne"],
+                    "monster-hunter-world",
+                    "game-world",
+                ),
+                named_game(
+                    "game-world",
+                    "monster-hunter-world",
+                    "Monster Hunter World",
+                    Some("Monster Hunter World"),
+                    &["Monster Hunter: Iceborne"],
+                ),
+                paired_trailer(
+                    "video-iceborne",
+                    "/videos/monster-hunter-world-iceborne-reveal-trailer",
+                    "Monster Hunter: World - Iceborne Reveal Trailer",
+                    "game-iceborne",
+                    objects,
+                ),
+            )
+            .await
+            .is_none()
+        );
+    }
+
+    #[tokio::test]
+    async fn ign_trailer_consumer_prefers_main_name_matches_over_higher_scoring_alts() {
+        let assets = json!([{"url": "https://assets14.ign.com/dark-souls.mp4", "height": 1080}]);
+        let http = Http::fixtures(vec![
+            graphql_json(search_reply(vec![named_search_node(
+                "Dark Souls III",
+                Some("Dark Souls III"),
+                &["Dark Souls 3"],
+                "dark-souls-iii",
+                "game-dark-souls-3",
+            )])),
+            graphql_json(json!({"data": {"objectSelectByTypeAndSlug": named_game(
+                "game-dark-souls-3",
+                "dark-souls-iii",
+                "Dark Souls III",
+                Some("Dark Souls III"),
+                &["Dark Souls 3"],
+            )}})),
+            graphql_json(trailers_reply(
+                "game-dark-souls-3",
+                "dark-souls-iii",
+                vec![
+                    trailer_item(
+                        "game-dark-souls-3",
+                        "video-alt",
+                        "/videos/dark-souls-3-ashes-of-ariandel-trailer",
+                        "Dark Souls 3 Official Ashes of Ariandel Launch Trailer",
+                        assets.clone(),
+                    ),
+                    trailer_item(
+                        "game-dark-souls-3",
+                        "video-main",
+                        "/videos/dark-souls-iii-official-trailer",
+                        "Dark Souls III - Official Trailer",
+                        assets,
+                    ),
+                ],
+            )),
+        ]);
+        let result = find_trailer(&http, "Dark Souls III", None)
+            .await
+            .unwrap();
+        http.assert_drained();
+        assert_eq!(result["name"], "Dark Souls III - Official Trailer");
+    }
+
+    #[tokio::test]
+    async fn ign_trailer_consumer_prefers_main_name_search_result_over_alt() {
+        let http = Http::fixtures(vec![
+            graphql_json(search_reply(vec![
+                named_search_node(
+                    "Deadpool Special",
+                    None,
+                    &["Deadpool"],
+                    "deadpool-special",
+                    "game-deadpool-special",
+                ),
+                named_search_node(
+                    "Deadpool",
+                    Some("Deadpool"),
+                    &[],
+                    "deadpool",
+                    "game-deadpool",
+                ),
+            ])),
+            graphql_json(json!({"data": {"objectSelectByTypeAndSlug": named_game(
+                "game-deadpool",
+                "deadpool",
+                "Deadpool",
+                Some("Deadpool"),
+                &[],
+            )}})),
+            graphql_json(trailers_reply(
+                "game-deadpool",
+                "deadpool",
+                vec![trailer_item(
+                    "game-deadpool",
+                    "video-deadpool",
+                    "/videos/deadpool-official-trailer",
+                    "Deadpool Official Trailer",
+                    json!([{"url": "https://assets14.ign.com/deadpool.mp4", "height": 720}]),
+                )],
+            )),
+        ]);
+        let result = find_trailer(&http, "Deadpool", None).await.unwrap();
+        http.assert_drained();
+        assert_eq!(result["name"], "Deadpool Official Trailer");
+    }
+
+    #[tokio::test]
+    async fn ign_trailer_consumer_rejects_one_word_alt_name_fallback() {
+        let http = Http::fixtures(vec![graphql_json(search_reply(vec![
+            named_search_node(
+                "The Legend of Zelda: Breath of the Wild",
+                None,
+                &["Zelda"],
+                "the-legend-of-zelda-breath-of-the-wild",
+                "game-botw",
+            ),
+        ]))]);
+        assert!(find_trailer(&http, "Zelda", None).await.is_none());
+        http.assert_drained();
     }
 }

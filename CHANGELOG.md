@@ -42,6 +42,9 @@ All notable changes to this project are documented here in Keep a Changelog form
   games, including the same game on two devices, now share one **Finished**
   flag.
 - Developer tools: the on-device Community check now turns on debug logging while it runs, so it no longer fails when debug logging is off.
+- IGN trailers now play for paired releases such as Pokemon Scarlet and
+  Pokemon Violet, and for games whose trailers use a short name such as GTA 6.
+  (#144)
 
 ## [0.9.0] - 2026-12-21
 
