@@ -75163,10 +75163,14 @@ const resolveNativeCreateRoot = () => {
     }
     return creators.values().next().value;
 };
-const findBigPictureCoverDocument = (coverSelector) => findSteamUiDocumentMatch((candidate) => candidate.querySelector("title")?.textContent === "Steam Big Picture Mode" ||
-    candidate.querySelector(coverSelector)
-    ? candidate
-    : undefined) ?? null;
+const findBigPictureCoverDocument = (coverSelector) => {
+    // Steam translates the window title, so compare the window itself.
+    const mainWindow = DFL.Router.WindowStore?.GamepadUIMainWindowInstance;
+    const mainDocument = mainWindow?.m_BrowserWindow?.document;
+    return findSteamUiDocumentMatch((candidate) => candidate === mainDocument || candidate.querySelector(coverSelector)
+        ? candidate
+        : undefined) ?? null;
+};
 /** Coalesce DOM/portal work to at most once per animation frame in the popup window. */
 const scheduleCoverFrame = (doc, callback) => {
     const raf = doc?.defaultView?.requestAnimationFrame;

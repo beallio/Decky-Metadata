@@ -176,13 +176,18 @@ export const resolveNativeCreateRoot = (): NativeRootCreator => {
   return creators.values().next().value as NativeRootCreator;
 };
 
-export const findBigPictureCoverDocument = (coverSelector: string): Document | null =>
-  findSteamUiDocumentMatch((candidate) =>
-    candidate.querySelector("title")?.textContent === "Steam Big Picture Mode" ||
-    candidate.querySelector(coverSelector)
+export const findBigPictureCoverDocument = (coverSelector: string): Document | null => {
+  // Steam translates the window title, so compare the window itself.
+  const mainWindow = Router.WindowStore?.GamepadUIMainWindowInstance as unknown as {
+    m_BrowserWindow?: { document?: Document };
+  } | undefined;
+  const mainDocument = mainWindow?.m_BrowserWindow?.document;
+  return findSteamUiDocumentMatch((candidate) =>
+    candidate === mainDocument || candidate.querySelector(coverSelector)
       ? (candidate as Document)
       : undefined,
   ) ?? null;
+};
 
 /** Coalesce DOM/portal work to at most once per animation frame in the popup window. */
 export const scheduleCoverFrame = (doc: Document | null, callback: () => void): (() => void) => {
