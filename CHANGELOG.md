@@ -29,6 +29,9 @@ All notable changes to this project are documented here in Keep a Changelog form
 
 ### Fixed
 
+- Trailers now play in Gaming Mode in every Steam language. Before, they did not
+  start when Steam translated the name of its main window, for example in
+  Simplified Chinese. (#147)
 - Game pages no longer freeze Steam when **PlayTime** is on and another plugin,
   such as NonSteamLaunchers, also changes a game's playtime. (#134)
 - Steam no longer freezes for several seconds, or stutters for the first 12
