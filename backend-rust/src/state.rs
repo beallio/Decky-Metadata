@@ -94,6 +94,13 @@ impl AppState {
             Value::Null,
             log::Level::Info,
         );
+        let system = system_versions(&self.env).await;
+        logging::event(
+            "load",
+            "versions",
+            json!({"metadata":self.env.plugin_version,"decky":system["decky"],"steamos":system["steamos"]}),
+            log::Level::Info,
+        );
         // stderr reaches the Loader log even when the plugin log file cannot be opened.
         eprintln!("Decky Metadata startup: {}", startup_diagnostics(&self.env));
         if self.env.plugin_settings_dir.as_os_str().is_empty() {
@@ -740,6 +747,7 @@ mod tests {
                 plugin_runtime_dir: root.0.join("runtime"),
                 plugin_log_dir: root.0.join("logs"),
                 plugin_version: "0.5.5".into(),
+                decky_version: "v3.2.9".into(),
                 ..Default::default()
             })
             .unwrap();
@@ -916,6 +924,7 @@ mod tests {
         let expected = [
             "INFO [decky:load] file logging enabled path=",
             "INFO [decky:load] backend startup begin",
+            "INFO [decky:load] versions metadata=",
             "INFO [decky:update] Startup reconciliation: No pending update found",
             "INFO [decky:platform] capabilities loaded",
             "INFO [decky:load] backend ready",
@@ -929,6 +938,9 @@ mod tests {
             assert!(position >= previous);
             previous = position;
         }
+        // Parallel tests share the event list, so match this state's values apart from the order.
+        let versions = "INFO [decky:load] versions metadata='0.5.5' decky='v3.2.9' steamos='";
+        assert!(events.iter().any(|event| event.contains(versions)));
         state.http.assert_drained();
         state.shutdown().await.unwrap();
     }
