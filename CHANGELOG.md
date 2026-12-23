@@ -13,6 +13,8 @@ All notable changes to this project are documented here in Keep a Changelog form
   undone automatic links reach your other devices on their next sync.
 - **Debug Logging** now names each game page field that Decky Metadata changes,
   and how often. This helps find the cause of game pages that freeze. (#134)
+- Logs now record the Decky Metadata, Decky Loader, SteamOS and Steam client
+  versions each time the plugin starts. (#129)
 - Developer tools: `scripts/deck/perf/large_library.py` measures Steam UI
   freezes on a SteamOS VM with a library of thousands of games. (#129)
 

@@ -13,6 +13,7 @@ import {
 import contextMenuPatch, { LibraryContextMenu } from "./contextMenuPatch";
 import { frontendLog, getDebugLogging } from "./backend";
 import * as log from "./log";
+import { logSteamClientVersion } from "./steam/clientVersion";
 import { startNativeCssClasses } from "./steam/nativeCssClassesController";
 import { getGamepadTextArea } from "./steam/gamepadTextArea";
 import { metadataScanStore } from "./metadataScan";
@@ -91,6 +92,7 @@ const installInPlaceReloadGuard = (onFailedReload: () => void) => {
 
 export default definePlugin(() => {
   void refreshLanguage();
+  void logSteamClientVersion();
   const stopPluginConflicts = startPluginConflicts();
   beginCompatibilityLifecycle();
   let retainedReloadBaselines = false;

@@ -74866,6 +74866,22 @@ function SettingsPage() {
     return (SP_JSX.jsxs(DFL.Focusable, { ref: rootRef, className: rootClassName, onCancelButton: () => exitSettings(returnToQam), children: [SP_JSX.jsx("style", { children: css }), SP_JSX.jsx(SettingsLayout, { pages: pages, page: activePage, onPageRequested: setPage })] }));
 }
 
+/** Log the running Steam client's version, which only the frontend can read. */
+const logSteamClientVersion = async () => {
+    try {
+        const system = steamInternals$1().SteamClient?.System;
+        // Name only the version fields: the full reply also holds the device's hostname.
+        const info = await system?.GetSystemInfo?.();
+        await frontendLog("load", "steam client version", {
+            steam: info?.nSteamVersion ?? "Unknown",
+            built: info?.sSteamBuildDate ?? "Unknown",
+        }, "info");
+    }
+    catch (error) {
+        warn("bridge", "Steam client version log failed", error);
+    }
+};
+
 const REFRESH_INTERVAL_MS = 6 * 60 * 60 * 1000;
 function collectSteamStyleSheets() {
     const sheets = [];
@@ -85024,6 +85040,7 @@ const installInPlaceReloadGuard = (onFailedReload) => {
 };
 var index = DFL.definePlugin(() => {
     void refreshLanguage();
+    void logSteamClientVersion();
     const stopPluginConflicts = startPluginConflicts();
     beginCompatibilityLifecycle();
     let retainedReloadBaselines = false;
