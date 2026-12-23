@@ -192,8 +192,8 @@ class Publisher:
         base = f"{self.prefix}-pr-{pr}"
         return f"{base}.zip", f"{base}.zip.sha256", f"{base}.manifest.json"
 
-    def fetch_build(self, pull: dict[str, Any]) -> bytes | None:
-        """The plugin ZIP from the newest passed CI run, or None if there is no build."""
+    def fetch_artifact(self, pull: dict[str, Any]) -> bytes | None:
+        """The CI artifact from the newest passed CI run, or None if there is no build."""
         for run in self.github.successful_runs(self.ci, pull["head"]["sha"]):
             source = ((run.get("head_repository") or {}).get("full_name") or "").lower()
             if source != head_repository(pull):
@@ -203,14 +203,24 @@ class Publisher:
                     continue
                 if artifact["size_in_bytes"] > MAX_ZIP_BYTES:
                     raise BuildError("the CI artifact is too large")
-                outer = zipfile.ZipFile(io.BytesIO(self.github.download_artifact(artifact["id"])))
-                name = f"{self.prefix}.zip"
-                if name not in outer.namelist():
-                    raise BuildError(f"the CI artifact {self.artifact} has no {name}")
-                if outer.getinfo(name).file_size > MAX_ZIP_BYTES:
-                    raise BuildError(f"{name} is too large")
-                return outer.read(name)
+                return self.github.download_artifact(artifact["id"])
         return None
+
+    def read_build(self, artifact: bytes, pull: dict[str, Any]) -> tuple[bytes, dict[str, Any]]:
+        """The plugin ZIP in a CI artifact, and the facts to publish."""
+        name = f"{self.prefix}.zip"
+        try:
+            outer = zipfile.ZipFile(io.BytesIO(artifact))
+            if name not in outer.namelist():
+                raise BuildError(f"the CI artifact {self.artifact} has no {name}")
+            if outer.getinfo(name).file_size > MAX_ZIP_BYTES:
+                raise BuildError(f"{name} is too large")
+            data = outer.read(name)
+            return data, check_build(data, self.plugin, pull["number"], pull["head"]["sha"])
+        except BuildError:
+            raise
+        except Exception as error:  # A damaged ZIP can cause many kinds of error.
+            raise BuildError(f"the build cannot be read: {error!r}") from error
 
     def published(self, assets: dict[str, int], pull: dict[str, Any]) -> dict[str, Any] | None:
         """The manifest of the published build, if it is for the pull request's current commit."""
@@ -227,12 +237,15 @@ class Publisher:
             return None
         return manifest if manifest["headSha"] == pull["head"]["sha"] else None
 
-    def publish(self, pull: dict[str, Any], data: bytes) -> dict[str, Any]:
-        pr = pull["number"]
-        facts = check_build(data, self.plugin, pr, pull["head"]["sha"])
+    def publish(
+        self, assets: dict[str, int], pr: int, data: bytes, facts: dict[str, Any]
+    ) -> dict[str, Any]:
         zip_name, sha_name, manifest_name = self.names(pr)
         manifest = {"schemaVersion": 1, "assetName": zip_name, "generatedAt": self.now, **facts}
-        # The manifest is last: until it is there, the build does not count as published.
+        # Without a manifest, a build does not count as published. Remove the old one first and
+        # add the new one last, so that a stop between the uploads is repaired by the next run.
+        if manifest_name in assets:
+            self.github.delete_asset(assets[manifest_name])
         self.github.upload(zip_name, data)
         self.github.upload(sha_name, f"{facts['sha256']}  {zip_name}\n".encode())
         self.github.upload(manifest_name, (json.dumps(manifest, indent=2) + "\n").encode())
@@ -274,8 +287,8 @@ class Publisher:
             if errors:
                 approve_pr = None
 
-        # A GitHub error here stops the run before it changes anything; to skip the pull request
-        # would remove its good build, and a fork build would need approval again.
+        # A GitHub error stops the run, here and below; to skip the pull request would remove its
+        # good build, and a fork build would need approval again.
         published = {pr: self.published(assets, pull) for pr, pull in pulls.items()}
         builds, keep = [], {"index.json"}
         for pr, pull in sorted(pulls.items(), reverse=True):
@@ -283,9 +296,10 @@ class Publisher:
                 manifest = published[pr]
                 fork = head_repository(pull) != repository.lower()
                 if manifest is None and (not fork or pr == approve_pr):
-                    data = self.fetch_build(pull)
-                    if data is not None:
-                        manifest = self.publish(pull, data)
+                    artifact = self.fetch_artifact(pull)
+                    if artifact is not None:
+                        data, facts = self.read_build(artifact, pull)
+                        manifest = self.publish(assets, pr, data, facts)
                         print(f"PR #{pr}: published {manifest['version']}")
                     elif pr == approve_pr:
                         raise BuildError(f"no passed CI run has the artifact {self.artifact}")
@@ -294,8 +308,8 @@ class Publisher:
                     continue
                 builds.append(self.index_entry(pull, manifest))
                 keep.update(self.names(pr))
-            except Exception as error:  # A damaged ZIP can cause many kinds of error.
-                errors.append(f"PR #{pr}: {error!r}")
+            except BuildError as error:
+                errors.append(f"PR #{pr}: {error}")
 
         index = {
             "schemaVersion": 1,
