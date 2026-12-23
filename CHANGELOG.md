@@ -29,6 +29,8 @@ All notable changes to this project are documented here in Keep a Changelog form
 
 ### Fixed
 
+- Game pages no longer freeze Steam when **PlayTime** is on and another plugin,
+  such as NonSteamLaunchers, also changes a game's playtime. (#134)
 - Steam no longer freezes for several seconds, or stutters for the first 12
   seconds, after startup when you have thousands of non-Steam games. (#129)
 - A game's PlayTime report no longer shows the other device scope's totals while you switch between **All devices** and **This device**. Switching back to a scope you already opened is instant.

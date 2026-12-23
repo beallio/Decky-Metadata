@@ -30,6 +30,11 @@ If the separate **PlayTime** Decky plugin is installed and enabled, Decky
 Metadata shows a notice and does not record time. Disable or uninstall that
 plugin first to avoid counting time twice.
 
+If another plugin, such as NonSteamLaunchers, also tracks playtime, Steam's game
+page may show that plugin's number. Your PlayTime history is not changed. To see
+Decky Metadata's number, turn off playtime in the other plugin and restart your
+Deck.
+
 ## Controls
 
 - Use the D-pad or stick to move, **A** to select, and **B** to go back.
