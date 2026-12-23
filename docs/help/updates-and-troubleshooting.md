@@ -16,6 +16,8 @@ Version 0.6.0 changed how the plugin saves your game details. When you go back t
 
 ### Development ZIPs are not the same updater channel
 
+Test builds of open pull requests are in the [`pr-builds` prerelease](https://github.com/beallio/Decky-Metadata/releases/tag/pr-builds). Install them from the **Testing** tab in this plugin's settings. A build is removed when its pull request closes or gets a new commit.
+
 The rolling [`dev-build` prerelease](https://github.com/beallio/Decky-Metadata/releases/tag/dev-build) provides a development ZIP for manual sideload testing. That fixed tag is not an in-plugin updater source. Switching **Update Channel** to **Development** instead offers versioned development prereleases. Both are testing builds and may be less stable than a stable release. The updater may not automatically install a development release over a local `+` build.
 
 ### Testing tab (pull request builds)

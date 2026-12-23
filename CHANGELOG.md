@@ -18,6 +18,8 @@ All notable changes to this project are documented here in Keep a Changelog form
 
 ### Changed
 
+- Test builds of pull requests are also listed on the **Testing** page of
+  Decky Loader, in versions of the loader that support plugin test builds.
 - PlayTime reports now show totals only in the report, not on the **All devices** and **This device** buttons.
 - Opening **Settings** or a PlayTime report no longer loads all saved metadata
   again when nothing changed. This helps most with thousands of games. (#129)
