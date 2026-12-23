@@ -21,7 +21,6 @@ import subprocess
 import sys
 import tempfile
 import zipfile
-import zlib
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -156,6 +155,9 @@ def check_build(data: bytes, plugin_name: str, pr: int, sha: str) -> dict[str, A
         raise BuildError("plugin.json has no list of flags")
     if not isinstance(plugin.get("author"), str):
         raise BuildError("plugin.json has no author")
+    api_version = plugin.get("api_version", 0)
+    if type(api_version) is not int or api_version < 0:
+        raise BuildError("plugin.json has an api_version that is not a number")
     version, suffix = package.get("version"), f"-dev.pr{pr}.g{sha[:7]}"
     if (
         not isinstance(version, str)
@@ -292,8 +294,8 @@ class Publisher:
                     continue
                 builds.append(self.index_entry(pull, manifest))
                 keep.update(self.names(pr))
-            except (BuildError, RuntimeError, zipfile.BadZipFile, zlib.error, EOFError) as error:
-                errors.append(f"PR #{pr}: {error}")
+            except Exception as error:  # A damaged ZIP can cause many kinds of error.
+                errors.append(f"PR #{pr}: {error!r}")
 
         index = {
             "schemaVersion": 1,
