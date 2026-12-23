@@ -478,7 +478,11 @@ fn select_big_picture_target(targets: &Value) -> Result<Option<Value>, BridgeErr
             -100
         } else if title.contains("big picture") || title.contains("modalit") {
             100
-        } else if target_url.contains("browsertype=3") && !target_url.contains("browserviewpopup") {
+        } else if !target_url.contains("browserviewpopup")
+            // Steam translates the window title, so Gaming Mode needs a match without it.
+            && (target_url.contains("browsertype=3")
+                || target_url.contains("useragent=valve%20steam%20gamepad"))
+        {
             60
         } else {
             0
@@ -760,6 +764,23 @@ mod tests {
         .unwrap()
         .unwrap();
         assert_eq!(modal["title"], "Modalit");
+        // URLs as Gaming Mode reports them; the overlays come first, as they do there.
+        for title in [
+            "Steam 大屏幕模式",
+            "Big-Picture-Modus",
+            "Steam\u{a0}: mode Big\u{a0}Picture",
+        ] {
+            let localized = select_big_picture_target(&json!([
+                {"type":"page","title":"notificationtoasts_uid2","url":"about:blank?browserviewpopup=1&requestid=3&parentpopup=2&createflags=512","webSocketDebuggerUrl":"ws://127.0.0.1:1"},
+                {"type":"page","title":"QuickAccess_uid2","url":"about:blank?browserviewpopup=1&requestid=2&parentpopup=2","webSocketDebuggerUrl":"ws://127.0.0.1:1"},
+                {"type":"page","title":"Overlay","url":"about:blank?browserviewpopup=1&browserType=4&useragent=Valve%20Steam%20Gamepad","webSocketDebuggerUrl":"ws://127.0.0.1:1"},
+                {"type":"page","title":title,"url":"about:blank?createflags=6292738&minwidth=853&minheight=534&pid=0&browser=-1&browserType=4&useragent=Valve%20Steam%20Gamepad","webSocketDebuggerUrl":"ws://127.0.0.1:1"},
+                {"type":"page","title":"SharedJSContext","url":"https://steamloopback.host/routes/library/home","webSocketDebuggerUrl":"ws://127.0.0.1:1"}
+            ]))
+            .unwrap()
+            .unwrap();
+            assert_eq!(localized["title"], title);
+        }
         assert_eq!(
             select_big_picture_target(&json!([
                 {"type":"page","title":"SharedJSContext Big Picture","webSocketDebuggerUrl":"ws://127.0.0.1:1"},
