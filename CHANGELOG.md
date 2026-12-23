@@ -29,6 +29,9 @@ All notable changes to this project are documented here in Keep a Changelog form
 
 ### Fixed
 
+- Trailers now play in Gaming Mode in every Steam language. Before, they did not
+  start when Steam translated the name of its main window, for example in
+  Simplified Chinese. (#147)
 - Game pages no longer freeze Steam when **PlayTime** is on and another plugin,
   such as NonSteamLaunchers, also changes a game's playtime. (#134)
 - Steam no longer freezes for several seconds, or stutters for the first 12
@@ -42,6 +45,9 @@ All notable changes to this project are documented here in Keep a Changelog form
   games, including the same game on two devices, now share one **Finished**
   flag.
 - Developer tools: the on-device Community check now turns on debug logging while it runs, so it no longer fails when debug logging is off.
+- IGN trailers now play for paired releases such as Pokemon Scarlet and
+  Pokemon Violet, and for games whose trailers use a short name such as GTA 6.
+  (#144)
 
 ## [0.9.0] - 2026-12-21
 
