@@ -4,6 +4,14 @@ All notable changes to this project are documented here in Keep a Changelog form
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-23
+
+Faster Steam with large libraries, and better PlayTime sync
+
+**PlayTime users:** this version updates the PlayTime database. If you go back to
+0.9.0 or older, PlayTime does not work until you update again. Your playtime
+history is kept.
+
 ### Added
 
 - **Device name** in PlayTime sync settings. Other devices show this name in
@@ -38,8 +46,8 @@ All notable changes to this project are documented here in Keep a Changelog form
   Simplified Chinese. (#147)
 - Game pages no longer freeze Steam when **PlayTime** is on and another plugin,
   such as NonSteamLaunchers, also changes a game's playtime. (#134)
-- Steam no longer freezes for several seconds, or stutters for the first 12
-  seconds, after startup when you have thousands of non-Steam games. (#129)
+- Freezes when Steam starts, and when you turn the plugin back on, are much
+  shorter with thousands of non-Steam games. (#129)
 - A game's PlayTime report no longer shows the other device scope's totals while you switch between **All devices** and **This device**. Switching back to a scope you already opened is instant.
 - Opening a PlayTime report from a linked shortcut now shows its name, the
   group's playtime and its first and last play dates in both device views.
