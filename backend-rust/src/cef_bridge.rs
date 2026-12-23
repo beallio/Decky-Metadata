@@ -480,8 +480,10 @@ fn select_big_picture_target(targets: &Value) -> Result<Option<Value>, BridgeErr
             100
         } else if !target_url.contains("browserviewpopup")
             // Steam translates the window title, so Gaming Mode needs a match without it.
+            // The in-game overlay has the same user agent but another browser type.
             && (target_url.contains("browsertype=3")
-                || target_url.contains("useragent=valve%20steam%20gamepad"))
+                || (target_url.contains("browsertype=4")
+                    && target_url.contains("useragent=valve%20steam%20gamepad")))
         {
             60
         } else {
@@ -773,7 +775,8 @@ mod tests {
             let localized = select_big_picture_target(&json!([
                 {"type":"page","title":"notificationtoasts_uid2","url":"about:blank?browserviewpopup=1&requestid=3&parentpopup=2&createflags=512","webSocketDebuggerUrl":"ws://127.0.0.1:1"},
                 {"type":"page","title":"QuickAccess_uid2","url":"about:blank?browserviewpopup=1&requestid=2&parentpopup=2","webSocketDebuggerUrl":"ws://127.0.0.1:1"},
-                {"type":"page","title":"Overlay","url":"about:blank?browserviewpopup=1&browserType=4&useragent=Valve%20Steam%20Gamepad","webSocketDebuggerUrl":"ws://127.0.0.1:1"},
+                {"type":"page","title":"Popup","url":"about:blank?browserviewpopup=1&browserType=4&useragent=Valve%20Steam%20Gamepad","webSocketDebuggerUrl":"ws://127.0.0.1:1"},
+                {"type":"page","title":"SP Overlay: 1234/5/0","url":"about:blank?createflags=10240&pid=1234&browser=5&browserType=0&useragent=Valve%20Steam%20Gamepad","webSocketDebuggerUrl":"ws://127.0.0.1:1"},
                 {"type":"page","title":title,"url":"about:blank?createflags=6292738&minwidth=853&minheight=534&pid=0&browser=-1&browserType=4&useragent=Valve%20Steam%20Gamepad","webSocketDebuggerUrl":"ws://127.0.0.1:1"},
                 {"type":"page","title":"SharedJSContext","url":"https://steamloopback.host/routes/library/home","webSocketDebuggerUrl":"ws://127.0.0.1:1"}
             ]))
