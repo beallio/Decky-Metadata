@@ -50,6 +50,9 @@ All notable changes to this project are documented here in Keep a Changelog form
 - IGN trailers now play for paired releases such as Pokemon Scarlet and
   Pokemon Violet, and for games whose trailers use a short name such as GTA 6.
   (#144)
+- ProtonDB and **Finished** badges on library covers now appear at once in every
+  Steam language. Before, they could be up to 2 seconds late when you went back
+  to the Library and Steam was not in English. (#149)
 
 ## [0.9.0] - 2026-12-21
 
