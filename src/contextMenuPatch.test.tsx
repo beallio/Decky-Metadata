@@ -43,7 +43,8 @@ const decky = vi.hoisted(() => {
     return undefined;
   };
 
-  return {
+  const fakes = {
+    unpatchFails: false,
     navigate: vi.fn(),
     findModuleByExport: vi.fn<(...args: any[]) => any>(() => undefined),
     findModuleExport: vi.fn<(...args: any[]) => any>(() => undefined),
@@ -60,9 +61,13 @@ const decky = vi.hoisted(() => {
         const patched = patchFn(args, ret);
         return patched === undefined ? ret : patched;
       };
-      return { unpatch: () => { obj[prop] = original; } };
+      return { unpatch: () => {
+        if (fakes.unpatchFails) throw new TypeError("broken patch chain");
+        obj[prop] = original;
+      } };
     },
   };
+  return fakes;
 });
 
 const steam = vi.hoisted(() => ({
@@ -319,6 +324,29 @@ describe("contextMenuPatch", () => {
       new LibraryContextMenu(100).render();
       expect(items.map((item) => item.key)).toEqual([FINISHED_KEY, ENTRY_KEY, "properties"]);
     }
+  });
+
+  it("removes the entries even when another plugin blocks every unpatch", () => {
+    const items = [{ key: "properties", onSelected: () => "AppProperties" }];
+    const { LibraryContextMenu, MenuBody } = makeMenuStack(items, items);
+    const patch = contextMenuPatch(LibraryContextMenu);
+    new LibraryContextMenu(100).render().type();
+    const body = new MenuBody();
+    body.render();
+    expect(items.map((item) => item.key)).toContain(ENTRY_KEY);
+
+    decky.unpatchFails = true;
+    try {
+      patch.unpatch();
+    } finally {
+      decky.unpatchFails = false;
+    }
+
+    new LibraryContextMenu(100).render().type();
+    body.render();
+    expect(items.map((item) => item.key)).toEqual(["properties"]);
+    body.shouldComponentUpdate({ children: items });
+    expect(items.map((item) => item.key)).toEqual(["properties"]);
   });
 
   it.each([100, 0])("skips menus without Properties even with a launch row (owner app ID %i)", (ownerAppId) => {

@@ -222,7 +222,10 @@ export function installProtonDbGameView(): () => void {
     unsubscribeClasses();
     clearCapture();
     for (const dispose of routeCleanups) dispose();
-    for (const patch of patches.values()) patch.unpatch();
+    for (const patch of patches.values()) {
+      // Decky's unpatch throws when another plugin wrapped this render; `stopped` already makes ours inert.
+      try { patch.unpatch(); } catch (error) { log.warn("protondb", "game button unpatch failed", error); }
+    }
     patches.clear();
     for (const target of refreshTargets) {
       const refresh = target.forceUpdate;

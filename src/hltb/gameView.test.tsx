@@ -48,7 +48,8 @@ const router = vi.hoisted(() => ({
     const unpatch = vi.fn(() => {
       if (Reflect.get(target, method) === patched) Reflect.set(target, method, original);
     });
-    return { unpatch };
+    // safeAfterPatch wraps `unpatch`, so keep the spy under its own name.
+    return { unpatch, deckyUnpatch: unpatch };
   }),
 }));
 const classes = vi.hoisted(() => ({
@@ -548,12 +549,12 @@ describe("HLTB game-page native surface", () => {
 
     routePatch({ renderFunc: () => null });
     expect(router.afterPatch).toHaveBeenCalledTimes(2);
-    expect(firstPatch.value.unpatch).toHaveBeenCalledTimes(1);
+    expect(firstPatch.value.deckyUnpatch).toHaveBeenCalledTimes(1);
     const secondPatch = router.afterPatch.mock.results[1];
     if (secondPatch?.type !== "return") throw new Error("missing second HLTB render patch");
 
     hltbController.stop();
-    expect(secondPatch.value.unpatch).toHaveBeenCalledTimes(1);
+    expect(secondPatch.value.deckyUnpatch).toHaveBeenCalledTimes(1);
   });
 
   it("continues registering game routes when one optional route hook fails", async () => {
