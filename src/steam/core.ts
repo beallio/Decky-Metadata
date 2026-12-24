@@ -947,8 +947,10 @@ export const safeAfterPatch = (
   target: any,
   methodName: string,
   handler: (args: any[], ret: any) => any
-) =>
-  afterPatch(target, methodName, function patchedAfter(this: any, args: any[], ret: any) {
+) => {
+  let active = true;
+  const patch = afterPatch(target, methodName, function patchedAfter(this: any, args: any[], ret: any) {
+    if (!active) return ret;
     try {
       return handler.call(this, args, ret);
     } catch (_error) {
@@ -956,6 +958,17 @@ export const safeAfterPatch = (
       return ret;
     }
   });
+  const unpatch = patch.unpatch;
+  patch.unpatch = () => {
+    active = false;
+    try {
+      unpatch();
+    } catch (_error) {
+      // Another plugin's wrapper hides Decky's patch chain; the handler is already off.
+    }
+  };
+  return patch;
+};
 
 type RouteRenderTarget = { renderFunc?: unknown };
 type RouteRenderPatch = { object: unknown; original: unknown; patchedFunction: unknown; unpatch: Unpatch };

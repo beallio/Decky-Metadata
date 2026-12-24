@@ -45030,15 +45030,31 @@ const patchMethod = (target, methodName, replacement) => {
             active = false;
     };
 };
-const safeAfterPatch = (target, methodName, handler) => DFL.afterPatch(target, methodName, function patchedAfter(args, ret) {
-    try {
-        return handler.call(this, args, ret);
-    }
-    catch (_error) {
-        // An afterPatch handler must never break the Steam method it augments.
-        return ret;
-    }
-});
+const safeAfterPatch = (target, methodName, handler) => {
+    let active = true;
+    const patch = DFL.afterPatch(target, methodName, function patchedAfter(args, ret) {
+        if (!active)
+            return ret;
+        try {
+            return handler.call(this, args, ret);
+        }
+        catch (_error) {
+            // An afterPatch handler must never break the Steam method it augments.
+            return ret;
+        }
+    });
+    const unpatch = patch.unpatch;
+    patch.unpatch = () => {
+        active = false;
+        try {
+            unpatch();
+        }
+        catch (_error) {
+            // Another plugin's wrapper hides Decky's patch chain; the handler is already off.
+        }
+    };
+    return patch;
+};
 const routeRenderPatchInChain = (renderFunc, targetPatch) => {
     try {
         let current = renderFunc;
