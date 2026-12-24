@@ -77,9 +77,9 @@ const traceBIsModDecision = (
   isCurrentMatchedRenderRoute: boolean
 ) => {
   if (!bypassTraceEnabled) return;
-  // Steam asks this for every app in the library; each line is a backend call. Only a matched
-  // shortcut or a changed answer helps debugging (a full library otherwise floods hundreds per QAM open).
-  if (!hasCache && finalRet === Boolean(originalRet)) return;
+  // Steam asks this for every app in the library; each line is a backend call. Only a changed
+  // answer or the open game page helps debugging (2,600 matched games otherwise flood the log, #129).
+  if (finalRet === Boolean(originalRet) && gameDetailAppIdFromPath(path) !== appId) return;
   const now = Date.now();
   const key = `${appId}-${reason}`;
   if (now - (bIsModTraceAt[key] || 0) < 1000) return;

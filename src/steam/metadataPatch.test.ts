@@ -178,6 +178,38 @@ afterEach(() => {
 });
 
 describe("installMetadataPatches BIsModOrShortcut wiring", () => {
+  it("logs only changed answers and the open game page, not every matched game", () => {
+    const { original, overview } = installWithOverview("/library/home");
+    original.mockReturnValue(true);
+    const others = [1, 2, 3].map((offset) => {
+      const appid = matchedShortcutAppId + offset;
+      metadataCache[String(appid)] = { steam_appid: matchedSteamAppId } as any;
+      return Object.assign(Object.create(Object.getPrototypeOf(overview)), { appid, app_type: 1073741824 }) as Overview;
+    });
+    const loggedApps = () => vi.mocked(frontendLog).mock.calls
+      .filter(([, message]) => message === "BIsModOrShortcut decision")
+      .map(([, , details]) => details?.appId);
+    setBypassTraceEnabled(true);
+    vi.mocked(frontendLog).mockClear();
+    try {
+      expect(others.map((other) => other.BIsModOrShortcut())).toEqual([true, true, true]);
+      expect(loggedApps()).toEqual([]);
+
+      // The editor route is not a game page, but the plugin changes the answer there.
+      setRoute(`/decky-metadata/${matchedShortcutAppId}`);
+      expect(overview.BIsModOrShortcut()).toBe(false);
+      expect(loggedApps()).toEqual([matchedShortcutAppId]);
+
+      // Without saved metadata the answer stays the same, but this is the open page.
+      setRoute(`/library/app/${matchedShortcutAppId}`);
+      delete metadataCache[String(matchedShortcutAppId)];
+      expect(overview.BIsModOrShortcut()).toBe(true);
+      expect(loggedApps()).toEqual([matchedShortcutAppId, matchedShortcutAppId]);
+    } finally {
+      setBypassTraceEnabled(false);
+    }
+  });
+
   it("keeps the editor app's matched render identity through a packed-changing save", () => {
     const { overview } = installWithOverview(
       `/decky-metadata/${matchedShortcutAppId}`,

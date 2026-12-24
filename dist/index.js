@@ -55738,9 +55738,9 @@ const bIsModTraceAt = {};
 const traceBIsModDecision = (appId, path, originalRet, finalRet, reason, shieldState, bypassCounterBefore, bypassCounterAfter, hasCache, isCurrentMatchedRenderRoute) => {
     if (!bypassTraceEnabled)
         return;
-    // Steam asks this for every app in the library; each line is a backend call. Only a matched
-    // shortcut or a changed answer helps debugging (a full library otherwise floods hundreds per QAM open).
-    if (!hasCache && finalRet === Boolean(originalRet))
+    // Steam asks this for every app in the library; each line is a backend call. Only a changed
+    // answer or the open game page helps debugging (2,600 matched games otherwise flood the log, #129).
+    if (finalRet === Boolean(originalRet) && gameDetailAppIdFromPath(path) !== appId)
         return;
     const now = Date.now();
     const key = `${appId}-${reason}`;
@@ -60064,12 +60064,20 @@ const navigationTraceArg = (value) => {
         return "Symbol";
     return value?.constructor?.name || "Object";
 };
+const appCallTraceAt = {};
 const shouldTraceNavigationCall = (methodName, args) => {
     if (NAVIGATION_TRACE_NOISE_PATTERN.test(methodName))
         return false;
     if (NAVIGATION_TRACE_METHOD_PATTERN.test(methodName))
         return true;
-    return args.some((arg) => typeof arg === "number" && steamAppIdForApp(arg) > 0);
+    if (!args.some((arg) => typeof arg === "number" && steamAppIdForApp(arg) > 0))
+        return false;
+    // Steam can make these calls for every game in the library at once; each line is a backend call (#129).
+    const now = Date.now();
+    if (now - (appCallTraceAt[methodName] || 0) < 1000)
+        return false;
+    appCallTraceAt[methodName] = now;
+    return true;
 };
 const installClickTrace = (unpatchers) => {
     const globalState = globalThis;
@@ -61219,21 +61227,29 @@ const contextMenuPatch = (LibraryContextMenuClass) => {
     // render refreshes on every open.
     let currentOwnerAppId = 0;
     let currentFallbackAppId = 0;
+    // Another plugin's wrapper can keep these patches reachable after unpatch, so they must turn inert.
+    let stopped = false;
+    const syncEntry = (phase, items) => {
+        if (stopped)
+            removeOurEntry(items);
+        else
+            syncOurEntry(phase, items, currentOwnerAppId, currentFallbackAppId);
+    };
     try {
         outerPatch = DFL.afterPatch(LibraryContextMenuClass.prototype, "render", (_renderArgs, menu) => {
             currentOwnerAppId = Number(menu?._owner?.pendingProps?.overview?.appid ?? 0);
             currentFallbackAppId = resolveAppId(menu?.props?.children ?? [], 0);
-            if (!innerPatch) {
+            if (!innerPatch && !stopped) {
                 innerPatch = DFL.afterPatch(menu, "type", (_typeArgs, rendered) => {
                     const bodyPrototype = rendered?.type?.prototype;
-                    if (!bodyPrototype || patchedBodies.has(bodyPrototype))
+                    if (stopped || !bodyPrototype || patchedBodies.has(bodyPrototype))
                         return rendered;
                     patchedBodies.add(bodyPrototype);
                     // First render of the menu body.
                     bodyPatches.push(DFL.afterPatch(bodyPrototype, "render", (_args, output) => {
                         const items = output?.props?.children?.[0];
                         try {
-                            syncOurEntry("first-render", items, currentOwnerAppId, currentFallbackAppId);
+                            syncEntry("first-render", items);
                         }
                         catch (_error) {
                             // Steam reshapes this tree often; skip on mismatch.
@@ -61244,7 +61260,7 @@ const contextMenuPatch = (LibraryContextMenuClass) => {
                     bodyPatches.push(DFL.afterPatch(bodyPrototype, "shouldComponentUpdate", ([nextProps], shouldUpdate) => {
                         try {
                             if (shouldUpdate === true) {
-                                syncOurEntry("should-update", nextProps.children, currentOwnerAppId, currentFallbackAppId);
+                                syncEntry("should-update", nextProps.children);
                             }
                             else {
                                 removeOurEntry(nextProps.children);
@@ -61260,7 +61276,7 @@ const contextMenuPatch = (LibraryContextMenuClass) => {
             }
             else if (Array.isArray(menu?.props?.children)) {
                 try {
-                    syncOurEntry("outer-rerender", menu.props.children, currentOwnerAppId, currentFallbackAppId);
+                    syncEntry("outer-rerender", menu.props.children);
                 }
                 catch (_error) {
                     // Ignore non-matching menus.
@@ -61277,10 +61293,15 @@ const contextMenuPatch = (LibraryContextMenuClass) => {
     }
     return {
         unpatch: () => {
-            bodyPatches.splice(0).reverse().forEach((patch) => patch.unpatch());
-            patchedBodies.clear();
-            outerPatch?.unpatch();
-            innerPatch?.unpatch();
+            stopped = true;
+            for (const patch of [...bodyPatches.splice(0).reverse(), outerPatch, innerPatch]) {
+                try {
+                    patch?.unpatch();
+                }
+                catch (error) {
+                    warn("patch", "context menu unpatch failed", error);
+                }
+            }
         },
     };
 };
@@ -76332,8 +76353,15 @@ function installProtonDbGameView() {
         clearCapture();
         for (const dispose of routeCleanups)
             dispose();
-        for (const patch of patches.values())
-            patch.unpatch();
+        for (const patch of patches.values()) {
+            // Decky's unpatch throws when another plugin wrapped this render; `stopped` already makes ours inert.
+            try {
+                patch.unpatch();
+            }
+            catch (error) {
+                warn("protondb", "game button unpatch failed", error);
+            }
+        }
         patches.clear();
         for (const target of refreshTargets) {
             const refresh = target.forceUpdate;
@@ -85105,98 +85133,55 @@ var index = DFL.definePlugin(() => {
         content: SP_JSX.jsx(Content, {}),
         icon: SP_JSX.jsx(FaTags, {}),
         onDismount() {
-            cancelSettingsRefresh();
-            rememberSettingsTabForReload();
-            stopTrailerController();
-            stopMiniAchievementsController();
-            stopNativeCssClasses();
-            stopProtonDbCovers();
-            stopFinishedCovers();
-            stopStoreInfoRow();
-            stopProtonDbGameView();
-            try {
-                stopExtrasUpdates();
-            }
-            catch (error$1) {
-                error("patch", "decky-extras runtime stop failed", error$1);
-            }
-            protonDbBadgeController.stop();
-            finishedBadgeController.stop();
-            artworkController.stop();
-            hltbController.stop();
-            playtimeController.stop();
-            stopPluginConflicts();
-            resetProtonDbAppIdResolution();
-            try {
-                metadataScanStore.dispose();
-            }
-            catch (error$1) {
-                error("patch", "metadata scan stop failed", error$1);
-            }
-            try {
-                pluginUpdateController.dispose();
-            }
-            catch (error$1) {
-                error("patch", "plugin update controller stop failed", error$1);
-            }
+            // Decky stops the whole teardown when this throws, which left the menu entry and pages behind (#129).
+            const cleanup = (name, run) => {
+                try {
+                    run();
+                }
+                catch (error$1) {
+                    error("patch", `${name} failed`, error$1);
+                }
+            };
+            cleanup("settings refresh cancel", cancelSettingsRefresh);
+            cleanup("settings tab save", rememberSettingsTabForReload);
+            cleanup("trailer stop", stopTrailerController);
+            cleanup("mini-achievements stop", stopMiniAchievementsController);
+            cleanup("native CSS classes stop", stopNativeCssClasses);
+            cleanup("ProtonDB covers stop", stopProtonDbCovers);
+            cleanup("finished covers stop", stopFinishedCovers);
+            cleanup("store row stop", stopStoreInfoRow);
+            cleanup("ProtonDB game view stop", stopProtonDbGameView);
+            cleanup("decky-extras runtime stop", stopExtrasUpdates);
+            cleanup("ProtonDB controller stop", () => protonDbBadgeController.stop());
+            cleanup("finished controller stop", () => finishedBadgeController.stop());
+            cleanup("artwork controller stop", () => artworkController.stop());
+            cleanup("HLTB controller stop", () => hltbController.stop());
+            cleanup("PlayTime controller stop", () => playtimeController.stop());
+            cleanup("plugin conflicts stop", stopPluginConflicts);
+            cleanup("ProtonDB app ID reset", resetProtonDbAppIdResolution);
+            cleanup("metadata scan stop", () => metadataScanStore.dispose());
+            cleanup("plugin update controller stop", () => pluginUpdateController.dispose());
             const reloading = reloadGuard.isPending();
             // The bootstrap stopper invalidates the compatibility lifecycle. Retain
             // the held Game Info intent before it does so during an in-place import.
-            try {
-                if (reloading) {
-                    retainCompatibilityBaselinesForReload();
-                    retainedReloadBaselines = true;
-                }
-            }
-            catch (error$1) {
-                error("patch", "compatibility reload state retain failed", error$1);
-            }
-            try {
-                menuPatch?.unpatch?.();
-            }
-            catch (error$1) {
-                error("patch", "context menu unpatch failed", error$1);
-            }
-            try {
-                stopMetadataBootstrap?.();
-            }
-            catch (error$1) {
-                error("patch", "metadata bootstrap stop failed", error$1);
-            }
-            try {
-                if (!reloading) {
+            cleanup("compatibility reload state retain", () => {
+                if (!reloading)
+                    return;
+                retainCompatibilityBaselinesForReload();
+                retainedReloadBaselines = true;
+            });
+            cleanup("context menu unpatch", () => menuPatch?.unpatch());
+            cleanup("metadata bootstrap stop", stopMetadataBootstrap);
+            cleanup("compatibility baseline restore", () => {
+                if (!reloading)
                     restoreAllCompatibilityBaselines();
-                }
-            }
-            catch (error$1) {
-                error("patch", "compatibility baseline restore failed", error$1);
-            }
-            try {
-                cancelCompatibilityDefaultLoad();
-            }
-            catch (error$1) {
-                error("patch", "compatibility default load stop failed", error$1);
-            }
-            try {
-                unpatchSteam?.();
-            }
-            catch (error$1) {
-                error("patch", "Steam unpatch failed", error$1);
-            }
-            reloadGuard.unpatch();
-            try {
-                routerHook.removeRoute(METADATA_ROUTE);
-            }
-            catch (error$1) {
-                error("patch", "route remove failed", error$1);
-            }
-            try {
-                routerHook.removeRoute(SETTINGS_ROUTE);
-            }
-            catch (error$1) {
-                error("patch", "settings route remove failed", error$1);
-            }
-            removePlaytimeRoutes();
+            });
+            cleanup("compatibility default load stop", cancelCompatibilityDefaultLoad);
+            cleanup("Steam unpatch", () => unpatchSteam?.());
+            cleanup("reload guard unpatch", reloadGuard.unpatch);
+            cleanup("metadata route remove", () => routerHook.removeRoute(METADATA_ROUTE));
+            cleanup("settings route remove", () => routerHook.removeRoute(SETTINGS_ROUTE));
+            cleanup("PlayTime routes remove", removePlaytimeRoutes);
         },
     };
 });

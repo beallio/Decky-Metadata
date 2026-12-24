@@ -4,6 +4,13 @@ All notable changes to this project are documented here in Keep a Changelog form
 
 ## [Unreleased]
 
+### Fixed
+
+- Disabling the plugin now removes **Edit Metadata...** and its pages, even when
+  another plugin changes the same parts of Steam. (#129)
+- **Debug Logging** no longer writes thousands of lines at a time with large
+  libraries, which slowed Steam and pushed useful lines out of the log. (#129)
+
 ## [0.9.1] - 2026-12-23
 
 Faster Steam with large libraries, and better PlayTime sync

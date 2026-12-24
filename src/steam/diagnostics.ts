@@ -52,10 +52,17 @@ const navigationTraceArg = (value: any): number | string => {
   return value?.constructor?.name || "Object";
 };
 
+const appCallTraceAt: Record<string, number> = {};
+
 const shouldTraceNavigationCall = (methodName: string, args: any[]): boolean => {
   if (NAVIGATION_TRACE_NOISE_PATTERN.test(methodName)) return false;
   if (NAVIGATION_TRACE_METHOD_PATTERN.test(methodName)) return true;
-  return args.some((arg) => typeof arg === "number" && steamAppIdForApp(arg) > 0);
+  if (!args.some((arg) => typeof arg === "number" && steamAppIdForApp(arg) > 0)) return false;
+  // Steam can make these calls for every game in the library at once; each line is a backend call (#129).
+  const now = Date.now();
+  if (now - (appCallTraceAt[methodName] || 0) < 1000) return false;
+  appCallTraceAt[methodName] = now;
+  return true;
 };
 
 export const installClickTrace = (unpatchers: Unpatch[]) => {
