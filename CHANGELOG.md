@@ -6,6 +6,11 @@ All notable changes to this project are documented here in Keep a Changelog form
 
 ### Fixed
 
+- The first game page after Steam starts no longer freezes for about half a
+  second, so mini achievements appear sooner. The freeze came from loading the
+  ProtonDB button.
+- Mini achievements no longer appear up to a second late, or not at all, when a
+  game page loads slowly.
 - Disabling the plugin now removes **Edit Metadata...**, its pages and its
   changes to game pages, even when another plugin changes the same parts of
   Steam. (#129)

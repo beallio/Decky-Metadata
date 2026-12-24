@@ -278,6 +278,14 @@ describe("mini achievements onSeek supply", () => {
     expect(typeof (instance.props as Record<string, unknown>).onSeek).toBe("function");
   });
 
+  it.each([320, 500, 800, 1400])("patches a section that appears %i ms after the last route render within 500 ms", (delay) => {
+    install();
+    vi.advanceTimersByTime(delay);
+    const { instance } = mountSection();
+    vi.advanceTimersByTime(500);
+    expect(instance.props).toHaveProperty("onSeek");
+  });
+
   it("keeps one route render patch and releases it when its route target changes", () => {
     install();
     const first = { renderFunc: () => null };

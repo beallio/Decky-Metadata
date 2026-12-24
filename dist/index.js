@@ -120,22 +120,25 @@ function parseManifest(value) {
 function componentsOf(manifest) {
   return Object.fromEntries(Object.entries(manifest.extras).filter(([, extra]) => extra.kind === "component"));
 }
-function matchExtras(modules, manifest) {
-  const values = new Set;
-  const moduleObjects = new Set;
-  for (const [, module] of modules) {
-    if (!module || typeof module !== "object" && typeof module !== "function")
-      continue;
-    if (typeof module === "object")
-      moduleObjects.add(module);
-    for (const key of Object.keys(module)) {
-      try {
-        const value = module[key];
-        if (value && (typeof value === "object" || typeof value === "function"))
-          values.add(value);
-      } catch {}
+function matchExtras(modules, manifest, scanned) {
+  const values = scanned?.values ?? new Set;
+  const moduleObjects = scanned?.moduleObjects ?? new Set;
+  if (!scanned?.values)
+    for (const [, module] of modules) {
+      if (!module || typeof module !== "object" && typeof module !== "function")
+        continue;
+      if (typeof module === "object")
+        moduleObjects.add(module);
+      for (const key of Object.keys(module)) {
+        try {
+          const value = module[key];
+          if (value && (typeof value === "object" || typeof value === "function"))
+            values.add(value);
+        } catch {}
+      }
     }
-  }
+  if (scanned)
+    Object.assign(scanned, { values, moduleObjects });
   const memo = new Map;
   const facts = (v) => {
     let f = memo.get(v);
@@ -247,6 +250,7 @@ function createExtrasRuntime(options) {
   const clearTimer = options.clearTimer ?? ((timer) => globalThis.clearTimeout(timer));
   let manifest = bundled;
   let moduleEntries = [];
+  const scanned = {};
   let resolutions = new Map;
   let initialized = false;
   let disposed = false;
@@ -276,20 +280,23 @@ function createExtrasRuntime(options) {
       return null;
     }
   }
-  function computeResolutions(next, previous, rejectLost = false) {
-    const matches = matchExtras(moduleEntries, next);
-    const result = new Map;
-    for (const name of options.names) {
-      const hits = matches[name];
-      if (hits?.length === 1)
-        result.set(name, hits[0]);
-      else if (previous.has(name)) {
-        if (rejectLost)
-          throw new Error(`Extras update loses the working ${name} finder`);
-        result.set(name, previous.get(name));
-      }
+  function find(name, source) {
+    const extra = source.extras[name];
+    if (!extra)
+      return null;
+    const matches = matchExtras(moduleEntries, { extras: { [name]: extra } }, scanned)[name];
+    return matches.length === 1 ? matches[0] : null;
+  }
+  function resolve(name) {
+    initialize();
+    if (!options.names.includes(name))
+      return null;
+    let value = resolutions.get(name);
+    if (value === undefined) {
+      value = find(name, manifest) ?? (manifest === bundled ? null : find(name, bundled));
+      resolutions.set(name, value);
     }
-    return result;
+    return value;
   }
   function initialize() {
     if (initialized || disposed)
@@ -300,17 +307,13 @@ function createExtrasRuntime(options) {
     } catch {
       moduleEntries = [];
     }
-    const baseline = computeResolutions(bundled, new Map);
     const cached = cachedManifest();
     if (cached && cached.revision > bundled.revision) {
       try {
         checkKinds(cached);
-        resolutions = computeResolutions(cached, baseline);
         manifest = cached;
-        return;
       } catch {}
     }
-    resolutions = baseline;
   }
   function notify() {
     for (const subscriber of subscribers) {
@@ -386,7 +389,13 @@ function createExtrasRuntime(options) {
       }
       if (candidate.revision > manifest.revision) {
         checkKinds(candidate);
-        const nextResolutions = computeResolutions(candidate, resolutions, true);
+        const nextResolutions = new Map;
+        for (const [name, previous] of resolutions) {
+          const value = find(name, candidate);
+          if (value === null && previous !== null)
+            throw new Error(`Extras update loses the working ${name} finder`);
+          nextResolutions.set(name, value);
+        }
         manifest = candidate;
         resolutions = nextResolutions;
         try {
@@ -430,10 +439,7 @@ function createExtrasRuntime(options) {
     return request;
   }
   return {
-    get(name) {
-      initialize();
-      return resolutions.get(name) ?? null;
-    },
+    get: resolve,
     start,
     refresh,
     subscribe(listener) {
@@ -70142,7 +70148,8 @@ function SettingsLayout({ pages, page, onPageRequested }) {
 // Shows Steam's own mini achievement stat beside Play Time. The Gaming Mode game
 // page passes no onSeek, and Valve's MiniAchievements row renders nothing without
 // it (ValveSoftware/steam-for-linux#13540), so one is supplied here. See NOTICE.
-const CAPTURE_RETRY_DELAYS_MS = [0, 50, 250, 1000];
+// No gap above 250 ms while a slow first page can still mount its stats section.
+const CAPTURE_RETRY_DELAYS_MS = [0, 50, 250, 250, 250, 250, 250, 500, 500, 1000];
 const MAX_FIBER_DEPTH = 12;
 const MAX_ROOT_ASCENT = 64;
 const MAX_CHILD_DOM_DEPTH = 8;
