@@ -8,7 +8,8 @@ import { createRouteRenderPatcher, GAME_DETAIL_ROUTES } from "./core";
 import { getNativeCssClass, subscribeNativeCssClasses } from "./nativeCssClasses";
 import { steamUiDocuments, type SteamUiDocument } from "./steamUiHost";
 
-const CAPTURE_RETRY_DELAYS_MS = [0, 50, 250, 1000] as const;
+// No gap above 250 ms while a slow first page can still mount its stats section.
+const CAPTURE_RETRY_DELAYS_MS = [0, 50, 250, 250, 250, 250, 250, 500, 500, 1000] as const;
 const MAX_FIBER_DEPTH = 12;
 const MAX_ROOT_ASCENT = 64;
 const MAX_CHILD_DOM_DEPTH = 8;
