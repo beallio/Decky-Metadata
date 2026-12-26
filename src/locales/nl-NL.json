@@ -294,6 +294,8 @@
     },
     "compat": {
       "title": "Compatibiliteitsstatus",
+      "showStatus": "Compatibiliteitsstatus weergeven bij niet-Steam-games",
+      "showStatusDescription": "Wanneer uitgeschakeld, voegt de plug-in geen compatibiliteitsbadges toe en toont Steam zijn eigen status. Jouw keuzes blijven bewaard.",
       "defaultStatus": "Standaard compatibiliteitsstatus",
       "applyDefaultTo": "Standaard toepassen op",
       "categoryAutomatic": "Automatisch",
@@ -988,6 +990,8 @@
     "compatibilityScopeSaveError": "Bereik van de standaardcompatibiliteit kon niet worden opgeslagen: {{error}}",
     "compatibilitySaved": "Standaard compatibiliteitsstatus opgeslagen",
     "compatibilityScopeSaved": "Bereik van de standaard compatibiliteitsstatus opgeslagen",
+    "compatibilityShownSaved": "Instelling voor compatibiliteitsstatus opgeslagen",
+    "compatibilityShownSaveError": "Instelling voor compatibiliteitsstatus kon niet worden opgeslagen: {{error}}",
     "updateChannelSaveError": "Updatekanaal kon niet worden opgeslagen",
     "automaticUpdateSaveError": "Instelling voor automatische updates kon niet worden opgeslagen",
     "cacheCleared": "Metadatacache gewist",

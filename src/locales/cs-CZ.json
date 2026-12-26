@@ -296,6 +296,8 @@
     },
     "compat": {
       "title": "Stav kompatibility",
+      "showStatus": "Zobrazovat stav kompatibility u her mimo Steam",
+      "showStatusDescription": "Po vypnutí plugin nepřidává žádné odznaky kompatibility a Steam zobrazí svůj vlastní stav. Vaše volby zůstávají uloženy.",
       "defaultStatus": "Výchozí stav kompatibility",
       "applyDefaultTo": "Použít výchozí na",
       "categoryAutomatic": "Automaticky",
@@ -990,6 +992,8 @@
     "compatibilityScopeSaveError": "Rozsah výchozího stavu kompatibility se nepodařilo uložit: {{error}}",
     "compatibilitySaved": "Výchozí stav kompatibility uložen",
     "compatibilityScopeSaved": "Rozsah výchozího stavu kompatibility uložen",
+    "compatibilityShownSaved": "Nastavení stavu kompatibility uloženo",
+    "compatibilityShownSaveError": "Nastavení stavu kompatibility se nepodařilo uložit: {{error}}",
     "updateChannelSaveError": "Kanál aktualizací se nepodařilo uložit",
     "automaticUpdateSaveError": "Nastavení automatických aktualizací se nepodařilo uložit",
     "cacheCleared": "Mezipaměť metadat vymazána",

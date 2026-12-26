@@ -295,6 +295,8 @@
     },
     "compat": {
       "title": "Stato di compatibilità",
+      "showStatus": "Mostra lo stato di compatibilità sui giochi non Steam",
+      "showStatusDescription": "Se disattivato, il plugin non aggiunge badge di compatibilità e Steam mostra il proprio stato. Le tue scelte vengono conservate.",
       "defaultStatus": "Stato di compatibilità predefinito",
       "applyDefaultTo": "Applica il valore predefinito a",
       "categoryAutomatic": "Automatico",
@@ -989,6 +991,8 @@
     "compatibilityScopeSaveError": "Impossibile salvare l'ambito della compatibilità predefinita: {{error}}",
     "compatibilitySaved": "Stato di compatibilità predefinito salvato",
     "compatibilityScopeSaved": "Ambito della compatibilità predefinita salvato",
+    "compatibilityShownSaved": "Impostazione dello stato di compatibilità salvata",
+    "compatibilityShownSaveError": "Impossibile salvare l'impostazione dello stato di compatibilità: {{error}}",
     "updateChannelSaveError": "Impossibile salvare il canale di aggiornamento",
     "automaticUpdateSaveError": "Impossibile salvare l'impostazione di aggiornamento automatico",
     "cacheCleared": "Cache dei metadati svuotata",

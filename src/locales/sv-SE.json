@@ -294,6 +294,8 @@
     },
     "compat": {
       "title": "Kompatibilitetsstatus",
+      "showStatus": "Visa kompatibilitetsstatus för icke-Steam-spel",
+      "showStatusDescription": "När den är avstängd lägger insticksprogrammet inte till några kompatibilitetsmärken och Steam visar sin egen status. Dina val sparas.",
       "defaultStatus": "Standardkompatibilitetsstatus",
       "applyDefaultTo": "Använd standard för",
       "categoryAutomatic": "Automatisk",
@@ -988,6 +990,8 @@
     "compatibilityScopeSaveError": "Omfånget för standardkompatibiliteten kunde inte sparas: {{error}}",
     "compatibilitySaved": "Standardkompatibilitetsstatusen har sparats",
     "compatibilityScopeSaved": "Omfånget för standardkompatibilitetsstatusen har sparats",
+    "compatibilityShownSaved": "Inställningen för kompatibilitetsstatus har sparats",
+    "compatibilityShownSaveError": "Inställningen för kompatibilitetsstatus kunde inte sparas: {{error}}",
     "updateChannelSaveError": "Uppdateringskanalen kunde inte sparas",
     "automaticUpdateSaveError": "Inställningen för automatiska uppdateringar kunde inte sparas",
     "cacheCleared": "Metadatacachen har rensats",

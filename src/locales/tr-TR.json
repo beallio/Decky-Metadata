@@ -294,6 +294,8 @@
     },
     "compat": {
       "title": "Uyumluluk durumu",
+      "showStatus": "Steam dışı oyunlarda uyumluluk durumunu göster",
+      "showStatusDescription": "Kapalıyken eklenti uyumluluk rozeti eklemez ve Steam kendi durumunu gösterir. Seçimleriniz korunur.",
       "defaultStatus": "Varsayılan uyumluluk durumu",
       "applyDefaultTo": "Varsayılanı şuna uygula",
       "categoryAutomatic": "Otomatik",
@@ -988,6 +990,8 @@
     "compatibilityScopeSaveError": "Uyumluluk varsayılanı kapsamı kaydedilemedi: {{error}}",
     "compatibilitySaved": "Varsayılan uyumluluk durumu kaydedildi",
     "compatibilityScopeSaved": "Varsayılan uyumluluk kapsamı kaydedildi",
+    "compatibilityShownSaved": "Uyumluluk durumu ayarı kaydedildi",
+    "compatibilityShownSaveError": "Uyumluluk durumu ayarı kaydedilemedi: {{error}}",
     "updateChannelSaveError": "Güncelleme kanalı kaydedilemedi",
     "automaticUpdateSaveError": "Otomatik güncelleme ayarı kaydedilemedi",
     "cacheCleared": "Meta veri önbelleği temizlendi",

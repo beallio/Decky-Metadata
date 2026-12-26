@@ -298,6 +298,8 @@
     },
     "compat": {
       "title": "حالة التوافق",
+      "showStatus": "إظهار حالة التوافق على الألعاب غير التابعة لـ Steam",
+      "showStatusDescription": "عند الإيقاف، لا تضيف الإضافة أي شارات توافق وتعرض Steam حالتها الخاصة. يتم الاحتفاظ باختياراتك.",
       "defaultStatus": "حالة التوافق الافتراضية",
       "applyDefaultTo": "تطبيق الافتراضي على",
       "categoryAutomatic": "تلقائي",
@@ -992,6 +994,8 @@
     "compatibilityScopeSaveError": "تعذّر حفظ نطاق التوافق الافتراضي: {{error}}",
     "compatibilitySaved": "تم حفظ حالة التوافق الافتراضية",
     "compatibilityScopeSaved": "تم حفظ نطاق التوافق الافتراضي",
+    "compatibilityShownSaved": "تم حفظ إعداد حالة التوافق",
+    "compatibilityShownSaveError": "تعذّر حفظ إعداد حالة التوافق: {{error}}",
     "updateChannelSaveError": "تعذّر حفظ قناة التحديثات",
     "automaticUpdateSaveError": "تعذّر حفظ إعداد التحديث التلقائي",
     "cacheCleared": "تم مسح ذاكرة البيانات الوصفية المؤقتة",

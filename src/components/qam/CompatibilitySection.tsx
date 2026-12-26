@@ -1,4 +1,4 @@
-import { DialogControlsSection, DropdownItem, Field } from "@decky/ui";
+import { DialogControlsSection, DropdownItem, Field, ToggleField } from "@decky/ui";
 
 import { translateBackendError, useT } from "../../i18n";
 import { inlineStatusStyle } from "../../styles";
@@ -16,8 +16,11 @@ type CompatibilityBodyProps = {
   compatibilityDefaultError: string;
   compatibilityDefaultScope: CompatibilityDefaultScope;
   compatibilityDefaultScopeBusy: boolean;
+  compatibilityStatusShown: boolean;
+  compatibilityStatusShownBusy: boolean;
   onCompatibilityDefaultChange: (category: DeckCompatibilityCategory | null) => void;
   onCompatibilityDefaultScopeChange: (scope: CompatibilityDefaultScope) => void;
+  onCompatibilityStatusShownChange: (shown: boolean) => void;
 };
 
 export function CompatibilityBody({
@@ -27,8 +30,11 @@ export function CompatibilityBody({
   compatibilityDefaultError,
   compatibilityDefaultScope,
   compatibilityDefaultScopeBusy,
+  compatibilityStatusShown,
+  compatibilityStatusShownBusy,
   onCompatibilityDefaultChange,
   onCompatibilityDefaultScopeChange,
+  onCompatibilityStatusShownChange,
 }: CompatibilityBodyProps) {
   const t = useT();
 
@@ -84,11 +90,29 @@ export function CompatibilityBody({
   const scopeHelpDescription = `${scopeDescription(compatibilityDefaultScope)} ${t("qam.compat.perGameNote")}`;
   return (
     <DialogControlsSection>
+      <ToggleField
+        label={t("qam.compat.showStatus")}
+        description={t("qam.compat.showStatusDescription")}
+        checked={compatibilityStatusShown}
+        disabled={
+          !compatibilityDefaultLoaded ||
+          compatibilityDefaultBusy ||
+          compatibilityDefaultScopeBusy ||
+          compatibilityStatusShownBusy
+        }
+        onChange={onCompatibilityStatusShownChange}
+      />
       <DropdownItem
         label={t("qam.compat.defaultStatus")}
         rgOptions={compatibilityDefaultOptions}
         selectedOption={compatibilityDefault}
-        disabled={!compatibilityDefaultLoaded || compatibilityDefaultBusy || compatibilityDefaultScopeBusy}
+        disabled={
+          !compatibilityDefaultLoaded ||
+          compatibilityDefaultBusy ||
+          compatibilityDefaultScopeBusy ||
+          compatibilityStatusShownBusy ||
+          !compatibilityStatusShown
+        }
         onChange={(option) => onCompatibilityDefaultChange(option.data)}
         renderButtonValue={() => (
           <span style={dropdownValueStyle}>
@@ -105,6 +129,8 @@ export function CompatibilityBody({
           !compatibilityDefaultLoaded ||
           compatibilityDefaultBusy ||
           compatibilityDefaultScopeBusy ||
+          compatibilityStatusShownBusy ||
+          !compatibilityStatusShown ||
           compatibilityDefault === null
         }
         onChange={(option) => onCompatibilityDefaultScopeChange(option.data)}

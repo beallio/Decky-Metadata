@@ -3,16 +3,19 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   setCompatibilityDefault as saveCompatibilityDefault,
   setCompatibilityDefaultScope as saveCompatibilityDefaultScope,
+  setCompatibilityStatusShown as saveCompatibilityStatusShown,
 } from "../backend";
 import {
   compatibilityDefaultLoadedSnapshot,
   compatibilityDefaultScopeSnapshot,
   compatibilityDefaultSnapshot,
   compatibilityLifecycleSnapshot,
+  compatibilityStatusShownSnapshot,
   ensureCompatibilityDefault,
   isCompatibilityLifecycleCurrent,
   setConfirmedCompatibilityDefault,
   setConfirmedCompatibilityDefaultScope,
+  setConfirmedCompatibilityStatusShown,
   subscribeCompatibilityRevision,
 } from "../steam";
 import {
@@ -45,11 +48,18 @@ export function useCompatibilityPolicy() {
   const [compatibilityDefaultScopeBusy, setCompatibilityDefaultScopeBusy] = useState(
     initialPendingSave?.pendingKind === "scope",
   );
+  const [compatibilityStatusShown, setCompatibilityStatusShownState] = useState(
+    initialPendingSave ? initialPendingSave.shown : compatibilityStatusShownSnapshot(),
+  );
+  const [compatibilityStatusShownBusy, setCompatibilityStatusShownBusy] = useState(
+    initialPendingSave?.pendingKind === "shown",
+  );
   const compatibilityDefaultLoadVersion = useRef(0);
 
   const synchronizePolicySave = useCallback((
     fallbackCategory = compatibilityDefaultSnapshot(),
     fallbackScope = compatibilityDefaultScopeSnapshot(),
+    fallbackShown = compatibilityStatusShownSnapshot(),
   ) => {
     const shared = compatibilityPolicySaveSnapshot();
     if (
@@ -59,15 +69,19 @@ export function useCompatibilityPolicy() {
     ) {
       setCompatibilityDefault(shared.category);
       setCompatibilityDefaultScope(shared.scope);
+      setCompatibilityStatusShownState(shared.shown);
       setCompatibilityDefaultBusy(shared.pendingKind === "category");
       setCompatibilityDefaultScopeBusy(shared.pendingKind === "scope");
+      setCompatibilityStatusShownBusy(shared.pendingKind === "shown");
       setCompatibilityDefaultError(shared.error);
       return;
     }
     setCompatibilityDefault(fallbackCategory);
     setCompatibilityDefaultScope(fallbackScope);
+    setCompatibilityStatusShownState(fallbackShown);
     setCompatibilityDefaultBusy(false);
     setCompatibilityDefaultScopeBusy(false);
+    setCompatibilityStatusShownBusy(false);
     setCompatibilityDefaultError(
       shared?.lifecycleGeneration === compatibilityLifecycleSnapshot() ? shared.error : "",
     );
@@ -120,6 +134,7 @@ export function useCompatibilityPolicy() {
       lifecycleGeneration,
       previous,
       compatibilityDefaultScope,
+      compatibilityStatusShown,
     );
     compatibilityDefaultLoadVersion.current += 1;
     try {
@@ -127,14 +142,14 @@ export function useCompatibilityPolicy() {
       if (!isCompatibilityLifecycleCurrent(lifecycleGeneration)) return;
       const confirmed = setConfirmedCompatibilityDefault(saved, lifecycleGeneration);
       if (!isCompatibilityLifecycleCurrent(lifecycleGeneration)) return;
-      settleCompatibilityPolicySave(saveId, lifecycleGeneration, confirmed, compatibilityDefaultScope);
+      settleCompatibilityPolicySave(saveId, lifecycleGeneration, confirmed, compatibilityDefaultScope, compatibilityStatusShown);
       toastSuccess(t("panel.toast.compatibility"), t("panel.compatibilitySaved"));
     } catch (error) {
       if (!isCompatibilityLifecycleCurrent(lifecycleGeneration)) return;
       const message = t("panel.compatibilitySaveError", {
         error: translateBackendError(error),
       });
-      settleCompatibilityPolicySave(saveId, lifecycleGeneration, previous, compatibilityDefaultScope, message);
+      settleCompatibilityPolicySave(saveId, lifecycleGeneration, previous, compatibilityDefaultScope, compatibilityStatusShown, message);
       toastError(t("panel.toast.compatibility"), message);
       log.warn("bridge", "compatibility default save failed", error);
     }
@@ -153,6 +168,7 @@ export function useCompatibilityPolicy() {
       lifecycleGeneration,
       compatibilityDefault,
       scope,
+      compatibilityStatusShown,
     );
     compatibilityDefaultLoadVersion.current += 1;
     try {
@@ -160,16 +176,46 @@ export function useCompatibilityPolicy() {
       if (!isCompatibilityLifecycleCurrent(lifecycleGeneration)) return;
       const confirmed = setConfirmedCompatibilityDefaultScope(saved, lifecycleGeneration);
       if (!isCompatibilityLifecycleCurrent(lifecycleGeneration)) return;
-      settleCompatibilityPolicySave(saveId, lifecycleGeneration, compatibilityDefault, confirmed);
+      settleCompatibilityPolicySave(saveId, lifecycleGeneration, compatibilityDefault, confirmed, compatibilityStatusShown);
       toastSuccess(t("panel.toast.compatibility"), t("panel.compatibilityScopeSaved"));
     } catch (error) {
       if (!isCompatibilityLifecycleCurrent(lifecycleGeneration)) return;
       const message = t("panel.compatibilityScopeSaveError", {
         error: translateBackendError(error),
       });
-      settleCompatibilityPolicySave(saveId, lifecycleGeneration, compatibilityDefault, previous, message);
+      settleCompatibilityPolicySave(saveId, lifecycleGeneration, compatibilityDefault, previous, compatibilityStatusShown, message);
       toastError(t("panel.toast.compatibility"), message);
       log.warn("bridge", "compatibility default scope save failed", error);
+    }
+  };
+
+  const onCompatibilityStatusShownChange = async (shown: boolean) => {
+    if (hasPendingCompatibilityPolicySave() || !compatibilityDefaultLoaded) return;
+    const previous = compatibilityStatusShown;
+    const lifecycleGeneration = compatibilityLifecycleSnapshot();
+    const saveId = beginCompatibilityPolicySave(
+      "shown",
+      lifecycleGeneration,
+      compatibilityDefault,
+      compatibilityDefaultScope,
+      shown,
+    );
+    compatibilityDefaultLoadVersion.current += 1;
+    try {
+      const saved = await saveCompatibilityStatusShown(shown);
+      if (!isCompatibilityLifecycleCurrent(lifecycleGeneration)) return;
+      const confirmed = setConfirmedCompatibilityStatusShown(saved, lifecycleGeneration);
+      if (!isCompatibilityLifecycleCurrent(lifecycleGeneration)) return;
+      settleCompatibilityPolicySave(saveId, lifecycleGeneration, compatibilityDefault, compatibilityDefaultScope, confirmed);
+      toastSuccess(t("panel.toast.compatibility"), t("panel.compatibilityShownSaved"));
+    } catch (error) {
+      if (!isCompatibilityLifecycleCurrent(lifecycleGeneration)) return;
+      const message = t("panel.compatibilityShownSaveError", {
+        error: translateBackendError(error),
+      });
+      settleCompatibilityPolicySave(saveId, lifecycleGeneration, compatibilityDefault, compatibilityDefaultScope, previous, message);
+      toastError(t("panel.toast.compatibility"), message);
+      log.warn("bridge", "compatibility status switch save failed", error);
     }
   };
 
@@ -180,7 +226,10 @@ export function useCompatibilityPolicy() {
     compatibilityDefaultError,
     compatibilityDefaultScope,
     compatibilityDefaultScopeBusy,
+    compatibilityStatusShown,
+    compatibilityStatusShownBusy,
     onCompatibilityDefaultChange,
     onCompatibilityDefaultScopeChange,
+    onCompatibilityStatusShownChange,
   };
 }

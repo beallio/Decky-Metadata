@@ -3585,6 +3585,8 @@ var qam$o = {
 	},
 	compat: {
 		title: "حالة التوافق",
+		showStatus: "إظهار حالة التوافق على الألعاب غير التابعة لـ Steam",
+		showStatusDescription: "عند الإيقاف، لا تضيف الإضافة أي شارات توافق وتعرض Steam حالتها الخاصة. يتم الاحتفاظ باختياراتك.",
 		defaultStatus: "حالة التوافق الافتراضية",
 		applyDefaultTo: "تطبيق الافتراضي على",
 		categoryAutomatic: "تلقائي",
@@ -4279,6 +4281,8 @@ var panel$o = {
 	compatibilityScopeSaveError: "تعذّر حفظ نطاق التوافق الافتراضي: {{error}}",
 	compatibilitySaved: "تم حفظ حالة التوافق الافتراضية",
 	compatibilityScopeSaved: "تم حفظ نطاق التوافق الافتراضي",
+	compatibilityShownSaved: "تم حفظ إعداد حالة التوافق",
+	compatibilityShownSaveError: "تعذّر حفظ إعداد حالة التوافق: {{error}}",
 	updateChannelSaveError: "تعذّر حفظ قناة التحديثات",
 	automaticUpdateSaveError: "تعذّر حفظ إعداد التحديث التلقائي",
 	cacheCleared: "تم مسح ذاكرة البيانات الوصفية المؤقتة",
@@ -5208,6 +5212,8 @@ var qam$n = {
 	},
 	compat: {
 		title: "Състояние за съвместимост",
+		showStatus: "Показване на състоянието за съвместимост за не-Steam игри",
+		showStatusDescription: "Когато е изключено, плъгинът не добавя значки за съвместимост и Steam показва своето състояние. Вашите избори се запазват.",
 		defaultStatus: "Състояние за съвместимост по подразбиране",
 		applyDefaultTo: "Прилагане по подразбиране към",
 		categoryAutomatic: "Автоматично",
@@ -5902,6 +5908,8 @@ var panel$n = {
 	compatibilityScopeSaveError: "Обхватът по подразбиране за съвместимост не можа да бъде запазен: {{error}}",
 	compatibilitySaved: "Състоянието за съвместимост по подразбиране е запазено",
 	compatibilityScopeSaved: "Обхватът по подразбиране за съвместимост е запазен",
+	compatibilityShownSaved: "Настройката за състоянието за съвместимост е запазена",
+	compatibilityShownSaveError: "Настройката за състоянието за съвместимост не можа да бъде запазена: {{error}}",
 	updateChannelSaveError: "Каналът за актуализации не можа да бъде запазен",
 	automaticUpdateSaveError: "Настройката за автоматични актуализации не можа да бъде запазена",
 	cacheCleared: "Кешът на метаданните е изчистен",
@@ -6801,6 +6809,8 @@ var qam$m = {
 	},
 	compat: {
 		title: "Stav kompatibility",
+		showStatus: "Zobrazovat stav kompatibility u her mimo Steam",
+		showStatusDescription: "Po vypnutí plugin nepřidává žádné odznaky kompatibility a Steam zobrazí svůj vlastní stav. Vaše volby zůstávají uloženy.",
 		defaultStatus: "Výchozí stav kompatibility",
 		applyDefaultTo: "Použít výchozí na",
 		categoryAutomatic: "Automaticky",
@@ -7495,6 +7505,8 @@ var panel$m = {
 	compatibilityScopeSaveError: "Rozsah výchozího stavu kompatibility se nepodařilo uložit: {{error}}",
 	compatibilitySaved: "Výchozí stav kompatibility uložen",
 	compatibilityScopeSaved: "Rozsah výchozího stavu kompatibility uložen",
+	compatibilityShownSaved: "Nastavení stavu kompatibility uloženo",
+	compatibilityShownSaveError: "Nastavení stavu kompatibility se nepodařilo uložit: {{error}}",
 	updateChannelSaveError: "Kanál aktualizací se nepodařilo uložit",
 	automaticUpdateSaveError: "Nastavení automatických aktualizací se nepodařilo uložit",
 	cacheCleared: "Mezipaměť metadat vymazána",
@@ -8408,6 +8420,8 @@ var qam$l = {
 	},
 	compat: {
 		title: "Kompatibilitätsstatus",
+		showStatus: "Kompatibilitätsstatus bei Nicht-Steam-Spielen anzeigen",
+		showStatusDescription: "Wenn deaktiviert, fügt das Plugin keine Kompatibilitätsabzeichen hinzu und Steam zeigt seinen eigenen Status. Deine Auswahl bleibt erhalten.",
 		defaultStatus: "Standard-Kompatibilitätsstatus",
 		applyDefaultTo: "Standard anwenden auf",
 		categoryAutomatic: "Automatisch",
@@ -9102,6 +9116,8 @@ var panel$l = {
 	compatibilityScopeSaveError: "Geltungsbereich des Standard-Kompatibilitätsstatus konnte nicht gespeichert werden: {{error}}",
 	compatibilitySaved: "Standard-Kompatibilitätsstatus gespeichert",
 	compatibilityScopeSaved: "Geltungsbereich des Standard-Kompatibilitätsstatus gespeichert",
+	compatibilityShownSaved: "Einstellung für den Kompatibilitätsstatus gespeichert",
+	compatibilityShownSaveError: "Einstellung für den Kompatibilitätsstatus konnte nicht gespeichert werden: {{error}}",
 	updateChannelSaveError: "Update-Kanal konnte nicht gespeichert werden",
 	automaticUpdateSaveError: "Einstellung für automatische Updates konnte nicht gespeichert werden",
 	cacheCleared: "Metadaten-Cache geleert",
@@ -9999,6 +10015,8 @@ var qam$k = {
 	},
 	compat: {
 		title: "Κατάσταση συμβατότητας",
+		showStatus: "Εμφάνιση κατάστασης συμβατότητας σε παιχνίδια εκτός Steam",
+		showStatusDescription: "Όταν είναι απενεργοποιημένη, το πρόσθετο δεν προσθέτει ετικέτες συμβατότητας και το Steam εμφανίζει τη δική του κατάσταση. Οι επιλογές σας διατηρούνται.",
 		defaultStatus: "Προεπιλεγμένη κατάσταση συμβατότητας",
 		applyDefaultTo: "Εφαρμογή προεπιλογής σε",
 		categoryAutomatic: "Αυτόματη",
@@ -10693,6 +10711,8 @@ var panel$k = {
 	compatibilityScopeSaveError: "Δεν ήταν δυνατή η αποθήκευση του προεπιλεγμένου εύρους συμβατότητας: {{error}}",
 	compatibilitySaved: "Η προεπιλεγμένη κατάσταση συμβατότητας αποθηκεύτηκε",
 	compatibilityScopeSaved: "Το προεπιλεγμένο εύρος συμβατότητας αποθηκεύτηκε",
+	compatibilityShownSaved: "Η ρύθμιση κατάστασης συμβατότητας αποθηκεύτηκε",
+	compatibilityShownSaveError: "Δεν ήταν δυνατή η αποθήκευση της ρύθμισης κατάστασης συμβατότητας: {{error}}",
 	updateChannelSaveError: "Δεν ήταν δυνατή η αποθήκευση του καναλιού ενημερώσεων",
 	automaticUpdateSaveError: "Δεν ήταν δυνατή η αποθήκευση της ρύθμισης αυτόματων ενημερώσεων",
 	cacheCleared: "Η προσωρινή μνήμη μεταδεδομένων εκκαθαρίστηκε",
@@ -11590,6 +11610,8 @@ var qam$j = {
 	},
 	compat: {
 		title: "Compatibility status",
+		showStatus: "Show compatibility status on non-Steam games",
+		showStatusDescription: "When off, the plugin adds no compatibility badges and Steam shows its own status. Your choices are kept.",
 		defaultStatus: "Default compatibility status",
 		applyDefaultTo: "Apply default to",
 		categoryAutomatic: "Automatic",
@@ -12284,6 +12306,8 @@ var panel$j = {
 	compatibilityScopeSaveError: "Compatibility default scope could not be saved: {{error}}",
 	compatibilitySaved: "Default compatibility status saved",
 	compatibilityScopeSaved: "Default compatibility scope saved",
+	compatibilityShownSaved: "Compatibility status setting saved",
+	compatibilityShownSaveError: "Compatibility status setting could not be saved: {{error}}",
 	updateChannelSaveError: "Update channel could not be saved",
 	automaticUpdateSaveError: "Automatic update setting could not be saved",
 	cacheCleared: "Metadata cache cleared",
@@ -13182,6 +13206,8 @@ var qam$i = {
 	},
 	compat: {
 		title: "Estado de compatibilidad",
+		showStatus: "Mostrar estado de compatibilidad en juegos que no son de Steam",
+		showStatusDescription: "Cuando está desactivado, el plugin no añade insignias de compatibilidad y Steam muestra su propio estado. Se conservan tus elecciones.",
 		defaultStatus: "Estado de compatibilidad predeterminado",
 		applyDefaultTo: "Aplicar el valor predeterminado a",
 		categoryAutomatic: "Automático",
@@ -13876,6 +13902,8 @@ var panel$i = {
 	compatibilityScopeSaveError: "No se pudo guardar el ámbito de la compatibilidad predeterminada: {{error}}",
 	compatibilitySaved: "Estado de compatibilidad predeterminado guardado",
 	compatibilityScopeSaved: "Ámbito de compatibilidad predeterminado guardado",
+	compatibilityShownSaved: "Ajuste de estado de compatibilidad guardado",
+	compatibilityShownSaveError: "No se pudo guardar el ajuste de estado de compatibilidad: {{error}}",
 	updateChannelSaveError: "No se pudo guardar el canal de actualizaciones",
 	automaticUpdateSaveError: "No se pudo guardar el ajuste de actualización automática",
 	cacheCleared: "Caché de metadatos borrada",
@@ -14781,6 +14809,8 @@ var qam$h = {
 	},
 	compat: {
 		title: "Yhteensopivuustila",
+		showStatus: "Näytä yhteensopivuustila Steamin ulkopuolisissa peleissä",
+		showStatusDescription: "Kun asetus on pois käytöstä, lisäosa ei lisää yhteensopivuusmerkkejä ja Steam näyttää oman tilansa. Valintasi säilytetään.",
 		defaultStatus: "Yhteensopivuuden oletustila",
 		applyDefaultTo: "Käytä oletusta kohteille",
 		categoryAutomatic: "Automaattinen",
@@ -15475,6 +15505,8 @@ var panel$h = {
 	compatibilityScopeSaveError: "Yhteensopivuuden oletuksen laajuutta ei voitu tallentaa: {{error}}",
 	compatibilitySaved: "Yhteensopivuuden oletustila tallennettu",
 	compatibilityScopeSaved: "Yhteensopivuuden oletustilan laajuus tallennettu",
+	compatibilityShownSaved: "Yhteensopivuustila-asetus tallennettu",
+	compatibilityShownSaveError: "Yhteensopivuustila-asetusta ei voitu tallentaa: {{error}}",
 	updateChannelSaveError: "Päivityskanavaa ei voitu tallentaa",
 	automaticUpdateSaveError: "Automaattisen päivityksen asetusta ei voitu tallentaa",
 	cacheCleared: "Metatietovälimuisti tyhjennetty",
@@ -16373,6 +16405,8 @@ var qam$g = {
 	},
 	compat: {
 		title: "État de compatibilité",
+		showStatus: "Afficher l'état de compatibilité sur les jeux non Steam",
+		showStatusDescription: "Lorsque l'option est désactivée, le plugin n'ajoute aucun badge de compatibilité et Steam affiche son propre état. Vos choix sont conservés.",
 		defaultStatus: "État de compatibilité par défaut",
 		applyDefaultTo: "Appliquer par défaut à",
 		categoryAutomatic: "Automatique",
@@ -17067,6 +17101,8 @@ var panel$g = {
 	compatibilityScopeSaveError: "Impossible d'enregistrer le périmètre par défaut de compatibilité : {{error}}",
 	compatibilitySaved: "État de compatibilité par défaut enregistré",
 	compatibilityScopeSaved: "Périmètre par défaut de compatibilité enregistré",
+	compatibilityShownSaved: "Paramètre d'état de compatibilité enregistré",
+	compatibilityShownSaveError: "Impossible d'enregistrer le paramètre d'état de compatibilité : {{error}}",
 	updateChannelSaveError: "Impossible d'enregistrer le canal de mise à jour",
 	automaticUpdateSaveError: "Impossible d'enregistrer le réglage de mise à jour automatique",
 	cacheCleared: "Cache des métadonnées vidé",
@@ -17973,6 +18009,8 @@ var qam$f = {
 	},
 	compat: {
 		title: "Stato di compatibilità",
+		showStatus: "Mostra lo stato di compatibilità sui giochi non Steam",
+		showStatusDescription: "Se disattivato, il plugin non aggiunge badge di compatibilità e Steam mostra il proprio stato. Le tue scelte vengono conservate.",
 		defaultStatus: "Stato di compatibilità predefinito",
 		applyDefaultTo: "Applica il valore predefinito a",
 		categoryAutomatic: "Automatico",
@@ -18667,6 +18705,8 @@ var panel$f = {
 	compatibilityScopeSaveError: "Impossibile salvare l'ambito della compatibilità predefinita: {{error}}",
 	compatibilitySaved: "Stato di compatibilità predefinito salvato",
 	compatibilityScopeSaved: "Ambito della compatibilità predefinita salvato",
+	compatibilityShownSaved: "Impostazione dello stato di compatibilità salvata",
+	compatibilityShownSaveError: "Impossibile salvare l'impostazione dello stato di compatibilità: {{error}}",
 	updateChannelSaveError: "Impossibile salvare il canale di aggiornamento",
 	automaticUpdateSaveError: "Impossibile salvare l'impostazione di aggiornamento automatico",
 	cacheCleared: "Cache dei metadati svuotata",
@@ -19571,6 +19611,8 @@ var qam$e = {
 	},
 	compat: {
 		title: "互換性ステータス",
+		showStatus: "Steam 以外のゲームに互換性ステータスを表示",
+		showStatusDescription: "オフにすると、プラグインは互換性バッジを追加せず、Steam が独自のステータスを表示します。選択内容は保持されます。",
 		defaultStatus: "既定の互換性ステータス",
 		applyDefaultTo: "既定値の適用先",
 		categoryAutomatic: "自動",
@@ -20265,6 +20307,8 @@ var panel$e = {
 	compatibilityScopeSaveError: "互換性の既定値の適用範囲を保存できませんでした: {{error}}",
 	compatibilitySaved: "既定の互換性ステータスを保存しました",
 	compatibilityScopeSaved: "既定の互換性の適用範囲を保存しました",
+	compatibilityShownSaved: "互換性ステータスの設定を保存しました",
+	compatibilityShownSaveError: "互換性ステータスの設定を保存できませんでした: {{error}}",
 	updateChannelSaveError: "アップデートチャンネルを保存できませんでした",
 	automaticUpdateSaveError: "自動アップデート設定を保存できませんでした",
 	cacheCleared: "メタデータキャッシュを消去しました",
@@ -21154,6 +21198,8 @@ var qam$d = {
 	},
 	compat: {
 		title: "თავსებადობის სტატუსი",
+		showStatus: "თავსებადობის სტატუსის ჩვენება არა-Steam თამაშებზე",
+		showStatusDescription: "გამორთვისას, დამატება არ ამატებს თავსებადობის ნიშნებს და Steam აჩვენებს საკუთარ სტატუსს. თქვენი არჩევანი შენახული რჩება.",
 		defaultStatus: "ნაგულისხმევი თავსებადობის სტატუსი",
 		applyDefaultTo: "ნაგულისხმევის გამოყენება",
 		categoryAutomatic: "ავტომატური",
@@ -21848,6 +21894,8 @@ var panel$d = {
 	compatibilityScopeSaveError: "თავსებადობის ნაგულისხმევი ფარგლები ვერ შეინახა: {{error}}",
 	compatibilitySaved: "ნაგულისხმევი თავსებადობის სტატუსი შენახულია",
 	compatibilityScopeSaved: "ნაგულისხმევი თავსებადობის ფარგლები შენახულია",
+	compatibilityShownSaved: "თავსებადობის სტატუსის პარამეტრი შენახულია",
+	compatibilityShownSaveError: "თავსებადობის სტატუსის პარამეტრის შენახვა ვერ მოხერხდა: {{error}}",
 	updateChannelSaveError: "განახლების არხი ვერ შეინახა",
 	automaticUpdateSaveError: "ავტომატური განახლების პარამეტრი ვერ შეინახა",
 	cacheCleared: "მეტამონაცემების ქეში გასუფთავდა",
@@ -22744,6 +22792,8 @@ var qam$c = {
 	},
 	compat: {
 		title: "호환성 상태",
+		showStatus: "비Steam 게임에 호환성 상태 표시",
+		showStatusDescription: "끄면 플러그인이 호환성 배지를 추가하지 않으며 Steam이 자체 상태를 표시합니다. 선택한 내용은 유지됩니다.",
 		defaultStatus: "기본 호환성 상태",
 		applyDefaultTo: "기본값 적용 대상",
 		categoryAutomatic: "자동",
@@ -23438,6 +23488,8 @@ var panel$c = {
 	compatibilityScopeSaveError: "호환성 기본값 적용 범위를 저장할 수 없습니다: {{error}}",
 	compatibilitySaved: "기본 호환성 상태를 저장했습니다",
 	compatibilityScopeSaved: "기본 호환성 적용 범위를 저장했습니다",
+	compatibilityShownSaved: "호환성 상태 설정을 저장했습니다",
+	compatibilityShownSaveError: "호환성 상태 설정을 저장할 수 없습니다: {{error}}",
 	updateChannelSaveError: "업데이트 채널을 저장할 수 없습니다",
 	automaticUpdateSaveError: "자동 업데이트 설정을 저장할 수 없습니다",
 	cacheCleared: "메타데이터 캐시를 지웠습니다",
@@ -24327,6 +24379,8 @@ var qam$b = {
 	},
 	compat: {
 		title: "Compatibiliteitsstatus",
+		showStatus: "Compatibiliteitsstatus weergeven bij niet-Steam-games",
+		showStatusDescription: "Wanneer uitgeschakeld, voegt de plug-in geen compatibiliteitsbadges toe en toont Steam zijn eigen status. Jouw keuzes blijven bewaard.",
 		defaultStatus: "Standaard compatibiliteitsstatus",
 		applyDefaultTo: "Standaard toepassen op",
 		categoryAutomatic: "Automatisch",
@@ -25021,6 +25075,8 @@ var panel$b = {
 	compatibilityScopeSaveError: "Bereik van de standaardcompatibiliteit kon niet worden opgeslagen: {{error}}",
 	compatibilitySaved: "Standaard compatibiliteitsstatus opgeslagen",
 	compatibilityScopeSaved: "Bereik van de standaard compatibiliteitsstatus opgeslagen",
+	compatibilityShownSaved: "Instelling voor compatibiliteitsstatus opgeslagen",
+	compatibilityShownSaveError: "Instelling voor compatibiliteitsstatus kon niet worden opgeslagen: {{error}}",
 	updateChannelSaveError: "Updatekanaal kon niet worden opgeslagen",
 	automaticUpdateSaveError: "Instelling voor automatische updates kon niet worden opgeslagen",
 	cacheCleared: "Metadatacache gewist",
@@ -25920,6 +25976,8 @@ var qam$a = {
 	},
 	compat: {
 		title: "Status kompatybilności",
+		showStatus: "Pokazuj status kompatybilności w grach spoza Steam",
+		showStatusDescription: "Po wyłączeniu wtyczka nie dodaje odznak kompatybilności, a Steam pokazuje własny status. Twoje wybory pozostają zapisane.",
 		defaultStatus: "Domyślny status kompatybilności",
 		applyDefaultTo: "Stosuj domyślny do",
 		categoryAutomatic: "Automatycznie",
@@ -26614,6 +26672,8 @@ var panel$a = {
 	compatibilityScopeSaveError: "Nie udało się zapisać zakresu domyślnego statusu kompatybilności: {{error}}",
 	compatibilitySaved: "Zapisano domyślny status kompatybilności",
 	compatibilityScopeSaved: "Zapisano zakres domyślnego statusu kompatybilności",
+	compatibilityShownSaved: "Zapisano ustawienie statusu kompatybilności",
+	compatibilityShownSaveError: "Nie udało się zapisać ustawienia statusu kompatybilności: {{error}}",
 	updateChannelSaveError: "Nie udało się zapisać kanału aktualizacji",
 	automaticUpdateSaveError: "Nie udało się zapisać ustawienia automatycznych aktualizacji",
 	cacheCleared: "Pamięć podręczna metadanych wyczyszczona",
@@ -27528,6 +27588,8 @@ var qam$9 = {
 	},
 	compat: {
 		title: "Status de compatibilidade",
+		showStatus: "Mostrar status de compatibilidade em jogos que não são da Steam",
+		showStatusDescription: "Quando desativado, o plugin não adiciona selos de compatibilidade e a Steam mostra seu próprio status. Suas escolhas são mantidas.",
 		defaultStatus: "Status de compatibilidade padrão",
 		applyDefaultTo: "Aplicar padrão a",
 		categoryAutomatic: "Automático",
@@ -28222,6 +28284,8 @@ var panel$9 = {
 	compatibilityScopeSaveError: "Não foi possível salvar o escopo padrão de compatibilidade: {{error}}",
 	compatibilitySaved: "Status de compatibilidade padrão salvo",
 	compatibilityScopeSaved: "Escopo padrão de compatibilidade salvo",
+	compatibilityShownSaved: "Configuração de status de compatibilidade salva",
+	compatibilityShownSaveError: "Não foi possível salvar a configuração de status de compatibilidade: {{error}}",
 	updateChannelSaveError: "Não foi possível salvar o canal de atualização",
 	automaticUpdateSaveError: "Não foi possível salvar a configuração de atualização automática",
 	cacheCleared: "Cache de metadados limpo",
@@ -29128,6 +29192,8 @@ var qam$8 = {
 	},
 	compat: {
 		title: "Estado de compatibilidade",
+		showStatus: "Mostrar estado de compatibilidade em jogos que não são da Steam",
+		showStatusDescription: "Quando desativado, o plugin não adiciona selos de compatibilidade e a Steam mostra o seu próprio estado. As suas escolhas são mantidas.",
 		defaultStatus: "Estado de compatibilidade predefinido",
 		applyDefaultTo: "Aplicar predefinição a",
 		categoryAutomatic: "Automático",
@@ -29822,6 +29888,8 @@ var panel$8 = {
 	compatibilityScopeSaveError: "Não foi possível guardar o âmbito da compatibilidade predefinida: {{error}}",
 	compatibilitySaved: "Estado de compatibilidade predefinido guardado",
 	compatibilityScopeSaved: "Âmbito de compatibilidade predefinido guardado",
+	compatibilityShownSaved: "Definição de estado de compatibilidade guardada",
+	compatibilityShownSaveError: "Não foi possível guardar a definição de estado de compatibilidade: {{error}}",
 	updateChannelSaveError: "Não foi possível guardar o canal de atualização",
 	automaticUpdateSaveError: "Não foi possível guardar a definição de atualização automática",
 	cacheCleared: "Cache de metadados limpa",
@@ -30728,6 +30796,8 @@ var qam$7 = {
 	},
 	compat: {
 		title: "Starea de compatibilitate",
+		showStatus: "Afișează starea de compatibilitate pentru jocurile non-Steam",
+		showStatusDescription: "Când este dezactivată, pluginul nu adaugă insigne de compatibilitate, iar Steam afișează propria stare. Alegerile tale sunt păstrate.",
 		defaultStatus: "Starea de compatibilitate implicită",
 		applyDefaultTo: "Aplică implicit la",
 		categoryAutomatic: "Automat",
@@ -31422,6 +31492,8 @@ var panel$7 = {
 	compatibilityScopeSaveError: "Domeniul de aplicare al compatibilității implicite nu a putut fi salvat: {{error}}",
 	compatibilitySaved: "Starea de compatibilitate implicită a fost salvată",
 	compatibilityScopeSaved: "Domeniul de aplicare al compatibilității implicite a fost salvat",
+	compatibilityShownSaved: "Setarea stării de compatibilitate a fost salvată",
+	compatibilityShownSaveError: "Setarea stării de compatibilitate nu a putut fi salvată: {{error}}",
 	updateChannelSaveError: "Canalul de actualizare nu a putut fi salvat",
 	automaticUpdateSaveError: "Setarea de actualizare automată nu a putut fi salvată",
 	cacheCleared: "Memoria cache de metadate a fost golită",
@@ -32329,6 +32401,8 @@ var qam$6 = {
 	},
 	compat: {
 		title: "Статус совместимости",
+		showStatus: "Показывать статус совместимости для игр вне Steam",
+		showStatusDescription: "Если выключено, плагин не добавляет значки совместимости, а Steam показывает свой собственный статус. Ваши выборы сохраняются.",
 		defaultStatus: "Статус совместимости по умолчанию",
 		applyDefaultTo: "Применять по умолчанию к",
 		categoryAutomatic: "Автоматически",
@@ -33023,6 +33097,8 @@ var panel$6 = {
 	compatibilityScopeSaveError: "Не удалось сохранить область статуса совместимости по умолчанию: {{error}}",
 	compatibilitySaved: "Статус совместимости по умолчанию сохранён",
 	compatibilityScopeSaved: "Область статуса совместимости по умолчанию сохранена",
+	compatibilityShownSaved: "Настройка статуса совместимости сохранена",
+	compatibilityShownSaveError: "Не удалось сохранить настройку статуса совместимости: {{error}}",
 	updateChannelSaveError: "Не удалось сохранить канал обновлений",
 	automaticUpdateSaveError: "Не удалось сохранить настройку автообновления",
 	cacheCleared: "Кэш метаданных очищен",
@@ -33936,6 +34012,8 @@ var qam$5 = {
 	},
 	compat: {
 		title: "Gjendja e përputhshmërisë",
+		showStatus: "Shfaq gjendjen e përputhshmërisë për lojërat jo-Steam",
+		showStatusDescription: "Kur është e fikur, shtesa nuk shton distinktivë përputhshmërie dhe Steam shfaq gjendjen e vet. Zgjedhjet e tua ruhen.",
 		defaultStatus: "Gjendja e paracaktuar e përputhshmërisë",
 		applyDefaultTo: "Zbato parazgjedhjen te",
 		categoryAutomatic: "Automatike",
@@ -34630,6 +34708,8 @@ var panel$5 = {
 	compatibilityScopeSaveError: "Fusha e paracaktuar e përputhshmërisë nuk mund të ruhej: {{error}}",
 	compatibilitySaved: "Gjendja e paracaktuar e përputhshmërisë u ruajt",
 	compatibilityScopeSaved: "Fusha e paracaktuar e përputhshmërisë u ruajt",
+	compatibilityShownSaved: "Cilësimi i gjendjes së përputhshmërisë u ruajt",
+	compatibilityShownSaveError: "Cilësimi i gjendjes së përputhshmërisë nuk mund të ruhej: {{error}}",
 	updateChannelSaveError: "Kanali i përditësimeve nuk mund të ruhej",
 	automaticUpdateSaveError: "Cilësimi i përditësimit automatik nuk mund të ruhej",
 	cacheCleared: "Cache-i i metadatave u pastrua",
@@ -35527,6 +35607,8 @@ var qam$4 = {
 	},
 	compat: {
 		title: "Kompatibilitetsstatus",
+		showStatus: "Visa kompatibilitetsstatus för icke-Steam-spel",
+		showStatusDescription: "När den är avstängd lägger insticksprogrammet inte till några kompatibilitetsmärken och Steam visar sin egen status. Dina val sparas.",
 		defaultStatus: "Standardkompatibilitetsstatus",
 		applyDefaultTo: "Använd standard för",
 		categoryAutomatic: "Automatisk",
@@ -36221,6 +36303,8 @@ var panel$4 = {
 	compatibilityScopeSaveError: "Omfånget för standardkompatibiliteten kunde inte sparas: {{error}}",
 	compatibilitySaved: "Standardkompatibilitetsstatusen har sparats",
 	compatibilityScopeSaved: "Omfånget för standardkompatibilitetsstatusen har sparats",
+	compatibilityShownSaved: "Inställningen för kompatibilitetsstatus har sparats",
+	compatibilityShownSaveError: "Inställningen för kompatibilitetsstatus kunde inte sparas: {{error}}",
 	updateChannelSaveError: "Uppdateringskanalen kunde inte sparas",
 	automaticUpdateSaveError: "Inställningen för automatiska uppdateringar kunde inte sparas",
 	cacheCleared: "Metadatacachen har rensats",
@@ -37118,6 +37202,8 @@ var qam$3 = {
 	},
 	compat: {
 		title: "Uyumluluk durumu",
+		showStatus: "Steam dışı oyunlarda uyumluluk durumunu göster",
+		showStatusDescription: "Kapalıyken eklenti uyumluluk rozeti eklemez ve Steam kendi durumunu gösterir. Seçimleriniz korunur.",
 		defaultStatus: "Varsayılan uyumluluk durumu",
 		applyDefaultTo: "Varsayılanı şuna uygula",
 		categoryAutomatic: "Otomatik",
@@ -37812,6 +37898,8 @@ var panel$3 = {
 	compatibilityScopeSaveError: "Uyumluluk varsayılanı kapsamı kaydedilemedi: {{error}}",
 	compatibilitySaved: "Varsayılan uyumluluk durumu kaydedildi",
 	compatibilityScopeSaved: "Varsayılan uyumluluk kapsamı kaydedildi",
+	compatibilityShownSaved: "Uyumluluk durumu ayarı kaydedildi",
+	compatibilityShownSaveError: "Uyumluluk durumu ayarı kaydedilemedi: {{error}}",
 	updateChannelSaveError: "Güncelleme kanalı kaydedilemedi",
 	automaticUpdateSaveError: "Otomatik güncelleme ayarı kaydedilemedi",
 	cacheCleared: "Meta veri önbelleği temizlendi",
@@ -38711,6 +38799,8 @@ var qam$2 = {
 	},
 	compat: {
 		title: "Статус сумісності",
+		showStatus: "Показувати статус сумісності для ігор поза Steam",
+		showStatusDescription: "Коли вимкнено, плагін не додає значки сумісності, а Steam показує власний статус. Ваші вибори зберігаються.",
 		defaultStatus: "Статус сумісності за замовчуванням",
 		applyDefaultTo: "Застосовувати за замовчуванням до",
 		categoryAutomatic: "Автоматично",
@@ -39405,6 +39495,8 @@ var panel$2 = {
 	compatibilityScopeSaveError: "Не вдалося зберегти область статусу сумісності за замовчуванням: {{error}}",
 	compatibilitySaved: "Статус сумісності за замовчуванням збережено",
 	compatibilityScopeSaved: "Область статусу сумісності за замовчуванням збережено",
+	compatibilityShownSaved: "Налаштування статусу сумісності збережено",
+	compatibilityShownSaveError: "Не вдалося зберегти налаштування статусу сумісності: {{error}}",
 	updateChannelSaveError: "Не вдалося зберегти канал оновлень",
 	automaticUpdateSaveError: "Не вдалося зберегти налаштування автооновлення",
 	cacheCleared: "Кеш метаданих очищено",
@@ -40317,6 +40409,8 @@ var qam$1 = {
 	},
 	compat: {
 		title: "兼容性状态",
+		showStatus: "在非 Steam 游戏上显示兼容性状态",
+		showStatusDescription: "关闭后，插件不会添加兼容性徽章，Steam 会显示其自身状态。你的选择会被保留。",
 		defaultStatus: "默认兼容性状态",
 		applyDefaultTo: "应用默认值到",
 		categoryAutomatic: "自动",
@@ -41011,6 +41105,8 @@ var panel$1 = {
 	compatibilityScopeSaveError: "无法保存默认兼容性范围：{{error}}",
 	compatibilitySaved: "已保存默认兼容性状态",
 	compatibilityScopeSaved: "已保存默认兼容性范围",
+	compatibilityShownSaved: "已保存兼容性状态设置",
+	compatibilityShownSaveError: "无法保存兼容性状态设置：{{error}}",
 	updateChannelSaveError: "无法保存更新通道",
 	automaticUpdateSaveError: "无法保存自动更新设置",
 	cacheCleared: "元数据缓存已清除",
@@ -41899,6 +41995,8 @@ var qam = {
 	},
 	compat: {
 		title: "相容性狀態",
+		showStatus: "在非 Steam 遊戲上顯示相容性狀態",
+		showStatusDescription: "關閉後，外掛程式不會新增相容性徽章，Steam 會顯示其自身狀態。你的選擇會被保留。",
 		defaultStatus: "預設相容性狀態",
 		applyDefaultTo: "將預設值套用至",
 		categoryAutomatic: "自動",
@@ -42593,6 +42691,8 @@ var panel = {
 	compatibilityScopeSaveError: "無法儲存預設相容性範圍：{{error}}",
 	compatibilitySaved: "已儲存預設相容性狀態",
 	compatibilityScopeSaved: "已儲存預設相容性範圍",
+	compatibilityShownSaved: "已儲存相容性狀態設定",
+	compatibilityShownSaveError: "無法儲存相容性狀態設定：{{error}}",
 	updateChannelSaveError: "無法儲存更新通道",
 	automaticUpdateSaveError: "無法儲存自動更新設定",
 	cacheCleared: "中繼資料快取已清除",
@@ -43820,6 +43920,8 @@ const getCompatibilityDefault = callable("get_compatibility_default");
 const setCompatibilityDefault = callable("set_compatibility_default");
 const getCompatibilityDefaultScope = callable("get_compatibility_default_scope");
 const setCompatibilityDefaultScope = callable("set_compatibility_default_scope");
+const getCompatibilityStatusShown = callable("get_compatibility_status_shown");
+const setCompatibilityStatusShown = callable("set_compatibility_status_shown");
 const checkForPluginUpdate = callable("check_for_plugin_update");
 const revalidatePluginUpdate = callable("revalidate_plugin_update");
 const recordUpdateInstallRequested = callable("record_update_install_requested");
@@ -43913,6 +44015,7 @@ var backend = /*#__PURE__*/Object.freeze({
     getCommunityFallbackPage: getCommunityFallbackPage,
     getCompatibilityDefault: getCompatibilityDefault,
     getCompatibilityDefaultScope: getCompatibilityDefaultScope,
+    getCompatibilityStatusShown: getCompatibilityStatusShown,
     getDebugLogging: getDebugLogging,
     getDelistedIndexStatus: getDelistedIndexStatus,
     getEditorHeaderSettings: getEditorHeaderSettings,
@@ -43969,6 +44072,7 @@ var backend = /*#__PURE__*/Object.freeze({
     setAutomaticUpdateChecks: setAutomaticUpdateChecks,
     setCompatibilityDefault: setCompatibilityDefault,
     setCompatibilityDefaultScope: setCompatibilityDefaultScope,
+    setCompatibilityStatusShown: setCompatibilityStatusShown,
     setDebugLogging: setDebugLogging,
     setEditorHeaderSettings: setEditorHeaderSettings,
     setFinishedBadgeSettings: setFinishedBadgeSettings,
@@ -44271,6 +44375,7 @@ const newCompatibilityMetadataState = () => ({
     compatibilityDefault: null,
     compatibilityDefaultLoaded: false,
     compatibilityDefaultScope: "all",
+    compatibilityStatusShown: true,
     compatibilityDefaultGeneration: 0,
     compatibilityLifecycleGeneration: 0,
     compatibilityDefaultLoadPromise: null,
@@ -44315,6 +44420,8 @@ const compatibilityRuntime = () => {
         }
         if (typeof state.metadataMatchRevision !== "number")
             state.metadataMatchRevision = 0;
+        if (typeof state.compatibilityStatusShown !== "boolean")
+            state.compatibilityStatusShown = true;
         if (!(existing.matchRevisionListeners instanceof Set)) {
             existing.matchRevisionListeners = new Set();
         }
@@ -44432,6 +44539,7 @@ const compatibilityRevisionSnapshot = () => metadataState.compatibilityRevision;
 const compatibilityDefaultSnapshot = () => metadataState.compatibilityDefault;
 const compatibilityDefaultLoadedSnapshot = () => metadataState.compatibilityDefaultLoaded;
 const compatibilityDefaultScopeSnapshot = () => metadataState.compatibilityDefaultScope;
+const compatibilityStatusShownSnapshot = () => metadataState.compatibilityStatusShown;
 const compatibilityLifecycleSnapshot = () => metadataState.compatibilityLifecycleGeneration;
 const isCompatibilityLifecycleCurrent = (generation) => generation === metadataState.compatibilityLifecycleGeneration;
 const subscribeCompatibilityRevision = (listener) => {
@@ -55991,14 +56099,17 @@ const resolvedUserCompatibilityCategory = (metadata, globalDefault, scope) => {
 };
 /**
  * Packed bits 0-9 for the effective policy, else null to keep Steam's value.
- * A Valve number wins. An explicit null means Valve has no rating, so Steam's
- * own bits stay. A legacy record without the SteamOS key uses the mapped Deck
+ * A hidden status disables the whole policy. A Valve number wins. An
+ * explicit null means Valve has no rating, so Steam's own bits stay. A legacy
+ * record without the SteamOS key uses the mapped Deck
  * category, but a missing Steam Machine or Frame key keeps Steam's own bits:
  * Valve can rate those devices below Deck, so inferring Deck claims a false
  * Verified. A user choice applies only to the Deck field; SteamOS, Machine and
  * Frame keep their native categories.
  */
 const effectiveCompatibilityPacked = (metadata, globalDefault = metadataState.compatibilityDefault, scope = metadataState.compatibilityDefaultScope, baselinePacked = 0) => {
+    if (!metadataState.compatibilityStatusShown)
+        return null;
     const userChoice = resolvedUserCompatibilityCategory(metadata, globalDefault, scope);
     if (userChoice !== null) {
         return userChoice | (userChoice << 2) | (baselinePacked & 0x3f0);
@@ -56469,6 +56580,19 @@ const setConfirmedCompatibilityDefaultScope = (scope, lifecycleGeneration = meta
         notifyCompatibilityRevision();
     return scope;
 };
+/** Commit only a backend-confirmed status visibility, using the same one-pass policy path. */
+const setConfirmedCompatibilityStatusShown = (shown, lifecycleGeneration = metadataState.compatibilityLifecycleGeneration) => {
+    if (lifecycleGeneration !== metadataState.compatibilityLifecycleGeneration) {
+        return metadataState.compatibilityStatusShown;
+    }
+    const changedPolicy = metadataState.compatibilityStatusShown !== shown;
+    metadataState.compatibilityDefaultGeneration += 1;
+    metadataState.compatibilityStatusShown = shown;
+    const compatibilityChanged = applyCompatibilityDefault();
+    if (changedPolicy || compatibilityChanged)
+        notifyCompatibilityRevision();
+    return shown;
+};
 /** Start a new plugin lifetime and make unfinished work from the old one inert. */
 const beginCompatibilityLifecycle = () => {
     metadataState.compatibilityLifecycleGeneration += 1;
@@ -56486,6 +56610,7 @@ const beginCompatibilityLifecycle = () => {
     metadataState.compatibilityDefault = null;
     metadataState.compatibilityDefaultLoaded = false;
     metadataState.compatibilityDefaultScope = "all";
+    // Keep the last confirmed value so a reload does not flash badges while the new load runs.
     metadataState.compatibilityDefaultLoadPromise = null;
     metadataState.deferredCompatibilityUpdates.clear();
     metadataState.deferredEditorCompatibilityPublications.clear();
@@ -56505,10 +56630,14 @@ const ensureCompatibilityDefault = async () => {
         const request = Promise.all([
             getCompatibilityDefault(),
             getCompatibilityDefaultScope(),
-        ]).then(([value, scope]) => {
+            getCompatibilityStatusShown(),
+        ]).then(([value, scope, shown]) => {
             const category = isCompatibilityCategory$1(value) ? value : null;
             if (scope !== "steam" && scope !== "no-steam" && scope !== "metadata" && scope !== "all") {
                 throw new Error("invalid compatibility default scope response");
+            }
+            if (typeof shown !== "boolean") {
+                throw new Error("invalid compatibility status response");
             }
             if (requestGeneration !== metadataState.compatibilityDefaultGeneration ||
                 lifecycleGeneration !== metadataState.compatibilityLifecycleGeneration) {
@@ -56516,6 +56645,7 @@ const ensureCompatibilityDefault = async () => {
             }
             metadataState.compatibilityDefault = category;
             metadataState.compatibilityDefaultScope = scope;
+            metadataState.compatibilityStatusShown = shown;
             metadataState.compatibilityDefaultLoaded = true;
             applyCompatibilityDefault();
             notifyCompatibilityRevision();
@@ -56614,7 +56744,12 @@ let cachedMetadataRevision = null;
 const refreshMetadataCache = async () => {
     const lifecycleGeneration = metadataState.compatibilityLifecycleGeneration;
     const wasLoaded = metadataState.metadataLoaded;
-    const { revision, records: all } = await getMetadataIfChanged(cachedMetadataRevision);
+    // A saved "off" must be known before metadata is applied; a failed settings
+    // load must not block metadata, and bootstrap logs and retries it.
+    const [{ revision, records: all }] = await Promise.all([
+        getMetadataIfChanged(cachedMetadataRevision),
+        ensureCompatibilityDefault().catch(() => undefined),
+    ]);
     if (lifecycleGeneration !== metadataState.compatibilityLifecycleGeneration)
         return;
     if (all === null) {
@@ -65954,7 +66089,7 @@ function ArtworkBody({ snapshot, listReady, onSettingsChange, onFillMissing, onR
 const compatibilityDefaultData = [null, 3, 2, 1, 0];
 const compatibilityDefaultScopeData = ["steam", "no-steam", "metadata", "all"];
 const dropdownValueStyle$3 = { whiteSpace: "normal" };
-function CompatibilityBody({ compatibilityDefault, compatibilityDefaultLoaded, compatibilityDefaultBusy, compatibilityDefaultError, compatibilityDefaultScope, compatibilityDefaultScopeBusy, onCompatibilityDefaultChange, onCompatibilityDefaultScopeChange, }) {
+function CompatibilityBody({ compatibilityDefault, compatibilityDefaultLoaded, compatibilityDefaultBusy, compatibilityDefaultError, compatibilityDefaultScope, compatibilityDefaultScopeBusy, compatibilityStatusShown, compatibilityStatusShownBusy, onCompatibilityDefaultChange, onCompatibilityDefaultScopeChange, onCompatibilityStatusShownChange, }) {
     const t = useT();
     const categoryLabel = (category) => {
         switch (category) {
@@ -66003,9 +66138,18 @@ function CompatibilityBody({ compatibilityDefault, compatibilityDefaultLoaded, c
         label: scopeLabel(data),
     }));
     const scopeHelpDescription = `${scopeDescription(compatibilityDefaultScope)} ${t("qam.compat.perGameNote")}`;
-    return (SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.compat.defaultStatus"), rgOptions: compatibilityDefaultOptions, selectedOption: compatibilityDefault, disabled: !compatibilityDefaultLoaded || compatibilityDefaultBusy || compatibilityDefaultScopeBusy, onChange: (option) => onCompatibilityDefaultChange(option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle$3, children: compatibilityDefaultOptions.find((option) => option.data === compatibilityDefault)?.label })) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.compat.applyDefaultTo"), description: scopeHelpDescription, rgOptions: compatibilityDefaultScopeOptions, selectedOption: compatibilityDefaultScope, disabled: !compatibilityDefaultLoaded ||
+    return (SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.ToggleField, { label: t("qam.compat.showStatus"), description: t("qam.compat.showStatusDescription"), checked: compatibilityStatusShown, disabled: !compatibilityDefaultLoaded ||
                     compatibilityDefaultBusy ||
                     compatibilityDefaultScopeBusy ||
+                    compatibilityStatusShownBusy, onChange: onCompatibilityStatusShownChange }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.compat.defaultStatus"), rgOptions: compatibilityDefaultOptions, selectedOption: compatibilityDefault, disabled: !compatibilityDefaultLoaded ||
+                    compatibilityDefaultBusy ||
+                    compatibilityDefaultScopeBusy ||
+                    compatibilityStatusShownBusy ||
+                    !compatibilityStatusShown, onChange: (option) => onCompatibilityDefaultChange(option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle$3, children: compatibilityDefaultOptions.find((option) => option.data === compatibilityDefault)?.label })) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.compat.applyDefaultTo"), description: scopeHelpDescription, rgOptions: compatibilityDefaultScopeOptions, selectedOption: compatibilityDefaultScope, disabled: !compatibilityDefaultLoaded ||
+                    compatibilityDefaultBusy ||
+                    compatibilityDefaultScopeBusy ||
+                    compatibilityStatusShownBusy ||
+                    !compatibilityStatusShown ||
                     compatibilityDefault === null, onChange: (option) => onCompatibilityDefaultScopeChange(option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle$3, children: compatibilityDefaultScopeOptions.find((option) => option.data === compatibilityDefaultScope)?.label })) }), compatibilityDefaultError ? (SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: translateBackendError(compatibilityDefaultError) }) })) : null] }));
 }
 
@@ -69728,7 +69872,7 @@ const subscribeCompatibilityPolicySave = (listener) => {
     return () => runtime.policySaveListeners.delete(listener);
 };
 const hasPendingCompatibilityPolicySave = () => runtime.policySave !== null && runtime.policySave.pendingKind !== null;
-const beginCompatibilityPolicySave = (kind, lifecycleGeneration, category, scope) => {
+const beginCompatibilityPolicySave = (kind, lifecycleGeneration, category, scope, shown) => {
     const id = runtime.policySaveId + 1;
     runtime.policySaveId = id;
     runtime.policySave = {
@@ -69736,6 +69880,7 @@ const beginCompatibilityPolicySave = (kind, lifecycleGeneration, category, scope
         lifecycleGeneration,
         category,
         scope,
+        shown,
         pendingKind: kind,
         error: "",
     };
@@ -69743,7 +69888,7 @@ const beginCompatibilityPolicySave = (kind, lifecycleGeneration, category, scope
     return id;
 };
 /** Complete only the transaction from the current plugin lifetime. */
-const settleCompatibilityPolicySave = (id, lifecycleGeneration, category, scope, error = "") => {
+const settleCompatibilityPolicySave = (id, lifecycleGeneration, category, scope, shown, error = "") => {
     if (!runtime.policySave
         || runtime.policySave.id !== id
         || runtime.policySave.lifecycleGeneration !== lifecycleGeneration) {
@@ -69754,6 +69899,7 @@ const settleCompatibilityPolicySave = (id, lifecycleGeneration, category, scope,
         lifecycleGeneration,
         category,
         scope,
+        shown,
         pendingKind: null,
         error,
     };
@@ -69781,23 +69927,29 @@ function useCompatibilityPolicy() {
     const [compatibilityDefaultError, setCompatibilityDefaultError] = SP_REACT.useState(initialSave?.error ?? "");
     const [compatibilityDefaultScope, setCompatibilityDefaultScope$1] = SP_REACT.useState(initialPendingSave ? initialPendingSave.scope : compatibilityDefaultScopeSnapshot());
     const [compatibilityDefaultScopeBusy, setCompatibilityDefaultScopeBusy] = SP_REACT.useState(initialPendingSave?.pendingKind === "scope");
+    const [compatibilityStatusShown, setCompatibilityStatusShownState] = SP_REACT.useState(initialPendingSave ? initialPendingSave.shown : compatibilityStatusShownSnapshot());
+    const [compatibilityStatusShownBusy, setCompatibilityStatusShownBusy] = SP_REACT.useState(initialPendingSave?.pendingKind === "shown");
     const compatibilityDefaultLoadVersion = SP_REACT.useRef(0);
-    const synchronizePolicySave = SP_REACT.useCallback((fallbackCategory = compatibilityDefaultSnapshot(), fallbackScope = compatibilityDefaultScopeSnapshot()) => {
+    const synchronizePolicySave = SP_REACT.useCallback((fallbackCategory = compatibilityDefaultSnapshot(), fallbackScope = compatibilityDefaultScopeSnapshot(), fallbackShown = compatibilityStatusShownSnapshot()) => {
         const shared = compatibilityPolicySaveSnapshot();
         if (shared
             && shared.lifecycleGeneration === compatibilityLifecycleSnapshot()
             && shared.pendingKind !== null) {
             setCompatibilityDefault$1(shared.category);
             setCompatibilityDefaultScope$1(shared.scope);
+            setCompatibilityStatusShownState(shared.shown);
             setCompatibilityDefaultBusy(shared.pendingKind === "category");
             setCompatibilityDefaultScopeBusy(shared.pendingKind === "scope");
+            setCompatibilityStatusShownBusy(shared.pendingKind === "shown");
             setCompatibilityDefaultError(shared.error);
             return;
         }
         setCompatibilityDefault$1(fallbackCategory);
         setCompatibilityDefaultScope$1(fallbackScope);
+        setCompatibilityStatusShownState(fallbackShown);
         setCompatibilityDefaultBusy(false);
         setCompatibilityDefaultScopeBusy(false);
+        setCompatibilityStatusShownBusy(false);
         setCompatibilityDefaultError(shared?.lifecycleGeneration === compatibilityLifecycleSnapshot() ? shared.error : "");
     }, []);
     SP_REACT.useEffect(() => {
@@ -69846,7 +69998,7 @@ function useCompatibilityPolicy() {
             return;
         const previous = compatibilityDefault;
         const lifecycleGeneration = compatibilityLifecycleSnapshot();
-        const saveId = beginCompatibilityPolicySave("category", lifecycleGeneration, previous, compatibilityDefaultScope);
+        const saveId = beginCompatibilityPolicySave("category", lifecycleGeneration, previous, compatibilityDefaultScope, compatibilityStatusShown);
         compatibilityDefaultLoadVersion.current += 1;
         try {
             const saved = await setCompatibilityDefault(category);
@@ -69855,7 +70007,7 @@ function useCompatibilityPolicy() {
             const confirmed = setConfirmedCompatibilityDefault(saved, lifecycleGeneration);
             if (!isCompatibilityLifecycleCurrent(lifecycleGeneration))
                 return;
-            settleCompatibilityPolicySave(saveId, lifecycleGeneration, confirmed, compatibilityDefaultScope);
+            settleCompatibilityPolicySave(saveId, lifecycleGeneration, confirmed, compatibilityDefaultScope, compatibilityStatusShown);
             toastSuccess(t("panel.toast.compatibility"), t("panel.compatibilitySaved"));
         }
         catch (error) {
@@ -69864,7 +70016,7 @@ function useCompatibilityPolicy() {
             const message = t("panel.compatibilitySaveError", {
                 error: translateBackendError(error),
             });
-            settleCompatibilityPolicySave(saveId, lifecycleGeneration, previous, compatibilityDefaultScope, message);
+            settleCompatibilityPolicySave(saveId, lifecycleGeneration, previous, compatibilityDefaultScope, compatibilityStatusShown, message);
             toastError(t("panel.toast.compatibility"), message);
             warn("bridge", "compatibility default save failed", error);
         }
@@ -69876,7 +70028,7 @@ function useCompatibilityPolicy() {
             return;
         const previous = compatibilityDefaultScope;
         const lifecycleGeneration = compatibilityLifecycleSnapshot();
-        const saveId = beginCompatibilityPolicySave("scope", lifecycleGeneration, compatibilityDefault, scope);
+        const saveId = beginCompatibilityPolicySave("scope", lifecycleGeneration, compatibilityDefault, scope, compatibilityStatusShown);
         compatibilityDefaultLoadVersion.current += 1;
         try {
             const saved = await setCompatibilityDefaultScope(scope);
@@ -69885,7 +70037,7 @@ function useCompatibilityPolicy() {
             const confirmed = setConfirmedCompatibilityDefaultScope(saved, lifecycleGeneration);
             if (!isCompatibilityLifecycleCurrent(lifecycleGeneration))
                 return;
-            settleCompatibilityPolicySave(saveId, lifecycleGeneration, compatibilityDefault, confirmed);
+            settleCompatibilityPolicySave(saveId, lifecycleGeneration, compatibilityDefault, confirmed, compatibilityStatusShown);
             toastSuccess(t("panel.toast.compatibility"), t("panel.compatibilityScopeSaved"));
         }
         catch (error) {
@@ -69894,9 +70046,37 @@ function useCompatibilityPolicy() {
             const message = t("panel.compatibilityScopeSaveError", {
                 error: translateBackendError(error),
             });
-            settleCompatibilityPolicySave(saveId, lifecycleGeneration, compatibilityDefault, previous, message);
+            settleCompatibilityPolicySave(saveId, lifecycleGeneration, compatibilityDefault, previous, compatibilityStatusShown, message);
             toastError(t("panel.toast.compatibility"), message);
             warn("bridge", "compatibility default scope save failed", error);
+        }
+    };
+    const onCompatibilityStatusShownChange = async (shown) => {
+        if (hasPendingCompatibilityPolicySave() || !compatibilityDefaultLoaded)
+            return;
+        const previous = compatibilityStatusShown;
+        const lifecycleGeneration = compatibilityLifecycleSnapshot();
+        const saveId = beginCompatibilityPolicySave("shown", lifecycleGeneration, compatibilityDefault, compatibilityDefaultScope, shown);
+        compatibilityDefaultLoadVersion.current += 1;
+        try {
+            const saved = await setCompatibilityStatusShown(shown);
+            if (!isCompatibilityLifecycleCurrent(lifecycleGeneration))
+                return;
+            const confirmed = setConfirmedCompatibilityStatusShown(saved, lifecycleGeneration);
+            if (!isCompatibilityLifecycleCurrent(lifecycleGeneration))
+                return;
+            settleCompatibilityPolicySave(saveId, lifecycleGeneration, compatibilityDefault, compatibilityDefaultScope, confirmed);
+            toastSuccess(t("panel.toast.compatibility"), t("panel.compatibilityShownSaved"));
+        }
+        catch (error) {
+            if (!isCompatibilityLifecycleCurrent(lifecycleGeneration))
+                return;
+            const message = t("panel.compatibilityShownSaveError", {
+                error: translateBackendError(error),
+            });
+            settleCompatibilityPolicySave(saveId, lifecycleGeneration, compatibilityDefault, compatibilityDefaultScope, previous, message);
+            toastError(t("panel.toast.compatibility"), message);
+            warn("bridge", "compatibility status switch save failed", error);
         }
     };
     return {
@@ -69906,8 +70086,11 @@ function useCompatibilityPolicy() {
         compatibilityDefaultError,
         compatibilityDefaultScope,
         compatibilityDefaultScopeBusy,
+        compatibilityStatusShown,
+        compatibilityStatusShownBusy,
         onCompatibilityDefaultChange,
         onCompatibilityDefaultScopeChange,
+        onCompatibilityStatusShownChange,
     };
 }
 

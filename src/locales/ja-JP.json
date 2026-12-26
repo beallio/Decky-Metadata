@@ -293,6 +293,8 @@
     },
     "compat": {
       "title": "互換性ステータス",
+      "showStatus": "Steam 以外のゲームに互換性ステータスを表示",
+      "showStatusDescription": "オフにすると、プラグインは互換性バッジを追加せず、Steam が独自のステータスを表示します。選択内容は保持されます。",
       "defaultStatus": "既定の互換性ステータス",
       "applyDefaultTo": "既定値の適用先",
       "categoryAutomatic": "自動",
@@ -987,6 +989,8 @@
     "compatibilityScopeSaveError": "互換性の既定値の適用範囲を保存できませんでした: {{error}}",
     "compatibilitySaved": "既定の互換性ステータスを保存しました",
     "compatibilityScopeSaved": "既定の互換性の適用範囲を保存しました",
+    "compatibilityShownSaved": "互換性ステータスの設定を保存しました",
+    "compatibilityShownSaveError": "互換性ステータスの設定を保存できませんでした: {{error}}",
     "updateChannelSaveError": "アップデートチャンネルを保存できませんでした",
     "automaticUpdateSaveError": "自動アップデート設定を保存できませんでした",
     "cacheCleared": "メタデータキャッシュを消去しました",

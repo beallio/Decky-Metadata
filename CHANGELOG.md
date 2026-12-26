@@ -4,6 +4,12 @@ All notable changes to this project are documented here in Keep a Changelog form
 
 ## [Unreleased]
 
+### Added
+
+- You can now turn off the compatibility status on non-Steam games: use **Show
+  compatibility status on non-Steam games** in **Settings > Compatibility
+  status**. Your choices are kept for when you turn it on again.
+
 ### Fixed
 
 - Game pages open faster, and **Play** turns green sooner. HowLongToBeat times,

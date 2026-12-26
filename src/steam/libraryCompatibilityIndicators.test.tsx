@@ -104,7 +104,7 @@ import {
   type LibraryCompatibilityIndicatorDependencies,
   resolveLibraryCompatibilityIndicator,
 } from "./libraryCompatibilityIndicators";
-import { notifyCompatibilityRevision } from "./core";
+import { metadataState, notifyCompatibilityRevision } from "./core";
 import { setNativeCssClasses } from "./nativeCssClasses";
 
 const nativeShortcut = {
@@ -1620,6 +1620,30 @@ describe("installLibraryCompatibilityIndicators", () => {
       host.top = previousTop;
       host.SteamUIStore = previousSteamUiStore;
     }
+  });
+
+  it("hides the installed cover indicator while compatibility status is hidden and shows it again", () => {
+    const harness = makeHarness({
+      metadataForApp: () => ({ deck_compat_override: 3 }),
+    });
+    const home = renderHomeCapsule(harness.homeHandler!, harness.carousel, nativeShortcut.appid);
+    const homeSlot = home.output.props.children[2];
+    expect(renderCompatibilitySlot(homeSlot)).toMatchObject({
+      type: harness.indicator,
+      props: { display: 1, className: "home-compat" },
+    });
+
+    metadataState.compatibilityStatusShown = false;
+    try {
+      expect(renderCompatibilitySlot(homeSlot)).toBeNull();
+    } finally {
+      metadataState.compatibilityStatusShown = true;
+    }
+    expect(renderCompatibilitySlot(homeSlot)).toMatchObject({
+      type: harness.indicator,
+      props: { display: 1, className: "home-compat" },
+    });
+    harness.unpatchers[0]();
   });
 
   it("keeps mounted Home and grid badges reactive when Follow Valve data appears or disappears", () => {

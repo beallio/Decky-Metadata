@@ -294,6 +294,8 @@
     },
     "compat": {
       "title": "Yhteensopivuustila",
+      "showStatus": "Näytä yhteensopivuustila Steamin ulkopuolisissa peleissä",
+      "showStatusDescription": "Kun asetus on pois käytöstä, lisäosa ei lisää yhteensopivuusmerkkejä ja Steam näyttää oman tilansa. Valintasi säilytetään.",
       "defaultStatus": "Yhteensopivuuden oletustila",
       "applyDefaultTo": "Käytä oletusta kohteille",
       "categoryAutomatic": "Automaattinen",
@@ -988,6 +990,8 @@
     "compatibilityScopeSaveError": "Yhteensopivuuden oletuksen laajuutta ei voitu tallentaa: {{error}}",
     "compatibilitySaved": "Yhteensopivuuden oletustila tallennettu",
     "compatibilityScopeSaved": "Yhteensopivuuden oletustilan laajuus tallennettu",
+    "compatibilityShownSaved": "Yhteensopivuustila-asetus tallennettu",
+    "compatibilityShownSaveError": "Yhteensopivuustila-asetusta ei voitu tallentaa: {{error}}",
     "updateChannelSaveError": "Päivityskanavaa ei voitu tallentaa",
     "automaticUpdateSaveError": "Automaattisen päivityksen asetusta ei voitu tallentaa",
     "cacheCleared": "Metatietovälimuisti tyhjennetty",
