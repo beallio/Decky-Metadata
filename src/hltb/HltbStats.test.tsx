@@ -9,7 +9,7 @@ vi.mock("../i18n", async (importOriginal) => {
   return { ...actual, useT: () => actual.t };
 });
 import { Navigation } from "@decky/ui";
-import { HltbStats } from "./HltbStats";
+import { hltbCss, HltbStats } from "./HltbStats";
 import { DEFAULT_HLTB_SETTINGS } from "./settings";
 
 const stats = { main: 3600, plus: 5400, complete: 0, all: 7200 };
@@ -72,8 +72,7 @@ describe("HLTB stats", () => {
       const defaultButton = nodes(defaultTree).find(node => node.props.onActivate)!;
       expect(defaultButton.props.className).toContain("fhlkN4HzGQc-");
       expect(defaultButton.props.className).toContain("decky-metadata-hltb-details-button");
-      const styleNode = nodes(defaultTree).find(node => node.type === "style")!;
-      expect(text(styleNode)).toContain(":where(.decky-metadata-hltb-details-button)");
+      expect(hltbCss).toContain(":where(.decky-metadata-hltb-details-button)");
       const cleanTree = render({ settings: { ...DEFAULT_HLTB_SETTINGS, style: "clean" } });
       const cleanButton = nodes(cleanTree).find(node => node.props.onActivate)!;
       expect(cleanButton.props.className).toContain("_9bDYflwE-1c-");
@@ -81,7 +80,12 @@ describe("HLTB stats", () => {
       setNativeCssClasses(null);
     }
   });
-  it("retries Steam class lookup on later renders and caches successful results", () => {
+  it("retries Steam class lookup on later renders and caches successful results", async () => {
+    // The previous test left a final miss in the module: translated classes were loaded then.
+    vi.resetModules();
+    const { HltbStats: FreshStats } = await import("./HltbStats");
+    const render = (props: Partial<React.ComponentProps<typeof HltbStats>> = {}) =>
+      FreshStats({ stats, hltbId: 7231, settings: DEFAULT_HLTB_SETTINGS, launching: false, ...props });
     const detailsModule = { DeckVerifiedInfo: "native-details-info", Details: "native-details", Focused: "native-focused" };
     const menuModule = { MenuButton: "native-menu-button", ControllerConfigButton: "native-controller-button" };
     findClassModuleMock.mockReset().mockReturnValue(undefined);

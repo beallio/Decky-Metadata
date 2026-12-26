@@ -13,27 +13,40 @@ import { type ReactElement, useEffect, useRef, useState } from "react";
 import * as log from "../log";
 import { createRouteRenderPatcher, GAME_DETAIL_ROUTES, getNativeOverview, isNativeNonSteamShortcut, metadataCache } from "../steam/core";
 import { resolveSteamCssClass } from "../steam/nativeCssClasses";
+import { steamUiDocuments } from "../steam/steamUiHost";
 import { HltbController, type HltbSnapshot } from "./controller";
-import { HltbStats } from "./HltbStats";
+import { hltbCss, HltbStats } from "./HltbStats";
 import { getSteamHltbOverride, subscribeSteamOverrides } from "./steamOverrides";
 import { hltbStore, type HltbInputs } from "./store";
 import type { HltbBlur, HltbSettings } from "./settings";
 import type { HltbEntry } from "../backend";
 
 const ROW_KEY = "decky-metadata-hltb-row";
+const STYLE_ID = "decky-metadata-hltb-style";
+const JOINED_STYLE_ID = "decky-metadata-hltb-joined-style";
 const JOINED_CLASS = "decky-metadata-hltb-joined";
-const NO_SURFACE = { joined: false, height: 0, paddingTop: 0 };
 
 const px = (value: number) => String(Math.round(value * 100) / 100);
 
 /** One blur surface: the Play section's own, grown up over the HLTB bar. */
 const joinedRule = (height: number, paddingTop: number) => {
-  const inner = resolveSteamCssClass(appDetailsClasses?.InnerContainer, "appDetailsInnerContainer");
   const playSection = resolveSteamCssClass(basicAppDetailsSectionStylerClasses?.PlaySection, "playSection");
   const rule = `{ margin-top: calc(0px - ${px(height)}px); padding-top: calc(${px(paddingTop)}px + ${px(height)}px); }`;
-  if (inner && playSection) return `.${inner}:has(> .${JOINED_CLASS}) .${playSection} ${rule}`;
-  if (playSection) return `.${JOINED_CLASS} + * .${playSection} ${rule}`;
+  // Play directly follows the row whenever they join. No `:has()`: it restyles the page on each change inside it.
+  // The repeated class keeps the weight of three classes that themes were written against.
+  if (playSection) return `.${JOINED_CLASS}.${JOINED_CLASS} + * .${playSection} ${rule}`;
   return `.${JOINED_CLASS} + * ${rule}`;
+};
+
+/** One stylesheet per window for all game pages: a new one on each page makes the browser restyle that page. */
+const setStyle = (head: HTMLHeadElement, id: string, css: string) => {
+  let style = head.querySelector(`#${id}`);
+  if (!style) {
+    style = head.ownerDocument.createElement("style");
+    style.id = id;
+    head.appendChild(style);
+  }
+  if (style.textContent !== css) style.textContent = css;
 };
 
 const findHeaderElement = (row: HTMLDivElement): HTMLElement | undefined => {
@@ -154,27 +167,32 @@ function useNativeCleanSurface(
   style: HltbSettings["style"],
   blur: HltbBlur,
   pushPlayDown: boolean,
-): { joined: boolean; height: number; paddingTop: number } {
-  const [surface, setSurface] = useState(NO_SURFACE);
+): boolean {
+  const [joined, setJoined] = useState(false);
   const padding = useRef(0);
   useEffect(() => {
     const row = ref.current;
     const document = row?.ownerDocument;
     const view = document?.defaultView;
     if (!enabled || style === "default" || !row || !document || !view || !row.parentElement) {
-      setSurface((previous) => previous.joined ? NO_SURFACE : previous);
+      setJoined(false);
       return;
     }
     const names = ["--hltb-native-background", "--hltb-native-opacity", "--hltb-native-underlay", "--hltb-native-underlay-opacity", "--hltb-native-backdrop"];
-    const resize: { element: HTMLElement | null; observer: ResizeObserver | null } = { element: null, observer: null };
-    function update(): void {
+    const resize: { element: HTMLElement | null; height?: number; observer: ResizeObserver | null } = { element: null, observer: null };
+    let measured: { section: HTMLElement | null; className?: string; bar: HTMLElement | null };
+    const current = (): typeof measured => {
       const section = findPlaySectionElement(row);
-      const bar = row.querySelector<HTMLElement>(".decky-metadata-hltb-info");
+      return { section, className: section?.className, bar: row.querySelector<HTMLElement>(".decky-metadata-hltb-info") };
+    };
+    function update(): void {
+      measured = current();
+      const { section, bar } = measured;
       if (!section) {
         for (const name of names) row.style.removeProperty(name);
         resize.observer?.disconnect();
         resize.element = null;
-        setSurface((previous) => previous.joined ? NO_SURFACE : previous);
+        setJoined(false);
         return;
       }
       const computed = view.getComputedStyle(section);
@@ -182,39 +200,76 @@ function useNativeCleanSurface(
       if (!row.classList.contains(JOINED_CLASS)) padding.current = parseFloat(computed.paddingTop) || 0;
       // Layout height, not the rect: Steam animates an ancestor transform on page entry.
       const height = bar ? parseFloat(view.getComputedStyle(bar).height) || 0 : 0;
+      resize.height = bar?.offsetHeight;
       const radius = Number(/blur\(([\d.]+)px\)/.exec(computed.backdropFilter ?? "")?.[1] ?? 0);
       const joined = !pushPlayDown && style === "clean-default" && blur !== "none" && radius > 0 && height > 0;
-      row.style.setProperty("--hltb-native-background", joined ? "transparent" : computed.background);
-      row.style.setProperty("--hltb-native-opacity", joined ? "1" : computed.opacity);
-      row.style.setProperty("--hltb-native-backdrop", joined ? "none" : blur === "none" ? "none" : blur === "blur" ? "blur(8px)" : computed.backdropFilter);
       const appDetailsRootClass = resolveSteamCssClass(basicAppDetailsSectionStylerClasses?.AppDetailsRoot, "appDetailsRoot");
       const root = appDetailsRootClass ? section.closest<HTMLElement>(`.${appDetailsRootClass}`) : null;
       const underlay = !joined && root && !root.contains(row) ? view.getComputedStyle(root) : null;
-      row.style.setProperty("--hltb-native-underlay", joined ? "transparent" : underlay?.background ?? "transparent");
-      row.style.setProperty("--hltb-native-underlay-opacity", joined ? "1" : underlay?.opacity ?? "1");
+      const underlayBackground = underlay?.background ?? "transparent";
+      const underlayOpacity = underlay?.opacity ?? "1";
+      // Every read is above this line: a write between reads makes the browser lay out again.
+      row.style.setProperty("--hltb-native-background", joined ? "transparent" : computed.background);
+      row.style.setProperty("--hltb-native-opacity", joined ? "1" : computed.opacity);
+      row.style.setProperty("--hltb-native-backdrop", joined ? "none" : blur === "none" ? "none" : blur === "blur" ? "blur(8px)" : computed.backdropFilter);
+      row.style.setProperty("--hltb-native-underlay", underlayBackground);
+      row.style.setProperty("--hltb-native-underlay-opacity", underlayOpacity);
       if (bar !== resize.element) {
         resize.observer?.disconnect();
         resize.element = bar;
         if (bar) {
-          resize.observer ??= new view.ResizeObserver(update);
+          // The first report repeats the size that was just read.
+          resize.observer ??= new view.ResizeObserver(() => {
+            if (resize.element?.offsetHeight !== resize.height) update();
+          });
           resize.observer.observe(bar);
         }
       }
-      const next = joined ? { joined: true, height, paddingTop: padding.current } : NO_SURFACE;
-      setSurface((previous) => previous.joined === next.joined && previous.height === next.height && previous.paddingTop === next.paddingTop ? previous : next);
+      // The rule stays for the next page and matches only a row with the joined class.
+      if (joined) setStyle(document.head, JOINED_STYLE_ID, joinedRule(height, padding.current));
+      setJoined(joined);
     }
-    update();
-    const observer = new view.MutationObserver(update);
-    observer.observe(document.head, { childList: true, subtree: true, characterData: true, attributes: true });
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style"] });
+    // Steam mounts the page in many small steps, and a style read in between makes it lay out again. A new
+    // resize observation reports right after the browser's own layout, before the paint, when reads are free.
+    // Read the styles only for a theme change or a new Play section or bar.
+    let frame = 0;
+    let themed = true;
+    let settled: ReturnType<typeof setTimeout> | undefined;
+    const afterLayout = new view.ResizeObserver(() => {
+      afterLayout.disconnect();
+      const next = current();
+      if (themed || next.section !== measured.section || next.className !== measured.className || next.bar !== measured.bar) update();
+      themed = false;
+    });
+    // Started from a frame callback: from inside another observation the browser reports a loop error.
+    const schedule = () => {
+      frame ||= view.requestAnimationFrame(() => {
+        frame = 0;
+        afterLayout.observe(document.documentElement);
+      });
+    };
+    afterLayout.observe(document.documentElement);
+    const themeObserver = new view.MutationObserver(() => { themed = true; schedule(); });
+    themeObserver.observe(document.head, { childList: true, subtree: true, characterData: true, attributes: true });
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style"] });
+    const observer = new view.MutationObserver(() => {
+      schedule();
+      // One more read when the page is quiet catches a style that depends on other page content.
+      clearTimeout(settled);
+      settled = setTimeout(() => { themed = true; schedule(); }, 250);
+    });
     observer.observe(row.parentElement, { childList: true, subtree: true });
     return () => {
+      if (frame) view.cancelAnimationFrame(frame);
+      afterLayout.disconnect();
+      clearTimeout(settled);
+      themeObserver.disconnect();
       observer.disconnect();
       resize.observer?.disconnect();
       for (const name of names) row.style.removeProperty(name);
     };
   }, [enabled, style, blur, pushPlayDown]);
-  return surface;
+  return joined;
 }
 
 /**
@@ -421,12 +476,11 @@ function HltbGameRow({ appId }: { appId: number }) {
   const overlay = useStatusBandOverlay(ref, pushWanted);
   const room = usePushRoom(ref, pushWanted && !overlay && settings.respectMenuBar);
   const pushPlayDown = settings.pushPlayDown && !overlay && room?.push !== 0;
-  const surface = useNativeCleanSurface(ref, active, settings.style, settings.appearance.blur, pushPlayDown);
+  const joined = useNativeCleanSurface(ref, active, settings.style, settings.appearance.blur, pushPlayDown);
   const shortfall = room && room.push > 0 ? room.rowHeight - room.push : 0;
   if (!active) return null;
   return (
-    <div ref={ref} className={surface.joined ? JOINED_CLASS : undefined} style={{ position: "relative", transformStyle: "preserve-3d", marginTop: shortfall ? -shortfall : undefined }}>
-      {surface.joined && <style>{joinedRule(surface.height, surface.paddingTop)}</style>}
+    <div ref={ref} className={joined ? JOINED_CLASS : undefined} style={{ position: "relative", transformStyle: "preserve-3d", marginTop: shortfall ? -shortfall : undefined }}>
       <HltbStats stats={entry?.stats ?? null} hltbId={entry?.hltb_id ?? null} settings={{ ...settings, pushPlayDown }} launching={launching} />
     </div>
   );
@@ -466,6 +520,7 @@ function installHltbGameView(): () => void {
     const renderPatcher = createRouteRenderPatcher(handler);
     try {
       const patch = routerHook.addPatch(route, (tree: any) => {
+        for (const { head } of steamUiDocuments()) if (head) setStyle(head, STYLE_ID, hltbCss);
         renderPatcher.patch(findInReactTree(tree, (node: any) => node?.renderFunc));
         return tree;
       });
@@ -478,6 +533,9 @@ function installHltbGameView(): () => void {
     }
   }
   return () => {
+    for (const { head } of steamUiDocuments()) {
+      head?.querySelectorAll(`#${STYLE_ID}, #${JOINED_STYLE_ID}`).forEach((style) => style.remove());
+    }
     for (const unpatch of unpatchers.splice(0)) {
       try {
         unpatch();

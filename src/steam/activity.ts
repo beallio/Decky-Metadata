@@ -1,4 +1,4 @@
-import { findModuleChild } from "@decky/ui";
+import { callOriginal, findModuleChild, replacePatch } from "@decky/ui";
 import { findSteamVar } from "./steamUiModules";
 import { frontendLog, getCommunityFallbackPage, getMetadata, refreshSteamActivityForApp } from "../backend";
 import { requestedCommunityPage, resolveCommunityRequest } from "../communityFeed";
@@ -1475,11 +1475,12 @@ export const installNativeNewsHistoryRedirects = (unpatchers: Unpatch[]) => {
   try {
     const browserHistory = historyWindow.history;
     for (const methodName of ["pushState", "replaceState"] as const) {
-      const original = browserHistory?.[methodName];
-      if (typeof original !== "function") continue;
+      if (typeof browserHistory?.[methodName] !== "function") continue;
       let active = true;
-      const patched = function (this: History, ...args: any[]) {
-        if (!active) return original.apply(this, args as any);
+      // Decky's patch calls the browser from its own script. The same call from this bundle took
+      // about 10 ms once per game page on SteamOS, right before Play gets focus.
+      const patch = replacePatch(browserHistory, methodName, (args) => {
+        if (!active) return callOriginal;
         const target = String(args[2] || "");
         const state = historyStateFromArgs(args);
         if (methodName === "pushState" && shouldReplaceDeckyNativeNewsPush(target, state)) {
@@ -1503,32 +1504,26 @@ export const installNativeNewsHistoryRedirects = (unpatchers: Unpatch[]) => {
           }
         }
 
-        const navigation = deckyNativeNewsNavigation;
-        const navigationChanged = deckyNativeNewsNavigationChanges(target, state);
-        let callArgs = args;
+        if (clearNavigationAfterReplace || deckyNativeNewsNavigationChanges(target, state)) {
+          deckyNativeNewsNavigation = null;
+        }
         try {
           if (target.toLowerCase().includes("steamweb")) {
             const { state: newState, rewrote } = rewriteSteamwebNavState(args[0]);
-            if (rewrote) callArgs = [newState, args[1], args[2]];
+            if (rewrote) args[0] = newState;
           }
         } catch {
           // Steam navigation must continue even if the redirect probe fails.
         }
-        try {
-          return original.apply(this, callArgs as any);
-        } finally {
-          if (
-            deckyNativeNewsNavigation === navigation &&
-            (clearNavigationAfterReplace || navigationChanged)
-          ) {
-            deckyNativeNewsNavigation = null;
-          }
-        }
-      };
-      (browserHistory as any)[methodName] = patched;
+        return callOriginal;
+      });
       unpatchers.push(() => {
-        if ((browserHistory as any)[methodName] === patched) (browserHistory as any)[methodName] = original;
-        else active = false;
+        active = false;
+        try {
+          patch.unpatch();
+        } catch {
+          // Another plugin's wrapper hides Decky's patch chain; the handler is already off.
+        }
       });
     }
   } catch (error) {

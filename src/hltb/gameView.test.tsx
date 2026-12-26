@@ -136,8 +136,10 @@ const childElements = (node: React.ReactNode) =>
   React.Children.toArray(node).filter((child) => React.isValidElement(child)) as React.ReactElement<any>[];
 const statsOf = (row: { props: RowProps }) =>
   childElements(row.props.children).find((child) => child.type !== "style") as HltbStatsElement;
+/** The shared stylesheet stays in the page head; its rule applies only while the row has the joined class. */
+const joinedStyle = { id: "", textContent: "" };
 const ruleOf = (row: { props: RowProps }) =>
-  childElements(row.props.children).find((child) => child.type === "style")?.props.children as string | undefined;
+  String(row.props.className ?? "").includes("decky-metadata-hltb-joined") ? joinedStyle.textContent : undefined;
 const statsClassOf = (row: { props: RowProps }) => {
   const stats = statsOf(row);
   return String(stats.type(stats.props)?.props.className ?? "");
@@ -234,10 +236,17 @@ describe("HLTB game-page native surface", () => {
     class SizeObserver {
       connected = false;
       targets: unknown[] = [];
-      observe = vi.fn((target: unknown) => { this.connected = true; this.targets.push(target); });
+      /** A browser reports each new observation once, after the next layout. */
+      fresh = false;
+      observe = vi.fn((target: unknown) => { this.connected = true; this.fresh = true; this.targets.push(target); });
       disconnect = vi.fn(() => { this.connected = false; this.targets = []; });
       constructor(readonly callback: () => void) { resizers.push(this); }
     }
+    const layOut = () => {
+      for (const observer of [...resizers]) {
+        if (observer.connected && observer.fresh) { observer.fresh = false; observer.callback(); }
+      }
+    };
     const notify = (list: SurfaceObserver[], target?: unknown) => {
       for (const observer of list) {
         if (observer.connected && (!target || observer.targets?.includes(target))) observer.callback();
@@ -379,7 +388,12 @@ describe("HLTB game-page native surface", () => {
     const surface = { get offsetHeight() { return surfaceHeight ?? barHeight; } };
     const surfaceStyle = { marginTop: "0px", marginBottom: "0px" };
     const properties = new Map([["--unrelated-sentinel", "keep"]]);
-    const head = {};
+    Object.assign(joinedStyle, { id: "", textContent: "" });
+    const head = {
+      querySelector: () => joinedStyle.id ? joinedStyle : null,
+      appendChild: vi.fn(),
+      ownerDocument: { createElement: () => joinedStyle },
+    };
     const documentElement = {};
     const rowClasses = new Set<string>();
     const row = {
@@ -463,6 +477,7 @@ describe("HLTB game-page native surface", () => {
         const cleanup = slot.effect();
         slot.cleanup = typeof cleanup === "function" ? cleanup : undefined;
       }
+      layOut();
       return rendered;
     };
     /** Settles a state update made by an effect, which renders on the next pass. */
@@ -510,6 +525,7 @@ describe("HLTB game-page native surface", () => {
       const pending = Array.from(frames.values());
       frames.clear();
       for (const callback of pending) callback();
+      layOut();
     };
     return {
       observers, resizers, properties, settle, setBlur, setStyle, setPushPlayDown,
@@ -575,11 +591,11 @@ describe("HLTB game-page native surface", () => {
 
     expect(rendered.props.className).toBe("decky-metadata-hltb-joined");
     expect(ruleOf(rendered)).toBe(
-      ".inner-container:has(> .decky-metadata-hltb-joined) .play-section { margin-top: calc(0px - 48px); padding-top: calc(16px + 48px); }",
+      ".decky-metadata-hltb-joined.decky-metadata-hltb-joined + * .play-section { margin-top: calc(0px - 48px); padding-top: calc(16px + 48px); }",
     );
     page.expectJoinedSurface();
     page.expectHours(rendered);
-    expect(page.observers.filter((observer) => observer.connected)).toHaveLength(1);
+    expect(page.observers.filter((observer) => observer.connected)).toHaveLength(2);
     expect(page.resizers.filter((observer) => observer.connected)).toHaveLength(1);
     expect(backend.getHltbStats).not.toHaveBeenCalled();
   });
@@ -934,15 +950,20 @@ describe("HLTB game-page native surface", () => {
 
     page.setContainsRow(true);
     page.notifyTheme();
+    page.notifyTheme();
+    page.expectSurface("blur(3px)");
+    page.flushFrames();
     page.expectSurface("blur(3px)", { background: "transparent", opacity: "1" });
 
     page.setHasPlay(false);
     page.notifyTheme();
+    page.flushFrames();
     expect(Object.fromEntries(page.properties)).toEqual({ "--unrelated-sentinel": "keep" });
     expect(page.resizers.filter((observer) => observer.connected)).toHaveLength(0);
 
     page.setHasPlay(true);
     page.notifyTheme();
+    page.flushFrames();
     page.expectSurface("blur(3px)", { background: "transparent", opacity: "1" });
     rendered = page.settle();
     expect(rendered.props.className).toBeUndefined();
@@ -961,6 +982,7 @@ describe("HLTB game-page native surface", () => {
 
     page.setBackdrop("none");
     page.notifyTheme();
+    page.flushFrames();
     rendered = page.settle();
     expect(rendered.props.className).toBeUndefined();
     expect(ruleOf(rendered)).toBeUndefined();
@@ -968,6 +990,7 @@ describe("HLTB game-page native surface", () => {
 
     page.setBackdrop("blur(9px)");
     page.notifyTheme();
+    page.flushFrames();
     rendered = page.settle();
     expect(rendered.props.className).toBe("decky-metadata-hltb-joined");
     expect(ruleOf(rendered)).toContain("margin-top: calc(0px - 60px); padding-top: calc(16px + 60px)");
@@ -983,7 +1006,7 @@ describe("HLTB game-page native surface", () => {
     expect(ruleOf(rendered)).toBeUndefined();
     expect(Object.fromEntries(page.properties)).toEqual({ "--unrelated-sentinel": "keep" });
     for (const observer of page.observers) expect(observer.disconnect).toHaveBeenCalledTimes(1);
-    for (const observer of page.resizers) expect(observer.disconnect).toHaveBeenCalledTimes(1);
+    for (const observer of page.resizers) expect(observer.disconnect).toHaveBeenCalled();
     expect(page.observers.filter((observer) => observer.connected)).toHaveLength(0);
     expect(page.resizers.filter((observer) => observer.connected)).toHaveLength(0);
   });

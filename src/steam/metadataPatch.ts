@@ -1641,8 +1641,10 @@ export const installMetadataPatches = (unpatchers: Unpatch[]) => {
     unpatchers.push(
       safeAfterPatch(overviewProto, "BIsModOrShortcut", function (this: any, _args: any[], ret: any) {
         const appId = Number(this?.appid);
-        const path = currentRoutePath();
         const hasCache = !!metadataCache[String(appId)];
+        // Steam asks this many times per render. These cases keep Steam's answer on every route, so skip reading it.
+        if (!bypassTraceEnabled && (ret !== true || !hasCache || metadataState.bypassCounter === -1)) return ret;
+        const path = currentRoutePath();
         const isCurrentMatchedRender = isCurrentMatchedRenderRoute(path, appId);
         const bypassCounterBefore = metadataState.bypassCounter;
         const shieldBefore = metadataState.routeShield ? { ...metadataState.routeShield } : null;
@@ -1655,7 +1657,7 @@ export const installMetadataPatches = (unpatchers: Unpatch[]) => {
           bypassCounter: metadataState.bypassCounter,
           hasCache,
           isCurrentMatchedRenderRoute: isCurrentMatchedRender,
-          canRecoverStaleRoute: canRecoverStaleGameDetailRoute(path, appId),
+          canRecoverStaleRoute: !isCurrentMatchedRender && canRecoverStaleGameDetailRoute(path, appId),
           consumeShield: () => consumeRouteShield(appId),
         });
         metadataState.bypassCounter = decision.nextBypassCounter;
