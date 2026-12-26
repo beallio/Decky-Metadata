@@ -2,7 +2,7 @@ import { Navigation } from "@decky/ui";
 import { useEffect, useState } from "react";
 import type { ComponentType, ReactNode } from "react";
 import { useT } from "../i18n";
-import { getNativeOverview, subscribeMetadataMatchChanges } from "../steam/core";
+import { getNativeOverview, metadataMatchRevisionSnapshot, subscribeMetadataMatchChanges } from "../steam/core";
 import { protonDbBadgeController } from "./controller";
 import { getResolvedProtonDbAppId, resolveProtonDbAppId, savedProtonDbAppId } from "./identity";
 import { ProtonDbIcon, protonDbTierLabel } from "./Icon";
@@ -18,9 +18,14 @@ export type NativeProtonDbButtonProps = {
 };
 
 function useBadgeSnapshot(displayedAppId: number) {
-  const [, update] = useState(0);
+  // The compared values keep an unchanged badge from rendering twice while its page opens.
+  const [, setSnapshot] = useState(protonDbBadgeController.getSnapshot());
+  const [, setMatchRevision] = useState(metadataMatchRevisionSnapshot());
   useEffect(() => {
-    const refresh = () => update(value => value + 1);
+    const refresh = () => {
+      setSnapshot(protonDbBadgeController.getSnapshot());
+      setMatchRevision(metadataMatchRevisionSnapshot());
+    };
     const unsubscribe = protonDbBadgeController.subscribe(refresh);
     const unsubscribeMatch = subscribeMetadataMatchChanges(appId => {
       if (appId === displayedAppId) refresh();
@@ -51,15 +56,16 @@ function useSourceAppId(displayedAppId: number, overview: unknown, active: boole
 }
 
 function useBadgeTier(sourceAppId: number | null, active: boolean) {
-  const [, update] = useState(0);
+  const tier = active && sourceAppId !== null ? protonDbBadgeController.getRating(sourceAppId).tier : null;
+  const [, setTier] = useState(tier);
   useEffect(() => {
     if (!active || sourceAppId === null) return;
-    const refresh = () => update(value => value + 1);
+    const refresh = () => setTier(protonDbBadgeController.getRating(sourceAppId).tier);
     const unsubscribe = protonDbBadgeController.subscribeRating(sourceAppId, refresh);
     refresh();
     return unsubscribe;
   }, [sourceAppId, active]);
-  return active && sourceAppId !== null ? protonDbBadgeController.getRating(sourceAppId).tier : null;
+  return tier;
 }
 
 export function ProtonDbGameButton({ displayedAppId, overview, Button, className }: {

@@ -1086,7 +1086,12 @@ describe("installLibraryCompatibilityIndicators", () => {
     try {
       cards = [card];
       harness.runNextRetry();
-      expectPlayableCachedHomeCard(harness, grid);
+      // A plain wrapper would drop Steam's memo and render every card again on each Home update.
+      const item = grid.props.cellRenderer() as unknown as ReactModule.ReactElement<{ children: ReactModule.ReactElement<{ app: unknown }> }>;
+      const wrapped = item.props.children;
+      const wrapper = wrapped.type as unknown as { $$typeof: symbol; type: (props: unknown) => ReactModule.ReactElement<{ children: unknown[] }> };
+      expect(wrapper.$$typeof).toBe(innerMemo.$$typeof);
+      expect(renderCompatibilitySlot(wrapper.type(wrapped.props).props.children[2])).toMatchObject({ type: harness.indicator });
     } finally {
       harness.unpatchers[0]();
       restoreBridge();

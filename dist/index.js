@@ -43449,12 +43449,21 @@ const DEFAULT_TIME = { timeStyle: "short" };
 const formatDateTime = (value, options) => new Intl.DateTimeFormat(currentLocale(), DEFAULT_DATE_TIME).format(value);
 const formatDate = (value, options) => new Intl.DateTimeFormat(currentLocale(), options ?? DEFAULT_DATE).format(value);
 const formatTime = (value, options) => new Intl.DateTimeFormat(currentLocale(), DEFAULT_TIME).format(value);
+// Hours show on every game page, and creating a formatter takes longer than drawing the row.
+let hoursFormat;
+const formatHoursValue = (hours) => {
+    const locale = currentLocale();
+    if (hoursFormat?.locale !== locale) {
+        hoursFormat = { locale, format: new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) };
+    }
+    return hoursFormat.format.format(hours);
+};
 const formatHours = (hours) => t("common.hours", {
     count: hours,
-    value: formatNumber(hours, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+    value: formatHoursValue(hours),
 });
 const formatHoursShort = (hours) => t("common.hoursShort", {
-    value: formatNumber(hours, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+    value: formatHoursValue(hours),
 });
 
 // Not "/decky-metadata/settings": that matches the editor route "/decky-metadata/:appid".
@@ -44867,7 +44876,18 @@ const isCurrentMetadataEditorRoute = (routeContext, appId) => {
  * exact plugin editor is part of its selected app's still-mounted detail tree;
  * ordinary Game Info protection remains limited to `isCurrentGameInfoRoute`.
  */
-const isCurrentMatchedRenderRoute = (routeContext, appId) => isCurrentGameDetailRoute(routeContext, appId) || isCurrentMetadataEditorRoute(routeContext, appId);
+const isCurrentMatchedRenderRoute = (routeContext, appId) => {
+    // One page render asks this many times for the same app and route.
+    if (matchedRenderRoute?.routeContext !== routeContext || matchedRenderRoute.appId !== appId) {
+        matchedRenderRoute = {
+            routeContext,
+            appId,
+            matched: isCurrentGameDetailRoute(routeContext, appId) || isCurrentMetadataEditorRoute(routeContext, appId),
+        };
+    }
+    return matchedRenderRoute.matched;
+};
+let matchedRenderRoute;
 /**
  * True only for the exact Game Info tab of this app. Other detail tabs share
  * the app route, but leaving Game Info must release a held compatibility
@@ -48368,7 +48388,8 @@ class HltbController {
     }
 }
 
-// Steam may register these CSS modules after the plugin loads.
+// Steam may register these CSS modules after the plugin loads, so a miss is retried on the next
+// render. With a translated class there is nothing more to gain: stop searching every module.
 let detailsClassesCache;
 let menuButtonClassesCache;
 const detailsClasses = () => {
@@ -48377,6 +48398,8 @@ const detailsClasses = () => {
             const found = DFL.findClassModule((module) => module.DeckVerifiedInfo && module.Details);
             if (found && typeof found === "object")
                 detailsClassesCache = found;
+            else if (getNativeCssClass("deckVerifiedInfo"))
+                detailsClassesCache = {};
         }
         catch { /* Retry on the next render. */ }
     }
@@ -48388,12 +48411,14 @@ const menuButtonClasses = () => {
             const found = DFL.findClassModule((module) => module.MenuButton && module.ControllerConfigButton);
             if (found && typeof found === "object")
                 menuButtonClassesCache = found;
+            else if (getNativeCssClass("menuButton"))
+                menuButtonClassesCache = {};
         }
         catch { /* Retry on the next render. */ }
     }
     return menuButtonClassesCache ?? {};
 };
-const css$2 = `
+const hltbCss = `
 /* Preserve Steam's 3D context through both wrappers for backdrop sampling. */
 #decky-metadata-hltb { background: var(--hltb-native-underlay, none); opacity: var(--hltb-native-underlay-opacity, 1); transform-style: preserve-3d; }
 .decky-metadata-hltb-info {
@@ -48467,25 +48492,36 @@ function HltbStats({ stats, hltbId, settings, launching }) {
     const deckVerifiedDetailsClass = resolveSteamCssClass(nativeDetailsClasses.Details, "deckVerifiedDetails");
     const deckVerifiedFocusedClass = resolveSteamCssClass(nativeDetailsClasses.Focused, "deckVerifiedFocused");
     const menuButtonClass = resolveSteamCssClass(nativeMenuButtonClasses.MenuButton, "menuButton") ?? "";
-    return SP_JSX.jsxs("div", { id: "decky-metadata-hltb", className: classes, style: vars, children: [SP_JSX.jsx("style", { children: css$2 }), SP_JSX.jsx("div", { className: "decky-metadata-hltb-info", children: SP_JSX.jsxs("ul", { children: [items.map(([show, seconds, label]) => show && SP_JSX.jsxs("li", { children: [SP_JSX.jsx("p", { className: "decky-metadata-hltb-gametime", children: seconds > 0 ? formatHours(seconds / 3600) : t("hltb.stats.noHours") }), SP_JSX.jsx("p", { className: "decky-metadata-hltb-label", children: label })] }, label)), hltbId && !settings.hideViewDetails ? SP_JSX.jsx("li", { className: "decky-metadata-hltb-details-item", children: style === "default"
-                                ? SP_JSX.jsx(DFL.Focusable, { className: `${deckVerifiedInfoClass} decky-metadata-hltb-details`, focusClassName: deckVerifiedFocusedClass, children: SP_JSX.jsx(DFL.Focusable, { className: [deckVerifiedDetailsClass, "decky-metadata-hltb-details-button"].filter(Boolean).join(" "), noFocusRing: false, onActivate: openDetails, children: t("hltb.details") }) })
-                                : SP_JSX.jsx(DFL.Focusable, { className: `${menuButtonClass} decky-metadata-hltb-menu-button${settings.nativeDetailsCorners ? " decky-metadata-hltb-native-corners" : ""}`, onActivate: openDetails, children: t("hltb.details") }) }) : null] }) })] });
+    return SP_JSX.jsx("div", { id: "decky-metadata-hltb", className: classes, style: vars, children: SP_JSX.jsx("div", { className: "decky-metadata-hltb-info", children: SP_JSX.jsxs("ul", { children: [items.map(([show, seconds, label]) => show && SP_JSX.jsxs("li", { children: [SP_JSX.jsx("p", { className: "decky-metadata-hltb-gametime", children: seconds > 0 ? formatHours(seconds / 3600) : t("hltb.stats.noHours") }), SP_JSX.jsx("p", { className: "decky-metadata-hltb-label", children: label })] }, label)), hltbId && !settings.hideViewDetails ? SP_JSX.jsx("li", { className: "decky-metadata-hltb-details-item", children: style === "default"
+                            ? SP_JSX.jsx(DFL.Focusable, { className: `${deckVerifiedInfoClass} decky-metadata-hltb-details`, focusClassName: deckVerifiedFocusedClass, children: SP_JSX.jsx(DFL.Focusable, { className: [deckVerifiedDetailsClass, "decky-metadata-hltb-details-button"].filter(Boolean).join(" "), noFocusRing: false, onActivate: openDetails, children: t("hltb.details") }) })
+                            : SP_JSX.jsx(DFL.Focusable, { className: `${menuButtonClass} decky-metadata-hltb-menu-button${settings.nativeDetailsCorners ? " decky-metadata-hltb-native-corners" : ""}`, onActivate: openDetails, children: t("hltb.details") }) }) : null] }) }) });
 }
 
 const ROW_KEY = "decky-metadata-hltb-row";
+const STYLE_ID$2 = "decky-metadata-hltb-style";
+const JOINED_STYLE_ID = "decky-metadata-hltb-joined-style";
 const JOINED_CLASS = "decky-metadata-hltb-joined";
-const NO_SURFACE = { joined: false, height: 0, paddingTop: 0 };
 const px = (value) => String(Math.round(value * 100) / 100);
 /** One blur surface: the Play section's own, grown up over the HLTB bar. */
 const joinedRule = (height, paddingTop) => {
-    const inner = resolveSteamCssClass(DFL.appDetailsClasses?.InnerContainer, "appDetailsInnerContainer");
     const playSection = resolveSteamCssClass(DFL.basicAppDetailsSectionStylerClasses?.PlaySection, "playSection");
     const rule = `{ margin-top: calc(0px - ${px(height)}px); padding-top: calc(${px(paddingTop)}px + ${px(height)}px); }`;
-    if (inner && playSection)
-        return `.${inner}:has(> .${JOINED_CLASS}) .${playSection} ${rule}`;
+    // Play directly follows the row whenever they join. No `:has()`: it restyles the page on each change inside it.
+    // The repeated class keeps the weight of three classes that themes were written against.
     if (playSection)
-        return `.${JOINED_CLASS} + * .${playSection} ${rule}`;
+        return `.${JOINED_CLASS}.${JOINED_CLASS} + * .${playSection} ${rule}`;
     return `.${JOINED_CLASS} + * ${rule}`;
+};
+/** One stylesheet per window for all game pages: a new one on each page makes the browser restyle that page. */
+const setStyle = (head, id, css) => {
+    let style = head.querySelector(`#${id}`);
+    if (!style) {
+        style = head.ownerDocument.createElement("style");
+        style.id = id;
+        head.appendChild(style);
+    }
+    if (style.textContent !== css)
+        style.textContent = css;
 };
 const findHeaderElement = (row) => {
     const container = row.parentElement;
@@ -48599,27 +48635,32 @@ function useHltbMatch(appId, wanted) {
  * the bar and underlay stay transparent and the Play rule supplies the surface.
  */
 function useNativeCleanSurface(ref, enabled, style, blur, pushPlayDown) {
-    const [surface, setSurface] = SP_REACT.useState(NO_SURFACE);
+    const [joined, setJoined] = SP_REACT.useState(false);
     const padding = SP_REACT.useRef(0);
     SP_REACT.useEffect(() => {
         const row = ref.current;
         const document = row?.ownerDocument;
         const view = document?.defaultView;
         if (!enabled || style === "default" || !row || !document || !view || !row.parentElement) {
-            setSurface((previous) => previous.joined ? NO_SURFACE : previous);
+            setJoined(false);
             return;
         }
         const names = ["--hltb-native-background", "--hltb-native-opacity", "--hltb-native-underlay", "--hltb-native-underlay-opacity", "--hltb-native-backdrop"];
         const resize = { element: null, observer: null };
-        function update() {
+        let measured;
+        const current = () => {
             const section = findPlaySectionElement(row);
-            const bar = row.querySelector(".decky-metadata-hltb-info");
+            return { section, className: section?.className, bar: row.querySelector(".decky-metadata-hltb-info") };
+        };
+        function update() {
+            measured = current();
+            const { section, bar } = measured;
             if (!section) {
                 for (const name of names)
                     row.style.removeProperty(name);
                 resize.observer?.disconnect();
                 resize.element = null;
-                setSurface((previous) => previous.joined ? NO_SURFACE : previous);
+                setJoined(false);
                 return;
             }
             const computed = view.getComputedStyle(section);
@@ -48628,40 +48669,81 @@ function useNativeCleanSurface(ref, enabled, style, blur, pushPlayDown) {
                 padding.current = parseFloat(computed.paddingTop) || 0;
             // Layout height, not the rect: Steam animates an ancestor transform on page entry.
             const height = bar ? parseFloat(view.getComputedStyle(bar).height) || 0 : 0;
+            resize.height = bar?.offsetHeight;
             const radius = Number(/blur\(([\d.]+)px\)/.exec(computed.backdropFilter ?? "")?.[1] ?? 0);
             const joined = !pushPlayDown && style === "clean-default" && blur !== "none" && radius > 0 && height > 0;
-            row.style.setProperty("--hltb-native-background", joined ? "transparent" : computed.background);
-            row.style.setProperty("--hltb-native-opacity", joined ? "1" : computed.opacity);
-            row.style.setProperty("--hltb-native-backdrop", joined ? "none" : blur === "none" ? "none" : blur === "blur" ? "blur(8px)" : computed.backdropFilter);
             const appDetailsRootClass = resolveSteamCssClass(DFL.basicAppDetailsSectionStylerClasses?.AppDetailsRoot, "appDetailsRoot");
             const root = appDetailsRootClass ? section.closest(`.${appDetailsRootClass}`) : null;
             const underlay = !joined && root && !root.contains(row) ? view.getComputedStyle(root) : null;
-            row.style.setProperty("--hltb-native-underlay", joined ? "transparent" : underlay?.background ?? "transparent");
-            row.style.setProperty("--hltb-native-underlay-opacity", joined ? "1" : underlay?.opacity ?? "1");
+            const underlayBackground = underlay?.background ?? "transparent";
+            const underlayOpacity = underlay?.opacity ?? "1";
+            // Every read is above this line: a write between reads makes the browser lay out again.
+            row.style.setProperty("--hltb-native-background", joined ? "transparent" : computed.background);
+            row.style.setProperty("--hltb-native-opacity", joined ? "1" : computed.opacity);
+            row.style.setProperty("--hltb-native-backdrop", joined ? "none" : blur === "none" ? "none" : blur === "blur" ? "blur(8px)" : computed.backdropFilter);
+            row.style.setProperty("--hltb-native-underlay", underlayBackground);
+            row.style.setProperty("--hltb-native-underlay-opacity", underlayOpacity);
             if (bar !== resize.element) {
                 resize.observer?.disconnect();
                 resize.element = bar;
                 if (bar) {
-                    resize.observer ?? (resize.observer = new view.ResizeObserver(update));
+                    // The first report repeats the size that was just read.
+                    resize.observer ?? (resize.observer = new view.ResizeObserver(() => {
+                        if (resize.element?.offsetHeight !== resize.height)
+                            update();
+                    }));
                     resize.observer.observe(bar);
                 }
             }
-            const next = joined ? { joined: true, height, paddingTop: padding.current } : NO_SURFACE;
-            setSurface((previous) => previous.joined === next.joined && previous.height === next.height && previous.paddingTop === next.paddingTop ? previous : next);
+            // The rule stays for the next page and matches only a row with the joined class.
+            if (joined)
+                setStyle(document.head, JOINED_STYLE_ID, joinedRule(height, padding.current));
+            setJoined(joined);
         }
-        update();
-        const observer = new view.MutationObserver(update);
-        observer.observe(document.head, { childList: true, subtree: true, characterData: true, attributes: true });
-        observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style"] });
+        // Steam mounts the page in many small steps, and a style read in between makes it lay out again. A new
+        // resize observation reports right after the browser's own layout, before the paint, when reads are free.
+        // Read the styles only for a theme change or a new Play section or bar.
+        let frame = 0;
+        let themed = true;
+        let settled;
+        const afterLayout = new view.ResizeObserver(() => {
+            afterLayout.disconnect();
+            const next = current();
+            if (themed || next.section !== measured.section || next.className !== measured.className || next.bar !== measured.bar)
+                update();
+            themed = false;
+        });
+        // Started from a frame callback: from inside another observation the browser reports a loop error.
+        const schedule = () => {
+            frame || (frame = view.requestAnimationFrame(() => {
+                frame = 0;
+                afterLayout.observe(document.documentElement);
+            }));
+        };
+        afterLayout.observe(document.documentElement);
+        const themeObserver = new view.MutationObserver(() => { themed = true; schedule(); });
+        themeObserver.observe(document.head, { childList: true, subtree: true, characterData: true, attributes: true });
+        themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style"] });
+        const observer = new view.MutationObserver(() => {
+            schedule();
+            // One more read when the page is quiet catches a style that depends on other page content.
+            clearTimeout(settled);
+            settled = setTimeout(() => { themed = true; schedule(); }, 250);
+        });
         observer.observe(row.parentElement, { childList: true, subtree: true });
         return () => {
+            if (frame)
+                view.cancelAnimationFrame(frame);
+            afterLayout.disconnect();
+            clearTimeout(settled);
+            themeObserver.disconnect();
             observer.disconnect();
             resize.observer?.disconnect();
             for (const name of names)
                 row.style.removeProperty(name);
         };
     }, [enabled, style, blur, pushPlayDown]);
-    return surface;
+    return joined;
 }
 /**
  * True while a Steam Cloud or SDH-Ludusavi save status bar sits on the bottom of
@@ -48878,11 +48960,11 @@ function HltbGameRow({ appId }) {
     const overlay = useStatusBandOverlay(ref, pushWanted);
     const room = usePushRoom(ref, pushWanted && !overlay && settings.respectMenuBar);
     const pushPlayDown = settings.pushPlayDown && !overlay && room?.push !== 0;
-    const surface = useNativeCleanSurface(ref, active, settings.style, settings.appearance.blur, pushPlayDown);
+    const joined = useNativeCleanSurface(ref, active, settings.style, settings.appearance.blur, pushPlayDown);
     const shortfall = room && room.push > 0 ? room.rowHeight - room.push : 0;
     if (!active)
         return null;
-    return (SP_JSX.jsxs("div", { ref: ref, className: surface.joined ? JOINED_CLASS : undefined, style: { position: "relative", transformStyle: "preserve-3d", marginTop: shortfall ? -shortfall : undefined }, children: [surface.joined && SP_JSX.jsx("style", { children: joinedRule(surface.height, surface.paddingTop) }), SP_JSX.jsx(HltbStats, { stats: entry?.stats ?? null, hltbId: entry?.hltb_id ?? null, settings: { ...settings, pushPlayDown }, launching: launching })] }));
+    return (SP_JSX.jsx("div", { ref: ref, className: joined ? JOINED_CLASS : undefined, style: { position: "relative", transformStyle: "preserve-3d", marginTop: shortfall ? -shortfall : undefined }, children: SP_JSX.jsx(HltbStats, { stats: entry?.stats ?? null, hltbId: entry?.hltb_id ?? null, settings: { ...settings, pushPlayDown }, launching: launching }) }));
 }
 /** True for the child that holds Steam's Play section (the row goes right above it). */
 const isPlaySection = (child) => {
@@ -48915,6 +48997,9 @@ function installHltbGameView() {
         const renderPatcher = createRouteRenderPatcher(handler);
         try {
             const patch = routerHook.addPatch(route, (tree) => {
+                for (const { head } of steamUiDocuments())
+                    if (head)
+                        setStyle(head, STYLE_ID$2, hltbCss);
                 renderPatcher.patch(DFL.findInReactTree(tree, (node) => node?.renderFunc));
                 return tree;
             });
@@ -48928,6 +49013,9 @@ function installHltbGameView() {
         }
     }
     return () => {
+        for (const { head } of steamUiDocuments()) {
+            head?.querySelectorAll(`#${STYLE_ID$2}, #${JOINED_STYLE_ID}`).forEach((style) => style.remove());
+        }
         for (const unpatch of unpatchers.splice(0)) {
             try {
                 unpatch();
@@ -55183,13 +55271,14 @@ const installNativeNewsHistoryRedirects = (unpatchers) => {
     try {
         const browserHistory = historyWindow.history;
         for (const methodName of ["pushState", "replaceState"]) {
-            const original = browserHistory?.[methodName];
-            if (typeof original !== "function")
+            if (typeof browserHistory?.[methodName] !== "function")
                 continue;
             let active = true;
-            const patched = function (...args) {
+            // Decky's patch calls the browser from its own script. The same call from this bundle took
+            // about 10 ms once per game page on SteamOS, right before Play gets focus.
+            const patch = DFL.replacePatch(browserHistory, methodName, (args) => {
                 if (!active)
-                    return original.apply(this, args);
+                    return DFL.callOriginal;
                 const target = String(args[2] || "");
                 const state = historyStateFromArgs(args);
                 if (methodName === "pushState" && shouldReplaceDeckyNativeNewsPush(target, state)) {
@@ -55213,35 +55302,29 @@ const installNativeNewsHistoryRedirects = (unpatchers) => {
                         }
                     }
                 }
-                const navigation = deckyNativeNewsNavigation;
-                const navigationChanged = deckyNativeNewsNavigationChanges(target, state);
-                let callArgs = args;
+                if (clearNavigationAfterReplace || deckyNativeNewsNavigationChanges(target, state)) {
+                    deckyNativeNewsNavigation = null;
+                }
                 try {
                     if (target.toLowerCase().includes("steamweb")) {
                         const { state: newState, rewrote } = rewriteSteamwebNavState(args[0]);
                         if (rewrote)
-                            callArgs = [newState, args[1], args[2]];
+                            args[0] = newState;
                     }
                 }
                 catch {
                     // Steam navigation must continue even if the redirect probe fails.
                 }
-                try {
-                    return original.apply(this, callArgs);
-                }
-                finally {
-                    if (deckyNativeNewsNavigation === navigation &&
-                        (clearNavigationAfterReplace || navigationChanged)) {
-                        deckyNativeNewsNavigation = null;
-                    }
-                }
-            };
-            browserHistory[methodName] = patched;
+                return DFL.callOriginal;
+            });
             unpatchers.push(() => {
-                if (browserHistory[methodName] === patched)
-                    browserHistory[methodName] = original;
-                else
-                    active = false;
+                active = false;
+                try {
+                    patch.unpatch();
+                }
+                catch {
+                    // Another plugin's wrapper hides Decky's patch chain; the handler is already off.
+                }
             });
         }
     }
@@ -57178,8 +57261,11 @@ const installMetadataPatches = (unpatchers) => {
     if (overviewProto?.BIsModOrShortcut) {
         unpatchers.push(safeAfterPatch(overviewProto, "BIsModOrShortcut", function (_args, ret) {
             const appId = Number(this?.appid);
-            const path = currentRoutePath();
             const hasCache = !!metadataCache[String(appId)];
+            // Steam asks this many times per render. These cases keep Steam's answer on every route, so skip reading it.
+            if (!bypassTraceEnabled && (ret !== true || !hasCache || metadataState.bypassCounter === -1))
+                return ret;
+            const path = currentRoutePath();
             const isCurrentMatchedRender = isCurrentMatchedRenderRoute(path, appId);
             const bypassCounterBefore = metadataState.bypassCounter;
             const shieldBefore = metadataState.routeShield ? { ...metadataState.routeShield } : null;
@@ -57191,7 +57277,7 @@ const installMetadataPatches = (unpatchers) => {
                 bypassCounter: metadataState.bypassCounter,
                 hasCache,
                 isCurrentMatchedRenderRoute: isCurrentMatchedRender,
-                canRecoverStaleRoute: canRecoverStaleGameDetailRoute(path, appId),
+                canRecoverStaleRoute: !isCurrentMatchedRender && canRecoverStaleGameDetailRoute(path, appId),
                 consumeShield: () => consumeRouteShield(appId),
             });
             metadataState.bypassCounter = decision.nextBypassCounter;
@@ -59209,7 +59295,7 @@ const installLibraryCompatibilityIndicators = (unpatchers, provided = {}) => {
             if (existing)
                 return existing;
             const render = homeCarouselRendererFor(carousel);
-            const wrapper = (props) => {
+            const Decorated = (props) => {
                 const output = render ? render(props) : null;
                 if (!active)
                     return output;
@@ -59227,6 +59313,10 @@ const installLibraryCompatibilityIndicators = (unpatchers, provided = {}) => {
                     return decorateCarouselCompatibility(card, homeTargets.indicator, HomeCompatibilityIndicator, homeTargets.homeClassName, overview);
                 });
             };
+            // Keep Steam's memo: without it every Home card renders again on each Home update, also while a game page opens.
+            const wrapper = carousel?.$$typeof === Symbol.for("react.memo")
+                ? SP_REACT.memo(Decorated, carousel.compare ?? undefined)
+                : Decorated;
             mountedHomeCarouselWrappers.set(carousel, wrapper);
             return wrapper;
         };
@@ -59286,6 +59376,17 @@ const installLibraryCompatibilityIndicators = (unpatchers, provided = {}) => {
             }
             return false;
         };
+        // One wrapper per Steam renderer. A new function on each render is a changed prop to Steam's
+        // virtual grid, which then lays out all Home cards again, also while Home closes for a game page.
+        const rendererWrappers = new WeakMap();
+        const wrapRenderer = (renderer) => {
+            let wrapper = rendererWrappers.get(renderer);
+            if (!wrapper) {
+                wrapper = (...args) => wrapCarouselElement(renderer(...args), isMountedHomeCarousel, carouselWrapperFor);
+                rendererWrappers.set(renderer, wrapper);
+            }
+            return wrapper;
+        };
         const installCachedHomeCellRenderer = (grid, discovered = false) => {
             if (!active)
                 return "unavailable";
@@ -59305,7 +59406,6 @@ const installLibraryCompatibilityIndicators = (unpatchers, provided = {}) => {
                 }
                 return "intact";
             }
-            const wrapRenderer = (renderer) => (...args) => wrapCarouselElement(renderer(...args), isMountedHomeCarousel, carouselWrapperFor);
             const descriptor = Object.getOwnPropertyDescriptor(grid.props, "cellRenderer");
             try {
                 // Steam can inherit this renderer through the props prototype rather
@@ -59372,7 +59472,8 @@ const installLibraryCompatibilityIndicators = (unpatchers, provided = {}) => {
                                 currentProps = nextProps;
                                 if (!active || nextProps?.cellRenderer === record.wrapper)
                                     return;
-                                if (retainRenderer(nextProps))
+                                const previousOriginal = record.original;
+                                if (retainRenderer(nextProps) && record.original !== previousOriginal)
                                     record.needsRecompute = true;
                             },
                         });
@@ -59519,7 +59620,10 @@ const installLibraryCompatibilityIndicators = (unpatchers, provided = {}) => {
         const refreshMountedHomeCarousels = (refreshExisting = true) => {
             if (!active)
                 return false;
+            const knownTypes = mountedHomeCarouselTypes.size;
             const discoveredGrids = discoverMountedHomeCarousels();
+            // Cards drawn before their type was known have no icon yet.
+            const foundTypes = mountedHomeCarouselTypes.size > knownTypes;
             const grids = new Set();
             mountedHomeCarousels.forEach((carousel) => {
                 const grid = carousel?.m_refGrid;
@@ -59535,7 +59639,7 @@ const installLibraryCompatibilityIndicators = (unpatchers, provided = {}) => {
             grids.forEach((grid) => {
                 const previous = mountedHomeGrids.get(grid);
                 const outcome = installCachedHomeCellRenderer(grid, discoveredGrids.has(grid) || previous?.discovered === true);
-                if (refreshExisting || outcome === "wrapped")
+                if (refreshExisting || foundTypes || outcome === "wrapped")
                     gridsToRecompute.add(grid);
             });
             gridsToRecompute.forEach((grid) => {
@@ -59602,7 +59706,7 @@ const installLibraryCompatibilityIndicators = (unpatchers, provided = {}) => {
                     const originalRenderer = homeProps.fnItemRenderer;
                     return SP_REACT.cloneElement(homeOutput, {
                         ref: homeRefFor(homeOutput.ref),
-                        fnItemRenderer: (...itemArgs) => wrapCarouselElement(originalRenderer(...itemArgs), isMountedHomeCarousel, carouselWrapperFor),
+                        fnItemRenderer: wrapRenderer(originalRenderer),
                     });
                 });
                 if (typeof patch === "function") {
@@ -70994,6 +71098,11 @@ function deckyMetadataTrailerRuntimeFactory(nextSettings, ownerId, settingsRevis
             return true;
         return Boolean(nativeStatusRowClass && element.classList?.contains(nativeStatusRowClass));
     };
+    const statusBandSelector = () => {
+        isStatusBand(document.body); // resolves Steam's class names
+        return '[data-sdh-ludusavi-status-row="true"],[data-sdh-ludusavi-artwork-band="true"]' +
+            (nativeStatusRowClass ? ",." + nativeStatusRowClass : "");
+    };
     const clipsOverflow = (value) => value === "hidden" || value === "clip" || value === "auto" || value === "scroll";
     const isPaintedStatusBand = (element, target) => {
         if (element.getAttribute?.("aria-hidden") === "true")
@@ -71276,7 +71385,10 @@ function deckyMetadataTrailerRuntimeFactory(nextSettings, ownerId, settingsRevis
             "[style*='steam/apps']", "[style*='store_item_assets']", "[style*='/assets/']", "[style*='/clientassets/']", "[style*='/customimages/']", "[style*='library_hero']",
             "img[src*='steam/apps']", "img[src*='store_item_assets']", "img[src*='/assets/']", "img[src*='/clientassets/']", "img[src*='/customimages/']", "img[src*='library_hero']", "a[href*='/app/']"
         ].join(",");
-        const nodes = Array.from(document.querySelectorAll(selector)).slice(0, 900);
+        // Only elements inside `within` can win, so do not read the styles of the rest of the page.
+        const nodes = (within
+            ? Array.from(document.querySelectorAll(within)).flatMap((root) => [...(root.matches(selector) ? [root] : []), ...root.querySelectorAll(selector)])
+            : Array.from(document.querySelectorAll(selector))).slice(0, 900);
         let best;
         for (const node of nodes) {
             const assetText = getElementAssetText(node);
@@ -71787,6 +71899,7 @@ function deckyMetadataTrailerRuntimeFactory(nextSettings, ownerId, settingsRevis
                 queueMicrotask(this.homeFocusTask);
             };
             this.scanQueued = false;
+            this.pendingMutations = [];
             this.launchHeld = false;
             this.statusBackdrop = undefined;
             this.rootRouteKey = readRootRouteKey();
@@ -72114,6 +72227,9 @@ function deckyMetadataTrailerRuntimeFactory(nextSettings, ownerId, settingsRevis
                 this.restoreStatusBackdrop();
             if (!target?.style || typeof document.elementFromPoint !== "function")
                 return;
+            // Without a band there is nothing to measure, and measuring makes Steam lay out the entering page again.
+            if (!this.statusBackdrop && !this.reservationBackground && !document.querySelector(statusBandSelector()))
+                return;
             const layoutHeight = target.offsetHeight;
             if (layoutHeight <= 0) {
                 this.restoreStatusBackdrop();
@@ -72211,6 +72327,9 @@ function deckyMetadataTrailerRuntimeFactory(nextSettings, ownerId, settingsRevis
         }
         // The queued scan lands after Steam's entry animation; size the art while the page is still entering.
         syncEarlyBackdrop() {
+            const bands = statusBandSelector();
+            if (!document.querySelector(bands))
+                return;
             const appId = detectLocationAppId();
             const now = Date.now();
             if (this.earlyBackdrop?.appId !== appId)
@@ -72220,11 +72339,19 @@ function deckyMetadataTrailerRuntimeFactory(nextSettings, ownerId, settingsRevis
             // The same stops as scan(): a held launch, a hidden page, or TrailerHero owning the art.
             if (this.launchHeld || document.hidden || otherTrailerPluginActive())
                 return;
-            isStatusBand(document.body); // resolves Steam's class names
+            // Steam's default page keeps its row below the Play bar. After one full look, wait until a row reaches the art.
+            const seen = this.earlyBackdrop.hero;
+            if (seen?.isConnected) {
+                const edge = seen.getBoundingClientRect().bottom + 1;
+                if (Array.from(document.querySelectorAll(bands)).every((band) => band.getBoundingClientRect().top > edge))
+                    return;
+            }
             // Library Home's background can show the same hero while it leaves; only the game page's header art counts.
             const hero = this.routeHero(nativeBackgroundClass && "." + nativeBackgroundClass);
-            if (hero && this.statusBackdrop?.target !== hero.element)
+            if (hero && this.statusBackdrop?.target !== hero.element) {
+                this.earlyBackdrop.hero = hero.element;
                 this.syncStatusBackdrop(hero.element);
+            }
         }
         mount() {
             this.mounted = true;
@@ -72247,10 +72374,31 @@ function deckyMetadataTrailerRuntimeFactory(nextSettings, ownerId, settingsRevis
                         return;
                     if (this.settings.homeEnabled && mutations.some((mutation) => mutation.type === "childList" || mutation.attributeName === "class"))
                         this.refreshHomeSelection();
-                    if (mutations.some((mutation) => this.shouldQueueScanForMutation(mutation))) {
-                        this.queueScan();
-                        this.syncEarlyBackdrop();
+                    // Added nodes queue the scan at once. Attribute checks and the early art size read styles, so they
+                    // wait for a new resize observation: it reports once after the next layout, before that is painted.
+                    // It starts in a frame callback: from inside another observation the browser reports a loop error.
+                    // Frames pause while a game covers Steam; a full list queues the scan instead of growing.
+                    if (!this.scanQueued) {
+                        this.pendingMutations.push(...mutations);
+                        if (this.pendingMutations.length > 500 || mutations.some((mutation) => mutation.type === "childList" &&
+                            this.shouldQueueScanForMutation(mutation))) {
+                            this.pendingMutations.length = 0;
+                            this.queueScan();
+                        }
                     }
+                    this.mutationFrame ?? (this.mutationFrame = window.requestAnimationFrame(() => {
+                        this.mutationFrame = undefined;
+                        this.afterLayout.observe(document.documentElement);
+                    }));
+                });
+                this.afterLayout = new window.ResizeObserver(() => {
+                    this.afterLayout.disconnect();
+                    const pending = this.pendingMutations.splice(0);
+                    if (!isCurrent())
+                        return;
+                    if (!this.scanQueued && pending.some((mutation) => this.shouldQueueScanForMutation(mutation)))
+                        this.queueScan();
+                    this.syncEarlyBackdrop();
                 });
                 this.observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "src", "href", "class"] });
                 if (document.head) {
@@ -72414,6 +72562,11 @@ function deckyMetadataTrailerRuntimeFactory(nextSettings, ownerId, settingsRevis
                 window.clearInterval(this.scanTimer);
             if (this.queuedScanTimer)
                 window.clearTimeout(this.queuedScanTimer);
+            if (this.mutationFrame !== undefined)
+                window.cancelAnimationFrame(this.mutationFrame);
+            this.mutationFrame = undefined;
+            this.afterLayout?.disconnect();
+            this.pendingMutations.length = 0;
             this.scanTimer = undefined;
             this.queuedScanTimer = undefined;
             this.scanQueued = false;
@@ -76094,9 +76247,14 @@ const installProtonDbCoverBadges = () => {
 };
 
 function useBadgeSnapshot(displayedAppId) {
-    const [, update] = SP_REACT.useState(0);
+    // The compared values keep an unchanged badge from rendering twice while its page opens.
+    const [, setSnapshot] = SP_REACT.useState(protonDbBadgeController.getSnapshot());
+    const [, setMatchRevision] = SP_REACT.useState(metadataMatchRevisionSnapshot());
     SP_REACT.useEffect(() => {
-        const refresh = () => update(value => value + 1);
+        const refresh = () => {
+            setSnapshot(protonDbBadgeController.getSnapshot());
+            setMatchRevision(metadataMatchRevisionSnapshot());
+        };
         const unsubscribe = protonDbBadgeController.subscribe(refresh);
         const unsubscribeMatch = subscribeMetadataMatchChanges(appId => {
             if (appId === displayedAppId)
@@ -76130,16 +76288,17 @@ function useSourceAppId(displayedAppId, overview, active) {
     return resolved?.displayedAppId === displayedAppId && resolved.name === name && resolved.savedId === savedId ? resolved.id : null;
 }
 function useBadgeTier(sourceAppId, active) {
-    const [, update] = SP_REACT.useState(0);
+    const tier = active && sourceAppId !== null ? protonDbBadgeController.getRating(sourceAppId).tier : null;
+    const [, setTier] = SP_REACT.useState(tier);
     SP_REACT.useEffect(() => {
         if (!active || sourceAppId === null)
             return;
-        const refresh = () => update(value => value + 1);
+        const refresh = () => setTier(protonDbBadgeController.getRating(sourceAppId).tier);
         const unsubscribe = protonDbBadgeController.subscribeRating(sourceAppId, refresh);
         refresh();
         return unsubscribe;
     }, [sourceAppId, active]);
-    return active && sourceAppId !== null ? protonDbBadgeController.getRating(sourceAppId).tier : null;
+    return tier;
 }
 function ProtonDbGameButton({ displayedAppId, overview, Button, className }) {
     const t = useT();
@@ -76229,7 +76388,7 @@ function installProtonDbGameView() {
     let enabled = protonDbBadgeController.getSnapshot().effectiveEnabled;
     let targets;
     const observers = new Map();
-    let captureQueued = false;
+    let cancelFrame;
     let generation = 0;
     const captureTimers = new Set();
     const patches = new Map();
@@ -76249,13 +76408,15 @@ function installProtonDbGameView() {
         for (const document of documents) {
             const body = document.querySelector("body");
             const owner = body?.ownerDocument;
-            if (!owner || observers.has(owner))
+            // Watching the whole page slows every game page. It is only needed until the first row is found: from then
+            // on Steam renders the button itself, and the route timers still find a replaced row.
+            if (!owner || observers.has(owner) || patches.size > 0)
                 continue;
             const observer = new MutationObserver(() => {
-                if (stopped || !enabled || captureQueued)
+                if (stopped || !enabled || cancelFrame)
                     return;
-                captureQueued = true;
-                queueMicrotask(() => { captureQueued = false; capture(); });
+                // One look per frame, before it paints, not one per DOM change.
+                cancelFrame = scheduleCoverFrame(owner, () => { cancelFrame = undefined; capture(); });
             });
             observer.observe(body, { childList: true, subtree: true });
             observers.set(owner, observer);
@@ -76302,6 +76463,9 @@ function installProtonDbGameView() {
                     return prependBadge(rendered, resolved.appButtons, button);
                 });
                 patches.set(foundType, patch);
+                for (const observer of observers.values())
+                    observer.disconnect();
+                observers.clear();
                 if (parentToRefresh) {
                     refreshTargets.add(parentToRefresh);
                     const refresh = parentToRefresh.forceUpdate;
@@ -76339,6 +76503,8 @@ function installProtonDbGameView() {
         for (const timer of captureTimers)
             clearTimeout(timer);
         captureTimers.clear();
+        cancelFrame?.();
+        cancelFrame = undefined;
         for (const observer of observers.values())
             observer.disconnect();
         observers.clear();

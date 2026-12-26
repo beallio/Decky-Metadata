@@ -777,8 +777,18 @@ export const isCurrentMetadataEditorRoute = (routeContext: string, appId: number
  * exact plugin editor is part of its selected app's still-mounted detail tree;
  * ordinary Game Info protection remains limited to `isCurrentGameInfoRoute`.
  */
-export const isCurrentMatchedRenderRoute = (routeContext: string, appId: number): boolean =>
-  isCurrentGameDetailRoute(routeContext, appId) || isCurrentMetadataEditorRoute(routeContext, appId);
+export const isCurrentMatchedRenderRoute = (routeContext: string, appId: number): boolean => {
+  // One page render asks this many times for the same app and route.
+  if (matchedRenderRoute?.routeContext !== routeContext || matchedRenderRoute.appId !== appId) {
+    matchedRenderRoute = {
+      routeContext,
+      appId,
+      matched: isCurrentGameDetailRoute(routeContext, appId) || isCurrentMetadataEditorRoute(routeContext, appId),
+    };
+  }
+  return matchedRenderRoute.matched;
+};
+let matchedRenderRoute: { routeContext: string; appId: number; matched: boolean } | undefined;
 
 /**
  * True only for the exact Game Info tab of this app. Other detail tabs share

@@ -59,6 +59,11 @@ export function deckyMetadataTrailerRuntimeFactory(nextSettings, ownerId, settin
             element.getAttribute?.("data-sdh-ludusavi-artwork-band") === "true") return true;
         return Boolean(nativeStatusRowClass && element.classList?.contains(nativeStatusRowClass));
     };
+    const statusBandSelector = () => {
+        isStatusBand(document.body); // resolves Steam's class names
+        return '[data-sdh-ludusavi-status-row="true"],[data-sdh-ludusavi-artwork-band="true"]' +
+            (nativeStatusRowClass ? ",." + nativeStatusRowClass : "");
+    };
     const clipsOverflow = (value) => value === "hidden" || value === "clip" || value === "auto" || value === "scroll";
     const isPaintedStatusBand = (element, target) => {
         if (element.getAttribute?.("aria-hidden") === "true") return false;
@@ -300,7 +305,11 @@ export function deckyMetadataTrailerRuntimeFactory(nextSettings, ownerId, settin
             "[style*='steam/apps']", "[style*='store_item_assets']", "[style*='/assets/']", "[style*='/clientassets/']", "[style*='/customimages/']", "[style*='library_hero']",
             "img[src*='steam/apps']", "img[src*='store_item_assets']", "img[src*='/assets/']", "img[src*='/clientassets/']", "img[src*='/customimages/']", "img[src*='library_hero']", "a[href*='/app/']"
         ].join(",");
-        const nodes = Array.from(document.querySelectorAll(selector)).slice(0, 900);
+        // Only elements inside `within` can win, so do not read the styles of the rest of the page.
+        const nodes = (within
+            ? Array.from(document.querySelectorAll(within)).flatMap((root) =>
+                [...(root.matches(selector) ? [root] : []), ...root.querySelectorAll(selector)])
+            : Array.from(document.querySelectorAll(selector))).slice(0, 900);
         let best;
         for (const node of nodes) {
             const assetText = getElementAssetText(node);
@@ -729,6 +738,7 @@ export function deckyMetadataTrailerRuntimeFactory(nextSettings, ownerId, settin
                 queueMicrotask(this.homeFocusTask);
             };
             this.scanQueued = false;
+            this.pendingMutations = [];
             this.launchHeld = false;
             this.statusBackdrop = undefined;
             this.rootRouteKey = readRootRouteKey();
@@ -1012,6 +1022,8 @@ export function deckyMetadataTrailerRuntimeFactory(nextSettings, ownerId, settin
         syncStatusBackdrop(target) {
             if (this.statusBackdrop?.target !== target) this.restoreStatusBackdrop();
             if (!target?.style || typeof document.elementFromPoint !== "function") return;
+            // Without a band there is nothing to measure, and measuring makes Steam lay out the entering page again.
+            if (!this.statusBackdrop && !this.reservationBackground && !document.querySelector(statusBandSelector())) return;
             const layoutHeight = target.offsetHeight;
             if (layoutHeight <= 0) {
                 this.restoreStatusBackdrop();
@@ -1096,16 +1108,26 @@ export function deckyMetadataTrailerRuntimeFactory(nextSettings, ownerId, settin
         }
         // The queued scan lands after Steam's entry animation; size the art while the page is still entering.
         syncEarlyBackdrop() {
+            const bands = statusBandSelector();
+            if (!document.querySelector(bands)) return;
             const appId = detectLocationAppId();
             const now = Date.now();
             if (this.earlyBackdrop?.appId !== appId) this.earlyBackdrop = { appId, until: now + earlyBackdropMs };
             if (!appId || now > this.earlyBackdrop.until) return;
             // The same stops as scan(): a held launch, a hidden page, or TrailerHero owning the art.
             if (this.launchHeld || document.hidden || otherTrailerPluginActive()) return;
-            isStatusBand(document.body); // resolves Steam's class names
+            // Steam's default page keeps its row below the Play bar. After one full look, wait until a row reaches the art.
+            const seen = this.earlyBackdrop.hero;
+            if (seen?.isConnected) {
+                const edge = seen.getBoundingClientRect().bottom + 1;
+                if (Array.from(document.querySelectorAll(bands)).every((band) => band.getBoundingClientRect().top > edge)) return;
+            }
             // Library Home's background can show the same hero while it leaves; only the game page's header art counts.
             const hero = this.routeHero(nativeBackgroundClass && "." + nativeBackgroundClass);
-            if (hero && this.statusBackdrop?.target !== hero.element) this.syncStatusBackdrop(hero.element);
+            if (hero && this.statusBackdrop?.target !== hero.element) {
+                this.earlyBackdrop.hero = hero.element;
+                this.syncStatusBackdrop(hero.element);
+            }
         }
         mount() {
             this.mounted = true;
@@ -1125,10 +1147,30 @@ export function deckyMetadataTrailerRuntimeFactory(nextSettings, ownerId, settin
                     if (!isCurrent()) return;
                     if (this.settings.homeEnabled && mutations.some((mutation) =>
                         mutation.type === "childList" || mutation.attributeName === "class")) this.refreshHomeSelection();
-                    if (mutations.some((mutation) => this.shouldQueueScanForMutation(mutation))) {
-                        this.queueScan();
-                        this.syncEarlyBackdrop();
+                    // Added nodes queue the scan at once. Attribute checks and the early art size read styles, so they
+                    // wait for a new resize observation: it reports once after the next layout, before that is painted.
+                    // It starts in a frame callback: from inside another observation the browser reports a loop error.
+                    // Frames pause while a game covers Steam; a full list queues the scan instead of growing.
+                    if (!this.scanQueued) {
+                        this.pendingMutations.push(...mutations);
+                        if (this.pendingMutations.length > 500 || mutations.some((mutation) => mutation.type === "childList" &&
+                            this.shouldQueueScanForMutation(mutation))) {
+                            this.pendingMutations.length = 0;
+                            this.queueScan();
+                        }
                     }
+                    this.mutationFrame ??= window.requestAnimationFrame(() => {
+                        this.mutationFrame = undefined;
+                        this.afterLayout.observe(document.documentElement);
+                    });
+                });
+                this.afterLayout = new window.ResizeObserver(() => {
+                    this.afterLayout.disconnect();
+                    const pending = this.pendingMutations.splice(0);
+                    if (!isCurrent()) return;
+                    if (!this.scanQueued && pending.some((mutation) =>
+                        this.shouldQueueScanForMutation(mutation))) this.queueScan();
+                    this.syncEarlyBackdrop();
                 });
                 this.observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "src", "href", "class"] });
                 if (document.head) {
@@ -1281,6 +1323,10 @@ export function deckyMetadataTrailerRuntimeFactory(nextSettings, ownerId, settin
             this.themeObserver = undefined;
             if (this.scanTimer) window.clearInterval(this.scanTimer);
             if (this.queuedScanTimer) window.clearTimeout(this.queuedScanTimer);
+            if (this.mutationFrame !== undefined) window.cancelAnimationFrame(this.mutationFrame);
+            this.mutationFrame = undefined;
+            this.afterLayout?.disconnect();
+            this.pendingMutations.length = 0;
             this.scanTimer = undefined;
             this.queuedScanTimer = undefined;
             this.scanQueued = false;

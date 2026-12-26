@@ -6,6 +6,8 @@ All notable changes to this project are documented here in Keep a Changelog form
 
 ### Fixed
 
+- Game pages open faster, and **Play** turns green sooner. HowLongToBeat times,
+  the ProtonDB button and trailers now slow the page down much less.
 - The first game page after Steam starts no longer freezes for about half a
   second, so mini achievements appear sooner. The freeze came from loading the
   ProtonDB button.

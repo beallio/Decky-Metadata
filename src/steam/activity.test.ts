@@ -8,7 +8,10 @@ const mocks = vi.hoisted(() => ({
   refreshSteamActivityForApp: vi.fn(),
 }));
 
-vi.mock("@decky/ui", () => ({ findModuleChild: vi.fn() }));
+vi.mock("@decky/ui", async () => ({
+  findModuleChild: vi.fn(),
+  ...await import("../../node_modules/@decky/ui/dist/utils/patcher.js"),
+}));
 vi.mock("./storeCountry", () => ({ accountStoreCountry: mocks.accountStoreCountry }));
 vi.mock("../i18n", () => ({
   currentSteamLanguage: mocks.currentSteamLanguage,
