@@ -1257,6 +1257,7 @@
       "finishedDescription": "Show a finished indicator on this game's cover in Home and Library."
     },
     "compat": {
+      "statusOff": "Uyumluluk durumu ayarlarda kapalı. Seçiminiz kaydedilir ancak gösterilmez.",
       "statusLabel": "Durum",
       "useGlobalDefault": "Genel varsayılanı kullan",
       "followValve": "Valve'ı Takip Et",

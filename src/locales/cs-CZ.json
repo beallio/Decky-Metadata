@@ -1275,6 +1275,7 @@
       "finishedDescription": "Show a finished indicator on this game's cover in Home and Library."
     },
     "compat": {
+      "statusOff": "Stav kompatibility je v nastavení vypnutý. Vaše volba se uloží, ale nezobrazí se.",
       "statusLabel": "Stav",
       "useGlobalDefault": "Použít globální výchozí",
       "followValve": "Podle Valve",

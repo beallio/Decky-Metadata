@@ -1257,6 +1257,7 @@
       "finishedDescription": "Show a finished indicator on this game's cover in Home and Library."
     },
     "compat": {
+      "statusOff": "Compatibility status is turned off in Settings. Your choice is saved, but it is not shown.",
       "statusLabel": "Status",
       "useGlobalDefault": "Use global default",
       "followValve": "Follow Valve",

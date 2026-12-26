@@ -4580,6 +4580,7 @@ var editor$o = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "حالة التوافق متوقفة في الإعدادات. يتم حفظ اختيارك، لكنه لا يظهر.",
 		statusLabel: "الحالة",
 		useGlobalDefault: "استخدام الافتراضي العام",
 		followValve: "اتّباع Valve",
@@ -6175,6 +6176,7 @@ var editor$n = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "Състоянието за съвместимост е изключено в настройките. Вашият избор се запазва, но не се показва.",
 		statusLabel: "Състояние",
 		useGlobalDefault: "Използване на глобалната стойност по подразбиране",
 		followValve: "Следване на Valve",
@@ -7788,6 +7790,7 @@ var editor$m = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "Stav kompatibility je v nastavení vypnutý. Vaše volba se uloží, ale nezobrazí se.",
 		statusLabel: "Stav",
 		useGlobalDefault: "Použít globální výchozí",
 		followValve: "Podle Valve",
@@ -9383,6 +9386,7 @@ var editor$l = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "Der Kompatibilitätsstatus ist in den Einstellungen deaktiviert. Deine Auswahl wird gespeichert, aber nicht angezeigt.",
 		statusLabel: "Status",
 		useGlobalDefault: "Globale Voreinstellung verwenden",
 		followValve: "Valve folgen",
@@ -10978,6 +10982,7 @@ var editor$k = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "Η κατάσταση συμβατότητας είναι απενεργοποιημένη στις ρυθμίσεις. Η επιλογή σας αποθηκεύεται, αλλά δεν εμφανίζεται.",
 		statusLabel: "Κατάσταση",
 		useGlobalDefault: "Χρήση καθολικής προεπιλογής",
 		followValve: "Ακολούθηση Valve",
@@ -12573,6 +12578,7 @@ var editor$j = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "Compatibility status is turned off in Settings. Your choice is saved, but it is not shown.",
 		statusLabel: "Status",
 		useGlobalDefault: "Use global default",
 		followValve: "Follow Valve",
@@ -14177,6 +14183,7 @@ var editor$i = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "El estado de compatibilidad está desactivado en los ajustes. Tu elección se guarda, pero no se muestra.",
 		statusLabel: "Estado",
 		useGlobalDefault: "Usar valor predeterminado global",
 		followValve: "Seguir a Valve",
@@ -15772,6 +15779,7 @@ var editor$h = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "Yhteensopivuustila on poistettu käytöstä asetuksissa. Valintasi tallennetaan, mutta sitä ei näytetä.",
 		statusLabel: "Tila",
 		useGlobalDefault: "Käytä yleistä oletusta",
 		followValve: "Seuraa Valvea",
@@ -17376,6 +17384,7 @@ var editor$g = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "L'état de compatibilité est désactivé dans les paramètres. Votre choix est enregistré, mais il n'est pas affiché.",
 		statusLabel: "État",
 		useGlobalDefault: "Utiliser la valeur globale par défaut",
 		followValve: "Suivre Valve",
@@ -18980,6 +18989,7 @@ var editor$f = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "Lo stato di compatibilità è disattivato nelle impostazioni. La tua scelta viene salvata, ma non viene mostrata.",
 		statusLabel: "Stato",
 		useGlobalDefault: "Usa il valore predefinito globale",
 		followValve: "Segui Valve",
@@ -20566,6 +20576,7 @@ var editor$e = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "互換性ステータスは設定でオフになっています。選択内容は保存されますが、表示されません。",
 		statusLabel: "ステータス",
 		useGlobalDefault: "グローバル既定値を使用",
 		followValve: "Valve に従う",
@@ -22161,6 +22172,7 @@ var editor$d = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "თავსებადობის სტატუსი პარამეტრებში გამორთულია. თქვენი არჩევანი ინახება, მაგრამ არ ჩანს.",
 		statusLabel: "სტატუსი",
 		useGlobalDefault: "გლობალური ნაგულისხმევის გამოყენება",
 		followValve: "Valve-ის მიყოლა",
@@ -23747,6 +23759,7 @@ var editor$c = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "설정에서 호환성 상태가 꺼져 있습니다. 선택한 내용은 저장되지만 표시되지 않습니다.",
 		statusLabel: "상태",
 		useGlobalDefault: "전역 기본값 사용",
 		followValve: "Valve 따르기",
@@ -25342,6 +25355,7 @@ var editor$b = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "De compatibiliteitsstatus is uitgeschakeld in de instellingen. Jouw keuze wordt opgeslagen, maar niet weergegeven.",
 		statusLabel: "Status",
 		useGlobalDefault: "Globale standaard gebruiken",
 		followValve: "Valve volgen",
@@ -26955,6 +26969,7 @@ var editor$a = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "Status kompatybilności jest wyłączony w ustawieniach. Twój wybór zostanie zapisany, ale nie będzie widoczny.",
 		statusLabel: "Status",
 		useGlobalDefault: "Użyj ustawienia globalnego",
 		followValve: "Zgodnie z Valve",
@@ -28559,6 +28574,7 @@ var editor$9 = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "O status de compatibilidade está desativado nas configurações. Sua escolha é salva, mas não é mostrada.",
 		statusLabel: "Status",
 		useGlobalDefault: "Usar padrão global",
 		followValve: "Seguir a Valve",
@@ -30163,6 +30179,7 @@ var editor$8 = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "O estado de compatibilidade está desativado nas definições. A sua escolha é guardada, mas não é mostrada.",
 		statusLabel: "Estado",
 		useGlobalDefault: "Usar predefinição global",
 		followValve: "Seguir a Valve",
@@ -31767,6 +31784,7 @@ var editor$7 = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "Starea de compatibilitate este dezactivată în setări. Alegerea ta este salvată, dar nu este afișată.",
 		statusLabel: "Stare",
 		useGlobalDefault: "Folosește valoarea implicită globală",
 		followValve: "Urmărește Valve",
@@ -33380,6 +33398,7 @@ var editor$6 = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "Статус совместимости выключен в настройках. Ваш выбор сохраняется, но не отображается.",
 		statusLabel: "Статус",
 		useGlobalDefault: "Использовать глобальное значение по умолчанию",
 		followValve: "Как у Valve",
@@ -34975,6 +34994,7 @@ var editor$5 = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "Gjendja e përputhshmërisë është e fikur te cilësimet. Zgjedhja jote ruhet, por nuk shfaqet.",
 		statusLabel: "Gjendja",
 		useGlobalDefault: "Përdor parazgjedhjen globale",
 		followValve: "Ndiq Valve",
@@ -36570,6 +36590,7 @@ var editor$4 = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "Kompatibilitetsstatus är avstängd i inställningarna. Ditt val sparas, men det visas inte.",
 		statusLabel: "Status",
 		useGlobalDefault: "Använd global standard",
 		followValve: "Följ Valve",
@@ -38165,6 +38186,7 @@ var editor$3 = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "Uyumluluk durumu ayarlarda kapalı. Seçiminiz kaydedilir ancak gösterilmez.",
 		statusLabel: "Durum",
 		useGlobalDefault: "Genel varsayılanı kullan",
 		followValve: "Valve'ı Takip Et",
@@ -39778,6 +39800,7 @@ var editor$2 = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "Статус сумісності вимкнено в налаштуваннях. Ваш вибір зберігається, але не показується.",
 		statusLabel: "Статус",
 		useGlobalDefault: "Використовувати глобальне значення за замовчуванням",
 		followValve: "Як у Valve",
@@ -41364,6 +41387,7 @@ var editor$1 = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "兼容性状态已在设置中关闭。你的选择会被保存，但不会显示。",
 		statusLabel: "状态",
 		useGlobalDefault: "使用全局默认值",
 		followValve: "跟随 Valve",
@@ -42950,6 +42974,7 @@ var editor = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "相容性狀態已在設定中關閉。你的選擇會被儲存，但不會顯示。",
 		statusLabel: "狀態",
 		useGlobalDefault: "使用全域預設值",
 		followValve: "跟隨 Valve",
@@ -64575,6 +64600,7 @@ const MetadataPage = () => {
     const [metadataHydratedEntry, setMetadataHydratedEntry] = SP_REACT.useState(null);
     const [compatibilityDefault, setCompatibilityDefault] = SP_REACT.useState(compatibilityDefaultSnapshot());
     const [compatibilityDefaultScope, setCompatibilityDefaultScope] = SP_REACT.useState(compatibilityDefaultScopeSnapshot());
+    const compatibilityStatusShown = SP_REACT.useSyncExternalStore(subscribeCompatibilityRevision, compatibilityStatusShownSnapshot);
     const steamNameBackfillEntryRef = SP_REACT.useRef(null);
     const editorEntryRef = SP_REACT.useRef({ appId, token: 0 });
     // The editor can visit A, B, then A again while an async operation from the
@@ -65890,7 +65916,7 @@ const MetadataPage = () => {
                                         }, style: { ...fieldStyle, width: "100%" } }) }), SP_JSX.jsx(FocusableButton, { className: editorFocusTargetClassName, disabled: entryBusy, onClick: () => applyHltbGameId(), style: editorSearchButtonStyle, children: t("editor.hltbApply") })] }) }) })] }));
     }
     function renderCompatibilityPage() {
-        return (SP_JSX.jsx(DFL.DialogControlsSection, { children: SP_JSX.jsx(DFL.DropdownItem, { label: markedLabel("compatibility", "editor.compat.statusLabel"), description: SP_JSX.jsxs(SP_JSX.Fragment, { children: [t("editor.compatibilityHelp"), SP_JSX.jsx("br", {}), t("editor.compatibilityChoices")] }), bottomSeparator: "standard", rgOptions: compatibilityStatusOptions.map((data) => ({
+        return (SP_JSX.jsx(DFL.DialogControlsSection, { children: SP_JSX.jsx(DFL.DropdownItem, { label: markedLabel("compatibility", "editor.compat.statusLabel"), description: SP_JSX.jsxs(SP_JSX.Fragment, { children: [!compatibilityStatusShown && SP_JSX.jsxs(SP_JSX.Fragment, { children: [t("editor.compat.statusOff"), SP_JSX.jsx("br", {})] }), t("editor.compatibilityHelp"), SP_JSX.jsx("br", {}), t("editor.compatibilityChoices")] }), bottomSeparator: "standard", rgOptions: compatibilityStatusOptions.map((data) => ({
                     data,
                     label: compatibilityStatusOptionLabel(data, t),
                 })), selectedOption: compatibilityStatusValue(metadata.deck_compat_override), onChange: (option) => updateMetadata((prev) => ({

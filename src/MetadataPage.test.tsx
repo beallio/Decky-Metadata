@@ -41,6 +41,7 @@ const steam = vi.hoisted(() => ({
   cleanTitle: vi.fn((value: string) => value.trim()),
   compatibilityDefaultSnapshot: vi.fn(() => null),
   compatibilityDefaultScopeSnapshot: vi.fn(() => "all"),
+  compatibilityStatusShownSnapshot: vi.fn(() => true),
   currentRoutePath: vi.fn(() => `/decky-metadata/${route.appid}`),
   classifyShortcutNameState: vi.fn((_current: string | null, _state: any) => "unmanaged"),
   getOverview: vi.fn((): { app_type: number; BIsShortcut: () => boolean } => ({ app_type: 1073741824, BIsShortcut: () => true })),
@@ -165,6 +166,7 @@ vi.mock("react", () => ({
     if (effects.enabled) effects.callbacks.push(Object.assign(callback, { deps }));
   },
   useMemo: (factory: any) => factory(),
+  useSyncExternalStore: (_subscribe: unknown, getSnapshot: () => unknown) => getSnapshot(),
   useRef: (initial: any) => {
     const slot = refs.cursor++;
     if (refs.values[slot] === undefined) refs.values[slot] = { current: initial };
@@ -470,6 +472,17 @@ describe("MetadataPage compatibility status", () => {
     expect(dropdown(openPage("Compatibility")).props.renderButtonValue()).toBe(
       "Use global default (outside selected scope — Verified from Valve)",
     );
+  });
+
+  it("says that the status is off only while the Settings switch is off", () => {
+    const note = "Compatibility status is turned off in Settings.";
+    state.values[0] = makeMetadata({ deck_compat_override: 3 });
+    expect(JSON.stringify(dropdown(openPage("Compatibility")).props.description)).not.toContain(note);
+
+    steam.compatibilityStatusShownSnapshot.mockReturnValueOnce(false);
+    const off = dropdown(renderPage());
+    expect(JSON.stringify(off.props.description)).toContain(note);
+    expect(off.props.selectedOption).toBe(3);
   });
 
   it("updates the mounted editor preview after a scope-only revision", async () => {

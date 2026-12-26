@@ -1248,6 +1248,7 @@
       "finishedDescription": "Show a finished indicator on this game's cover in Home and Library."
     },
     "compat": {
+      "statusOff": "互換性ステータスは設定でオフになっています。選択内容は保存されますが、表示されません。",
       "statusLabel": "ステータス",
       "useGlobalDefault": "グローバル既定値を使用",
       "followValve": "Valve に従う",

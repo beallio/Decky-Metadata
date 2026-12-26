@@ -1257,6 +1257,7 @@
       "finishedDescription": "Show a finished indicator on this game's cover in Home and Library."
     },
     "compat": {
+      "statusOff": "Yhteensopivuustila on poistettu käytöstä asetuksissa. Valintasi tallennetaan, mutta sitä ei näytetä.",
       "statusLabel": "Tila",
       "useGlobalDefault": "Käytä yleistä oletusta",
       "followValve": "Seuraa Valvea",

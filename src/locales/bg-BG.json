@@ -1257,6 +1257,7 @@
       "finishedDescription": "Show a finished indicator on this game's cover in Home and Library."
     },
     "compat": {
+      "statusOff": "Състоянието за съвместимост е изключено в настройките. Вашият избор се запазва, но не се показва.",
       "statusLabel": "Състояние",
       "useGlobalDefault": "Използване на глобалната стойност по подразбиране",
       "followValve": "Следване на Valve",

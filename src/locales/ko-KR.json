@@ -1248,6 +1248,7 @@
       "finishedDescription": "Show a finished indicator on this game's cover in Home and Library."
     },
     "compat": {
+      "statusOff": "설정에서 호환성 상태가 꺼져 있습니다. 선택한 내용은 저장되지만 표시되지 않습니다.",
       "statusLabel": "상태",
       "useGlobalDefault": "전역 기본값 사용",
       "followValve": "Valve 따르기",

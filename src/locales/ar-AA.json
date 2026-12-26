@@ -1293,6 +1293,7 @@
       "finishedDescription": "Show a finished indicator on this game's cover in Home and Library."
     },
     "compat": {
+      "statusOff": "حالة التوافق متوقفة في الإعدادات. يتم حفظ اختيارك، لكنه لا يظهر.",
       "statusLabel": "الحالة",
       "useGlobalDefault": "استخدام الافتراضي العام",
       "followValve": "اتّباع Valve",

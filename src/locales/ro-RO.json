@@ -1266,6 +1266,7 @@
       "finishedDescription": "Show a finished indicator on this game's cover in Home and Library."
     },
     "compat": {
+      "statusOff": "Starea de compatibilitate este dezactivată în setări. Alegerea ta este salvată, dar nu este afișată.",
       "statusLabel": "Stare",
       "useGlobalDefault": "Folosește valoarea implicită globală",
       "followValve": "Urmărește Valve",

@@ -1257,6 +1257,7 @@
       "finishedDescription": "Show a finished indicator on this game's cover in Home and Library."
     },
     "compat": {
+      "statusOff": "თავსებადობის სტატუსი პარამეტრებში გამორთულია. თქვენი არჩევანი ინახება, მაგრამ არ ჩანს.",
       "statusLabel": "სტატუსი",
       "useGlobalDefault": "გლობალური ნაგულისხმევის გამოყენება",
       "followValve": "Valve-ის მიყოლა",

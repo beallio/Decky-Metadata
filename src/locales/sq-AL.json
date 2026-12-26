@@ -1257,6 +1257,7 @@
       "finishedDescription": "Show a finished indicator on this game's cover in Home and Library."
     },
     "compat": {
+      "statusOff": "Gjendja e përputhshmërisë është e fikur te cilësimet. Zgjedhja jote ruhet, por nuk shfaqet.",
       "statusLabel": "Gjendja",
       "useGlobalDefault": "Përdor parazgjedhjen globale",
       "followValve": "Ndiq Valve",

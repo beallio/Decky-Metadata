@@ -1257,6 +1257,7 @@
       "finishedDescription": "Show a finished indicator on this game's cover in Home and Library."
     },
     "compat": {
+      "statusOff": "De compatibiliteitsstatus is uitgeschakeld in de instellingen. Jouw keuze wordt opgeslagen, maar niet weergegeven.",
       "statusLabel": "Status",
       "useGlobalDefault": "Globale standaard gebruiken",
       "followValve": "Valve volgen",

@@ -1248,6 +1248,7 @@
       "finishedDescription": "Show a finished indicator on this game's cover in Home and Library."
     },
     "compat": {
+      "statusOff": "兼容性状态已在设置中关闭。你的选择会被保存，但不会显示。",
       "statusLabel": "状态",
       "useGlobalDefault": "使用全局默认值",
       "followValve": "跟随 Valve",
