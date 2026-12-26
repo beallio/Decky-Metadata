@@ -991,7 +991,6 @@
     "compatibilityScopeSaveError": "Impossible d'enregistrer le périmètre par défaut de compatibilité : {{error}}",
     "compatibilitySaved": "État de compatibilité par défaut enregistré",
     "compatibilityScopeSaved": "Périmètre par défaut de compatibilité enregistré",
-    "compatibilityShownSaved": "Paramètre d'état de compatibilité enregistré",
     "compatibilityShownSaveError": "Impossible d'enregistrer le paramètre d'état de compatibilité : {{error}}",
     "updateChannelSaveError": "Impossible d'enregistrer le canal de mise à jour",
     "automaticUpdateSaveError": "Impossible d'enregistrer le réglage de mise à jour automatique",

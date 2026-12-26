@@ -994,7 +994,6 @@
     "compatibilityScopeSaveError": "تعذّر حفظ نطاق التوافق الافتراضي: {{error}}",
     "compatibilitySaved": "تم حفظ حالة التوافق الافتراضية",
     "compatibilityScopeSaved": "تم حفظ نطاق التوافق الافتراضي",
-    "compatibilityShownSaved": "تم حفظ إعداد حالة التوافق",
     "compatibilityShownSaveError": "تعذّر حفظ إعداد حالة التوافق: {{error}}",
     "updateChannelSaveError": "تعذّر حفظ قناة التحديثات",
     "automaticUpdateSaveError": "تعذّر حفظ إعداد التحديث التلقائي",

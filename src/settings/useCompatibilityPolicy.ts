@@ -207,7 +207,6 @@ export function useCompatibilityPolicy() {
       const confirmed = setConfirmedCompatibilityStatusShown(saved, lifecycleGeneration);
       if (!isCompatibilityLifecycleCurrent(lifecycleGeneration)) return;
       settleCompatibilityPolicySave(saveId, lifecycleGeneration, compatibilityDefault, compatibilityDefaultScope, confirmed);
-      toastSuccess(t("panel.toast.compatibility"), t("panel.compatibilityShownSaved"));
     } catch (error) {
       if (!isCompatibilityLifecycleCurrent(lifecycleGeneration)) return;
       const message = t("panel.compatibilityShownSaveError", {

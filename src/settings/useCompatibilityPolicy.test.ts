@@ -352,7 +352,7 @@ describe("useCompatibilityPolicy", () => {
     expect(steam.setConfirmedCompatibilityStatusShown).toHaveBeenCalledWith(false, 1);
     expect(saved.compatibilityStatusShown).toBe(false);
     expect(saved.compatibilityStatusShownBusy).toBe(false);
-    expect(ui.toastSuccess).toHaveBeenCalledOnce();
+    expect(ui.toastSuccess).not.toHaveBeenCalled();
   });
 
   it("saves the compatibility status switch when the default is Automatic", async () => {

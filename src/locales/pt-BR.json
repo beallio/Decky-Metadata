@@ -991,7 +991,6 @@
     "compatibilityScopeSaveError": "Não foi possível salvar o escopo padrão de compatibilidade: {{error}}",
     "compatibilitySaved": "Status de compatibilidade padrão salvo",
     "compatibilityScopeSaved": "Escopo padrão de compatibilidade salvo",
-    "compatibilityShownSaved": "Configuração de status de compatibilidade salva",
     "compatibilityShownSaveError": "Não foi possível salvar a configuração de status de compatibilidade: {{error}}",
     "updateChannelSaveError": "Não foi possível salvar o canal de atualização",
     "automaticUpdateSaveError": "Não foi possível salvar a configuração de atualização automática",

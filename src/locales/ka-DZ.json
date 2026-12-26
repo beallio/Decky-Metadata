@@ -990,7 +990,6 @@
     "compatibilityScopeSaveError": "თავსებადობის ნაგულისხმევი ფარგლები ვერ შეინახა: {{error}}",
     "compatibilitySaved": "ნაგულისხმევი თავსებადობის სტატუსი შენახულია",
     "compatibilityScopeSaved": "ნაგულისხმევი თავსებადობის ფარგლები შენახულია",
-    "compatibilityShownSaved": "თავსებადობის სტატუსის პარამეტრი შენახულია",
     "compatibilityShownSaveError": "თავსებადობის სტატუსის პარამეტრის შენახვა ვერ მოხერხდა: {{error}}",
     "updateChannelSaveError": "განახლების არხი ვერ შეინახა",
     "automaticUpdateSaveError": "ავტომატური განახლების პარამეტრი ვერ შეინახა",

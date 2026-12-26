@@ -990,7 +990,6 @@
     "compatibilityScopeSaveError": "Geltungsbereich des Standard-Kompatibilitätsstatus konnte nicht gespeichert werden: {{error}}",
     "compatibilitySaved": "Standard-Kompatibilitätsstatus gespeichert",
     "compatibilityScopeSaved": "Geltungsbereich des Standard-Kompatibilitätsstatus gespeichert",
-    "compatibilityShownSaved": "Einstellung für den Kompatibilitätsstatus gespeichert",
     "compatibilityShownSaveError": "Einstellung für den Kompatibilitätsstatus konnte nicht gespeichert werden: {{error}}",
     "updateChannelSaveError": "Update-Kanal konnte nicht gespeichert werden",
     "automaticUpdateSaveError": "Einstellung für automatische Updates konnte nicht gespeichert werden",

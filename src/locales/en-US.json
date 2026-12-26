@@ -990,7 +990,6 @@
     "compatibilityScopeSaveError": "Compatibility default scope could not be saved: {{error}}",
     "compatibilitySaved": "Default compatibility status saved",
     "compatibilityScopeSaved": "Default compatibility scope saved",
-    "compatibilityShownSaved": "Compatibility status setting saved",
     "compatibilityShownSaveError": "Compatibility status setting could not be saved: {{error}}",
     "updateChannelSaveError": "Update channel could not be saved",
     "automaticUpdateSaveError": "Automatic update setting could not be saved",

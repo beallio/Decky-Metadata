@@ -989,7 +989,6 @@
     "compatibilityScopeSaveError": "互換性の既定値の適用範囲を保存できませんでした: {{error}}",
     "compatibilitySaved": "既定の互換性ステータスを保存しました",
     "compatibilityScopeSaved": "既定の互換性の適用範囲を保存しました",
-    "compatibilityShownSaved": "互換性ステータスの設定を保存しました",
     "compatibilityShownSaveError": "互換性ステータスの設定を保存できませんでした: {{error}}",
     "updateChannelSaveError": "アップデートチャンネルを保存できませんでした",
     "automaticUpdateSaveError": "自動アップデート設定を保存できませんでした",

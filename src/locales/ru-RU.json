@@ -992,7 +992,6 @@
     "compatibilityScopeSaveError": "Не удалось сохранить область статуса совместимости по умолчанию: {{error}}",
     "compatibilitySaved": "Статус совместимости по умолчанию сохранён",
     "compatibilityScopeSaved": "Область статуса совместимости по умолчанию сохранена",
-    "compatibilityShownSaved": "Настройка статуса совместимости сохранена",
     "compatibilityShownSaveError": "Не удалось сохранить настройку статуса совместимости: {{error}}",
     "updateChannelSaveError": "Не удалось сохранить канал обновлений",
     "automaticUpdateSaveError": "Не удалось сохранить настройку автообновления",

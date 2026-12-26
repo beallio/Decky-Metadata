@@ -992,7 +992,6 @@
     "compatibilityScopeSaveError": "Nie udało się zapisać zakresu domyślnego statusu kompatybilności: {{error}}",
     "compatibilitySaved": "Zapisano domyślny status kompatybilności",
     "compatibilityScopeSaved": "Zapisano zakres domyślnego statusu kompatybilności",
-    "compatibilityShownSaved": "Zapisano ustawienie statusu kompatybilności",
     "compatibilityShownSaveError": "Nie udało się zapisać ustawienia statusu kompatybilności: {{error}}",
     "updateChannelSaveError": "Nie udało się zapisać kanału aktualizacji",
     "automaticUpdateSaveError": "Nie udało się zapisać ustawienia automatycznych aktualizacji",

@@ -991,7 +991,6 @@
     "compatibilityScopeSaveError": "Não foi possível guardar o âmbito da compatibilidade predefinida: {{error}}",
     "compatibilitySaved": "Estado de compatibilidade predefinido guardado",
     "compatibilityScopeSaved": "Âmbito de compatibilidade predefinido guardado",
-    "compatibilityShownSaved": "Definição de estado de compatibilidade guardada",
     "compatibilityShownSaveError": "Não foi possível guardar a definição de estado de compatibilidade: {{error}}",
     "updateChannelSaveError": "Não foi possível guardar o canal de atualização",
     "automaticUpdateSaveError": "Não foi possível guardar a definição de atualização automática",

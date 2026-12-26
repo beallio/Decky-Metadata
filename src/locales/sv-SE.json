@@ -990,7 +990,6 @@
     "compatibilityScopeSaveError": "Omfånget för standardkompatibiliteten kunde inte sparas: {{error}}",
     "compatibilitySaved": "Standardkompatibilitetsstatusen har sparats",
     "compatibilityScopeSaved": "Omfånget för standardkompatibilitetsstatusen har sparats",
-    "compatibilityShownSaved": "Inställningen för kompatibilitetsstatus har sparats",
     "compatibilityShownSaveError": "Inställningen för kompatibilitetsstatus kunde inte sparas: {{error}}",
     "updateChannelSaveError": "Uppdateringskanalen kunde inte sparas",
     "automaticUpdateSaveError": "Inställningen för automatiska uppdateringar kunde inte sparas",

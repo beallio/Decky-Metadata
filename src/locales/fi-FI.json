@@ -990,7 +990,6 @@
     "compatibilityScopeSaveError": "Yhteensopivuuden oletuksen laajuutta ei voitu tallentaa: {{error}}",
     "compatibilitySaved": "Yhteensopivuuden oletustila tallennettu",
     "compatibilityScopeSaved": "Yhteensopivuuden oletustilan laajuus tallennettu",
-    "compatibilityShownSaved": "Yhteensopivuustila-asetus tallennettu",
     "compatibilityShownSaveError": "Yhteensopivuustila-asetusta ei voitu tallentaa: {{error}}",
     "updateChannelSaveError": "Päivityskanavaa ei voitu tallentaa",
     "automaticUpdateSaveError": "Automaattisen päivityksen asetusta ei voitu tallentaa",

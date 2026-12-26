@@ -989,7 +989,6 @@
     "compatibilityScopeSaveError": "无法保存默认兼容性范围：{{error}}",
     "compatibilitySaved": "已保存默认兼容性状态",
     "compatibilityScopeSaved": "已保存默认兼容性范围",
-    "compatibilityShownSaved": "已保存兼容性状态设置",
     "compatibilityShownSaveError": "无法保存兼容性状态设置：{{error}}",
     "updateChannelSaveError": "无法保存更新通道",
     "automaticUpdateSaveError": "无法保存自动更新设置",

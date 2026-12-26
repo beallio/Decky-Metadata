@@ -992,7 +992,6 @@
     "compatibilityScopeSaveError": "Не вдалося зберегти область статусу сумісності за замовчуванням: {{error}}",
     "compatibilitySaved": "Статус сумісності за замовчуванням збережено",
     "compatibilityScopeSaved": "Область статусу сумісності за замовчуванням збережено",
-    "compatibilityShownSaved": "Налаштування статусу сумісності збережено",
     "compatibilityShownSaveError": "Не вдалося зберегти налаштування статусу сумісності: {{error}}",
     "updateChannelSaveError": "Не вдалося зберегти канал оновлень",
     "automaticUpdateSaveError": "Не вдалося зберегти налаштування автооновлення",

@@ -991,7 +991,6 @@
     "compatibilityScopeSaveError": "Domeniul de aplicare al compatibilității implicite nu a putut fi salvat: {{error}}",
     "compatibilitySaved": "Starea de compatibilitate implicită a fost salvată",
     "compatibilityScopeSaved": "Domeniul de aplicare al compatibilității implicite a fost salvat",
-    "compatibilityShownSaved": "Setarea stării de compatibilitate a fost salvată",
     "compatibilityShownSaveError": "Setarea stării de compatibilitate nu a putut fi salvată: {{error}}",
     "updateChannelSaveError": "Canalul de actualizare nu a putut fi salvat",
     "automaticUpdateSaveError": "Setarea de actualizare automată nu a putut fi salvată",

@@ -990,7 +990,6 @@
     "compatibilityScopeSaveError": "Bereik van de standaardcompatibiliteit kon niet worden opgeslagen: {{error}}",
     "compatibilitySaved": "Standaard compatibiliteitsstatus opgeslagen",
     "compatibilityScopeSaved": "Bereik van de standaard compatibiliteitsstatus opgeslagen",
-    "compatibilityShownSaved": "Instelling voor compatibiliteitsstatus opgeslagen",
     "compatibilityShownSaveError": "Instelling voor compatibiliteitsstatus kon niet worden opgeslagen: {{error}}",
     "updateChannelSaveError": "Updatekanaal kon niet worden opgeslagen",
     "automaticUpdateSaveError": "Instelling voor automatische updates kon niet worden opgeslagen",

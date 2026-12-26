@@ -989,7 +989,6 @@
     "compatibilityScopeSaveError": "호환성 기본값 적용 범위를 저장할 수 없습니다: {{error}}",
     "compatibilitySaved": "기본 호환성 상태를 저장했습니다",
     "compatibilityScopeSaved": "기본 호환성 적용 범위를 저장했습니다",
-    "compatibilityShownSaved": "호환성 상태 설정을 저장했습니다",
     "compatibilityShownSaveError": "호환성 상태 설정을 저장할 수 없습니다: {{error}}",
     "updateChannelSaveError": "업데이트 채널을 저장할 수 없습니다",
     "automaticUpdateSaveError": "자동 업데이트 설정을 저장할 수 없습니다",
