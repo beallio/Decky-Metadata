@@ -5,6 +5,10 @@ in the footer via `scripts/deck/screenshot.sh`, visually verified under
 `$TMPDIR/Decky-Metadata`, and then copied here. Keep the stable filenames so
 README links remain reproducible.
 
+The footer must show Steam Deck buttons. On the VM, first run
+`systemctl --user stop steamdeck-vm-gamepad.service`; its virtual controller makes
+Steam show Xbox buttons. Start it again after the capture.
+
 - `decky-metadata-settings.png` — Settings page on the **Metadata** tab showing the automatic matching and Steam text language controls, the modern sidebar (including **Artwork**, **Finished badges**, and **PlayTime**), and the footer. Captured in a SteamOS VM.
 - `decky-metadata-compatibility-settings.png` — **Settings → Compatibility status** tab showing the **Show compatibility status on non-Steam games** switch, **Default compatibility status**, and **Apply default to**. Captured in a SteamOS VM.
 - `decky-metadata-editor.png` — metadata editor on the **Game Match** tab showing the action to load Steam text in another language, with the modern sidebar (including **PlayTime**). Captured in a SteamOS VM.

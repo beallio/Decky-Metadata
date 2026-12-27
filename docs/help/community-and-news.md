@@ -27,7 +27,7 @@ does not come back. To open the editor, see [Get started](../../README.md#get-st
 
 Open a news post, go to the bottom, and select **Rate Up** or the thumbs-down button.
 
-![Rate Up and thumbs-down buttons at the bottom of a news post](../../assets/decky-metadata-news-rating.png?cacheBuster=20261226)
+![Rate Up and thumbs-down buttons at the bottom of a news post](../../assets/decky-metadata-news-rating.png?cacheBuster=20261227)
 
 Your rating is public and comes from your Steam account, like a rating on Steam's own news. You do not need to own the game on Steam. You can switch between up and down, but Steam has no way to remove a rating.
 

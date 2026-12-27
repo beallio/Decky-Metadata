@@ -6,7 +6,7 @@ Decky Metadata lets you choose a Steam Deck compatibility status for non-Steam g
 
 Open **Decky Metadata** from the Quick Access Menu. Open the **Compatibility status** tab and turn off **Show compatibility status on non-Steam games**. This switch is on by default.
 
-![Compatibility status settings with the switch at the top](../../assets/decky-metadata-compatibility-settings.png?cacheBuster=20261226)
+![Compatibility status settings with the switch at the top](../../assets/decky-metadata-compatibility-settings.png?cacheBuster=20261227)
 
 When it is off:
 
