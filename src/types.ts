@@ -463,6 +463,10 @@ export type MetadataNews = {
   body?: string;
   raw_body?: string;
   date?: number;
+  /** The Steam group that posted it; posts without one cannot get votes. */
+  clan_account_id?: number;
+  upvotes?: number;
+  downvotes?: number;
 };
 
 /**
@@ -610,7 +614,6 @@ export type NativePartnerEventStore = {
   m_mapExistingEvents?: Map<string, unknown>;
   m_mapAnnouncementBodyToEvent?: Map<string, string>;
   m_mapAppIDToGIDs?: Map<number, string[]>;
-  m_mapClanToGIDs?: Map<number, string[]>;
 };
 
 /**
@@ -644,8 +647,8 @@ export type NativePartnerEvent = {
   rtime32_start_time: number;
   rtime32_end_time: number;
   rtime32_last_modified: number;
-  nVotesUp: number;
-  nVotesDown: number;
+  readonly nVotesUp: number;
+  readonly nVotesDown: number;
   nCommentCount: number;
   forumTopicGID: string;
   clanSteamID: { GetAccountID: () => number; ConvertTo64BitString: () => string; toString: () => string };
@@ -704,7 +707,7 @@ export type NativePartnerEvent = {
   GetAppID: () => number;
   GetReferenceAppID: () => number;
   GetStoreAppID: () => number;
-  UpdateVoteCount: () => void;
+  UpdateVoteCount: (vote: "up" | "down", change: number) => void;
   BIsPartnerEvent: () => boolean;
   BIsOGGEvent: () => boolean;
   BIsEventInFuture: () => boolean;

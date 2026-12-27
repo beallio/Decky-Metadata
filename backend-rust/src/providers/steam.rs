@@ -1208,6 +1208,13 @@ pub async fn steam_partner_events_for_appid(
             "feedLabel": feed_label,
             "date": date,
         }));
+        // A vote needs both the announcement and the Steam group that posted it.
+        let votable = announcement_gid.parse::<u64>().is_ok_and(|gid| gid > 0);
+        if let (true, Some(row)) = (votable, rows.last_mut()) {
+            row["clan_account_id"] = json!(steam_event_clan_id(event).parse::<u32>().unwrap_or(0));
+            row["upvotes"] = event["announcement_body"]["voteupcount"].clone();
+            row["downvotes"] = event["announcement_body"]["votedowncount"].clone();
+        }
         if rows.len() >= row_limit {
             break;
         }
@@ -2301,8 +2308,8 @@ mod tests {
                 {"gid":"ignored","event_type":20,"event_name":"Game discount"},
                 {"gid":"ignored-too","event_type":34,"event_name":"Cross promotion"},
                 {"gid":"localized","event_type":28,"jsondata":"{}","announcement_body":{
-                    "gid":"localized-announcement","headline":"Localized title","body":"[img]{STEAM_CLAN_IMAGE}/12345/roadmap.jpg[/img]",
-                    "clanid":"12345"
+                    "gid":"240543238432227890","headline":"Localized title","body":"[img]{STEAM_CLAN_IMAGE}/12345/roadmap.jpg[/img]",
+                    "clanid":"12345","voteupcount":97,"votedowncount":6
                 },"clanid":"67890"},
                 supported[0].clone(),supported[1].clone(),supported[2].clone(),supported[3].clone(),
                 supported[4].clone(),supported[5].clone(),supported[6].clone(),supported[7].clone(),supported[8].clone()
@@ -2317,6 +2324,9 @@ mod tests {
             rows[0]["image"],
             "https://clan.cloudflare.steamstatic.com/images/12345/roadmap.jpg"
         );
+        assert_eq!(rows[0]["clan_account_id"], 12345);
+        assert_eq!(rows[0]["upvotes"], 97);
+        assert_eq!(rows[0]["downvotes"], 6);
         assert_eq!(rows[1]["event_type"], 10);
         assert_eq!(rows.last().unwrap()["event_type"], 33);
         assert!(rows.iter().all(|row| {
@@ -2339,6 +2349,21 @@ mod tests {
             let listed = matches!(event_type, 10..=16 | 21..=33 | 35);
             assert_eq!(!news.rows.is_empty(), listed, "type {event_type}");
         }
+    }
+
+    #[tokio::test]
+    async fn steam_partner_events_without_an_announcement_or_group_get_no_votes() {
+        let events = Http::fixtures(vec![json_fixture(
+            EVENTS_URL,
+            json!({"events": [
+                {"gid":"101","event_type":28,"event_name":"Event only","clanid":"12345"},
+                {"gid":"102","event_type":28,"event_name":"Zero","announcement_body":{"gid":"0","clanid":"12345"}},
+                {"gid":"103","event_type":28,"event_name":"No group","announcement_body":{"gid":"203"}},
+            ]}),
+        )]);
+        let rows = steam_partner_events_for_appid(&events, 400, 10, "english").await.rows;
+        assert_eq!(rows.len(), 3);
+        assert!(rows.iter().all(|row| row.get("clan_account_id").is_none()));
     }
 
     #[tokio::test]
