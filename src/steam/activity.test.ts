@@ -35,6 +35,7 @@ import {
   installCommunityFeedPatch,
   installNativeNewsHistoryRedirects,
   installNativePartnerEventStorePatch,
+  installNewsVoteBlock,
   isPublishedFileVoteService,
   refreshDeckyNativeActivityForApp,
   steamHttpHelperFromModule,
@@ -1016,6 +1017,43 @@ describe("steamHttpHelperFromModule", () => {
     const axiosLike = { get: () => undefined, post: () => undefined, request: () => undefined };
     expect(steamHttpHelperFromModule({ g: plain, v: axiosLike })).toBeUndefined();
     expect(steamHttpHelperFromModule(null)).toBeUndefined();
+  });
+});
+
+describe("votes on plugin news posts", () => {
+  it("are never sent, and Steam's own votes still are", async () => {
+    const appId = 9829;
+    const gid = "99999999999999999";
+    installShortcut(appId);
+    metadataCache[String(appId)] = makeNewsMetadata("Rated post", gid);
+    await refreshDeckyNativeActivityForApp(appId);
+    const post = deckyNativePartnerEventForGid(gid);
+    const send = vi.fn(async (_transport: unknown, _request: unknown) => ({ GetEResult: () => 1 }));
+    const service = { RateClanAnnouncement: send };
+    // Steam updates the count first and then sends the vote.
+    const vote = async () => {
+      post.UpdateVoteCount("up", 1);
+      return (await service.RateClanAnnouncement({}, {
+        announcementid: post.AnnouncementGID,
+        vote_up: true,
+        clan_accountid: post.clanSteamID.GetAccountID(),
+      })).GetEResult();
+    };
+    const unpatchers: Array<() => void> = [];
+    await expect(vote()).rejects.toThrow();
+    installNewsVoteBlock(unpatchers, service);
+    try {
+      expect(await vote()).not.toBe(1);
+      expect(post.nVotesUp).toBe(0);
+      expect(send).not.toHaveBeenCalled();
+      const real = { announcementid: gid, vote_up: true, clan_accountid: 37678930 };
+      expect((await service.RateClanAnnouncement({}, real)).GetEResult()).toBe(1);
+      expect(send).toHaveBeenCalledExactlyOnceWith({}, real);
+    } finally {
+      unpatchers.splice(0).reverse().forEach((unpatch) => unpatch());
+    }
+    await expect(vote()).rejects.toThrow();
+    expect(send).toHaveBeenCalledOnce();
   });
 });
 

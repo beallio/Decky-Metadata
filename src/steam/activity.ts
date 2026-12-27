@@ -693,6 +693,45 @@ export const deckyNativePartnerEventDiscussionUrl = (steamAppId: number, gid: st
     ? `https://steamcommunity.com/games/${steamAppId}/announcements/detail/${gid}`
     : fallbackUrl || "";
 
+type NewsVoteService = { RateClanAnnouncement: (...args: any[]) => any };
+
+const findNewsVoteService = (): NewsVoteService | undefined =>
+  findModuleChild((module: any) => {
+    if (!module || typeof module !== "object") return undefined;
+    for (const prop in module) {
+      const candidate = module[prop];
+      if (
+        candidate &&
+        typeof candidate === "object" &&
+        typeof candidate.RateClanAnnouncement === "function" &&
+        typeof candidate.GetClanAnnouncementVoteForUser === "function"
+      ) return candidate;
+    }
+    return undefined;
+  });
+
+let newsVotesBlocked = false;
+const STEAM_RESULT_FAIL = 2;
+
+/** Our posts do not know the developer's Steam group, so a vote on them must not be sent. */
+export const installNewsVoteBlock = (unpatchers: Unpatch[], service = findNewsVoteService()) => {
+  if (!service) {
+    log.warn("patch", "news vote service not found");
+    return;
+  }
+  const unpatch = patchMethod(service, "RateClanAnnouncement", (_thisValue, original, args) => {
+    const request = args[1];
+    const clanAccountId = request?.clan_accountid ?? request?.Body?.()?.clan_accountid?.();
+    // Only our posts have group 0; a real group never does.
+    return clanAccountId === 0 ? Promise.resolve({ GetEResult: () => STEAM_RESULT_FAIL }) : original(...args);
+  });
+  newsVotesBlocked = true;
+  unpatchers.push(() => {
+    newsVotesBlocked = false;
+    unpatch();
+  });
+};
+
 // Steam's event maps are MobX maps: they deep-copy a plain object on every set, once per event key.
 // Any other prototype makes them keep the reference.
 const PARTNER_EVENT_PROTOTYPE = {};
@@ -810,6 +849,10 @@ const makeDeckyNativePartnerEvent = (appId: number, steamAppId: number, item: an
     GetEndTimeAndDateUnixSeconds: () => date,
     GetPostTimeAndDateUnixSeconds: () => date,
     GetAnnouncementGID: () => announcementGid || gid || "0",
+    // Steam calls this before it sends a vote; the error stops the vote when nothing blocks it.
+    UpdateVoteCount: () => {
+      if (!newsVotesBlocked) throw new Error("Voting is not available for this post");
+    },
     BHasAnnouncementGID: () => !!(announcementGid || gid),
     GetAppID: () => appId,
     GetReferenceAppID: () => steamAppId || appId,

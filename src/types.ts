@@ -704,6 +704,7 @@ export type NativePartnerEvent = {
   GetAppID: () => number;
   GetReferenceAppID: () => number;
   GetStoreAppID: () => number;
+  UpdateVoteCount: () => void;
   BIsPartnerEvent: () => boolean;
   BIsOGGEvent: () => boolean;
   BIsEventInFuture: () => boolean;
