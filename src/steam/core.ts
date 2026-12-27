@@ -81,6 +81,7 @@ type CompatibilityMetadataState = {
   compatibilityDefaultLoaded: boolean;
   /** Which native non-Steam shortcuts inherit the numeric global default. */
   compatibilityDefaultScope: CompatibilityDefaultScope;
+  compatibilityStatusShown: boolean;
   /** Invalidates stale backend loads after a confirmed save or dismount. */
   compatibilityDefaultGeneration: number;
   /** Distinguishes one plugin mount from async work left by an older mount. */
@@ -128,6 +129,7 @@ const newCompatibilityMetadataState = (): CompatibilityMetadataState => ({
   compatibilityDefault: null,
   compatibilityDefaultLoaded: false,
   compatibilityDefaultScope: "all",
+  compatibilityStatusShown: true,
   compatibilityDefaultGeneration: 0,
   compatibilityLifecycleGeneration: 0,
   compatibilityDefaultLoadPromise: null,
@@ -174,6 +176,7 @@ const compatibilityRuntime = (): CompatibilityRuntime => {
       state.compatibilityPendingLegacyBits = new Set<number>();
     }
     if (typeof state.metadataMatchRevision !== "number") state.metadataMatchRevision = 0;
+    if (typeof state.compatibilityStatusShown !== "boolean") state.compatibilityStatusShown = true;
     if (!(existing.matchRevisionListeners instanceof Set)) {
       existing.matchRevisionListeners = new Set();
     }
@@ -304,6 +307,8 @@ export const compatibilityDefaultSnapshot = () => metadataState.compatibilityDef
 export const compatibilityDefaultLoadedSnapshot = () => metadataState.compatibilityDefaultLoaded;
 
 export const compatibilityDefaultScopeSnapshot = () => metadataState.compatibilityDefaultScope;
+
+export const compatibilityStatusShownSnapshot = () => metadataState.compatibilityStatusShown;
 
 export const compatibilityLifecycleSnapshot = () =>
   metadataState.compatibilityLifecycleGeneration;

@@ -296,6 +296,8 @@
     },
     "compat": {
       "title": "Status kompatybilności",
+      "showStatus": "Pokazuj status kompatybilności w grach spoza Steam",
+      "showStatusDescription": "Po wyłączeniu wtyczka nie dodaje odznak kompatybilności, a Steam pokazuje własny status. Twoje wybory pozostają zapisane.",
       "defaultStatus": "Domyślny status kompatybilności",
       "applyDefaultTo": "Stosuj domyślny do",
       "categoryAutomatic": "Automatycznie",
@@ -990,6 +992,7 @@
     "compatibilityScopeSaveError": "Nie udało się zapisać zakresu domyślnego statusu kompatybilności: {{error}}",
     "compatibilitySaved": "Zapisano domyślny status kompatybilności",
     "compatibilityScopeSaved": "Zapisano zakres domyślnego statusu kompatybilności",
+    "compatibilityShownSaveError": "Nie udało się zapisać ustawienia statusu kompatybilności: {{error}}",
     "updateChannelSaveError": "Nie udało się zapisać kanału aktualizacji",
     "automaticUpdateSaveError": "Nie udało się zapisać ustawienia automatycznych aktualizacji",
     "cacheCleared": "Pamięć podręczna metadanych wyczyszczona",
@@ -1271,6 +1274,7 @@
       "finishedDescription": "Show a finished indicator on this game's cover in Home and Library."
     },
     "compat": {
+      "statusOff": "Status kompatybilności jest wyłączony w ustawieniach. Twój wybór zostanie zapisany, ale nie będzie widoczny.",
       "statusLabel": "Status",
       "useGlobalDefault": "Użyj ustawienia globalnego",
       "followValve": "Zgodnie z Valve",

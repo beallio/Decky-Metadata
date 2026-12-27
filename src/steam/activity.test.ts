@@ -1,3 +1,4 @@
+import { observable } from "mobx";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { MetadataData, NativePartnerEvent } from "../types";
 
@@ -660,6 +661,23 @@ describe("native news history navigation", () => {
 });
 
 describe("synthetic PartnerEvent lifecycle", () => {
+  it("is stored by reference in Steam's MobX event map, not deep-copied per key", async () => {
+    const appId = 9711;
+    const gid = "42345678901234567";
+    const events = observable.map<string, unknown>();
+    const host = globalThis as Record<string, unknown>;
+    host.appStore = { GetAppOverviewByAppID: () => ({ appid: appId, app_type: 1073741824, BIsShortcut: () => true }) };
+    host.partnerEventStore = { m_mapExistingEvents: events };
+    metadataCache[String(appId)] = makeNewsMetadata("One post", gid);
+
+    await refreshDeckyNativeActivityForApp(appId);
+
+    const event = deckyNativePartnerEventCache().get(`old_announce_${gid}`);
+    expect(event).toBeDefined();
+    expect(events.size).toBeGreaterThan(1);
+    for (const stored of events.values()) expect(stored).toBe(event);
+    clearDeckyNativeActivityForApp(appId);
+  });
   it("drops superseded and cleared app events from Steam indexes and unload", async () => {
     const appId = 9701;
     const otherAppId = 9702;

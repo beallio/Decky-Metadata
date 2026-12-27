@@ -60,6 +60,8 @@ its original native status. The selector is unavailable while the default is
 Automatic, but it keeps its saved value. A change applies at once under the
 same active-Game-Info deferral as any other default change.
 
+Settings stores `settings.compatibility_status_shown` as a boolean, default `true`. When it is `false`, no effective compatibility category exists for any native non-Steam shortcut; the plugin restores the original native bits 0-9 and adds no badges, while the saved default, scope, and per-game choices are unchanged and apply again when the setting is `true`.
+
 ## Scenario reference
 
 `Original` is the native shortcut status before Decky Metadata changed it.

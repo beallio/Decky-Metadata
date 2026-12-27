@@ -294,6 +294,8 @@
     },
     "compat": {
       "title": "Kompatibilitätsstatus",
+      "showStatus": "Kompatibilitätsstatus bei Nicht-Steam-Spielen anzeigen",
+      "showStatusDescription": "Wenn deaktiviert, fügt das Plugin keine Kompatibilitätsabzeichen hinzu und Steam zeigt seinen eigenen Status. Deine Auswahl bleibt erhalten.",
       "defaultStatus": "Standard-Kompatibilitätsstatus",
       "applyDefaultTo": "Standard anwenden auf",
       "categoryAutomatic": "Automatisch",
@@ -988,6 +990,7 @@
     "compatibilityScopeSaveError": "Geltungsbereich des Standard-Kompatibilitätsstatus konnte nicht gespeichert werden: {{error}}",
     "compatibilitySaved": "Standard-Kompatibilitätsstatus gespeichert",
     "compatibilityScopeSaved": "Geltungsbereich des Standard-Kompatibilitätsstatus gespeichert",
+    "compatibilityShownSaveError": "Einstellung für den Kompatibilitätsstatus konnte nicht gespeichert werden: {{error}}",
     "updateChannelSaveError": "Update-Kanal konnte nicht gespeichert werden",
     "automaticUpdateSaveError": "Einstellung für automatische Updates konnte nicht gespeichert werden",
     "cacheCleared": "Metadaten-Cache geleert",
@@ -1253,6 +1256,7 @@
       "finishedDescription": "Show a finished indicator on this game's cover in Home and Library."
     },
     "compat": {
+      "statusOff": "Der Kompatibilitätsstatus ist in den Einstellungen deaktiviert. Deine Auswahl wird gespeichert, aber nicht angezeigt.",
       "statusLabel": "Status",
       "useGlobalDefault": "Globale Voreinstellung verwenden",
       "followValve": "Valve folgen",

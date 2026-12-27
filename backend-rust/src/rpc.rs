@@ -27,6 +27,8 @@ pub const METHODS: &[&str] = &[
     "set_compatibility_default",
     "get_compatibility_default_scope",
     "set_compatibility_default_scope",
+    "get_compatibility_status_shown",
+    "set_compatibility_status_shown",
     "get_trailer_settings",
     "set_trailer_settings",
     "get_mini_achievements_enabled",
@@ -422,6 +424,25 @@ pub async fn dispatch(state: Arc<AppState>, method: &str, args: Vec<Value>) -> M
                 .set_setting(
                     "deck_compat_default_scope",
                     storage::validate_compatibility_default_scope(&args[0])?.into(),
+                )
+                .await
+        }
+        "get_compatibility_status_shown" => {
+            arity(&args, 0, 0)?;
+            Ok(
+                loaded_store(&state, "compat_default_unavailable").await?.data()["settings"]
+                    ["compatibility_status_shown"]
+                    .as_bool()
+                    .unwrap_or(true)
+                    .into(),
+            )
+        }
+        "set_compatibility_status_shown" => {
+            arity(&args, 1, 1)?;
+            state
+                .set_setting(
+                    "compatibility_status_shown",
+                    storage::validate_compatibility_status_shown(&args[0])?.into(),
                 )
                 .await
         }
@@ -1396,6 +1417,7 @@ mod tests {
         let getters = [
             "get_compatibility_default",
             "get_compatibility_default_scope",
+            "get_compatibility_status_shown",
             "get_trailer_settings",
             "get_mini_achievements_enabled",
             "get_steam_text_language",
@@ -1420,6 +1442,28 @@ mod tests {
                 .unwrap(),
             json!(true)
         );
+        state.shutdown().await.unwrap();
+        let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[tokio::test]
+    async fn compatibility_status_shown_round_trips_and_rejects_non_booleans() {
+        // A settings file from before this setting existed.
+        let (root, state) = test_state(Some(br#"{"settings":{}}"#)).await;
+        let call = |method: &'static str, args: Vec<Value>| dispatch(Arc::clone(&state), method, args);
+
+        assert_eq!(call("get_compatibility_status_shown", Vec::new()).await.unwrap(), json!(true));
+        assert_eq!(
+            call("set_compatibility_status_shown", vec![json!(false)]).await.unwrap(),
+            json!(false)
+        );
+        assert_eq!(call("get_compatibility_status_shown", Vec::new()).await.unwrap(), json!(false));
+        assert!(
+            call("set_compatibility_status_shown", vec![json!("false")])
+                .await
+                .is_err()
+        );
+        assert_eq!(call("get_compatibility_status_shown", Vec::new()).await.unwrap(), json!(false));
         state.shutdown().await.unwrap();
         let _ = std::fs::remove_dir_all(root);
     }

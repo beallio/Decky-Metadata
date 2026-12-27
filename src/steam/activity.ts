@@ -650,6 +650,10 @@ export const deckyNativePartnerEventDiscussionUrl = (steamAppId: number, gid: st
     ? `https://steamcommunity.com/games/${steamAppId}/announcements/detail/${gid}`
     : fallbackUrl || "";
 
+// Steam's event maps are MobX maps: they deep-copy a plain object on every set, once per event key.
+// Any other prototype makes them keep the reference.
+const PARTNER_EVENT_PROTOTYPE = {};
+
 const makeDeckyNativePartnerEvent = (appId: number, steamAppId: number, item: any, index: number) => {
   const date = Number(item.date || item.posttime || item.published || 0) || Math.floor(Date.now() / 1000) - index * 60;
   const announcementGid = numericSteamNewsGid(item.announcement_gid || item.news_id || item.gid || item.id || item.url);
@@ -850,6 +854,7 @@ const makeDeckyNativePartnerEvent = (appId: number, steamAppId: number, item: an
     GetStoreNewsURL: () => steamAppId && (announcementGid || eventGid || gid) ? `https://store.steampowered.com/news/app/${steamAppId}/view/${announcementGid || eventGid || gid}` : announcementUrl,
     url: announcementUrl,
   };
+  Object.setPrototypeOf(partnerEvent, PARTNER_EVENT_PROTOTYPE);
   rememberDeckyNativePartnerEvent(partnerEvent);
   return partnerEvent;
 };

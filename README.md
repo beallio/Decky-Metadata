@@ -57,7 +57,7 @@ Customize artwork settings (matching recents capsule, optional SteamGridDB API k
 
 ### Compatibility status
 
-Show the matching Steam game's compatibility rating on non-Steam games, or choose a default or per-game label. Custom labels are for personal organization and do not reflect Valve testing. See [choosing a compatibility status](docs/help/compatibility-status.md).
+Show the matching Steam game's compatibility rating on non-Steam games, or choose a default or per-game label. Custom labels are for personal organization and do not reflect Valve testing. You can turn it off under **Settings → Compatibility status** to stop adding compatibility badges and let Steam show its own status. See [choosing a compatibility status](docs/help/compatibility-status.md).
 
 ### ProtonDB ratings
 

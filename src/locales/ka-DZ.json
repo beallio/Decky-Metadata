@@ -294,6 +294,8 @@
     },
     "compat": {
       "title": "თავსებადობის სტატუსი",
+      "showStatus": "თავსებადობის სტატუსის ჩვენება არა-Steam თამაშებზე",
+      "showStatusDescription": "გამორთვისას, დამატება არ ამატებს თავსებადობის ნიშნებს და Steam აჩვენებს საკუთარ სტატუსს. თქვენი არჩევანი შენახული რჩება.",
       "defaultStatus": "ნაგულისხმევი თავსებადობის სტატუსი",
       "applyDefaultTo": "ნაგულისხმევის გამოყენება",
       "categoryAutomatic": "ავტომატური",
@@ -988,6 +990,7 @@
     "compatibilityScopeSaveError": "თავსებადობის ნაგულისხმევი ფარგლები ვერ შეინახა: {{error}}",
     "compatibilitySaved": "ნაგულისხმევი თავსებადობის სტატუსი შენახულია",
     "compatibilityScopeSaved": "ნაგულისხმევი თავსებადობის ფარგლები შენახულია",
+    "compatibilityShownSaveError": "თავსებადობის სტატუსის პარამეტრის შენახვა ვერ მოხერხდა: {{error}}",
     "updateChannelSaveError": "განახლების არხი ვერ შეინახა",
     "automaticUpdateSaveError": "ავტომატური განახლების პარამეტრი ვერ შეინახა",
     "cacheCleared": "მეტამონაცემების ქეში გასუფთავდა",
@@ -1253,6 +1256,7 @@
       "finishedDescription": "Show a finished indicator on this game's cover in Home and Library."
     },
     "compat": {
+      "statusOff": "თავსებადობის სტატუსი პარამეტრებში გამორთულია. თქვენი არჩევანი ინახება, მაგრამ არ ჩანს.",
       "statusLabel": "სტატუსი",
       "useGlobalDefault": "გლობალური ნაგულისხმევის გამოყენება",
       "followValve": "Valve-ის მიყოლა",

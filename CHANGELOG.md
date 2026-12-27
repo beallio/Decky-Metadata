@@ -4,8 +4,16 @@ All notable changes to this project are documented here in Keep a Changelog form
 
 ## [Unreleased]
 
+### Added
+
+- You can now turn off the compatibility status on non-Steam games: use **Show
+  compatibility status on non-Steam games** in **Settings > Compatibility
+  status**. Your choices are kept for when you turn it on again.
+
 ### Fixed
 
+- Non-Steam games with Steam news open much faster the first time after Steam
+  starts, even with all badges off.
 - Game pages open faster, and **Play** turns green sooner. HowLongToBeat times,
   the ProtonDB button and trailers now slow the page down much less.
 - The first game page after Steam starts no longer freezes for about half a

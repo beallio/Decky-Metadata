@@ -294,6 +294,8 @@
     },
     "compat": {
       "title": "Gjendja e përputhshmërisë",
+      "showStatus": "Shfaq gjendjen e përputhshmërisë për lojërat jo-Steam",
+      "showStatusDescription": "Kur është e fikur, shtesa nuk shton distinktivë përputhshmërie dhe Steam shfaq gjendjen e vet. Zgjedhjet e tua ruhen.",
       "defaultStatus": "Gjendja e paracaktuar e përputhshmërisë",
       "applyDefaultTo": "Zbato parazgjedhjen te",
       "categoryAutomatic": "Automatike",
@@ -988,6 +990,7 @@
     "compatibilityScopeSaveError": "Fusha e paracaktuar e përputhshmërisë nuk mund të ruhej: {{error}}",
     "compatibilitySaved": "Gjendja e paracaktuar e përputhshmërisë u ruajt",
     "compatibilityScopeSaved": "Fusha e paracaktuar e përputhshmërisë u ruajt",
+    "compatibilityShownSaveError": "Cilësimi i gjendjes së përputhshmërisë nuk mund të ruhej: {{error}}",
     "updateChannelSaveError": "Kanali i përditësimeve nuk mund të ruhej",
     "automaticUpdateSaveError": "Cilësimi i përditësimit automatik nuk mund të ruhej",
     "cacheCleared": "Cache-i i metadatave u pastrua",
@@ -1253,6 +1256,7 @@
       "finishedDescription": "Show a finished indicator on this game's cover in Home and Library."
     },
     "compat": {
+      "statusOff": "Gjendja e përputhshmërisë është e fikur te cilësimet. Zgjedhja jote ruhet, por nuk shfaqet.",
       "statusLabel": "Gjendja",
       "useGlobalDefault": "Përdor parazgjedhjen globale",
       "followValve": "Ndiq Valve",

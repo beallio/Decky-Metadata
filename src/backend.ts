@@ -185,6 +185,12 @@ export const setCompatibilityDefaultScope = callable<
 >(
   "set_compatibility_default_scope"
 );
+export const getCompatibilityStatusShown = callable<[], boolean>(
+  "get_compatibility_status_shown"
+);
+export const setCompatibilityStatusShown = callable<[shown: boolean], boolean>(
+  "set_compatibility_status_shown"
+);
 export const checkForPluginUpdate = callable<
   [currentVersion: string, force: boolean],
   UpdateCheckResult

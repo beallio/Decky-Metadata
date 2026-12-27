@@ -295,6 +295,8 @@
     },
     "compat": {
       "title": "État de compatibilité",
+      "showStatus": "Afficher l'état de compatibilité sur les jeux non Steam",
+      "showStatusDescription": "Lorsque l'option est désactivée, le plugin n'ajoute aucun badge de compatibilité et Steam affiche son propre état. Vos choix sont conservés.",
       "defaultStatus": "État de compatibilité par défaut",
       "applyDefaultTo": "Appliquer par défaut à",
       "categoryAutomatic": "Automatique",
@@ -989,6 +991,7 @@
     "compatibilityScopeSaveError": "Impossible d'enregistrer le périmètre par défaut de compatibilité : {{error}}",
     "compatibilitySaved": "État de compatibilité par défaut enregistré",
     "compatibilityScopeSaved": "Périmètre par défaut de compatibilité enregistré",
+    "compatibilityShownSaveError": "Impossible d'enregistrer le paramètre d'état de compatibilité : {{error}}",
     "updateChannelSaveError": "Impossible d'enregistrer le canal de mise à jour",
     "automaticUpdateSaveError": "Impossible d'enregistrer le réglage de mise à jour automatique",
     "cacheCleared": "Cache des métadonnées vidé",
@@ -1262,6 +1265,7 @@
       "finishedDescription": "Show a finished indicator on this game's cover in Home and Library."
     },
     "compat": {
+      "statusOff": "L'état de compatibilité est désactivé dans les paramètres. Votre choix est enregistré, mais il n'est pas affiché.",
       "statusLabel": "État",
       "useGlobalDefault": "Utiliser la valeur globale par défaut",
       "followValve": "Suivre Valve",

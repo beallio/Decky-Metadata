@@ -296,6 +296,8 @@
     },
     "compat": {
       "title": "Статус сумісності",
+      "showStatus": "Показувати статус сумісності для ігор поза Steam",
+      "showStatusDescription": "Коли вимкнено, плагін не додає значки сумісності, а Steam показує власний статус. Ваші вибори зберігаються.",
       "defaultStatus": "Статус сумісності за замовчуванням",
       "applyDefaultTo": "Застосовувати за замовчуванням до",
       "categoryAutomatic": "Автоматично",
@@ -990,6 +992,7 @@
     "compatibilityScopeSaveError": "Не вдалося зберегти область статусу сумісності за замовчуванням: {{error}}",
     "compatibilitySaved": "Статус сумісності за замовчуванням збережено",
     "compatibilityScopeSaved": "Область статусу сумісності за замовчуванням збережено",
+    "compatibilityShownSaveError": "Не вдалося зберегти налаштування статусу сумісності: {{error}}",
     "updateChannelSaveError": "Не вдалося зберегти канал оновлень",
     "automaticUpdateSaveError": "Не вдалося зберегти налаштування автооновлення",
     "cacheCleared": "Кеш метаданих очищено",
@@ -1271,6 +1274,7 @@
       "finishedDescription": "Show a finished indicator on this game's cover in Home and Library."
     },
     "compat": {
+      "statusOff": "Статус сумісності вимкнено в налаштуваннях. Ваш вибір зберігається, але не показується.",
       "statusLabel": "Статус",
       "useGlobalDefault": "Використовувати глобальне значення за замовчуванням",
       "followValve": "Як у Valve",
