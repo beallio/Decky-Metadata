@@ -11,6 +11,7 @@ import { findSteamModulesBySource } from "../steam/steamUiModules";
 import { protonDbBadgeController } from "./controller";
 import { ProtonDbGameButton } from "./Badges";
 import type { NativeProtonDbButtonProps } from "./Badges";
+import { scheduleCoverFrame } from "../steam/coverOverlay";
 import { steamUiDocuments } from "../steam/steamUiHost";
 type RecordValue = Record<string, unknown>;
 type CardProps = { className?: string; children?: ReactNode };
@@ -99,7 +100,7 @@ export function installProtonDbGameView(): () => void {
   let enabled = protonDbBadgeController.getSnapshot().effectiveEnabled;
   let targets: NativeTargets | undefined;
   const observers = new Map<Document, MutationObserver>();
-  let captureQueued = false;
+  let cancelFrame: (() => void) | undefined;
   let generation = 0;
   const captureTimers = new Set<CaptureTimer>();
   const patches = new Map<object, Patch>();
@@ -118,11 +119,13 @@ export function installProtonDbGameView(): () => void {
     for (const document of documents) {
       const body = document.querySelector("body");
       const owner = body?.ownerDocument;
-      if (!owner || observers.has(owner)) continue;
+      // Watching the whole page slows every game page. It is only needed until the first row is found: from then
+      // on Steam renders the button itself, and the route timers still find a replaced row.
+      if (!owner || observers.has(owner) || patches.size > 0) continue;
       const observer = new MutationObserver(() => {
-        if (stopped || !enabled || captureQueued) return;
-        captureQueued = true;
-        queueMicrotask(() => { captureQueued = false; capture(); });
+        if (stopped || !enabled || cancelFrame) return;
+        // One look per frame, before it paints, not one per DOM change.
+        cancelFrame = scheduleCoverFrame(owner, () => { cancelFrame = undefined; capture(); });
       });
       observer.observe(body, { childList: true, subtree: true });
       observers.set(owner, observer);
@@ -164,6 +167,8 @@ export function installProtonDbGameView(): () => void {
           return prependBadge(rendered, resolved.appButtons, button);
         });
         patches.set(foundType, patch);
+        for (const observer of observers.values()) observer.disconnect();
+        observers.clear();
         if (parentToRefresh) {
           refreshTargets.add(parentToRefresh);
           const refresh = parentToRefresh.forceUpdate;
@@ -193,6 +198,8 @@ export function installProtonDbGameView(): () => void {
     generation += 1;
     for (const timer of captureTimers) clearTimeout(timer);
     captureTimers.clear();
+    cancelFrame?.();
+    cancelFrame = undefined;
     for (const observer of observers.values()) observer.disconnect();
     observers.clear();
   };
@@ -222,7 +229,10 @@ export function installProtonDbGameView(): () => void {
     unsubscribeClasses();
     clearCapture();
     for (const dispose of routeCleanups) dispose();
-    for (const patch of patches.values()) patch.unpatch();
+    for (const patch of patches.values()) {
+      // Decky's unpatch throws when another plugin wrapped this render; `stopped` already makes ours inert.
+      try { patch.unpatch(); } catch (error) { log.warn("protondb", "game button unpatch failed", error); }
+    }
     patches.clear();
     for (const target of refreshTargets) {
       const refresh = target.forceUpdate;

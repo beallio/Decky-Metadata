@@ -442,6 +442,7 @@ pub fn default_settings() -> Value {
         "deck_compat_default": null,
         "game_trailers": default_trailer_settings(),
         "mini_achievements_enabled": false,
+        "compatibility_status_shown": true,
         "metadata_auto_match": true,
         "steam_text_language": "auto",
         "protondb_badges": default_protondb_badge_settings(),
@@ -602,6 +603,7 @@ fn normalize_settings_owned(saved: Option<Value>) -> Value {
     let game_trailers = saved.remove("game_trailers");
     let compatibility = saved.remove("deck_compat_default");
     let mini_achievements = saved.remove("mini_achievements_enabled");
+    let compatibility_status_shown = saved.remove("compatibility_status_shown");
     let auto_match = saved.remove("metadata_auto_match");
     let text_language = saved.remove("steam_text_language");
     let protondb = saved.remove("protondb_badges");
@@ -641,6 +643,14 @@ fn normalize_settings_owned(saved: Option<Value>) -> Value {
         );
     } else {
         normalized.remove("mini_achievements_enabled");
+    }
+    if let Some(value) = compatibility_status_shown {
+        normalized.insert(
+            "compatibility_status_shown".to_owned(),
+            Value::Bool(value.as_bool().unwrap_or(true)),
+        );
+    } else {
+        normalized.remove("compatibility_status_shown");
     }
     if let Some(value) = auto_match {
         normalized.insert(
@@ -1363,6 +1373,12 @@ pub fn validate_mini_achievements_enabled(value: &Value) -> Result<bool, String>
     value
         .as_bool()
         .ok_or_else(|| "invalid mini achievements setting".to_owned())
+}
+
+pub fn validate_compatibility_status_shown(value: &Value) -> Result<bool, String> {
+    value
+        .as_bool()
+        .ok_or_else(|| "invalid compatibility status setting".to_owned())
 }
 
 pub fn validate_metadata_auto_match(value: &Value) -> Result<bool, String> {
@@ -2671,6 +2687,30 @@ mod tests {
             assert_eq!(steam_text_language(&json!({"settings": settings})), "auto");
             assert_eq!(normalize_settings(Some(&settings))["steam_text_language"], "auto");
         }
+    }
+
+    #[test]
+    fn compatibility_status_shown_validates_and_normalizes_saved_values() {
+        assert_eq!(default_settings()["compatibility_status_shown"], true);
+        assert!(
+            normalize_settings(Some(&json!({})))
+                .get("compatibility_status_shown")
+                .is_none()
+        );
+        assert_eq!(
+            normalize_settings(Some(&json!({"compatibility_status_shown": false})))
+                ["compatibility_status_shown"],
+            false
+        );
+        assert_eq!(
+            normalize_settings(Some(&json!({"compatibility_status_shown": "false"})))
+                ["compatibility_status_shown"],
+            true
+        );
+        assert_eq!(validate_compatibility_status_shown(&json!(true)).unwrap(), true);
+        assert_eq!(validate_compatibility_status_shown(&json!(false)).unwrap(), false);
+        assert!(validate_compatibility_status_shown(&json!(1)).is_err());
+        assert!(validate_compatibility_status_shown(&json!("false")).is_err());
     }
 
     #[test]

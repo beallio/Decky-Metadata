@@ -19,7 +19,11 @@ pub const STEAM_DECK_COMPAT_URL: &str =
 pub const STEAM_STORE_APP_URL: &str = "https://store.steampowered.com/app/{appid}/";
 
 const STEAM_NEWS_FEEDS: &str = "steam_community_announcements,steam_community_announcements_koreana,steam_community_announcements_japanese,steam_community_announcements_schinese,steam_community_announcements_tchinese,steam_community_announcements_french,steam_community_announcements_german,steam_community_announcements_spanish,steam_community_announcements_italian,steam_community_announcements_polish,steam_community_announcements_portuguese,steam_community_announcements_russian";
-const STEAM_ACTIVITY_EVENT_TYPES: [i64; 9] = [12, 13, 14, 15, 23, 24, 25, 28, 35];
+/// Steam's Activity for its own games lists every post type that we compared, except game discounts
+/// (20) and cross promotions (34). We saw no listed post of types 22, 27, 30, 31 and 33.
+const STEAM_ACTIVITY_EVENT_TYPES: [i64; 21] = [
+    10, 11, 12, 13, 14, 15, 16, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35,
+];
 const STEAM_API_RESPONSE_LIMIT: usize = 2 * 1024 * 1024;
 const STEAM_APP_DETAILS_RESPONSE_LIMIT: usize = 16 * 1024 * 1024;
 const STEAM_EVENTS_RESPONSE_LIMIT: usize = 16 * 1024 * 1024;
@@ -1049,16 +1053,15 @@ pub async fn steam_localized_details_for_appid(
     (!details.is_empty()).then(|| Value::Object(details))
 }
 
-pub async fn steam_partner_events_for_appid(
-    http: &Http,
-    appid: i64,
-    limit: i64,
-    language: &str,
-) -> Vec<Value> {
-    let language = known_steam_language(language).unwrap_or("english");
-    let requested_limit = if limit == 0 { 10 } else { limit };
-    let count = requested_limit.saturating_mul(3).clamp(10, 50);
-    let url = query_url(
+#[derive(Default)]
+pub struct SteamNews {
+    pub rows: Vec<Value>,
+    /// Steam's newest event, also when its type is hidden; `None` for the older news source.
+    pub newest_event: Option<String>,
+}
+
+fn partner_events_url(appid: i64, count: i64, language: &str) -> String {
+    query_url(
         STEAM_EVENTS_URL,
         &[
             ("appid", appid.to_string()),
@@ -1067,7 +1070,39 @@ pub async fn steam_partner_events_for_appid(
             ("l", language.into()),
             ("origin", "https://store.steampowered.com".into()),
         ],
-    );
+    )
+}
+
+fn first_event_gid(events: &[Value]) -> Option<String> {
+    let gid = events
+        .iter()
+        .find(|event| event.is_object())
+        .map(|event| python_or_string(&event["gid"]).trim().to_owned())
+        .unwrap_or_default();
+    (!gid.is_empty()).then_some(gid)
+}
+
+pub async fn newest_partner_event_gid(http: &Http, appid: i64, language: &str) -> Option<String> {
+    let language = known_steam_language(language).unwrap_or("english");
+    let url = partner_events_url(appid, 1, language);
+    let payload = http
+        .json(&url, Duration::from_secs(12), STEAM_EVENTS_RESPONSE_LIMIT)
+        .await
+        .ok()?;
+    let events = payload.get("events").and_then(Value::as_array)?;
+    first_event_gid(events)
+}
+
+pub async fn steam_partner_events_for_appid(
+    http: &Http,
+    appid: i64,
+    limit: i64,
+    language: &str,
+) -> SteamNews {
+    let language = known_steam_language(language).unwrap_or("english");
+    let requested_limit = if limit == 0 { 10 } else { limit };
+    let count = requested_limit.saturating_mul(3).clamp(10, 50);
+    let url = partner_events_url(appid, count, language);
     let payload = match http
         .json(&url, Duration::from_secs(12), STEAM_EVENTS_RESPONSE_LIMIT)
         .await
@@ -1080,12 +1115,13 @@ pub async fn steam_partner_events_for_appid(
                 Some(&error),
                 Level::Error,
             );
-            return Vec::new();
+            return SteamNews::default();
         }
     };
     let Some(events) = payload.get("events").and_then(Value::as_array) else {
-        return Vec::new();
+        return SteamNews::default();
     };
+    let newest_event = first_event_gid(events);
     let row_limit = requested_limit.clamp(1, 12) as usize;
     let mut rows = Vec::new();
     for event in events {
@@ -1172,12 +1208,19 @@ pub async fn steam_partner_events_for_appid(
             "feedLabel": feed_label,
             "date": date,
         }));
+        // A vote needs both the announcement and the Steam group that posted it.
+        let votable = announcement_gid.parse::<u64>().is_ok_and(|gid| gid > 0);
+        if let (true, Some(row)) = (votable, rows.last_mut()) {
+            row["clan_account_id"] = json!(steam_event_clan_id(event).parse::<u32>().unwrap_or(0));
+            row["upvotes"] = event["announcement_body"]["voteupcount"].clone();
+            row["downvotes"] = event["announcement_body"]["votedowncount"].clone();
+        }
         if rows.len() >= row_limit {
             break;
         }
     }
     match crate::metadata::sanitize_news(&Value::Array(rows)) {
-        Ok(rows) => rows,
+        Ok(rows) => SteamNews { rows, newest_event },
         Err(error) => {
             log_provider_error(
                 "partner events sanitization failed",
@@ -1185,7 +1228,7 @@ pub async fn steam_partner_events_for_appid(
                 Some(&error),
                 Level::Warn,
             );
-            Vec::new()
+            SteamNews::default()
         }
     }
 }
@@ -1196,10 +1239,10 @@ pub async fn steam_news_for_appid(
     _title: &str,
     limit: i64,
     language: &str,
-) -> Result<Vec<Value>, String> {
+) -> Result<SteamNews, String> {
     let partner_limit = if limit == 0 { 6 } else { limit }.max(10);
     let partner_events = steam_partner_events_for_appid(http, appid, partner_limit, language).await;
-    if !partner_events.is_empty() {
+    if !partner_events.rows.is_empty() {
         return Ok(partner_events);
     }
     let news_limit = if limit == 0 { 6 } else { limit }.clamp(1, 10);
@@ -1220,7 +1263,7 @@ pub async fn steam_news_for_appid(
         Ok(payload) => payload,
         Err(error) => {
             log_provider_error("news fetch failed", Some(appid), Some(&error), Level::Error);
-            return Ok(Vec::new());
+            return Ok(SteamNews::default());
         }
     };
     let Some(items) = payload
@@ -1228,7 +1271,7 @@ pub async fn steam_news_for_appid(
         .and_then(|appnews| appnews.get("newsitems"))
         .and_then(Value::as_array)
     else {
-        return Ok(Vec::new());
+        return Ok(SteamNews::default());
     };
     let mut rows = Vec::new();
     for item in items {
@@ -1278,7 +1321,8 @@ pub async fn steam_news_for_appid(
             "date": date,
         }));
     }
-    crate::metadata::sanitize_news(&Value::Array(rows))
+    let rows = crate::metadata::sanitize_news(&Value::Array(rows))?;
+    Ok(SteamNews { rows, newest_event: None })
 }
 
 pub async fn resolve_steam_appid_for_title(
@@ -2249,7 +2293,7 @@ mod tests {
 
     #[tokio::test]
     async fn steam_partner_events_keep_supported_types_localized_titles_and_images() {
-        let supported = [12, 13, 14, 15, 23, 24, 25, 28, 35]
+        let supported = [10, 11, 16, 21, 26, 29, 30, 31, 33]
             .into_iter()
             .enumerate()
             .map(|(index, event_type)| json!({
@@ -2261,24 +2305,30 @@ mod tests {
         let events = Http::fixtures(vec![json_fixture(
             EVENTS_URL,
             json!({"events": [
-                {"gid":"ignored","event_type":11,"event_name":"Not supported"},
+                {"gid":"ignored","event_type":20,"event_name":"Game discount"},
+                {"gid":"ignored-too","event_type":34,"event_name":"Cross promotion"},
                 {"gid":"localized","event_type":28,"jsondata":"{}","announcement_body":{
-                    "gid":"localized-announcement","headline":"Localized title","body":"[img]{STEAM_CLAN_IMAGE}/12345/roadmap.jpg[/img]",
-                    "clanid":"12345"
+                    "gid":"240543238432227890","headline":"Localized title","body":"[img]{STEAM_CLAN_IMAGE}/12345/roadmap.jpg[/img]",
+                    "clanid":"12345","voteupcount":97,"votedowncount":6
                 },"clanid":"67890"},
                 supported[0].clone(),supported[1].clone(),supported[2].clone(),supported[3].clone(),
                 supported[4].clone(),supported[5].clone(),supported[6].clone(),supported[7].clone(),supported[8].clone()
             ]}),
         )]);
-        let rows = steam_partner_events_for_appid(&events, 400, 10, "english").await;
+        let news = steam_partner_events_for_appid(&events, 400, 10, "english").await;
+        assert_eq!(news.newest_event.as_deref(), Some("ignored"));
+        let rows = news.rows;
         assert_eq!(rows.len(), 10);
         assert_eq!(rows[0]["title"], "Localized title");
         assert_eq!(
             rows[0]["image"],
             "https://clan.cloudflare.steamstatic.com/images/12345/roadmap.jpg"
         );
-        assert_eq!(rows[1]["event_type"], 12);
-        assert_eq!(rows.last().unwrap()["event_type"], 35);
+        assert_eq!(rows[0]["clan_account_id"], 12345);
+        assert_eq!(rows[0]["upvotes"], 97);
+        assert_eq!(rows[0]["downvotes"], 6);
+        assert_eq!(rows[1]["event_type"], 10);
+        assert_eq!(rows.last().unwrap()["event_type"], 33);
         assert!(rows.iter().all(|row| {
             row["url"]
                 .as_str()
@@ -2286,6 +2336,34 @@ mod tests {
                 .contains("steamcommunity.com/games/400/announcements/detail/")
         }));
         events.assert_drained();
+    }
+
+    #[tokio::test]
+    async fn steam_partner_events_keep_every_type_that_steam_lists() {
+        for event_type in 1..=36 {
+            let http = Http::fixtures(vec![json_fixture(
+                EVENTS_URL,
+                json!({"events": [{"gid":"1","event_type":event_type,"event_name":"Post"}]}),
+            )]);
+            let news = steam_partner_events_for_appid(&http, 400, 10, "english").await;
+            let listed = matches!(event_type, 10..=16 | 21..=33 | 35);
+            assert_eq!(!news.rows.is_empty(), listed, "type {event_type}");
+        }
+    }
+
+    #[tokio::test]
+    async fn steam_partner_events_without_an_announcement_or_group_get_no_votes() {
+        let events = Http::fixtures(vec![json_fixture(
+            EVENTS_URL,
+            json!({"events": [
+                {"gid":"101","event_type":28,"event_name":"Event only","clanid":"12345"},
+                {"gid":"102","event_type":28,"event_name":"Zero","announcement_body":{"gid":"0","clanid":"12345"}},
+                {"gid":"103","event_type":28,"event_name":"No group","announcement_body":{"gid":"203"}},
+            ]}),
+        )]);
+        let rows = steam_partner_events_for_appid(&events, 400, 10, "english").await.rows;
+        assert_eq!(rows.len(), 3);
+        assert!(rows.iter().all(|row| row.get("clan_account_id").is_none()));
     }
 
     #[tokio::test]
@@ -2301,7 +2379,9 @@ mod tests {
                 }
             }]}),
         )]);
-        let rows = steam_partner_events_for_appid(&http, 400, 10, "schinese").await;
+        let news = steam_partner_events_for_appid(&http, 400, 10, "schinese").await;
+        assert_eq!(news.newest_event.as_deref(), Some("event-cn"));
+        let rows = news.rows;
         assert_eq!(rows[0]["title"], "大型更新");
         assert_eq!(rows[0]["feedLabel"], "大型更新");
         assert_eq!(rows[0]["body"], "更新内容");
@@ -2312,6 +2392,7 @@ mod tests {
         assert_eq!(
             steam_partner_events_for_appid(&fallback, 400, 10, "klingon")
                 .await
+                .rows
                 .len(),
             1
         );
@@ -2356,7 +2437,9 @@ mod tests {
             ),
             Fixture::text(page_url, page),
         ]);
-        let rows = steam_news_for_appid(&http, 400, "Portal", 6, "english").await.unwrap();
+        let news = steam_news_for_appid(&http, 400, "Portal", 6, "english").await.unwrap();
+        assert_eq!(news.newest_event, None);
+        let rows = news.rows;
         assert_eq!(rows.len(), 2);
         assert_eq!(rows[0]["title"], "Update one");
         assert_eq!(rows[0]["event_type"], 28);
@@ -2371,9 +2454,11 @@ mod tests {
     #[tokio::test]
     async fn steam_news_prefers_partner_activity_and_swallows_news_failures() {
         let partner = Http::fixtures(vec![json_fixture(EVENTS_URL, event_fixture())]);
-        let rows = steam_news_for_appid(&partner, 400, "Example", 6, "english")
+        let news = steam_news_for_appid(&partner, 400, "Example", 6, "english")
             .await
             .unwrap();
+        assert_eq!(news.newest_event.as_deref(), Some("ignored-event"));
+        let rows = news.rows;
         assert_eq!(rows.len(), 1);
         assert_eq!(rows[0]["event_type"], 28);
         assert_eq!(rows[0]["announcement_gid"], "announcement-1");
@@ -2383,12 +2468,11 @@ mod tests {
             json_fixture(EVENTS_URL, json!({"events":[]})),
             Fixture::failure(NEWS_URL),
         ]);
-        assert_eq!(
-            steam_news_for_appid(&failure, 400, "Example", 6, "english")
-                .await
-                .unwrap(),
-            Vec::<Value>::new()
-        );
+        let failed = steam_news_for_appid(&failure, 400, "Example", 6, "english")
+            .await
+            .unwrap();
+        assert!(failed.rows.is_empty());
+        assert_eq!(failed.newest_event, None);
         failure.assert_drained();
     }
 

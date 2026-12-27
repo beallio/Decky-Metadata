@@ -16,6 +16,7 @@ import {
   installNativeActivityStorePatch,
   installNativeNewsHistoryRedirects,
   installNativePartnerEventStorePatch,
+  installNewsVoteBlock,
   refreshDeckyNativeActivityForApp,
 } from "./activity";
 import {
@@ -83,6 +84,7 @@ export const installSteamPatches = (): Unpatch => {
     // Activity news use Steam's own AppActivityStore and native Activity renderer.
     safeInstallStep("nativeActivityStorePatch", () => installNativeActivityStorePatch(unpatchers));
     safeInstallStep("nativePartnerEventStorePatch", () => installNativePartnerEventStorePatch(unpatchers));
+    safeInstallStep("newsVoteBlock", () => installNewsVoteBlock(unpatchers));
     safeInstallStep("steamNavigationRedirect", () => installSteamNavigationRedirect(unpatchers));
     safeInstallStep("mainWindowHistoryRedirect", () => installMainWindowHistoryRedirect(unpatchers));
     void getDebugLogging()

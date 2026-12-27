@@ -2,7 +2,7 @@
 import { findClassModule, Focusable, Navigation } from "@decky/ui";
 import type { CSSProperties } from "react";
 import { formatHours, useT } from "../i18n";
-import { resolveSteamCssClass } from "../steam/nativeCssClasses";
+import { getNativeCssClass, resolveSteamCssClass } from "../steam/nativeCssClasses";
 import type { HltbSettings } from "./settings";
 
 type HltbStatsProps = {
@@ -12,7 +12,8 @@ type HltbStatsProps = {
   launching: boolean;
 };
 
-// Steam may register these CSS modules after the plugin loads.
+// Steam may register these CSS modules after the plugin loads, so a miss is retried on the next
+// render. With a translated class there is nothing more to gain: stop searching every module.
 let detailsClassesCache: Record<string, string> | undefined;
 let menuButtonClassesCache: Record<string, string> | undefined;
 const detailsClasses = (): Record<string, string> => {
@@ -20,6 +21,7 @@ const detailsClasses = (): Record<string, string> => {
     try {
       const found = findClassModule((module) => module.DeckVerifiedInfo && module.Details);
       if (found && typeof found === "object") detailsClassesCache = found as Record<string, string>;
+      else if (getNativeCssClass("deckVerifiedInfo")) detailsClassesCache = {};
     } catch { /* Retry on the next render. */ }
   }
   return detailsClassesCache ?? {};
@@ -29,12 +31,13 @@ const menuButtonClasses = (): Record<string, string> => {
     try {
       const found = findClassModule((module) => module.MenuButton && module.ControllerConfigButton);
       if (found && typeof found === "object") menuButtonClassesCache = found as Record<string, string>;
+      else if (getNativeCssClass("menuButton")) menuButtonClassesCache = {};
     } catch { /* Retry on the next render. */ }
   }
   return menuButtonClassesCache ?? {};
 };
 
-const css = `
+export const hltbCss = `
 /* Preserve Steam's 3D context through both wrappers for backdrop sampling. */
 #decky-metadata-hltb { background: var(--hltb-native-underlay, none); opacity: var(--hltb-native-underlay-opacity, 1); transform-style: preserve-3d; }
 .decky-metadata-hltb-info {
@@ -106,7 +109,6 @@ export function HltbStats({ stats, hltbId, settings, launching }: HltbStatsProps
   const deckVerifiedFocusedClass = resolveSteamCssClass(nativeDetailsClasses.Focused, "deckVerifiedFocused");
   const menuButtonClass = resolveSteamCssClass(nativeMenuButtonClasses.MenuButton, "menuButton") ?? "";
   return <div id="decky-metadata-hltb" className={classes} style={vars as CSSProperties}>
-    <style>{css}</style>
     <div className="decky-metadata-hltb-info">
       <ul>
         {items.map(([show, seconds, label]) => show && <li key={label}>

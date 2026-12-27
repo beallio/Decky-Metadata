@@ -15,6 +15,7 @@ const mocks = vi.hoisted(() => ({
   getMetadata: vi.fn(),
   getCompatibilityDefault: vi.fn(),
   getCompatibilityDefaultScope: vi.fn(),
+  getCompatibilityStatusShown: vi.fn(),
   autoFetchMetadata: vi.fn(),
   fetchMetadata: vi.fn(),
   saveMetadata: vi.fn(),
@@ -35,6 +36,7 @@ vi.mock("../backend", () => ({
   saveMetadataIfUnchanged: mocks.saveMetadata,
   getCompatibilityDefault: mocks.getCompatibilityDefault,
   getCompatibilityDefaultScope: mocks.getCompatibilityDefaultScope,
+  getCompatibilityStatusShown: mocks.getCompatibilityStatusShown,
   saveMetadata: mocks.saveMetadata,
 }));
 vi.mock("../log", () => ({ error: vi.fn(), info: vi.fn(), warn: vi.fn() }));
@@ -65,6 +67,7 @@ import {
   refreshMetadataCache,
   setConfirmedCompatibilityDefault,
   setConfirmedCompatibilityDefaultScope,
+  setConfirmedCompatibilityStatusShown,
   startMetadataBootstrap,
   tryEnrichScreenshotsForApp,
   tryFetchMetadataForApp,
@@ -133,6 +136,7 @@ const installWithOverview = (route: string, browserPathname = route, browserHref
 
 beforeEach(() => {
   mocks.getCompatibilityDefaultScope.mockResolvedValue("all");
+  mocks.getCompatibilityStatusShown.mockResolvedValue(true);
 });
 
 afterEach(() => {
@@ -147,6 +151,7 @@ afterEach(() => {
   metadataState.compatibilityDefault = null;
   metadataState.compatibilityDefaultLoaded = false;
   metadataState.compatibilityDefaultScope = "all";
+  metadataState.compatibilityStatusShown = true;
   metadataState.compatibilityDefaultGeneration = 0;
   metadataState.compatibilityLifecycleGeneration = 0;
   metadataState.compatibilityDefaultLoadPromise = null;
@@ -174,10 +179,44 @@ afterEach(() => {
   mocks.getCompatibilityDefault.mockReset();
   mocks.getCompatibilityDefaultScope.mockReset();
   mocks.getCompatibilityDefaultScope.mockResolvedValue("all");
+  mocks.getCompatibilityStatusShown.mockReset();
+  mocks.getCompatibilityStatusShown.mockResolvedValue(true);
   vi.useRealTimers();
 });
 
 describe("installMetadataPatches BIsModOrShortcut wiring", () => {
+  it("logs only changed answers and the open game page, not every matched game", () => {
+    const { original, overview } = installWithOverview("/library/home");
+    original.mockReturnValue(true);
+    const others = [1, 2, 3].map((offset) => {
+      const appid = matchedShortcutAppId + offset;
+      metadataCache[String(appid)] = { steam_appid: matchedSteamAppId } as any;
+      return Object.assign(Object.create(Object.getPrototypeOf(overview)), { appid, app_type: 1073741824 }) as Overview;
+    });
+    const loggedApps = () => vi.mocked(frontendLog).mock.calls
+      .filter(([, message]) => message === "BIsModOrShortcut decision")
+      .map(([, , details]) => details?.appId);
+    setBypassTraceEnabled(true);
+    vi.mocked(frontendLog).mockClear();
+    try {
+      expect(others.map((other) => other.BIsModOrShortcut())).toEqual([true, true, true]);
+      expect(loggedApps()).toEqual([]);
+
+      // The editor route is not a game page, but the plugin changes the answer there.
+      setRoute(`/decky-metadata/${matchedShortcutAppId}`);
+      expect(overview.BIsModOrShortcut()).toBe(false);
+      expect(loggedApps()).toEqual([matchedShortcutAppId]);
+
+      // Without saved metadata the answer stays the same, but this is the open page.
+      setRoute(`/library/app/${matchedShortcutAppId}`);
+      delete metadataCache[String(matchedShortcutAppId)];
+      expect(overview.BIsModOrShortcut()).toBe(true);
+      expect(loggedApps()).toEqual([matchedShortcutAppId, matchedShortcutAppId]);
+    } finally {
+      setBypassTraceEnabled(false);
+    }
+  });
+
   it("keeps the editor app's matched render identity through a packed-changing save", () => {
     const { overview } = installWithOverview(
       `/decky-metadata/${matchedShortcutAppId}`,
@@ -1151,7 +1190,8 @@ describe("compatibility metadata application", () => {
     resolveMetadata({});
     await vi.advanceTimersByTimeAsync(0);
 
-    expect(mocks.getCompatibilityDefault).not.toHaveBeenCalled();
+    expect(mocks.getCompatibilityDefault).toHaveBeenCalled();
+    expect(metadataState.compatibilityDefaultLoaded).toBe(false);
     expect(metadataCache[String(appId)]).toBeUndefined();
     expect(overview.steam_hw_compat_category_packed).toBe(0xa0);
   });
@@ -1677,6 +1717,173 @@ describe("compatibility metadata application", () => {
     expect(overview.steam_hw_compat_category_packed).toBe(0xa0);
   });
 
+  it("restores Steam's own bits for Valve, fixed and inherited shortcuts when status visibility turns off", () => {
+    const valveAppId = 9201;
+    const fixedAppId = 9202;
+    const inheritedAppId = 9203;
+    const makeOverview = (appId: number, packed: number) => ({
+      appid: appId,
+      app_type: 1073741824,
+      BIsShortcut: () => true,
+      BIsModOrShortcut: () => true,
+      steam_hw_compat_category_packed: packed,
+    });
+    const valve = makeOverview(valveAppId, 0x1ca2);
+    const fixed = makeOverview(fixedAppId, 0x1c90);
+    const inherited = makeOverview(inheritedAppId, 0x1c81);
+    const overviewsMap = new Map([[valveAppId, valve], [fixedAppId, fixed], [inheritedAppId, inherited]]);
+    const host = globalThis as Record<string, unknown>;
+    host.appStore = {
+      allApps: [valve, fixed, inherited],
+      GetAppOverviewByAppID: (candidate: number) => overviewsMap.get(candidate) ?? null,
+    };
+    host.appDetailsStore = {};
+    metadataCache[String(valveAppId)] = compatibilityMetadata(2, "valve", 55150);
+    metadataCache[String(fixedAppId)] = compatibilityMetadata(null, 3);
+    metadataState.compatibilityDefault = 2;
+    metadataState.compatibilityDefaultLoaded = true;
+
+    applyCompatibilityDefault();
+    expect(valve.steam_hw_compat_category_packed).toBe(0x1caa);
+    expect(fixed.steam_hw_compat_category_packed).toBe(0x1c9f);
+    expect(inherited.steam_hw_compat_category_packed).toBe(0x1c8a);
+
+    setConfirmedCompatibilityStatusShown(false);
+
+    expect(valve.steam_hw_compat_category_packed).toBe(0x1ca2);
+    expect(fixed.steam_hw_compat_category_packed).toBe(0x1c90);
+    expect(inherited.steam_hw_compat_category_packed).toBe(0x1c81);
+  });
+
+  it("reapplies the same Valve, fixed and inherited choices when status visibility turns on again", () => {
+    const valveAppId = 9211;
+    const fixedAppId = 9212;
+    const inheritedAppId = 9213;
+    const makeOverview = (appId: number, packed: number) => ({
+      appid: appId,
+      app_type: 1073741824,
+      BIsShortcut: () => true,
+      BIsModOrShortcut: () => true,
+      steam_hw_compat_category_packed: packed,
+    });
+    const valve = makeOverview(valveAppId, 0x1ca2);
+    const fixed = makeOverview(fixedAppId, 0x1c90);
+    const inherited = makeOverview(inheritedAppId, 0x1c81);
+    const overviewsMap = new Map([[valveAppId, valve], [fixedAppId, fixed], [inheritedAppId, inherited]]);
+    const host = globalThis as Record<string, unknown>;
+    host.appStore = {
+      allApps: [valve, fixed, inherited],
+      GetAppOverviewByAppID: (candidate: number) => overviewsMap.get(candidate) ?? null,
+    };
+    host.appDetailsStore = {};
+    metadataCache[String(valveAppId)] = compatibilityMetadata(2, "valve", 55150);
+    metadataCache[String(fixedAppId)] = compatibilityMetadata(null, 3);
+    metadataState.compatibilityDefault = 2;
+    metadataState.compatibilityDefaultLoaded = true;
+
+    applyCompatibilityDefault();
+    setConfirmedCompatibilityStatusShown(false);
+    setConfirmedCompatibilityStatusShown(true);
+
+    expect(valve.steam_hw_compat_category_packed).toBe(0x1caa);
+    expect(fixed.steam_hw_compat_category_packed).toBe(0x1c9f);
+    expect(inherited.steam_hw_compat_category_packed).toBe(0x1c8a);
+  });
+
+  it("never writes compatibility bits while the saved status visibility loads off after metadata", async () => {
+    const appId = 9220;
+    let packed = 0x1ca2;
+    const writes: number[] = [];
+    const overview = {
+      appid: appId,
+      app_type: 1073741824,
+      BIsShortcut: () => true,
+      BIsModOrShortcut: () => true,
+      get steam_hw_compat_category_packed() { return packed; },
+      set steam_hw_compat_category_packed(value: number) {
+        writes.push(value);
+        packed = value;
+      },
+    };
+    const host = globalThis as Record<string, unknown>;
+    host.appStore = {
+      allApps: [overview],
+      GetAppOverviewByAppID: (candidate: number) => candidate === appId ? overview : null,
+    };
+    host.appDetailsStore = {};
+    mocks.getAllMetadata.mockResolvedValue({ [appId]: compatibilityMetadata(null, 3) });
+    const status = Promise.withResolvers<boolean>();
+    mocks.getCompatibilityStatusShown.mockReturnValue(status.promise);
+
+    const pending = refreshMetadataCache();
+    await Promise.resolve();
+    expect(writes).toEqual([]);
+    expect(packed).toBe(0x1ca2);
+
+    status.resolve(false);
+    await pending;
+
+    expect(writes).toEqual([]);
+    expect(packed).toBe(0x1ca2);
+    expect(metadataCache[String(appId)]?.deck_compat_override).toBe(3);
+  });
+
+  it("keeps a saved hidden status across a new lifecycle until the next load confirms it", () => {
+    setConfirmedCompatibilityStatusShown(false);
+
+    beginCompatibilityLifecycle();
+
+    expect(metadataState.compatibilityStatusShown).toBe(false);
+  });
+
+  it("applies metadata when the status visibility load fails", async () => {
+    const appId = 9222;
+    const overview = installCompatibilityOverview(appId, 0xa0);
+    mocks.getAllMetadata.mockResolvedValue({ [appId]: compatibilityMetadata(2, null) });
+    mocks.getCompatibilityStatusShown.mockRejectedValue(new Error("settings unavailable"));
+
+    await refreshMetadataCache();
+
+    expect(overview.steam_hw_compat_category_packed).toBe(0xaa);
+  });
+
+  it("leaves Steam's incoming overview bits alone when status visibility is off", async () => {
+    const appId = 9221;
+    const overview = installCompatibilityOverview(appId, 0x1ca2);
+    metadataCache[String(appId)] = compatibilityMetadata(null, 3);
+    const infoStore = { OnAppOverviewChange: vi.fn() };
+    const host = globalThis as Record<string, unknown>;
+    host.appInfoStore = infoStore;
+    unpatchers = [];
+    installMetadataPatches(unpatchers);
+    mocks.getCompatibilityDefault.mockResolvedValue(3);
+    mocks.getCompatibilityStatusShown.mockResolvedValue(false);
+
+    await ensureCompatibilityDefault();
+    const incoming = incomingOverview(appId, 0x1ca2);
+    infoStore.OnAppOverviewChange([incoming]);
+
+    expect(incoming.steam_hw_compat_category_packed()).toBe(0x1ca2);
+    expect(overview.steam_hw_compat_category_packed).toBe(0x1ca2);
+  });
+
+  it("holds the active Game Info value when status visibility turns off and restores it after the exit", () => {
+    const appId = 9231;
+    const overview = installCompatibilityOverview(appId, 0xa0);
+    setRoute("/library/home");
+    setConfirmedCompatibilityDefault(3);
+    expect(overview.steam_hw_compat_category_packed).toBe(0xaf);
+
+    setRoute(`/library/app/${appId}/tab/GameInfo`);
+    setConfirmedCompatibilityStatusShown(false);
+    expect(overview.steam_hw_compat_category_packed).toBe(0xaf);
+
+    setRoute("/library/home");
+    flushDeferredCompatibilityPublications();
+
+    expect(overview.steam_hw_compat_category_packed).toBe(0xa0);
+  });
+
   it("recomputes scoped eligibility when a metadata refresh removes a Steam ID", async () => {
     const appId = 9118;
     const overview = installCompatibilityOverview(appId, 0xa0);
@@ -1773,6 +1980,7 @@ describe("compatibility metadata application", () => {
     const appId = 9201;
     const overview = installCompatibilityOverview(appId, 0x2aa);
     metadataState.metadataLoaded = true;
+    metadataState.compatibilityDefaultLoaded = true;
     metadataCache[String(appId)] = compatibilityMetadata(null, "valve") as any;
     mocks.getAllMetadata.mockResolvedValue({
       [appId]: compatibilityMetadata(2, "valve"),
@@ -1791,6 +1999,7 @@ describe("compatibility metadata application", () => {
     const appId = 9202;
     const overview = installCompatibilityOverview(appId, 0xc0);
     metadataState.metadataLoaded = true;
+    metadataState.compatibilityDefaultLoaded = true;
     metadataCache[String(appId)] = compatibilityMetadata(null, "valve") as any;
     mocks.getAllMetadata.mockResolvedValue({
       [appId]: {
@@ -1827,6 +2036,7 @@ describe("compatibility metadata application", () => {
     };
     host.appDetailsStore = {};
     metadataState.compatibilityDefault = 3;
+    metadataState.compatibilityDefaultLoaded = true;
     applyCompatibilityDefault();
     allAppsReads = 0;
     mocks.getAllMetadata.mockResolvedValue({});
@@ -2311,6 +2521,7 @@ describe("compatibility metadata application", () => {
   it("publishes one revision after a cache refresh applies the complete batch", async () => {
     const appId = 9250;
     const overview = installCompatibilityOverview(appId, 0xa0);
+    metadataState.compatibilityDefaultLoaded = true;
     mocks.getAllMetadata.mockResolvedValue({
       [appId]: compatibilityMetadata(2, null),
     });

@@ -9,6 +9,7 @@ const native = vi.hoisted(() => ({
   viteMode: false,
   tooltipUnavailable: false,
   enabled: true,
+  unpatchFails: false,
   listeners: [] as Array<() => void>,
 }));
 vi.mock("@decky/api", () => ({ routerHook: {
@@ -21,7 +22,10 @@ vi.mock("@decky/ui", () => ({
     const original: unknown = Reflect.get(target, key);
     if (typeof original !== "function") throw new Error("missing render");
     Reflect.set(target, key, (...args: unknown[]) => handler(args, Reflect.apply(original, target, args)));
-    return { unpatch: () => Reflect.set(target, key, original) };
+    return { unpatch: () => {
+      if (native.unpatchFails) throw new TypeError("broken patch chain");
+      Reflect.set(target, key, original);
+    } };
   },
 }));
 vi.mock("@beallio/decky-extras", () => ({
@@ -189,6 +193,23 @@ describe("private native action-row capture", () => {
     expect(buttonsFor(570).map(button => React.isValidElement<{ id: string }>(button) ? button.props.id : null))
       .toEqual(["controller", "settings"]);
     expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("finishes unloading without its badge when another plugin blocks the unpatch", async () => {
+    const nativeRender: unknown = Reflect.get(PrivateRow, "render");
+    dispose = installProtonDbGameView();
+    await vi.advanceTimersByTimeAsync(0);
+    owner.forceUpdate.mockClear();
+    native.unpatchFails = true;
+    try {
+      dispose();
+      expect(owner.forceUpdate).toHaveBeenCalledTimes(1);
+      expect(buttonsFor(570).map(button => React.isValidElement<{ id: string }>(button) ? button.props.id : null))
+        .toEqual(["controller", "settings"]);
+    } finally {
+      native.unpatchFails = false;
+      Reflect.set(PrivateRow, "render", nativeRender);
+    }
   });
 
   it("captures a Vite/Rolldown forwardRef whose class names are minified local identifiers", async () => {

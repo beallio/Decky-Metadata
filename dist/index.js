@@ -120,22 +120,25 @@ function parseManifest(value) {
 function componentsOf(manifest) {
   return Object.fromEntries(Object.entries(manifest.extras).filter(([, extra]) => extra.kind === "component"));
 }
-function matchExtras(modules, manifest) {
-  const values = new Set;
-  const moduleObjects = new Set;
-  for (const [, module] of modules) {
-    if (!module || typeof module !== "object" && typeof module !== "function")
-      continue;
-    if (typeof module === "object")
-      moduleObjects.add(module);
-    for (const key of Object.keys(module)) {
-      try {
-        const value = module[key];
-        if (value && (typeof value === "object" || typeof value === "function"))
-          values.add(value);
-      } catch {}
+function matchExtras(modules, manifest, scanned) {
+  const values = scanned?.values ?? new Set;
+  const moduleObjects = scanned?.moduleObjects ?? new Set;
+  if (!scanned?.values)
+    for (const [, module] of modules) {
+      if (!module || typeof module !== "object" && typeof module !== "function")
+        continue;
+      if (typeof module === "object")
+        moduleObjects.add(module);
+      for (const key of Object.keys(module)) {
+        try {
+          const value = module[key];
+          if (value && (typeof value === "object" || typeof value === "function"))
+            values.add(value);
+        } catch {}
+      }
     }
-  }
+  if (scanned)
+    Object.assign(scanned, { values, moduleObjects });
   const memo = new Map;
   const facts = (v) => {
     let f = memo.get(v);
@@ -247,6 +250,7 @@ function createExtrasRuntime(options) {
   const clearTimer = options.clearTimer ?? ((timer) => globalThis.clearTimeout(timer));
   let manifest = bundled;
   let moduleEntries = [];
+  const scanned = {};
   let resolutions = new Map;
   let initialized = false;
   let disposed = false;
@@ -276,20 +280,23 @@ function createExtrasRuntime(options) {
       return null;
     }
   }
-  function computeResolutions(next, previous, rejectLost = false) {
-    const matches = matchExtras(moduleEntries, next);
-    const result = new Map;
-    for (const name of options.names) {
-      const hits = matches[name];
-      if (hits?.length === 1)
-        result.set(name, hits[0]);
-      else if (previous.has(name)) {
-        if (rejectLost)
-          throw new Error(`Extras update loses the working ${name} finder`);
-        result.set(name, previous.get(name));
-      }
+  function find(name, source) {
+    const extra = source.extras[name];
+    if (!extra)
+      return null;
+    const matches = matchExtras(moduleEntries, { extras: { [name]: extra } }, scanned)[name];
+    return matches.length === 1 ? matches[0] : null;
+  }
+  function resolve(name) {
+    initialize();
+    if (!options.names.includes(name))
+      return null;
+    let value = resolutions.get(name);
+    if (value === undefined) {
+      value = find(name, manifest) ?? (manifest === bundled ? null : find(name, bundled));
+      resolutions.set(name, value);
     }
-    return result;
+    return value;
   }
   function initialize() {
     if (initialized || disposed)
@@ -300,17 +307,13 @@ function createExtrasRuntime(options) {
     } catch {
       moduleEntries = [];
     }
-    const baseline = computeResolutions(bundled, new Map);
     const cached = cachedManifest();
     if (cached && cached.revision > bundled.revision) {
       try {
         checkKinds(cached);
-        resolutions = computeResolutions(cached, baseline);
         manifest = cached;
-        return;
       } catch {}
     }
-    resolutions = baseline;
   }
   function notify() {
     for (const subscriber of subscribers) {
@@ -386,7 +389,13 @@ function createExtrasRuntime(options) {
       }
       if (candidate.revision > manifest.revision) {
         checkKinds(candidate);
-        const nextResolutions = computeResolutions(candidate, resolutions, true);
+        const nextResolutions = new Map;
+        for (const [name, previous] of resolutions) {
+          const value = find(name, candidate);
+          if (value === null && previous !== null)
+            throw new Error(`Extras update loses the working ${name} finder`);
+          nextResolutions.set(name, value);
+        }
         manifest = candidate;
         resolutions = nextResolutions;
         try {
@@ -430,10 +439,7 @@ function createExtrasRuntime(options) {
     return request;
   }
   return {
-    get(name) {
-      initialize();
-      return resolutions.get(name) ?? null;
-    },
+    get: resolve,
     start,
     refresh,
     subscribe(listener) {
@@ -3579,6 +3585,8 @@ var qam$o = {
 	},
 	compat: {
 		title: "حالة التوافق",
+		showStatus: "إظهار حالة التوافق على الألعاب غير التابعة لـ Steam",
+		showStatusDescription: "عند الإيقاف، لا تضيف الإضافة أي شارات توافق وتعرض Steam حالتها الخاصة. يتم الاحتفاظ باختياراتك.",
 		defaultStatus: "حالة التوافق الافتراضية",
 		applyDefaultTo: "تطبيق الافتراضي على",
 		categoryAutomatic: "تلقائي",
@@ -4273,6 +4281,7 @@ var panel$o = {
 	compatibilityScopeSaveError: "تعذّر حفظ نطاق التوافق الافتراضي: {{error}}",
 	compatibilitySaved: "تم حفظ حالة التوافق الافتراضية",
 	compatibilityScopeSaved: "تم حفظ نطاق التوافق الافتراضي",
+	compatibilityShownSaveError: "تعذّر حفظ إعداد حالة التوافق: {{error}}",
 	updateChannelSaveError: "تعذّر حفظ قناة التحديثات",
 	automaticUpdateSaveError: "تعذّر حفظ إعداد التحديث التلقائي",
 	cacheCleared: "تم مسح ذاكرة البيانات الوصفية المؤقتة",
@@ -4570,6 +4579,7 @@ var editor$o = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "حالة التوافق متوقفة في الإعدادات. يتم حفظ اختيارك، لكنه لا يظهر.",
 		statusLabel: "الحالة",
 		useGlobalDefault: "استخدام الافتراضي العام",
 		followValve: "اتّباع Valve",
@@ -5202,6 +5212,8 @@ var qam$n = {
 	},
 	compat: {
 		title: "Състояние за съвместимост",
+		showStatus: "Показване на състоянието за съвместимост за не-Steam игри",
+		showStatusDescription: "Когато е изключено, плъгинът не добавя значки за съвместимост и Steam показва своето състояние. Вашите избори се запазват.",
 		defaultStatus: "Състояние за съвместимост по подразбиране",
 		applyDefaultTo: "Прилагане по подразбиране към",
 		categoryAutomatic: "Автоматично",
@@ -5896,6 +5908,7 @@ var panel$n = {
 	compatibilityScopeSaveError: "Обхватът по подразбиране за съвместимост не можа да бъде запазен: {{error}}",
 	compatibilitySaved: "Състоянието за съвместимост по подразбиране е запазено",
 	compatibilityScopeSaved: "Обхватът по подразбиране за съвместимост е запазен",
+	compatibilityShownSaveError: "Настройката за състоянието за съвместимост не можа да бъде запазена: {{error}}",
 	updateChannelSaveError: "Каналът за актуализации не можа да бъде запазен",
 	automaticUpdateSaveError: "Настройката за автоматични актуализации не можа да бъде запазена",
 	cacheCleared: "Кешът на метаданните е изчистен",
@@ -6161,6 +6174,7 @@ var editor$n = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "Състоянието за съвместимост е изключено в настройките. Вашият избор се запазва, но не се показва.",
 		statusLabel: "Състояние",
 		useGlobalDefault: "Използване на глобалната стойност по подразбиране",
 		followValve: "Следване на Valve",
@@ -6795,6 +6809,8 @@ var qam$m = {
 	},
 	compat: {
 		title: "Stav kompatibility",
+		showStatus: "Zobrazovat stav kompatibility u her mimo Steam",
+		showStatusDescription: "Po vypnutí plugin nepřidává žádné odznaky kompatibility a Steam zobrazí svůj vlastní stav. Vaše volby zůstávají uloženy.",
 		defaultStatus: "Výchozí stav kompatibility",
 		applyDefaultTo: "Použít výchozí na",
 		categoryAutomatic: "Automaticky",
@@ -7489,6 +7505,7 @@ var panel$m = {
 	compatibilityScopeSaveError: "Rozsah výchozího stavu kompatibility se nepodařilo uložit: {{error}}",
 	compatibilitySaved: "Výchozí stav kompatibility uložen",
 	compatibilityScopeSaved: "Rozsah výchozího stavu kompatibility uložen",
+	compatibilityShownSaveError: "Nastavení stavu kompatibility se nepodařilo uložit: {{error}}",
 	updateChannelSaveError: "Kanál aktualizací se nepodařilo uložit",
 	automaticUpdateSaveError: "Nastavení automatických aktualizací se nepodařilo uložit",
 	cacheCleared: "Mezipaměť metadat vymazána",
@@ -7770,6 +7787,7 @@ var editor$m = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "Stav kompatibility je v nastavení vypnutý. Vaše volba se uloží, ale nezobrazí se.",
 		statusLabel: "Stav",
 		useGlobalDefault: "Použít globální výchozí",
 		followValve: "Podle Valve",
@@ -8402,6 +8420,8 @@ var qam$l = {
 	},
 	compat: {
 		title: "Kompatibilitätsstatus",
+		showStatus: "Kompatibilitätsstatus bei Nicht-Steam-Spielen anzeigen",
+		showStatusDescription: "Wenn deaktiviert, fügt das Plugin keine Kompatibilitätsabzeichen hinzu und Steam zeigt seinen eigenen Status. Deine Auswahl bleibt erhalten.",
 		defaultStatus: "Standard-Kompatibilitätsstatus",
 		applyDefaultTo: "Standard anwenden auf",
 		categoryAutomatic: "Automatisch",
@@ -9096,6 +9116,7 @@ var panel$l = {
 	compatibilityScopeSaveError: "Geltungsbereich des Standard-Kompatibilitätsstatus konnte nicht gespeichert werden: {{error}}",
 	compatibilitySaved: "Standard-Kompatibilitätsstatus gespeichert",
 	compatibilityScopeSaved: "Geltungsbereich des Standard-Kompatibilitätsstatus gespeichert",
+	compatibilityShownSaveError: "Einstellung für den Kompatibilitätsstatus konnte nicht gespeichert werden: {{error}}",
 	updateChannelSaveError: "Update-Kanal konnte nicht gespeichert werden",
 	automaticUpdateSaveError: "Einstellung für automatische Updates konnte nicht gespeichert werden",
 	cacheCleared: "Metadaten-Cache geleert",
@@ -9361,6 +9382,7 @@ var editor$l = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "Der Kompatibilitätsstatus ist in den Einstellungen deaktiviert. Deine Auswahl wird gespeichert, aber nicht angezeigt.",
 		statusLabel: "Status",
 		useGlobalDefault: "Globale Voreinstellung verwenden",
 		followValve: "Valve folgen",
@@ -9993,6 +10015,8 @@ var qam$k = {
 	},
 	compat: {
 		title: "Κατάσταση συμβατότητας",
+		showStatus: "Εμφάνιση κατάστασης συμβατότητας σε παιχνίδια εκτός Steam",
+		showStatusDescription: "Όταν είναι απενεργοποιημένη, το πρόσθετο δεν προσθέτει ετικέτες συμβατότητας και το Steam εμφανίζει τη δική του κατάσταση. Οι επιλογές σας διατηρούνται.",
 		defaultStatus: "Προεπιλεγμένη κατάσταση συμβατότητας",
 		applyDefaultTo: "Εφαρμογή προεπιλογής σε",
 		categoryAutomatic: "Αυτόματη",
@@ -10687,6 +10711,7 @@ var panel$k = {
 	compatibilityScopeSaveError: "Δεν ήταν δυνατή η αποθήκευση του προεπιλεγμένου εύρους συμβατότητας: {{error}}",
 	compatibilitySaved: "Η προεπιλεγμένη κατάσταση συμβατότητας αποθηκεύτηκε",
 	compatibilityScopeSaved: "Το προεπιλεγμένο εύρος συμβατότητας αποθηκεύτηκε",
+	compatibilityShownSaveError: "Δεν ήταν δυνατή η αποθήκευση της ρύθμισης κατάστασης συμβατότητας: {{error}}",
 	updateChannelSaveError: "Δεν ήταν δυνατή η αποθήκευση του καναλιού ενημερώσεων",
 	automaticUpdateSaveError: "Δεν ήταν δυνατή η αποθήκευση της ρύθμισης αυτόματων ενημερώσεων",
 	cacheCleared: "Η προσωρινή μνήμη μεταδεδομένων εκκαθαρίστηκε",
@@ -10952,6 +10977,7 @@ var editor$k = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "Η κατάσταση συμβατότητας είναι απενεργοποιημένη στις ρυθμίσεις. Η επιλογή σας αποθηκεύεται, αλλά δεν εμφανίζεται.",
 		statusLabel: "Κατάσταση",
 		useGlobalDefault: "Χρήση καθολικής προεπιλογής",
 		followValve: "Ακολούθηση Valve",
@@ -11584,6 +11610,8 @@ var qam$j = {
 	},
 	compat: {
 		title: "Compatibility status",
+		showStatus: "Show compatibility status on non-Steam games",
+		showStatusDescription: "When off, the plugin adds no compatibility badges and Steam shows its own status. Your choices are kept.",
 		defaultStatus: "Default compatibility status",
 		applyDefaultTo: "Apply default to",
 		categoryAutomatic: "Automatic",
@@ -12278,6 +12306,7 @@ var panel$j = {
 	compatibilityScopeSaveError: "Compatibility default scope could not be saved: {{error}}",
 	compatibilitySaved: "Default compatibility status saved",
 	compatibilityScopeSaved: "Default compatibility scope saved",
+	compatibilityShownSaveError: "Compatibility status setting could not be saved: {{error}}",
 	updateChannelSaveError: "Update channel could not be saved",
 	automaticUpdateSaveError: "Automatic update setting could not be saved",
 	cacheCleared: "Metadata cache cleared",
@@ -12543,6 +12572,7 @@ var editor$j = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "Compatibility status is turned off in Settings. Your choice is saved, but it is not shown.",
 		statusLabel: "Status",
 		useGlobalDefault: "Use global default",
 		followValve: "Follow Valve",
@@ -13176,6 +13206,8 @@ var qam$i = {
 	},
 	compat: {
 		title: "Estado de compatibilidad",
+		showStatus: "Mostrar estado de compatibilidad en juegos que no son de Steam",
+		showStatusDescription: "Cuando está desactivado, el plugin no añade insignias de compatibilidad y Steam muestra su propio estado. Se conservan tus elecciones.",
 		defaultStatus: "Estado de compatibilidad predeterminado",
 		applyDefaultTo: "Aplicar el valor predeterminado a",
 		categoryAutomatic: "Automático",
@@ -13870,6 +13902,7 @@ var panel$i = {
 	compatibilityScopeSaveError: "No se pudo guardar el ámbito de la compatibilidad predeterminada: {{error}}",
 	compatibilitySaved: "Estado de compatibilidad predeterminado guardado",
 	compatibilityScopeSaved: "Ámbito de compatibilidad predeterminado guardado",
+	compatibilityShownSaveError: "No se pudo guardar el ajuste de estado de compatibilidad: {{error}}",
 	updateChannelSaveError: "No se pudo guardar el canal de actualizaciones",
 	automaticUpdateSaveError: "No se pudo guardar el ajuste de actualización automática",
 	cacheCleared: "Caché de metadatos borrada",
@@ -14143,6 +14176,7 @@ var editor$i = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "El estado de compatibilidad está desactivado en los ajustes. Tu elección se guarda, pero no se muestra.",
 		statusLabel: "Estado",
 		useGlobalDefault: "Usar valor predeterminado global",
 		followValve: "Seguir a Valve",
@@ -14775,6 +14809,8 @@ var qam$h = {
 	},
 	compat: {
 		title: "Yhteensopivuustila",
+		showStatus: "Näytä yhteensopivuustila Steamin ulkopuolisissa peleissä",
+		showStatusDescription: "Kun asetus on pois käytöstä, lisäosa ei lisää yhteensopivuusmerkkejä ja Steam näyttää oman tilansa. Valintasi säilytetään.",
 		defaultStatus: "Yhteensopivuuden oletustila",
 		applyDefaultTo: "Käytä oletusta kohteille",
 		categoryAutomatic: "Automaattinen",
@@ -15469,6 +15505,7 @@ var panel$h = {
 	compatibilityScopeSaveError: "Yhteensopivuuden oletuksen laajuutta ei voitu tallentaa: {{error}}",
 	compatibilitySaved: "Yhteensopivuuden oletustila tallennettu",
 	compatibilityScopeSaved: "Yhteensopivuuden oletustilan laajuus tallennettu",
+	compatibilityShownSaveError: "Yhteensopivuustila-asetusta ei voitu tallentaa: {{error}}",
 	updateChannelSaveError: "Päivityskanavaa ei voitu tallentaa",
 	automaticUpdateSaveError: "Automaattisen päivityksen asetusta ei voitu tallentaa",
 	cacheCleared: "Metatietovälimuisti tyhjennetty",
@@ -15734,6 +15771,7 @@ var editor$h = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "Yhteensopivuustila on poistettu käytöstä asetuksissa. Valintasi tallennetaan, mutta sitä ei näytetä.",
 		statusLabel: "Tila",
 		useGlobalDefault: "Käytä yleistä oletusta",
 		followValve: "Seuraa Valvea",
@@ -16367,6 +16405,8 @@ var qam$g = {
 	},
 	compat: {
 		title: "État de compatibilité",
+		showStatus: "Afficher l'état de compatibilité sur les jeux non Steam",
+		showStatusDescription: "Lorsque l'option est désactivée, le plugin n'ajoute aucun badge de compatibilité et Steam affiche son propre état. Vos choix sont conservés.",
 		defaultStatus: "État de compatibilité par défaut",
 		applyDefaultTo: "Appliquer par défaut à",
 		categoryAutomatic: "Automatique",
@@ -17061,6 +17101,7 @@ var panel$g = {
 	compatibilityScopeSaveError: "Impossible d'enregistrer le périmètre par défaut de compatibilité : {{error}}",
 	compatibilitySaved: "État de compatibilité par défaut enregistré",
 	compatibilityScopeSaved: "Périmètre par défaut de compatibilité enregistré",
+	compatibilityShownSaveError: "Impossible d'enregistrer le paramètre d'état de compatibilité : {{error}}",
 	updateChannelSaveError: "Impossible d'enregistrer le canal de mise à jour",
 	automaticUpdateSaveError: "Impossible d'enregistrer le réglage de mise à jour automatique",
 	cacheCleared: "Cache des métadonnées vidé",
@@ -17334,6 +17375,7 @@ var editor$g = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "L'état de compatibilité est désactivé dans les paramètres. Votre choix est enregistré, mais il n'est pas affiché.",
 		statusLabel: "État",
 		useGlobalDefault: "Utiliser la valeur globale par défaut",
 		followValve: "Suivre Valve",
@@ -17967,6 +18009,8 @@ var qam$f = {
 	},
 	compat: {
 		title: "Stato di compatibilità",
+		showStatus: "Mostra lo stato di compatibilità sui giochi non Steam",
+		showStatusDescription: "Se disattivato, il plugin non aggiunge badge di compatibilità e Steam mostra il proprio stato. Le tue scelte vengono conservate.",
 		defaultStatus: "Stato di compatibilità predefinito",
 		applyDefaultTo: "Applica il valore predefinito a",
 		categoryAutomatic: "Automatico",
@@ -18661,6 +18705,7 @@ var panel$f = {
 	compatibilityScopeSaveError: "Impossibile salvare l'ambito della compatibilità predefinita: {{error}}",
 	compatibilitySaved: "Stato di compatibilità predefinito salvato",
 	compatibilityScopeSaved: "Ambito della compatibilità predefinita salvato",
+	compatibilityShownSaveError: "Impossibile salvare l'impostazione dello stato di compatibilità: {{error}}",
 	updateChannelSaveError: "Impossibile salvare il canale di aggiornamento",
 	automaticUpdateSaveError: "Impossibile salvare l'impostazione di aggiornamento automatico",
 	cacheCleared: "Cache dei metadati svuotata",
@@ -18934,6 +18979,7 @@ var editor$f = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "Lo stato di compatibilità è disattivato nelle impostazioni. La tua scelta viene salvata, ma non viene mostrata.",
 		statusLabel: "Stato",
 		useGlobalDefault: "Usa il valore predefinito globale",
 		followValve: "Segui Valve",
@@ -19565,6 +19611,8 @@ var qam$e = {
 	},
 	compat: {
 		title: "互換性ステータス",
+		showStatus: "Steam 以外のゲームに互換性ステータスを表示",
+		showStatusDescription: "オフにすると、プラグインは互換性バッジを追加せず、Steam が独自のステータスを表示します。選択内容は保持されます。",
 		defaultStatus: "既定の互換性ステータス",
 		applyDefaultTo: "既定値の適用先",
 		categoryAutomatic: "自動",
@@ -20259,6 +20307,7 @@ var panel$e = {
 	compatibilityScopeSaveError: "互換性の既定値の適用範囲を保存できませんでした: {{error}}",
 	compatibilitySaved: "既定の互換性ステータスを保存しました",
 	compatibilityScopeSaved: "既定の互換性の適用範囲を保存しました",
+	compatibilityShownSaveError: "互換性ステータスの設定を保存できませんでした: {{error}}",
 	updateChannelSaveError: "アップデートチャンネルを保存できませんでした",
 	automaticUpdateSaveError: "自動アップデート設定を保存できませんでした",
 	cacheCleared: "メタデータキャッシュを消去しました",
@@ -20516,6 +20565,7 @@ var editor$e = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "互換性ステータスは設定でオフになっています。選択内容は保存されますが、表示されません。",
 		statusLabel: "ステータス",
 		useGlobalDefault: "グローバル既定値を使用",
 		followValve: "Valve に従う",
@@ -21148,6 +21198,8 @@ var qam$d = {
 	},
 	compat: {
 		title: "თავსებადობის სტატუსი",
+		showStatus: "თავსებადობის სტატუსის ჩვენება არა-Steam თამაშებზე",
+		showStatusDescription: "გამორთვისას, დამატება არ ამატებს თავსებადობის ნიშნებს და Steam აჩვენებს საკუთარ სტატუსს. თქვენი არჩევანი შენახული რჩება.",
 		defaultStatus: "ნაგულისხმევი თავსებადობის სტატუსი",
 		applyDefaultTo: "ნაგულისხმევის გამოყენება",
 		categoryAutomatic: "ავტომატური",
@@ -21842,6 +21894,7 @@ var panel$d = {
 	compatibilityScopeSaveError: "თავსებადობის ნაგულისხმევი ფარგლები ვერ შეინახა: {{error}}",
 	compatibilitySaved: "ნაგულისხმევი თავსებადობის სტატუსი შენახულია",
 	compatibilityScopeSaved: "ნაგულისხმევი თავსებადობის ფარგლები შენახულია",
+	compatibilityShownSaveError: "თავსებადობის სტატუსის პარამეტრის შენახვა ვერ მოხერხდა: {{error}}",
 	updateChannelSaveError: "განახლების არხი ვერ შეინახა",
 	automaticUpdateSaveError: "ავტომატური განახლების პარამეტრი ვერ შეინახა",
 	cacheCleared: "მეტამონაცემების ქეში გასუფთავდა",
@@ -22107,6 +22160,7 @@ var editor$d = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "თავსებადობის სტატუსი პარამეტრებში გამორთულია. თქვენი არჩევანი ინახება, მაგრამ არ ჩანს.",
 		statusLabel: "სტატუსი",
 		useGlobalDefault: "გლობალური ნაგულისხმევის გამოყენება",
 		followValve: "Valve-ის მიყოლა",
@@ -22738,6 +22792,8 @@ var qam$c = {
 	},
 	compat: {
 		title: "호환성 상태",
+		showStatus: "비Steam 게임에 호환성 상태 표시",
+		showStatusDescription: "끄면 플러그인이 호환성 배지를 추가하지 않으며 Steam이 자체 상태를 표시합니다. 선택한 내용은 유지됩니다.",
 		defaultStatus: "기본 호환성 상태",
 		applyDefaultTo: "기본값 적용 대상",
 		categoryAutomatic: "자동",
@@ -23432,6 +23488,7 @@ var panel$c = {
 	compatibilityScopeSaveError: "호환성 기본값 적용 범위를 저장할 수 없습니다: {{error}}",
 	compatibilitySaved: "기본 호환성 상태를 저장했습니다",
 	compatibilityScopeSaved: "기본 호환성 적용 범위를 저장했습니다",
+	compatibilityShownSaveError: "호환성 상태 설정을 저장할 수 없습니다: {{error}}",
 	updateChannelSaveError: "업데이트 채널을 저장할 수 없습니다",
 	automaticUpdateSaveError: "자동 업데이트 설정을 저장할 수 없습니다",
 	cacheCleared: "메타데이터 캐시를 지웠습니다",
@@ -23689,6 +23746,7 @@ var editor$c = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "설정에서 호환성 상태가 꺼져 있습니다. 선택한 내용은 저장되지만 표시되지 않습니다.",
 		statusLabel: "상태",
 		useGlobalDefault: "전역 기본값 사용",
 		followValve: "Valve 따르기",
@@ -24321,6 +24379,8 @@ var qam$b = {
 	},
 	compat: {
 		title: "Compatibiliteitsstatus",
+		showStatus: "Compatibiliteitsstatus weergeven bij niet-Steam-games",
+		showStatusDescription: "Wanneer uitgeschakeld, voegt de plug-in geen compatibiliteitsbadges toe en toont Steam zijn eigen status. Jouw keuzes blijven bewaard.",
 		defaultStatus: "Standaard compatibiliteitsstatus",
 		applyDefaultTo: "Standaard toepassen op",
 		categoryAutomatic: "Automatisch",
@@ -25015,6 +25075,7 @@ var panel$b = {
 	compatibilityScopeSaveError: "Bereik van de standaardcompatibiliteit kon niet worden opgeslagen: {{error}}",
 	compatibilitySaved: "Standaard compatibiliteitsstatus opgeslagen",
 	compatibilityScopeSaved: "Bereik van de standaard compatibiliteitsstatus opgeslagen",
+	compatibilityShownSaveError: "Instelling voor compatibiliteitsstatus kon niet worden opgeslagen: {{error}}",
 	updateChannelSaveError: "Updatekanaal kon niet worden opgeslagen",
 	automaticUpdateSaveError: "Instelling voor automatische updates kon niet worden opgeslagen",
 	cacheCleared: "Metadatacache gewist",
@@ -25280,6 +25341,7 @@ var editor$b = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "De compatibiliteitsstatus is uitgeschakeld in de instellingen. Jouw keuze wordt opgeslagen, maar niet weergegeven.",
 		statusLabel: "Status",
 		useGlobalDefault: "Globale standaard gebruiken",
 		followValve: "Valve volgen",
@@ -25914,6 +25976,8 @@ var qam$a = {
 	},
 	compat: {
 		title: "Status kompatybilności",
+		showStatus: "Pokazuj status kompatybilności w grach spoza Steam",
+		showStatusDescription: "Po wyłączeniu wtyczka nie dodaje odznak kompatybilności, a Steam pokazuje własny status. Twoje wybory pozostają zapisane.",
 		defaultStatus: "Domyślny status kompatybilności",
 		applyDefaultTo: "Stosuj domyślny do",
 		categoryAutomatic: "Automatycznie",
@@ -26608,6 +26672,7 @@ var panel$a = {
 	compatibilityScopeSaveError: "Nie udało się zapisać zakresu domyślnego statusu kompatybilności: {{error}}",
 	compatibilitySaved: "Zapisano domyślny status kompatybilności",
 	compatibilityScopeSaved: "Zapisano zakres domyślnego statusu kompatybilności",
+	compatibilityShownSaveError: "Nie udało się zapisać ustawienia statusu kompatybilności: {{error}}",
 	updateChannelSaveError: "Nie udało się zapisać kanału aktualizacji",
 	automaticUpdateSaveError: "Nie udało się zapisać ustawienia automatycznych aktualizacji",
 	cacheCleared: "Pamięć podręczna metadanych wyczyszczona",
@@ -26889,6 +26954,7 @@ var editor$a = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "Status kompatybilności jest wyłączony w ustawieniach. Twój wybór zostanie zapisany, ale nie będzie widoczny.",
 		statusLabel: "Status",
 		useGlobalDefault: "Użyj ustawienia globalnego",
 		followValve: "Zgodnie z Valve",
@@ -27522,6 +27588,8 @@ var qam$9 = {
 	},
 	compat: {
 		title: "Status de compatibilidade",
+		showStatus: "Mostrar status de compatibilidade em jogos que não são da Steam",
+		showStatusDescription: "Quando desativado, o plugin não adiciona selos de compatibilidade e a Steam mostra seu próprio status. Suas escolhas são mantidas.",
 		defaultStatus: "Status de compatibilidade padrão",
 		applyDefaultTo: "Aplicar padrão a",
 		categoryAutomatic: "Automático",
@@ -28216,6 +28284,7 @@ var panel$9 = {
 	compatibilityScopeSaveError: "Não foi possível salvar o escopo padrão de compatibilidade: {{error}}",
 	compatibilitySaved: "Status de compatibilidade padrão salvo",
 	compatibilityScopeSaved: "Escopo padrão de compatibilidade salvo",
+	compatibilityShownSaveError: "Não foi possível salvar a configuração de status de compatibilidade: {{error}}",
 	updateChannelSaveError: "Não foi possível salvar o canal de atualização",
 	automaticUpdateSaveError: "Não foi possível salvar a configuração de atualização automática",
 	cacheCleared: "Cache de metadados limpo",
@@ -28489,6 +28558,7 @@ var editor$9 = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "O status de compatibilidade está desativado nas configurações. Sua escolha é salva, mas não é mostrada.",
 		statusLabel: "Status",
 		useGlobalDefault: "Usar padrão global",
 		followValve: "Seguir a Valve",
@@ -29122,6 +29192,8 @@ var qam$8 = {
 	},
 	compat: {
 		title: "Estado de compatibilidade",
+		showStatus: "Mostrar estado de compatibilidade em jogos que não são da Steam",
+		showStatusDescription: "Quando desativado, o plugin não adiciona selos de compatibilidade e a Steam mostra o seu próprio estado. As suas escolhas são mantidas.",
 		defaultStatus: "Estado de compatibilidade predefinido",
 		applyDefaultTo: "Aplicar predefinição a",
 		categoryAutomatic: "Automático",
@@ -29816,6 +29888,7 @@ var panel$8 = {
 	compatibilityScopeSaveError: "Não foi possível guardar o âmbito da compatibilidade predefinida: {{error}}",
 	compatibilitySaved: "Estado de compatibilidade predefinido guardado",
 	compatibilityScopeSaved: "Âmbito de compatibilidade predefinido guardado",
+	compatibilityShownSaveError: "Não foi possível guardar a definição de estado de compatibilidade: {{error}}",
 	updateChannelSaveError: "Não foi possível guardar o canal de atualização",
 	automaticUpdateSaveError: "Não foi possível guardar a definição de atualização automática",
 	cacheCleared: "Cache de metadados limpa",
@@ -30089,6 +30162,7 @@ var editor$8 = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "O estado de compatibilidade está desativado nas definições. A sua escolha é guardada, mas não é mostrada.",
 		statusLabel: "Estado",
 		useGlobalDefault: "Usar predefinição global",
 		followValve: "Seguir a Valve",
@@ -30722,6 +30796,8 @@ var qam$7 = {
 	},
 	compat: {
 		title: "Starea de compatibilitate",
+		showStatus: "Afișează starea de compatibilitate pentru jocurile non-Steam",
+		showStatusDescription: "Când este dezactivată, pluginul nu adaugă insigne de compatibilitate, iar Steam afișează propria stare. Alegerile tale sunt păstrate.",
 		defaultStatus: "Starea de compatibilitate implicită",
 		applyDefaultTo: "Aplică implicit la",
 		categoryAutomatic: "Automat",
@@ -31416,6 +31492,7 @@ var panel$7 = {
 	compatibilityScopeSaveError: "Domeniul de aplicare al compatibilității implicite nu a putut fi salvat: {{error}}",
 	compatibilitySaved: "Starea de compatibilitate implicită a fost salvată",
 	compatibilityScopeSaved: "Domeniul de aplicare al compatibilității implicite a fost salvat",
+	compatibilityShownSaveError: "Setarea stării de compatibilitate nu a putut fi salvată: {{error}}",
 	updateChannelSaveError: "Canalul de actualizare nu a putut fi salvat",
 	automaticUpdateSaveError: "Setarea de actualizare automată nu a putut fi salvată",
 	cacheCleared: "Memoria cache de metadate a fost golită",
@@ -31689,6 +31766,7 @@ var editor$7 = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "Starea de compatibilitate este dezactivată în setări. Alegerea ta este salvată, dar nu este afișată.",
 		statusLabel: "Stare",
 		useGlobalDefault: "Folosește valoarea implicită globală",
 		followValve: "Urmărește Valve",
@@ -32323,6 +32401,8 @@ var qam$6 = {
 	},
 	compat: {
 		title: "Статус совместимости",
+		showStatus: "Показывать статус совместимости для игр вне Steam",
+		showStatusDescription: "Если выключено, плагин не добавляет значки совместимости, а Steam показывает свой собственный статус. Ваши выборы сохраняются.",
 		defaultStatus: "Статус совместимости по умолчанию",
 		applyDefaultTo: "Применять по умолчанию к",
 		categoryAutomatic: "Автоматически",
@@ -33017,6 +33097,7 @@ var panel$6 = {
 	compatibilityScopeSaveError: "Не удалось сохранить область статуса совместимости по умолчанию: {{error}}",
 	compatibilitySaved: "Статус совместимости по умолчанию сохранён",
 	compatibilityScopeSaved: "Область статуса совместимости по умолчанию сохранена",
+	compatibilityShownSaveError: "Не удалось сохранить настройку статуса совместимости: {{error}}",
 	updateChannelSaveError: "Не удалось сохранить канал обновлений",
 	automaticUpdateSaveError: "Не удалось сохранить настройку автообновления",
 	cacheCleared: "Кэш метаданных очищен",
@@ -33298,6 +33379,7 @@ var editor$6 = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "Статус совместимости выключен в настройках. Ваш выбор сохраняется, но не отображается.",
 		statusLabel: "Статус",
 		useGlobalDefault: "Использовать глобальное значение по умолчанию",
 		followValve: "Как у Valve",
@@ -33930,6 +34012,8 @@ var qam$5 = {
 	},
 	compat: {
 		title: "Gjendja e përputhshmërisë",
+		showStatus: "Shfaq gjendjen e përputhshmërisë për lojërat jo-Steam",
+		showStatusDescription: "Kur është e fikur, shtesa nuk shton distinktivë përputhshmërie dhe Steam shfaq gjendjen e vet. Zgjedhjet e tua ruhen.",
 		defaultStatus: "Gjendja e paracaktuar e përputhshmërisë",
 		applyDefaultTo: "Zbato parazgjedhjen te",
 		categoryAutomatic: "Automatike",
@@ -34624,6 +34708,7 @@ var panel$5 = {
 	compatibilityScopeSaveError: "Fusha e paracaktuar e përputhshmërisë nuk mund të ruhej: {{error}}",
 	compatibilitySaved: "Gjendja e paracaktuar e përputhshmërisë u ruajt",
 	compatibilityScopeSaved: "Fusha e paracaktuar e përputhshmërisë u ruajt",
+	compatibilityShownSaveError: "Cilësimi i gjendjes së përputhshmërisë nuk mund të ruhej: {{error}}",
 	updateChannelSaveError: "Kanali i përditësimeve nuk mund të ruhej",
 	automaticUpdateSaveError: "Cilësimi i përditësimit automatik nuk mund të ruhej",
 	cacheCleared: "Cache-i i metadatave u pastrua",
@@ -34889,6 +34974,7 @@ var editor$5 = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "Gjendja e përputhshmërisë është e fikur te cilësimet. Zgjedhja jote ruhet, por nuk shfaqet.",
 		statusLabel: "Gjendja",
 		useGlobalDefault: "Përdor parazgjedhjen globale",
 		followValve: "Ndiq Valve",
@@ -35521,6 +35607,8 @@ var qam$4 = {
 	},
 	compat: {
 		title: "Kompatibilitetsstatus",
+		showStatus: "Visa kompatibilitetsstatus för icke-Steam-spel",
+		showStatusDescription: "När den är avstängd lägger insticksprogrammet inte till några kompatibilitetsmärken och Steam visar sin egen status. Dina val sparas.",
 		defaultStatus: "Standardkompatibilitetsstatus",
 		applyDefaultTo: "Använd standard för",
 		categoryAutomatic: "Automatisk",
@@ -36215,6 +36303,7 @@ var panel$4 = {
 	compatibilityScopeSaveError: "Omfånget för standardkompatibiliteten kunde inte sparas: {{error}}",
 	compatibilitySaved: "Standardkompatibilitetsstatusen har sparats",
 	compatibilityScopeSaved: "Omfånget för standardkompatibilitetsstatusen har sparats",
+	compatibilityShownSaveError: "Inställningen för kompatibilitetsstatus kunde inte sparas: {{error}}",
 	updateChannelSaveError: "Uppdateringskanalen kunde inte sparas",
 	automaticUpdateSaveError: "Inställningen för automatiska uppdateringar kunde inte sparas",
 	cacheCleared: "Metadatacachen har rensats",
@@ -36480,6 +36569,7 @@ var editor$4 = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "Kompatibilitetsstatus är avstängd i inställningarna. Ditt val sparas, men det visas inte.",
 		statusLabel: "Status",
 		useGlobalDefault: "Använd global standard",
 		followValve: "Följ Valve",
@@ -37112,6 +37202,8 @@ var qam$3 = {
 	},
 	compat: {
 		title: "Uyumluluk durumu",
+		showStatus: "Steam dışı oyunlarda uyumluluk durumunu göster",
+		showStatusDescription: "Kapalıyken eklenti uyumluluk rozeti eklemez ve Steam kendi durumunu gösterir. Seçimleriniz korunur.",
 		defaultStatus: "Varsayılan uyumluluk durumu",
 		applyDefaultTo: "Varsayılanı şuna uygula",
 		categoryAutomatic: "Otomatik",
@@ -37806,6 +37898,7 @@ var panel$3 = {
 	compatibilityScopeSaveError: "Uyumluluk varsayılanı kapsamı kaydedilemedi: {{error}}",
 	compatibilitySaved: "Varsayılan uyumluluk durumu kaydedildi",
 	compatibilityScopeSaved: "Varsayılan uyumluluk kapsamı kaydedildi",
+	compatibilityShownSaveError: "Uyumluluk durumu ayarı kaydedilemedi: {{error}}",
 	updateChannelSaveError: "Güncelleme kanalı kaydedilemedi",
 	automaticUpdateSaveError: "Otomatik güncelleme ayarı kaydedilemedi",
 	cacheCleared: "Meta veri önbelleği temizlendi",
@@ -38071,6 +38164,7 @@ var editor$3 = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "Uyumluluk durumu ayarlarda kapalı. Seçiminiz kaydedilir ancak gösterilmez.",
 		statusLabel: "Durum",
 		useGlobalDefault: "Genel varsayılanı kullan",
 		followValve: "Valve'ı Takip Et",
@@ -38705,6 +38799,8 @@ var qam$2 = {
 	},
 	compat: {
 		title: "Статус сумісності",
+		showStatus: "Показувати статус сумісності для ігор поза Steam",
+		showStatusDescription: "Коли вимкнено, плагін не додає значки сумісності, а Steam показує власний статус. Ваші вибори зберігаються.",
 		defaultStatus: "Статус сумісності за замовчуванням",
 		applyDefaultTo: "Застосовувати за замовчуванням до",
 		categoryAutomatic: "Автоматично",
@@ -39399,6 +39495,7 @@ var panel$2 = {
 	compatibilityScopeSaveError: "Не вдалося зберегти область статусу сумісності за замовчуванням: {{error}}",
 	compatibilitySaved: "Статус сумісності за замовчуванням збережено",
 	compatibilityScopeSaved: "Область статусу сумісності за замовчуванням збережено",
+	compatibilityShownSaveError: "Не вдалося зберегти налаштування статусу сумісності: {{error}}",
 	updateChannelSaveError: "Не вдалося зберегти канал оновлень",
 	automaticUpdateSaveError: "Не вдалося зберегти налаштування автооновлення",
 	cacheCleared: "Кеш метаданих очищено",
@@ -39680,6 +39777,7 @@ var editor$2 = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "Статус сумісності вимкнено в налаштуваннях. Ваш вибір зберігається, але не показується.",
 		statusLabel: "Статус",
 		useGlobalDefault: "Використовувати глобальне значення за замовчуванням",
 		followValve: "Як у Valve",
@@ -40311,6 +40409,8 @@ var qam$1 = {
 	},
 	compat: {
 		title: "兼容性状态",
+		showStatus: "在非 Steam 游戏上显示兼容性状态",
+		showStatusDescription: "关闭后，插件不会添加兼容性徽章，Steam 会显示其自身状态。你的选择会被保留。",
 		defaultStatus: "默认兼容性状态",
 		applyDefaultTo: "应用默认值到",
 		categoryAutomatic: "自动",
@@ -41005,6 +41105,7 @@ var panel$1 = {
 	compatibilityScopeSaveError: "无法保存默认兼容性范围：{{error}}",
 	compatibilitySaved: "已保存默认兼容性状态",
 	compatibilityScopeSaved: "已保存默认兼容性范围",
+	compatibilityShownSaveError: "无法保存兼容性状态设置：{{error}}",
 	updateChannelSaveError: "无法保存更新通道",
 	automaticUpdateSaveError: "无法保存自动更新设置",
 	cacheCleared: "元数据缓存已清除",
@@ -41262,6 +41363,7 @@ var editor$1 = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "兼容性状态已在设置中关闭。你的选择会被保存，但不会显示。",
 		statusLabel: "状态",
 		useGlobalDefault: "使用全局默认值",
 		followValve: "跟随 Valve",
@@ -41893,6 +41995,8 @@ var qam = {
 	},
 	compat: {
 		title: "相容性狀態",
+		showStatus: "在非 Steam 遊戲上顯示相容性狀態",
+		showStatusDescription: "關閉後，外掛程式不會新增相容性徽章，Steam 會顯示其自身狀態。你的選擇會被保留。",
 		defaultStatus: "預設相容性狀態",
 		applyDefaultTo: "將預設值套用至",
 		categoryAutomatic: "自動",
@@ -42587,6 +42691,7 @@ var panel = {
 	compatibilityScopeSaveError: "無法儲存預設相容性範圍：{{error}}",
 	compatibilitySaved: "已儲存預設相容性狀態",
 	compatibilityScopeSaved: "已儲存預設相容性範圍",
+	compatibilityShownSaveError: "無法儲存相容性狀態設定：{{error}}",
 	updateChannelSaveError: "無法儲存更新通道",
 	automaticUpdateSaveError: "無法儲存自動更新設定",
 	cacheCleared: "中繼資料快取已清除",
@@ -42844,6 +42949,7 @@ var editor = {
 		finishedDescription: "Show a finished indicator on this game's cover in Home and Library."
 	},
 	compat: {
+		statusOff: "相容性狀態已在設定中關閉。你的選擇會被儲存，但不會顯示。",
 		statusLabel: "狀態",
 		useGlobalDefault: "使用全域預設值",
 		followValve: "跟隨 Valve",
@@ -43443,12 +43549,21 @@ const DEFAULT_TIME = { timeStyle: "short" };
 const formatDateTime = (value, options) => new Intl.DateTimeFormat(currentLocale(), DEFAULT_DATE_TIME).format(value);
 const formatDate = (value, options) => new Intl.DateTimeFormat(currentLocale(), options ?? DEFAULT_DATE).format(value);
 const formatTime = (value, options) => new Intl.DateTimeFormat(currentLocale(), DEFAULT_TIME).format(value);
+// Hours show on every game page, and creating a formatter takes longer than drawing the row.
+let hoursFormat;
+const formatHoursValue = (hours) => {
+    const locale = currentLocale();
+    if (hoursFormat?.locale !== locale) {
+        hoursFormat = { locale, format: new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) };
+    }
+    return hoursFormat.format.format(hours);
+};
 const formatHours = (hours) => t("common.hours", {
     count: hours,
-    value: formatNumber(hours, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+    value: formatHoursValue(hours),
 });
 const formatHoursShort = (hours) => t("common.hoursShort", {
-    value: formatNumber(hours, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+    value: formatHoursValue(hours),
 });
 
 // Not "/decky-metadata/settings": that matches the editor route "/decky-metadata/:appid".
@@ -43805,6 +43920,8 @@ const getCompatibilityDefault = callable("get_compatibility_default");
 const setCompatibilityDefault = callable("set_compatibility_default");
 const getCompatibilityDefaultScope = callable("get_compatibility_default_scope");
 const setCompatibilityDefaultScope = callable("set_compatibility_default_scope");
+const getCompatibilityStatusShown = callable("get_compatibility_status_shown");
+const setCompatibilityStatusShown = callable("set_compatibility_status_shown");
 const checkForPluginUpdate = callable("check_for_plugin_update");
 const revalidatePluginUpdate = callable("revalidate_plugin_update");
 const recordUpdateInstallRequested = callable("record_update_install_requested");
@@ -43898,6 +44015,7 @@ var backend = /*#__PURE__*/Object.freeze({
     getCommunityFallbackPage: getCommunityFallbackPage,
     getCompatibilityDefault: getCompatibilityDefault,
     getCompatibilityDefaultScope: getCompatibilityDefaultScope,
+    getCompatibilityStatusShown: getCompatibilityStatusShown,
     getDebugLogging: getDebugLogging,
     getDelistedIndexStatus: getDelistedIndexStatus,
     getEditorHeaderSettings: getEditorHeaderSettings,
@@ -43954,6 +44072,7 @@ var backend = /*#__PURE__*/Object.freeze({
     setAutomaticUpdateChecks: setAutomaticUpdateChecks,
     setCompatibilityDefault: setCompatibilityDefault,
     setCompatibilityDefaultScope: setCompatibilityDefaultScope,
+    setCompatibilityStatusShown: setCompatibilityStatusShown,
     setDebugLogging: setDebugLogging,
     setEditorHeaderSettings: setEditorHeaderSettings,
     setFinishedBadgeSettings: setFinishedBadgeSettings,
@@ -44256,6 +44375,7 @@ const newCompatibilityMetadataState = () => ({
     compatibilityDefault: null,
     compatibilityDefaultLoaded: false,
     compatibilityDefaultScope: "all",
+    compatibilityStatusShown: true,
     compatibilityDefaultGeneration: 0,
     compatibilityLifecycleGeneration: 0,
     compatibilityDefaultLoadPromise: null,
@@ -44300,6 +44420,8 @@ const compatibilityRuntime = () => {
         }
         if (typeof state.metadataMatchRevision !== "number")
             state.metadataMatchRevision = 0;
+        if (typeof state.compatibilityStatusShown !== "boolean")
+            state.compatibilityStatusShown = true;
         if (!(existing.matchRevisionListeners instanceof Set)) {
             existing.matchRevisionListeners = new Set();
         }
@@ -44417,6 +44539,7 @@ const compatibilityRevisionSnapshot = () => metadataState.compatibilityRevision;
 const compatibilityDefaultSnapshot = () => metadataState.compatibilityDefault;
 const compatibilityDefaultLoadedSnapshot = () => metadataState.compatibilityDefaultLoaded;
 const compatibilityDefaultScopeSnapshot = () => metadataState.compatibilityDefaultScope;
+const compatibilityStatusShownSnapshot = () => metadataState.compatibilityStatusShown;
 const compatibilityLifecycleSnapshot = () => metadataState.compatibilityLifecycleGeneration;
 const isCompatibilityLifecycleCurrent = (generation) => generation === metadataState.compatibilityLifecycleGeneration;
 const subscribeCompatibilityRevision = (listener) => {
@@ -44861,7 +44984,18 @@ const isCurrentMetadataEditorRoute = (routeContext, appId) => {
  * exact plugin editor is part of its selected app's still-mounted detail tree;
  * ordinary Game Info protection remains limited to `isCurrentGameInfoRoute`.
  */
-const isCurrentMatchedRenderRoute = (routeContext, appId) => isCurrentGameDetailRoute(routeContext, appId) || isCurrentMetadataEditorRoute(routeContext, appId);
+const isCurrentMatchedRenderRoute = (routeContext, appId) => {
+    // One page render asks this many times for the same app and route.
+    if (matchedRenderRoute?.routeContext !== routeContext || matchedRenderRoute.appId !== appId) {
+        matchedRenderRoute = {
+            routeContext,
+            appId,
+            matched: isCurrentGameDetailRoute(routeContext, appId) || isCurrentMetadataEditorRoute(routeContext, appId),
+        };
+    }
+    return matchedRenderRoute.matched;
+};
+let matchedRenderRoute;
 /**
  * True only for the exact Game Info tab of this app. Other detail tabs share
  * the app route, but leaving Game Info must release a held compatibility
@@ -45030,15 +45164,31 @@ const patchMethod = (target, methodName, replacement) => {
             active = false;
     };
 };
-const safeAfterPatch = (target, methodName, handler) => DFL.afterPatch(target, methodName, function patchedAfter(args, ret) {
-    try {
-        return handler.call(this, args, ret);
-    }
-    catch (_error) {
-        // An afterPatch handler must never break the Steam method it augments.
-        return ret;
-    }
-});
+const safeAfterPatch = (target, methodName, handler) => {
+    let active = true;
+    const patch = DFL.afterPatch(target, methodName, function patchedAfter(args, ret) {
+        if (!active)
+            return ret;
+        try {
+            return handler.call(this, args, ret);
+        }
+        catch (_error) {
+            // An afterPatch handler must never break the Steam method it augments.
+            return ret;
+        }
+    });
+    const unpatch = patch.unpatch;
+    patch.unpatch = () => {
+        active = false;
+        try {
+            unpatch();
+        }
+        catch (_error) {
+            // Another plugin's wrapper hides Decky's patch chain; the handler is already off.
+        }
+    };
+    return patch;
+};
 const routeRenderPatchInChain = (renderFunc, targetPatch) => {
     try {
         let current = renderFunc;
@@ -48346,7 +48496,8 @@ class HltbController {
     }
 }
 
-// Steam may register these CSS modules after the plugin loads.
+// Steam may register these CSS modules after the plugin loads, so a miss is retried on the next
+// render. With a translated class there is nothing more to gain: stop searching every module.
 let detailsClassesCache;
 let menuButtonClassesCache;
 const detailsClasses = () => {
@@ -48355,6 +48506,8 @@ const detailsClasses = () => {
             const found = DFL.findClassModule((module) => module.DeckVerifiedInfo && module.Details);
             if (found && typeof found === "object")
                 detailsClassesCache = found;
+            else if (getNativeCssClass("deckVerifiedInfo"))
+                detailsClassesCache = {};
         }
         catch { /* Retry on the next render. */ }
     }
@@ -48366,12 +48519,14 @@ const menuButtonClasses = () => {
             const found = DFL.findClassModule((module) => module.MenuButton && module.ControllerConfigButton);
             if (found && typeof found === "object")
                 menuButtonClassesCache = found;
+            else if (getNativeCssClass("menuButton"))
+                menuButtonClassesCache = {};
         }
         catch { /* Retry on the next render. */ }
     }
     return menuButtonClassesCache ?? {};
 };
-const css$2 = `
+const hltbCss = `
 /* Preserve Steam's 3D context through both wrappers for backdrop sampling. */
 #decky-metadata-hltb { background: var(--hltb-native-underlay, none); opacity: var(--hltb-native-underlay-opacity, 1); transform-style: preserve-3d; }
 .decky-metadata-hltb-info {
@@ -48445,25 +48600,36 @@ function HltbStats({ stats, hltbId, settings, launching }) {
     const deckVerifiedDetailsClass = resolveSteamCssClass(nativeDetailsClasses.Details, "deckVerifiedDetails");
     const deckVerifiedFocusedClass = resolveSteamCssClass(nativeDetailsClasses.Focused, "deckVerifiedFocused");
     const menuButtonClass = resolveSteamCssClass(nativeMenuButtonClasses.MenuButton, "menuButton") ?? "";
-    return SP_JSX.jsxs("div", { id: "decky-metadata-hltb", className: classes, style: vars, children: [SP_JSX.jsx("style", { children: css$2 }), SP_JSX.jsx("div", { className: "decky-metadata-hltb-info", children: SP_JSX.jsxs("ul", { children: [items.map(([show, seconds, label]) => show && SP_JSX.jsxs("li", { children: [SP_JSX.jsx("p", { className: "decky-metadata-hltb-gametime", children: seconds > 0 ? formatHours(seconds / 3600) : t("hltb.stats.noHours") }), SP_JSX.jsx("p", { className: "decky-metadata-hltb-label", children: label })] }, label)), hltbId && !settings.hideViewDetails ? SP_JSX.jsx("li", { className: "decky-metadata-hltb-details-item", children: style === "default"
-                                ? SP_JSX.jsx(DFL.Focusable, { className: `${deckVerifiedInfoClass} decky-metadata-hltb-details`, focusClassName: deckVerifiedFocusedClass, children: SP_JSX.jsx(DFL.Focusable, { className: [deckVerifiedDetailsClass, "decky-metadata-hltb-details-button"].filter(Boolean).join(" "), noFocusRing: false, onActivate: openDetails, children: t("hltb.details") }) })
-                                : SP_JSX.jsx(DFL.Focusable, { className: `${menuButtonClass} decky-metadata-hltb-menu-button${settings.nativeDetailsCorners ? " decky-metadata-hltb-native-corners" : ""}`, onActivate: openDetails, children: t("hltb.details") }) }) : null] }) })] });
+    return SP_JSX.jsx("div", { id: "decky-metadata-hltb", className: classes, style: vars, children: SP_JSX.jsx("div", { className: "decky-metadata-hltb-info", children: SP_JSX.jsxs("ul", { children: [items.map(([show, seconds, label]) => show && SP_JSX.jsxs("li", { children: [SP_JSX.jsx("p", { className: "decky-metadata-hltb-gametime", children: seconds > 0 ? formatHours(seconds / 3600) : t("hltb.stats.noHours") }), SP_JSX.jsx("p", { className: "decky-metadata-hltb-label", children: label })] }, label)), hltbId && !settings.hideViewDetails ? SP_JSX.jsx("li", { className: "decky-metadata-hltb-details-item", children: style === "default"
+                            ? SP_JSX.jsx(DFL.Focusable, { className: `${deckVerifiedInfoClass} decky-metadata-hltb-details`, focusClassName: deckVerifiedFocusedClass, children: SP_JSX.jsx(DFL.Focusable, { className: [deckVerifiedDetailsClass, "decky-metadata-hltb-details-button"].filter(Boolean).join(" "), noFocusRing: false, onActivate: openDetails, children: t("hltb.details") }) })
+                            : SP_JSX.jsx(DFL.Focusable, { className: `${menuButtonClass} decky-metadata-hltb-menu-button${settings.nativeDetailsCorners ? " decky-metadata-hltb-native-corners" : ""}`, onActivate: openDetails, children: t("hltb.details") }) }) : null] }) }) });
 }
 
 const ROW_KEY = "decky-metadata-hltb-row";
+const STYLE_ID$2 = "decky-metadata-hltb-style";
+const JOINED_STYLE_ID = "decky-metadata-hltb-joined-style";
 const JOINED_CLASS = "decky-metadata-hltb-joined";
-const NO_SURFACE = { joined: false, height: 0, paddingTop: 0 };
 const px = (value) => String(Math.round(value * 100) / 100);
 /** One blur surface: the Play section's own, grown up over the HLTB bar. */
 const joinedRule = (height, paddingTop) => {
-    const inner = resolveSteamCssClass(DFL.appDetailsClasses?.InnerContainer, "appDetailsInnerContainer");
     const playSection = resolveSteamCssClass(DFL.basicAppDetailsSectionStylerClasses?.PlaySection, "playSection");
     const rule = `{ margin-top: calc(0px - ${px(height)}px); padding-top: calc(${px(paddingTop)}px + ${px(height)}px); }`;
-    if (inner && playSection)
-        return `.${inner}:has(> .${JOINED_CLASS}) .${playSection} ${rule}`;
+    // Play directly follows the row whenever they join. No `:has()`: it restyles the page on each change inside it.
+    // The repeated class keeps the weight of three classes that themes were written against.
     if (playSection)
-        return `.${JOINED_CLASS} + * .${playSection} ${rule}`;
+        return `.${JOINED_CLASS}.${JOINED_CLASS} + * .${playSection} ${rule}`;
     return `.${JOINED_CLASS} + * ${rule}`;
+};
+/** One stylesheet per window for all game pages: a new one on each page makes the browser restyle that page. */
+const setStyle = (head, id, css) => {
+    let style = head.querySelector(`#${id}`);
+    if (!style) {
+        style = head.ownerDocument.createElement("style");
+        style.id = id;
+        head.appendChild(style);
+    }
+    if (style.textContent !== css)
+        style.textContent = css;
 };
 const findHeaderElement = (row) => {
     const container = row.parentElement;
@@ -48577,27 +48743,32 @@ function useHltbMatch(appId, wanted) {
  * the bar and underlay stay transparent and the Play rule supplies the surface.
  */
 function useNativeCleanSurface(ref, enabled, style, blur, pushPlayDown) {
-    const [surface, setSurface] = SP_REACT.useState(NO_SURFACE);
+    const [joined, setJoined] = SP_REACT.useState(false);
     const padding = SP_REACT.useRef(0);
     SP_REACT.useEffect(() => {
         const row = ref.current;
         const document = row?.ownerDocument;
         const view = document?.defaultView;
         if (!enabled || style === "default" || !row || !document || !view || !row.parentElement) {
-            setSurface((previous) => previous.joined ? NO_SURFACE : previous);
+            setJoined(false);
             return;
         }
         const names = ["--hltb-native-background", "--hltb-native-opacity", "--hltb-native-underlay", "--hltb-native-underlay-opacity", "--hltb-native-backdrop"];
         const resize = { element: null, observer: null };
-        function update() {
+        let measured;
+        const current = () => {
             const section = findPlaySectionElement(row);
-            const bar = row.querySelector(".decky-metadata-hltb-info");
+            return { section, className: section?.className, bar: row.querySelector(".decky-metadata-hltb-info") };
+        };
+        function update() {
+            measured = current();
+            const { section, bar } = measured;
             if (!section) {
                 for (const name of names)
                     row.style.removeProperty(name);
                 resize.observer?.disconnect();
                 resize.element = null;
-                setSurface((previous) => previous.joined ? NO_SURFACE : previous);
+                setJoined(false);
                 return;
             }
             const computed = view.getComputedStyle(section);
@@ -48606,40 +48777,81 @@ function useNativeCleanSurface(ref, enabled, style, blur, pushPlayDown) {
                 padding.current = parseFloat(computed.paddingTop) || 0;
             // Layout height, not the rect: Steam animates an ancestor transform on page entry.
             const height = bar ? parseFloat(view.getComputedStyle(bar).height) || 0 : 0;
+            resize.height = bar?.offsetHeight;
             const radius = Number(/blur\(([\d.]+)px\)/.exec(computed.backdropFilter ?? "")?.[1] ?? 0);
             const joined = !pushPlayDown && style === "clean-default" && blur !== "none" && radius > 0 && height > 0;
-            row.style.setProperty("--hltb-native-background", joined ? "transparent" : computed.background);
-            row.style.setProperty("--hltb-native-opacity", joined ? "1" : computed.opacity);
-            row.style.setProperty("--hltb-native-backdrop", joined ? "none" : blur === "none" ? "none" : blur === "blur" ? "blur(8px)" : computed.backdropFilter);
             const appDetailsRootClass = resolveSteamCssClass(DFL.basicAppDetailsSectionStylerClasses?.AppDetailsRoot, "appDetailsRoot");
             const root = appDetailsRootClass ? section.closest(`.${appDetailsRootClass}`) : null;
             const underlay = !joined && root && !root.contains(row) ? view.getComputedStyle(root) : null;
-            row.style.setProperty("--hltb-native-underlay", joined ? "transparent" : underlay?.background ?? "transparent");
-            row.style.setProperty("--hltb-native-underlay-opacity", joined ? "1" : underlay?.opacity ?? "1");
+            const underlayBackground = underlay?.background ?? "transparent";
+            const underlayOpacity = underlay?.opacity ?? "1";
+            // Every read is above this line: a write between reads makes the browser lay out again.
+            row.style.setProperty("--hltb-native-background", joined ? "transparent" : computed.background);
+            row.style.setProperty("--hltb-native-opacity", joined ? "1" : computed.opacity);
+            row.style.setProperty("--hltb-native-backdrop", joined ? "none" : blur === "none" ? "none" : blur === "blur" ? "blur(8px)" : computed.backdropFilter);
+            row.style.setProperty("--hltb-native-underlay", underlayBackground);
+            row.style.setProperty("--hltb-native-underlay-opacity", underlayOpacity);
             if (bar !== resize.element) {
                 resize.observer?.disconnect();
                 resize.element = bar;
                 if (bar) {
-                    resize.observer ?? (resize.observer = new view.ResizeObserver(update));
+                    // The first report repeats the size that was just read.
+                    resize.observer ?? (resize.observer = new view.ResizeObserver(() => {
+                        if (resize.element?.offsetHeight !== resize.height)
+                            update();
+                    }));
                     resize.observer.observe(bar);
                 }
             }
-            const next = joined ? { joined: true, height, paddingTop: padding.current } : NO_SURFACE;
-            setSurface((previous) => previous.joined === next.joined && previous.height === next.height && previous.paddingTop === next.paddingTop ? previous : next);
+            // The rule stays for the next page and matches only a row with the joined class.
+            if (joined)
+                setStyle(document.head, JOINED_STYLE_ID, joinedRule(height, padding.current));
+            setJoined(joined);
         }
-        update();
-        const observer = new view.MutationObserver(update);
-        observer.observe(document.head, { childList: true, subtree: true, characterData: true, attributes: true });
-        observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style"] });
+        // Steam mounts the page in many small steps, and a style read in between makes it lay out again. A new
+        // resize observation reports right after the browser's own layout, before the paint, when reads are free.
+        // Read the styles only for a theme change or a new Play section or bar.
+        let frame = 0;
+        let themed = true;
+        let settled;
+        const afterLayout = new view.ResizeObserver(() => {
+            afterLayout.disconnect();
+            const next = current();
+            if (themed || next.section !== measured.section || next.className !== measured.className || next.bar !== measured.bar)
+                update();
+            themed = false;
+        });
+        // Started from a frame callback: from inside another observation the browser reports a loop error.
+        const schedule = () => {
+            frame || (frame = view.requestAnimationFrame(() => {
+                frame = 0;
+                afterLayout.observe(document.documentElement);
+            }));
+        };
+        afterLayout.observe(document.documentElement);
+        const themeObserver = new view.MutationObserver(() => { themed = true; schedule(); });
+        themeObserver.observe(document.head, { childList: true, subtree: true, characterData: true, attributes: true });
+        themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style"] });
+        const observer = new view.MutationObserver(() => {
+            schedule();
+            // One more read when the page is quiet catches a style that depends on other page content.
+            clearTimeout(settled);
+            settled = setTimeout(() => { themed = true; schedule(); }, 250);
+        });
         observer.observe(row.parentElement, { childList: true, subtree: true });
         return () => {
+            if (frame)
+                view.cancelAnimationFrame(frame);
+            afterLayout.disconnect();
+            clearTimeout(settled);
+            themeObserver.disconnect();
             observer.disconnect();
             resize.observer?.disconnect();
             for (const name of names)
                 row.style.removeProperty(name);
         };
     }, [enabled, style, blur, pushPlayDown]);
-    return surface;
+    return joined;
 }
 /**
  * True while a Steam Cloud or SDH-Ludusavi save status bar sits on the bottom of
@@ -48856,11 +49068,11 @@ function HltbGameRow({ appId }) {
     const overlay = useStatusBandOverlay(ref, pushWanted);
     const room = usePushRoom(ref, pushWanted && !overlay && settings.respectMenuBar);
     const pushPlayDown = settings.pushPlayDown && !overlay && room?.push !== 0;
-    const surface = useNativeCleanSurface(ref, active, settings.style, settings.appearance.blur, pushPlayDown);
+    const joined = useNativeCleanSurface(ref, active, settings.style, settings.appearance.blur, pushPlayDown);
     const shortfall = room && room.push > 0 ? room.rowHeight - room.push : 0;
     if (!active)
         return null;
-    return (SP_JSX.jsxs("div", { ref: ref, className: surface.joined ? JOINED_CLASS : undefined, style: { position: "relative", transformStyle: "preserve-3d", marginTop: shortfall ? -shortfall : undefined }, children: [surface.joined && SP_JSX.jsx("style", { children: joinedRule(surface.height, surface.paddingTop) }), SP_JSX.jsx(HltbStats, { stats: entry?.stats ?? null, hltbId: entry?.hltb_id ?? null, settings: { ...settings, pushPlayDown }, launching: launching })] }));
+    return (SP_JSX.jsx("div", { ref: ref, className: joined ? JOINED_CLASS : undefined, style: { position: "relative", transformStyle: "preserve-3d", marginTop: shortfall ? -shortfall : undefined }, children: SP_JSX.jsx(HltbStats, { stats: entry?.stats ?? null, hltbId: entry?.hltb_id ?? null, settings: { ...settings, pushPlayDown }, launching: launching }) }));
 }
 /** True for the child that holds Steam's Play section (the row goes right above it). */
 const isPlaySection = (child) => {
@@ -48893,6 +49105,9 @@ function installHltbGameView() {
         const renderPatcher = createRouteRenderPatcher(handler);
         try {
             const patch = routerHook.addPatch(route, (tree) => {
+                for (const { head } of steamUiDocuments())
+                    if (head)
+                        setStyle(head, STYLE_ID$2, hltbCss);
                 renderPatcher.patch(DFL.findInReactTree(tree, (node) => node?.renderFunc));
                 return tree;
             });
@@ -48906,6 +49121,9 @@ function installHltbGameView() {
         }
     }
     return () => {
+        for (const { head } of steamUiDocuments()) {
+            head?.querySelectorAll(`#${STYLE_ID$2}, #${JOINED_STYLE_ID}`).forEach((style) => style.remove());
+        }
         for (const unpatch of unpatchers.splice(0)) {
             try {
                 unpatch();
@@ -53724,6 +53942,17 @@ const createActivityRefreshGate = (intervalMs = ACTIVITY_REFRESH_INTERVAL_MS) =>
     };
 };
 
+/** Steam's own text for a token in Steam's language, or undefined when Steam does not have it. */
+const steamText = (token) => {
+    try {
+        const text = globalThis?.LocalizationManager?.LocalizeString?.(token);
+        return typeof text === "string" && text && text !== token ? text : undefined;
+    }
+    catch {
+        return undefined;
+    }
+};
+
 let ensureMetadataCacheFn = async () => undefined;
 let applyMetadataFn = () => false;
 const configureActivityMetadataLoader = (ensureMetadataCache, applyMetadata) => {
@@ -53783,6 +54012,8 @@ const maybeRefreshSteamNewsForApp = (appId) => {
                 item.gid,
                 item.title,
                 item.date,
+                item.event_type,
+                item.clan_account_id,
                 item.summary,
                 item.body,
                 item.raw_body,
@@ -53874,9 +54105,7 @@ const uniqueSteamNewsForActivity = (metadata) => {
     })
         .slice(0, 12);
 };
-const steamActivityNewsItemsFromMetadata = (appId, metadata) => uniqueSteamNewsForActivity(metadata)
-    .map((news, index) => {
-    const date = Number(news.date || 0) || Math.floor(Date.now() / 1000) - index * 60;
+const steamActivityNewsItemFromMetadata = (appId, metadata, news, index, date = Number(news.date || 0) || Math.floor(Date.now() / 1000) - index * 60) => {
     const imageCandidates = steamNewsImageCandidatesForMetadata(metadata, news);
     const imageUrl = imageCandidates[0] || "";
     const fallbackImageUrl = steamAppHeaderImage(metadata.steam_appid);
@@ -53891,6 +54120,8 @@ const steamActivityNewsItemsFromMetadata = (appId, metadata) => uniqueSteamNewsF
     const id = deckyActivityId(appId, index, date);
     const steamGid = numericSteamNewsGid(news.gid || news.news_id || news.announcement_gid || news.event_gid || news.id || news.url);
     const eventGid = numericSteamNewsGid(news.event_gid || news.gid || news.news_id || news.announcement_gid || news.id || news.url);
+    // Only a post whose ID is a real announcement ID can get votes.
+    const canVote = !!steamGid && steamGid === news.announcement_gid;
     const jsondata = JSON.stringify({
         localized_title_image: displayImageUrl,
         localized_capsule_image: displayImageUrl,
@@ -53905,7 +54136,7 @@ const steamActivityNewsItemsFromMetadata = (appId, metadata) => uniqueSteamNewsF
         id,
         news_id: steamGid || id,
         announcement_gid: steamGid || id,
-        clan_steamid: "103582791429521412",
+        clan_account_id: canVote ? news.clan_account_id : 0,
         event_name: title,
         event_type: eventType,
         type: eventType,
@@ -53939,8 +54170,8 @@ const steamActivityNewsItemsFromMetadata = (appId, metadata) => uniqueSteamNewsF
         feedlabel: news.feedLabel || news.author || eventLabel,
         author: news.author || news.feedLabel || eventLabel,
         comment_count: 0,
-        upvotes: 0,
-        downvotes: 0,
+        upvotes: news.upvotes || 0,
+        downvotes: news.downvotes || 0,
         jsondata,
         announcement_body: {
             gid: steamGid || id,
@@ -53960,7 +54191,8 @@ const steamActivityNewsItemsFromMetadata = (appId, metadata) => uniqueSteamNewsF
             votedowncount: 0,
         },
     };
-});
+};
+const steamActivityNewsItemsFromMetadata = (appId, metadata) => uniqueSteamNewsForActivity(metadata).map((news, index) => steamActivityNewsItemFromMetadata(appId, metadata, news, index));
 const steamActivityPayloadForApp = async (appId) => {
     const lifecycleGeneration = compatibilityLifecycleSnapshot();
     if (!isCompatibilityLifecycleCurrent(lifecycleGeneration))
@@ -53999,7 +54231,6 @@ const steamActivityPayloadForApp = async (appId) => {
 };
 const STEAM_POSTED_ANNOUNCEMENT_EVENT_TYPE = 1002;
 const STEAM_PARTNER_EVENT_TYPE_NEWS = 28;
-const DECKY_SUPPORTED_STEAM_ACTIVITY_TYPES = new Set([12, 13, 14, 15, 23, 24, 25, 28, 35]);
 /** Resolved per call so the feed follows the current language. */
 const deckySteamActivityTypeLabel = (type) => {
     switch (type) {
@@ -54012,23 +54243,37 @@ const deckySteamActivityTypeLabel = (type) => {
         case 25: return t("activity.eventChallenge");
         case 28: return t("activity.news");
         case 35: return t("activity.inGameEvent");
-        default: return t("activity.news");
+        // Steam already has a translated name for every other type.
+        default: return steamText(`#PartnerEvent_${type}`) ?? t("activity.news");
     }
 };
+/** Its keys are the supported types; keep them the same as STEAM_ACTIVITY_EVENT_TYPES in the backend. */
 const DECKY_STEAM_ACTIVITY_TYPE_TAGS = {
+    10: ["release", "decky_metadata"],
+    11: ["broadcast", "decky_metadata"],
     12: ["patchnotes", "update", "decky_metadata"],
     13: ["update", "decky_metadata"],
     14: ["majorupdate", "update", "decky_metadata"],
     15: ["dlc", "release", "decky_metadata"],
+    16: ["release", "decky_metadata"],
+    21: ["discount", "decky_metadata"],
+    22: ["xp", "event", "decky_metadata"],
     23: ["loot", "event", "decky_metadata"],
     24: ["perks", "event", "decky_metadata"],
     25: ["challenge", "event", "decky_metadata"],
+    26: ["contest", "event", "decky_metadata"],
+    27: ["event", "decky_metadata"],
     28: ["news", "decky_metadata"],
+    29: ["beta", "release", "decky_metadata"],
+    30: ["update", "decky_metadata"],
+    31: ["freetrial", "decky_metadata"],
+    32: ["season", "release", "decky_metadata"],
+    33: ["season", "update", "decky_metadata"],
     35: ["ingame", "event", "decky_metadata"],
 };
 const normalizeDeckySteamActivityType = (value) => {
     const type = Number(value || 0) || STEAM_PARTNER_EVENT_TYPE_NEWS;
-    return DECKY_SUPPORTED_STEAM_ACTIVITY_TYPES.has(type) ? type : STEAM_PARTNER_EVENT_TYPE_NEWS;
+    return DECKY_STEAM_ACTIVITY_TYPE_TAGS[type] ? type : STEAM_PARTNER_EVENT_TYPE_NEWS;
 };
 const deckySteamActivityTypeTags = (type) => DECKY_STEAM_ACTIVITY_TYPE_TAGS[type] || DECKY_STEAM_ACTIVITY_TYPE_TAGS[28];
 const fakeSteamId = (accountId = 0, steamId64 = "76561197960287930") => ({
@@ -54092,6 +54337,12 @@ const deckyNativePartnerEventIdsByApp = () => {
         host[DECKY_NATIVE_PARTNER_EVENT_IDS_WINDOW_KEY] = idsByApp;
     }
     return idsByApp;
+};
+const PENDING_DECKY_NATIVE_PARTNER_EVENTS_WINDOW_KEY = "__deckyNativePendingPartnerEvents";
+/** On the window like the built posts, so a page left open from before a plugin reload clears both. */
+const pendingDeckyNativePartnerEvents = () => {
+    const host = globalThis;
+    return (host[PENDING_DECKY_NATIVE_PARTNER_EVENTS_WINDOW_KEY] ?? (host[PENDING_DECKY_NATIVE_PARTNER_EVENTS_WINDOW_KEY] = new Map()));
 };
 const deckyNativePartnerEventKeys = (event) => {
     const gid = numericSteamNewsGid(event?.AnnouncementGID || event?.announcement_gid || event?.announcementGID || event?.gid || event?.GID || event?.url);
@@ -54184,8 +54435,6 @@ const registerDeckyNativePartnerEventInSteamStore = (event, partnerStore) => {
         };
         appendToMapList(store.m_mapAppIDToGIDs, event.appid, canonicalEventGid);
         appendToMapList(store.m_mapAppIDToGIDs, event.reference_appid || event.steam_appid, canonicalEventGid);
-        const clanAccountId = event.clanSteamID?.GetAccountID?.();
-        appendToMapList(store.m_mapClanToGIDs, clanAccountId, canonicalEventGid);
         if (canonicalEventGid && typeof store.GetPartnerEventChangeCallback === "function") {
             store.GetPartnerEventChangeCallback(canonicalEventGid)?.Dispatch?.(event);
         }
@@ -54195,6 +54444,11 @@ const registerDeckyNativePartnerEventInSteamStore = (event, partnerStore) => {
     }
 };
 const clearDeckyNativePartnerEventsForApp = (appId) => {
+    const pendingEvents = pendingDeckyNativePartnerEvents();
+    for (const [gid, pending] of pendingEvents) {
+        if (pending.appId === appId)
+            pendingEvents.delete(gid);
+    }
     const idsByApp = deckyNativePartnerEventIdsByApp();
     const ids = new Set(idsByApp.get(appId) || []);
     const eventGids = new Set();
@@ -54252,7 +54506,6 @@ const clearDeckyNativePartnerEventsForApp = (appId) => {
                     store.m_mapAnnouncementBodyToEvent?.delete(key);
             });
             removeFromListMap(store.m_mapAppIDToGIDs);
-            removeFromListMap(store.m_mapClanToGIDs);
         }
         catch (error) {
             warn("patch", "unable to clear native PartnerEvent", error);
@@ -54272,11 +54525,34 @@ const rememberDeckyNativePartnerEvent = (event) => {
     }
     const cache = deckyNativePartnerEventCache();
     keys.forEach((key) => cache.set(String(key), event));
-    const stores = collectNativePartnerEventStores();
-    if (stores.length)
-        stores.forEach((store) => registerDeckyNativePartnerEventInSteamStore(event, store));
-    else
-        registerDeckyNativePartnerEventInSteamStore(event);
+};
+const buildDeckyNativePartnerEvent = (gid, pending) => {
+    const event = (pending.event ?? (pending.event = pending.build()));
+    // The activity may have been cleared or replaced while this lazy post was still unread.
+    const pendingEvents = pendingDeckyNativePartnerEvents();
+    if (pendingEvents.get(gid) !== pending)
+        return event;
+    pendingEvents.delete(gid);
+    rememberDeckyNativePartnerEvent(event);
+    const cache = deckyNativePartnerEventCache();
+    queueMicrotask(() => {
+        if (cache.get(String(event.GID)) !== event)
+            return;
+        const stores = collectNativePartnerEventStores();
+        if (stores.length)
+            stores.forEach((store) => registerDeckyNativePartnerEventInSteamStore(event, store));
+        else
+            registerDeckyNativePartnerEventInSteamStore(event);
+    });
+    return event;
+};
+/** Every post, or the posts of one app; builds the ones that nothing has read yet. */
+const deckyNativePartnerEventsForApp = (appId = 0) => {
+    for (const [gid, pending] of pendingDeckyNativePartnerEvents()) {
+        if (!appId || pending.appId === appId || pending.steamAppId === appId)
+            buildDeckyNativePartnerEvent(gid, pending);
+    }
+    return Array.from(deckyNativePartnerEventCache().values());
 };
 const cloneDeckyNativePartnerEventForRoute = (event, requestedKey) => {
     if (!event)
@@ -54286,23 +54562,18 @@ const cloneDeckyNativePartnerEventForRoute = (event, requestedKey) => {
     // Steam's event overlay validates with a strict `event.GID == initialEventID` check.
     // Activity cards, old announcements and Store News routes may pass either the numeric
     // announcement id or the `old_announce_<gid>` event id, so return a route-local
-    // clone whose GID matches the key Steam asked for while keeping AnnouncementGID
-    // numeric for the real announcement data.
+    // clone whose GID matches the key Steam asked for. The clone keeps the real
+    // AnnouncementGID, because Steam sends votes to it, and shares the vote counts.
     const routeGid = raw || String(event?.GID || (numericGid ? `old_announce_${numericGid}` : "0"));
-    return {
-        ...event,
-        GID: routeGid,
-        gid: routeGid,
-        event_gid: routeGid,
-        AnnouncementGID: numericGid || event?.AnnouncementGID || event?.announcement_gid || "0",
-        announcement_gid: numericGid || event?.announcement_gid || event?.AnnouncementGID || "0",
-        announcementGID: numericGid || event?.announcementGID || event?.AnnouncementGID || "0",
-        GetAnnouncementGID: () => numericGid || event?.AnnouncementGID || event?.announcement_gid || "0",
-    };
+    const clone = Object.create(Object.getPrototypeOf(event), Object.getOwnPropertyDescriptors(event));
+    return Object.assign(clone, { GID: routeGid, gid: routeGid, event_gid: routeGid });
 };
 const deckyNativePartnerEventForGid = (value, cloneForRoute = false) => {
     const raw = String(value || "").trim();
     const gid = numericSteamNewsGid(raw);
+    const pending = gid ? pendingDeckyNativePartnerEvents().get(gid) : undefined;
+    if (pending)
+        buildDeckyNativePartnerEvent(gid, pending);
     const cache = deckyNativePartnerEventCache();
     const event = (raw && cache.get(raw)) || (gid && (cache.get(String(gid)) || cache.get(`old_announce_${gid}`))) || null;
     return cloneForRoute ? cloneDeckyNativePartnerEventForRoute(event, raw || gid) : event;
@@ -54315,6 +54586,58 @@ const deckyNativePartnerEventForGid = (value, cloneForRoute = false) => {
 const deckyNativePartnerEventDiscussionUrl = (steamAppId, gid, fallbackUrl) => steamAppId && gid
     ? `https://steamcommunity.com/games/${steamAppId}/announcements/detail/${gid}`
     : fallbackUrl || "";
+const findNewsVoteService = () => DFL.findModuleChild((module) => {
+    if (!module || typeof module !== "object")
+        return undefined;
+    for (const prop in module) {
+        const candidate = module[prop];
+        if (candidate &&
+            typeof candidate === "object" &&
+            typeof candidate.RateClanAnnouncement === "function" &&
+            typeof candidate.GetClanAnnouncementVoteForUser === "function")
+            return candidate;
+    }
+    return undefined;
+});
+let newsVotesBlocked = false;
+const STEAM_RESULT_FAIL = 2;
+/** A post without its Steam group cannot get a vote, so a vote on it must not be sent. */
+const installNewsVoteBlock = (unpatchers, service = findNewsVoteService()) => {
+    if (!service) {
+        warn("patch", "news vote service not found");
+        return;
+    }
+    const unpatch = patchMethod(service, "RateClanAnnouncement", (_thisValue, original, args) => {
+        const request = args[1];
+        const clanAccountId = request?.clan_accountid ?? request?.Body?.()?.clan_accountid?.();
+        // Only our posts without a group have group 0; a real group never does.
+        return clanAccountId === 0 ? Promise.resolve({ GetEResult: () => STEAM_RESULT_FAIL }) : original(...args);
+    });
+    newsVotesBlocked = true;
+    unpatchers.push(() => {
+        newsVotesBlocked = false;
+        unpatch();
+    });
+};
+/** Steam's own map type is observable, so the shown count changes when the user votes. */
+const newVoteCounts = (up, down) => {
+    const counts = [["up", up], ["down", down]];
+    try {
+        const store = (deckyNativePartnerEventStore() || collectNativePartnerEventStores()[0]);
+        const votes = new (store?.m_mapExistingEvents?.constructor)(counts);
+        if (votes.get("up") === up)
+            return votes;
+    }
+    catch {
+        // Without Steam's map type, the shown count changes only when the post is opened again.
+    }
+    return new Map(counts);
+};
+/** The 64-bit Steam ID of a group is this number plus the group's account ID. */
+const STEAM_GROUP_ID_BASE = 103582791429521408n;
+// Steam's event maps are MobX maps: they deep-copy a plain object on every set, once per event key.
+// Any other prototype makes them keep the reference.
+const PARTNER_EVENT_PROTOTYPE = {};
 const makeDeckyNativePartnerEvent = (appId, steamAppId, item, index) => {
     const date = Number(item.date || item.posttime || item.published || 0) || Math.floor(Date.now() / 1000) - index * 60;
     const announcementGid = numericSteamNewsGid(item.announcement_gid || item.news_id || item.gid || item.id || item.url);
@@ -54327,7 +54650,9 @@ const makeDeckyNativePartnerEvent = (appId, steamAppId, item, index) => {
     const body = cleanSteamNewsDisplayText(item.body || item.content || item.description || item.summary || title);
     const images = collectSteamNewsImages(steamAppId, item);
     const primaryImage = images[0] || "";
-    const clanSteamID = fakeSteamId(0, String(item.clan_steamid || "103582791429521412"));
+    const clanAccountId = Number(item.clan_account_id) || 0;
+    const clanSteamID = fakeSteamId(clanAccountId, String(STEAM_GROUP_ID_BASE + BigInt(clanAccountId || 4)));
+    const votes = newVoteCounts(Number(item.upvotes) || 0, Number(item.downvotes) || 0);
     const type = normalizeDeckySteamActivityType(item.event_type || item.type);
     const isPatchNote = type === 12;
     const eventLabel = deckySteamActivityTypeLabel(type);
@@ -54375,8 +54700,12 @@ const makeDeckyNativePartnerEvent = (appId, steamAppId, item, index) => {
         rtime32_start_time: date,
         rtime32_end_time: date,
         rtime32_last_modified: date,
-        nVotesUp: Number(item.upvotes || 0) || 0,
-        nVotesDown: Number(item.downvotes || 0) || 0,
+        get nVotesUp() {
+            return votes.get("up") ?? 0;
+        },
+        get nVotesDown() {
+            return votes.get("down") ?? 0;
+        },
         nCommentCount: Number(item.comment_count || 0) || 0,
         forumTopicGID: item.forumTopicGID || item.forum_topic_id || "0",
         clanSteamID,
@@ -54428,6 +54757,13 @@ const makeDeckyNativePartnerEvent = (appId, steamAppId, item, index) => {
         GetEndTimeAndDateUnixSeconds: () => date,
         GetPostTimeAndDateUnixSeconds: () => date,
         GetAnnouncementGID: () => announcementGid || gid || "0",
+        // Steam calls this before it sends a vote. Without a group, the error stops the vote when nothing blocks it.
+        UpdateVoteCount: (vote, change) => {
+            if (clanAccountId)
+                votes.set(vote, Math.max(0, (votes.get(vote) ?? 0) + change));
+            else if (!newsVotesBlocked)
+                throw new Error("Voting is not available for this post");
+        },
         BHasAnnouncementGID: () => !!(announcementGid || gid),
         GetAppID: () => appId,
         GetReferenceAppID: () => steamAppId || appId,
@@ -54515,31 +54851,39 @@ const makeDeckyNativePartnerEvent = (appId, steamAppId, item, index) => {
         GetStoreNewsURL: () => steamAppId && (announcementGid || eventGid || gid) ? `https://store.steampowered.com/news/app/${steamAppId}/view/${announcementGid || eventGid || gid}` : announcementUrl,
         url: announcementUrl,
     };
-    rememberDeckyNativePartnerEvent(partnerEvent);
+    Object.setPrototypeOf(partnerEvent, PARTNER_EVENT_PROTOTYPE);
     return partnerEvent;
 };
-const makeDeckyNativeActivityEvent = (appId, metadata, item, index) => {
-    const steamAppId = Number(metadata.steam_appid || item.appid || appId) || appId;
-    const partnerEvent = makeDeckyNativePartnerEvent(appId, steamAppId, item, index);
-    const date = Number(partnerEvent.postTime || 0) || Math.floor(Date.now() / 1000) - index * 60;
-    const gid = numericSteamNewsGid(partnerEvent.GID || item.url) || String(date);
-    const actor = fakeSteamId(0, String(item.clan_steamid || "103582791429521412"));
-    // Steam's Nov 11 posted-announcement card reads `event.preview` for its body and
-    // gates on `BCanRender()`; both derive from the partner event we already hold.
-    const preview = {
-        gid: partnerEvent.GID,
-        gidAnnouncement: partnerEvent.AnnouncementGID,
-        unTimeLastMod: date,
-        appid: partnerEvent.appid,
-        clanAccountID: partnerEvent.clanSteamID.GetAccountID(),
-        eType: partnerEvent.type,
-        strCategory: partnerEvent.GetCategoryAsString(),
-        strTitle: partnerEvent.GetNameWithFallback(),
-        strSummary: partnerEvent.GetSummaryWithFallback(),
-        strSubTitle: partnerEvent.GetSubTitleWithLanguageFallback() ?? "",
-        rtPostTime: partnerEvent.postTime ?? 0,
-        rgCapsuleImages: partnerEvent.GetImgArray(),
+const makeDeckyNativeActivityEvent = (appId, metadata, entry, index) => {
+    const { news, sourceIndex, date, gid, steamAppId } = entry;
+    const actor = fakeSteamId(0, "103582791429521412");
+    const pending = {
+        appId,
+        steamAppId,
+        build: () => makeDeckyNativePartnerEvent(appId, steamAppId, steamActivityNewsItemFromMetadata(appId, metadata, news, sourceIndex, date), index),
     };
+    pendingDeckyNativePartnerEvents().set(gid, pending);
+    let preview;
+    const getPartnerEvent = () => pending.event ?? buildDeckyNativePartnerEvent(gid, pending);
+    // Steam's Nov 11 posted-announcement card reads `event.preview` for its body and
+    // gates on `BCanRender()`; both derive from the partner event.
+    const getPreview = () => (preview || (preview = (() => {
+        const event = getPartnerEvent();
+        return {
+            gid: event.GID,
+            gidAnnouncement: event.AnnouncementGID,
+            unTimeLastMod: date,
+            appid: event.appid,
+            clanAccountID: event.clanSteamID.GetAccountID(),
+            eType: event.type,
+            strCategory: event.GetCategoryAsString(),
+            strTitle: event.GetNameWithFallback(),
+            strSummary: event.GetSummaryWithFallback(),
+            strSubTitle: event.GetSubTitleWithLanguageFallback() ?? "",
+            rtPostTime: event.postTime ?? 0,
+            rgCapsuleImages: event.GetImgArray(),
+        };
+    })()));
     return {
         __deckyNativeActivityEvent: true,
         gameid: String(appId),
@@ -54566,29 +54910,29 @@ const makeDeckyNativeActivityEvent = (appId, metadata, item, index) => {
             return gid;
         },
         get eventModel() {
-            return partnerEvent;
+            return getPartnerEvent();
         },
         get preview() {
-            return preview;
+            return getPreview();
         },
         get forumTopicGID() {
-            return partnerEvent.forumTopicGID;
+            return getPartnerEvent().forumTopicGID;
         },
         get upvotes() {
-            return partnerEvent.nVotesUp;
+            return getPartnerEvent().nVotesUp;
         },
         get downvotes() {
-            return partnerEvent.nVotesDown;
+            return getPartnerEvent().nVotesDown;
         },
         get comment_count() {
-            return partnerEvent.nCommentCount;
+            return getPartnerEvent().nCommentCount;
         },
-        // Native PostedAnnouncement BCanRender() is `preview !== undefined`; ours is built above.
+        // Native PostedAnnouncement BCanRender() is `preview !== undefined`; ours is built on read.
         BCanRender: () => true,
         BIsValid: () => true,
         IsEventLoaded: () => true,
-        GetEvent: async () => partnerEvent,
-        ReloadEvent: async () => partnerEvent,
+        GetEvent: async () => getPartnerEvent(),
+        ReloadEvent: async () => getPartnerEvent(),
         GetParentalFeature: () => 0,
         BUserCanDelete: () => false,
         BSupportsCommentThreads: () => false,
@@ -54597,13 +54941,25 @@ const makeDeckyNativeActivityEvent = (appId, metadata, item, index) => {
     };
 };
 const makeDeckyNativeActivity = (appId, metadata) => {
-    const items = steamActivityNewsItemsFromMetadata(appId, metadata)
-        .filter((item) => numericSteamNewsGid(item.gid || item.news_id || item.announcement_gid || item.id || item.url));
+    const entries = uniqueSteamNewsForActivity(metadata)
+        .map((news, index) => {
+        const date = Number(news.date || 0) || Math.floor(Date.now() / 1000) - index * 60;
+        const id = deckyActivityId(appId, index, date);
+        const steamGid = numericSteamNewsGid(news.gid || news.news_id || news.announcement_gid || news.event_gid || news.id || news.url);
+        return {
+            news,
+            sourceIndex: index,
+            date,
+            gid: steamGid || numericSteamNewsGid(id),
+            steamAppId: Number(metadata.steam_appid || appId) || appId,
+        };
+    })
+        .filter((entry) => entry.gid);
     clearDeckyNativePartnerEventsForApp(appId);
-    if (!items.length)
+    if (!entries.length)
         return null;
-    const events = items
-        .map((item, index) => makeDeckyNativeActivityEvent(appId, metadata, item, index))
+    const events = entries
+        .map((entry, index) => makeDeckyNativeActivityEvent(appId, metadata, entry, index))
         .sort((a, b) => Number(b.rtEventTime || 0) - Number(a.rtEventTime || 0));
     const grouped = new Map();
     for (const event of events) {
@@ -54674,6 +55030,7 @@ const clearDeckyNativeActivityForApp = (appId, store) => {
 };
 const clearAllDeckyNativeActivity = () => {
     const appIds = new Set(deckyNativePartnerEventIdsByApp().keys());
+    deckyNativeActivityCache().forEach((_activity, appId) => appIds.add(appId));
     deckyNativePartnerEventCache().forEach((event) => {
         if (event?.__deckyNativePartnerEvent && Number(event.appid) > 0)
             appIds.add(Number(event.appid));
@@ -54850,9 +55207,10 @@ const installNativePartnerEventStorePatch = (unpatchers) => {
         });
         maybePatch("GetClanEventGIDs", (original, args) => {
             const originalResult = original(...args) || [];
-            const accountId = args[0]?.GetAccountID?.();
-            const deckyGids = Array.from(deckyNativePartnerEventCache().values())
-                .filter((event) => !accountId || event?.clanSteamID?.GetAccountID?.() === accountId)
+            // The group is for votes only: our posts stay out of the group's own lists.
+            if (args[0]?.GetAccountID?.())
+                return originalResult;
+            const deckyGids = deckyNativePartnerEventsForApp()
                 .map((event) => event?.GID)
                 .filter(Boolean);
             return Array.from(new Set([...originalResult, ...deckyGids]));
@@ -54860,7 +55218,9 @@ const installNativePartnerEventStorePatch = (unpatchers) => {
         maybePatch("GetClanEventGIDsForApp", (original, args) => {
             const appId = Number(args[0]);
             const originalResult = original(...args) || [];
-            const deckyGids = Array.from(deckyNativePartnerEventCache().values())
+            if (!appId)
+                return originalResult;
+            const deckyGids = deckyNativePartnerEventsForApp(appId)
                 .filter((event) => Number(event?.appid) === appId || Number(event?.reference_appid || event?.steam_appid) === appId)
                 .map((event) => event?.GID)
                 .filter(Boolean);
@@ -54868,13 +55228,10 @@ const installNativePartnerEventStorePatch = (unpatchers) => {
         });
         maybePatch("GetRankedClanEvents", (original, args) => {
             const originalResult = original(...args) || [];
-            const clanAccountId = args[0]?.GetAccountID?.();
+            if (args[0]?.GetAccountID?.())
+                return originalResult;
             const appId = Number(args[1] || 0);
-            const deckyEvents = Array.from(deckyNativePartnerEventCache().values()).filter((event) => {
-                const clanMatches = !clanAccountId || event?.clanSteamID?.GetAccountID?.() === clanAccountId;
-                const appMatches = !appId || Number(event?.appid) === appId || Number(event?.reference_appid || event?.steam_appid) === appId;
-                return clanMatches && appMatches;
-            });
+            const deckyEvents = deckyNativePartnerEventsForApp(appId).filter((event) => !appId || Number(event?.appid) === appId || Number(event?.reference_appid || event?.steam_appid) === appId);
             return Array.from(new Map([...originalResult, ...deckyEvents].map((event) => [String(event?.GID || event?.AnnouncementGID), event])).values());
         });
         maybePatch("LoadPartnerEventFromAnnoucementGID", (original, args) => {
@@ -54927,8 +55284,10 @@ const installNativePartnerEventStorePatch = (unpatchers) => {
             const direct = deckyNativePartnerEventForGid(requestedId, true);
             if (direct)
                 return Promise.resolve([direct]);
-            const appEvents = Array.from(deckyNativePartnerEventCache().values()).filter((event) => {
-                return appId && (Number(event?.appid) === appId || Number(event?.reference_appid || event?.steam_appid) === appId);
+            if (!appId)
+                return original(...args);
+            const appEvents = deckyNativePartnerEventsForApp(appId).filter((event) => {
+                return Number(event?.appid) === appId || Number(event?.reference_appid || event?.steam_appid) === appId;
             });
             if (appEvents.length)
                 return Promise.resolve(appEvents);
@@ -55161,13 +55520,14 @@ const installNativeNewsHistoryRedirects = (unpatchers) => {
     try {
         const browserHistory = historyWindow.history;
         for (const methodName of ["pushState", "replaceState"]) {
-            const original = browserHistory?.[methodName];
-            if (typeof original !== "function")
+            if (typeof browserHistory?.[methodName] !== "function")
                 continue;
             let active = true;
-            const patched = function (...args) {
+            // Decky's patch calls the browser from its own script. The same call from this bundle took
+            // about 10 ms once per game page on SteamOS, right before Play gets focus.
+            const patch = DFL.replacePatch(browserHistory, methodName, (args) => {
                 if (!active)
-                    return original.apply(this, args);
+                    return DFL.callOriginal;
                 const target = String(args[2] || "");
                 const state = historyStateFromArgs(args);
                 if (methodName === "pushState" && shouldReplaceDeckyNativeNewsPush(target, state)) {
@@ -55191,35 +55551,29 @@ const installNativeNewsHistoryRedirects = (unpatchers) => {
                         }
                     }
                 }
-                const navigation = deckyNativeNewsNavigation;
-                const navigationChanged = deckyNativeNewsNavigationChanges(target, state);
-                let callArgs = args;
+                if (clearNavigationAfterReplace || deckyNativeNewsNavigationChanges(target, state)) {
+                    deckyNativeNewsNavigation = null;
+                }
                 try {
                     if (target.toLowerCase().includes("steamweb")) {
                         const { state: newState, rewrote } = rewriteSteamwebNavState(args[0]);
                         if (rewrote)
-                            callArgs = [newState, args[1], args[2]];
+                            args[0] = newState;
                     }
                 }
                 catch {
                     // Steam navigation must continue even if the redirect probe fails.
                 }
-                try {
-                    return original.apply(this, callArgs);
-                }
-                finally {
-                    if (deckyNativeNewsNavigation === navigation &&
-                        (clearNavigationAfterReplace || navigationChanged)) {
-                        deckyNativeNewsNavigation = null;
-                    }
-                }
-            };
-            browserHistory[methodName] = patched;
+                return DFL.callOriginal;
+            });
             unpatchers.push(() => {
-                if (browserHistory[methodName] === patched)
-                    browserHistory[methodName] = original;
-                else
-                    active = false;
+                active = false;
+                try {
+                    patch.unpatch();
+                }
+                catch {
+                    // Another plugin's wrapper hides Decky's patch chain; the handler is already off.
+                }
             });
         }
     }
@@ -55738,9 +56092,9 @@ const bIsModTraceAt = {};
 const traceBIsModDecision = (appId, path, originalRet, finalRet, reason, shieldState, bypassCounterBefore, bypassCounterAfter, hasCache, isCurrentMatchedRenderRoute) => {
     if (!bypassTraceEnabled)
         return;
-    // Steam asks this for every app in the library; each line is a backend call. Only a matched
-    // shortcut or a changed answer helps debugging (a full library otherwise floods hundreds per QAM open).
-    if (!hasCache && finalRet === Boolean(originalRet))
+    // Steam asks this for every app in the library; each line is a backend call. Only a changed
+    // answer or the open game page helps debugging (2,600 matched games otherwise flood the log, #129).
+    if (finalRet === Boolean(originalRet) && gameDetailAppIdFromPath(path) !== appId)
         return;
     const now = Date.now();
     const key = `${appId}-${reason}`;
@@ -55886,14 +56240,17 @@ const resolvedUserCompatibilityCategory = (metadata, globalDefault, scope) => {
 };
 /**
  * Packed bits 0-9 for the effective policy, else null to keep Steam's value.
- * A Valve number wins. An explicit null means Valve has no rating, so Steam's
- * own bits stay. A legacy record without the SteamOS key uses the mapped Deck
+ * A hidden status disables the whole policy. A Valve number wins. An
+ * explicit null means Valve has no rating, so Steam's own bits stay. A legacy
+ * record without the SteamOS key uses the mapped Deck
  * category, but a missing Steam Machine or Frame key keeps Steam's own bits:
  * Valve can rate those devices below Deck, so inferring Deck claims a false
  * Verified. A user choice applies only to the Deck field; SteamOS, Machine and
  * Frame keep their native categories.
  */
 const effectiveCompatibilityPacked = (metadata, globalDefault = metadataState.compatibilityDefault, scope = metadataState.compatibilityDefaultScope, baselinePacked = 0) => {
+    if (!metadataState.compatibilityStatusShown)
+        return null;
     const userChoice = resolvedUserCompatibilityCategory(metadata, globalDefault, scope);
     if (userChoice !== null) {
         return userChoice | (userChoice << 2) | (baselinePacked & 0x3f0);
@@ -56364,6 +56721,19 @@ const setConfirmedCompatibilityDefaultScope = (scope, lifecycleGeneration = meta
         notifyCompatibilityRevision();
     return scope;
 };
+/** Commit only a backend-confirmed status visibility, using the same one-pass policy path. */
+const setConfirmedCompatibilityStatusShown = (shown, lifecycleGeneration = metadataState.compatibilityLifecycleGeneration) => {
+    if (lifecycleGeneration !== metadataState.compatibilityLifecycleGeneration) {
+        return metadataState.compatibilityStatusShown;
+    }
+    const changedPolicy = metadataState.compatibilityStatusShown !== shown;
+    metadataState.compatibilityDefaultGeneration += 1;
+    metadataState.compatibilityStatusShown = shown;
+    const compatibilityChanged = applyCompatibilityDefault();
+    if (changedPolicy || compatibilityChanged)
+        notifyCompatibilityRevision();
+    return shown;
+};
 /** Start a new plugin lifetime and make unfinished work from the old one inert. */
 const beginCompatibilityLifecycle = () => {
     metadataState.compatibilityLifecycleGeneration += 1;
@@ -56381,6 +56751,7 @@ const beginCompatibilityLifecycle = () => {
     metadataState.compatibilityDefault = null;
     metadataState.compatibilityDefaultLoaded = false;
     metadataState.compatibilityDefaultScope = "all";
+    // Keep the last confirmed value so a reload does not flash badges while the new load runs.
     metadataState.compatibilityDefaultLoadPromise = null;
     metadataState.deferredCompatibilityUpdates.clear();
     metadataState.deferredEditorCompatibilityPublications.clear();
@@ -56400,10 +56771,14 @@ const ensureCompatibilityDefault = async () => {
         const request = Promise.all([
             getCompatibilityDefault(),
             getCompatibilityDefaultScope(),
-        ]).then(([value, scope]) => {
+            getCompatibilityStatusShown(),
+        ]).then(([value, scope, shown]) => {
             const category = isCompatibilityCategory$1(value) ? value : null;
             if (scope !== "steam" && scope !== "no-steam" && scope !== "metadata" && scope !== "all") {
                 throw new Error("invalid compatibility default scope response");
+            }
+            if (typeof shown !== "boolean") {
+                throw new Error("invalid compatibility status response");
             }
             if (requestGeneration !== metadataState.compatibilityDefaultGeneration ||
                 lifecycleGeneration !== metadataState.compatibilityLifecycleGeneration) {
@@ -56411,6 +56786,7 @@ const ensureCompatibilityDefault = async () => {
             }
             metadataState.compatibilityDefault = category;
             metadataState.compatibilityDefaultScope = scope;
+            metadataState.compatibilityStatusShown = shown;
             metadataState.compatibilityDefaultLoaded = true;
             applyCompatibilityDefault();
             notifyCompatibilityRevision();
@@ -56509,7 +56885,12 @@ let cachedMetadataRevision = null;
 const refreshMetadataCache = async () => {
     const lifecycleGeneration = metadataState.compatibilityLifecycleGeneration;
     const wasLoaded = metadataState.metadataLoaded;
-    const { revision, records: all } = await getMetadataIfChanged(cachedMetadataRevision);
+    // A saved "off" must be known before metadata is applied; a failed settings
+    // load must not block metadata, and bootstrap logs and retries it.
+    const [{ revision, records: all }] = await Promise.all([
+        getMetadataIfChanged(cachedMetadataRevision),
+        ensureCompatibilityDefault().catch(() => undefined),
+    ]);
     if (lifecycleGeneration !== metadataState.compatibilityLifecycleGeneration)
         return;
     if (all === null) {
@@ -57156,8 +57537,11 @@ const installMetadataPatches = (unpatchers) => {
     if (overviewProto?.BIsModOrShortcut) {
         unpatchers.push(safeAfterPatch(overviewProto, "BIsModOrShortcut", function (_args, ret) {
             const appId = Number(this?.appid);
-            const path = currentRoutePath();
             const hasCache = !!metadataCache[String(appId)];
+            // Steam asks this many times per render. These cases keep Steam's answer on every route, so skip reading it.
+            if (!bypassTraceEnabled && (ret !== true || !hasCache || metadataState.bypassCounter === -1))
+                return ret;
+            const path = currentRoutePath();
             const isCurrentMatchedRender = isCurrentMatchedRenderRoute(path, appId);
             const bypassCounterBefore = metadataState.bypassCounter;
             const shieldBefore = metadataState.routeShield ? { ...metadataState.routeShield } : null;
@@ -57169,7 +57553,7 @@ const installMetadataPatches = (unpatchers) => {
                 bypassCounter: metadataState.bypassCounter,
                 hasCache,
                 isCurrentMatchedRenderRoute: isCurrentMatchedRender,
-                canRecoverStaleRoute: canRecoverStaleGameDetailRoute(path, appId),
+                canRecoverStaleRoute: !isCurrentMatchedRender && canRecoverStaleGameDetailRoute(path, appId),
                 consumeShield: () => consumeRouteShield(appId),
             });
             metadataState.bypassCounter = decision.nextBypassCounter;
@@ -59187,7 +59571,7 @@ const installLibraryCompatibilityIndicators = (unpatchers, provided = {}) => {
             if (existing)
                 return existing;
             const render = homeCarouselRendererFor(carousel);
-            const wrapper = (props) => {
+            const Decorated = (props) => {
                 const output = render ? render(props) : null;
                 if (!active)
                     return output;
@@ -59205,6 +59589,10 @@ const installLibraryCompatibilityIndicators = (unpatchers, provided = {}) => {
                     return decorateCarouselCompatibility(card, homeTargets.indicator, HomeCompatibilityIndicator, homeTargets.homeClassName, overview);
                 });
             };
+            // Keep Steam's memo: without it every Home card renders again on each Home update, also while a game page opens.
+            const wrapper = carousel?.$$typeof === Symbol.for("react.memo")
+                ? SP_REACT.memo(Decorated, carousel.compare ?? undefined)
+                : Decorated;
             mountedHomeCarouselWrappers.set(carousel, wrapper);
             return wrapper;
         };
@@ -59264,6 +59652,17 @@ const installLibraryCompatibilityIndicators = (unpatchers, provided = {}) => {
             }
             return false;
         };
+        // One wrapper per Steam renderer. A new function on each render is a changed prop to Steam's
+        // virtual grid, which then lays out all Home cards again, also while Home closes for a game page.
+        const rendererWrappers = new WeakMap();
+        const wrapRenderer = (renderer) => {
+            let wrapper = rendererWrappers.get(renderer);
+            if (!wrapper) {
+                wrapper = (...args) => wrapCarouselElement(renderer(...args), isMountedHomeCarousel, carouselWrapperFor);
+                rendererWrappers.set(renderer, wrapper);
+            }
+            return wrapper;
+        };
         const installCachedHomeCellRenderer = (grid, discovered = false) => {
             if (!active)
                 return "unavailable";
@@ -59283,7 +59682,6 @@ const installLibraryCompatibilityIndicators = (unpatchers, provided = {}) => {
                 }
                 return "intact";
             }
-            const wrapRenderer = (renderer) => (...args) => wrapCarouselElement(renderer(...args), isMountedHomeCarousel, carouselWrapperFor);
             const descriptor = Object.getOwnPropertyDescriptor(grid.props, "cellRenderer");
             try {
                 // Steam can inherit this renderer through the props prototype rather
@@ -59350,7 +59748,8 @@ const installLibraryCompatibilityIndicators = (unpatchers, provided = {}) => {
                                 currentProps = nextProps;
                                 if (!active || nextProps?.cellRenderer === record.wrapper)
                                     return;
-                                if (retainRenderer(nextProps))
+                                const previousOriginal = record.original;
+                                if (retainRenderer(nextProps) && record.original !== previousOriginal)
                                     record.needsRecompute = true;
                             },
                         });
@@ -59497,7 +59896,10 @@ const installLibraryCompatibilityIndicators = (unpatchers, provided = {}) => {
         const refreshMountedHomeCarousels = (refreshExisting = true) => {
             if (!active)
                 return false;
+            const knownTypes = mountedHomeCarouselTypes.size;
             const discoveredGrids = discoverMountedHomeCarousels();
+            // Cards drawn before their type was known have no icon yet.
+            const foundTypes = mountedHomeCarouselTypes.size > knownTypes;
             const grids = new Set();
             mountedHomeCarousels.forEach((carousel) => {
                 const grid = carousel?.m_refGrid;
@@ -59513,7 +59915,7 @@ const installLibraryCompatibilityIndicators = (unpatchers, provided = {}) => {
             grids.forEach((grid) => {
                 const previous = mountedHomeGrids.get(grid);
                 const outcome = installCachedHomeCellRenderer(grid, discoveredGrids.has(grid) || previous?.discovered === true);
-                if (refreshExisting || outcome === "wrapped")
+                if (refreshExisting || foundTypes || outcome === "wrapped")
                     gridsToRecompute.add(grid);
             });
             gridsToRecompute.forEach((grid) => {
@@ -59580,7 +59982,7 @@ const installLibraryCompatibilityIndicators = (unpatchers, provided = {}) => {
                     const originalRenderer = homeProps.fnItemRenderer;
                     return SP_REACT.cloneElement(homeOutput, {
                         ref: homeRefFor(homeOutput.ref),
-                        fnItemRenderer: (...itemArgs) => wrapCarouselElement(originalRenderer(...itemArgs), isMountedHomeCarousel, carouselWrapperFor),
+                        fnItemRenderer: wrapRenderer(originalRenderer),
                     });
                 });
                 if (typeof patch === "function") {
@@ -60064,12 +60466,20 @@ const navigationTraceArg = (value) => {
         return "Symbol";
     return value?.constructor?.name || "Object";
 };
+const appCallTraceAt = {};
 const shouldTraceNavigationCall = (methodName, args) => {
     if (NAVIGATION_TRACE_NOISE_PATTERN.test(methodName))
         return false;
     if (NAVIGATION_TRACE_METHOD_PATTERN.test(methodName))
         return true;
-    return args.some((arg) => typeof arg === "number" && steamAppIdForApp(arg) > 0);
+    if (!args.some((arg) => typeof arg === "number" && steamAppIdForApp(arg) > 0))
+        return false;
+    // Steam can make these calls for every game in the library at once; each line is a backend call (#129).
+    const now = Date.now();
+    if (now - (appCallTraceAt[methodName] || 0) < 1000)
+        return false;
+    appCallTraceAt[methodName] = now;
+    return true;
 };
 const installClickTrace = (unpatchers) => {
     const globalState = globalThis;
@@ -61219,21 +61629,29 @@ const contextMenuPatch = (LibraryContextMenuClass) => {
     // render refreshes on every open.
     let currentOwnerAppId = 0;
     let currentFallbackAppId = 0;
+    // Another plugin's wrapper can keep these patches reachable after unpatch, so they must turn inert.
+    let stopped = false;
+    const syncEntry = (phase, items) => {
+        if (stopped)
+            removeOurEntry(items);
+        else
+            syncOurEntry(phase, items, currentOwnerAppId, currentFallbackAppId);
+    };
     try {
         outerPatch = DFL.afterPatch(LibraryContextMenuClass.prototype, "render", (_renderArgs, menu) => {
             currentOwnerAppId = Number(menu?._owner?.pendingProps?.overview?.appid ?? 0);
             currentFallbackAppId = resolveAppId(menu?.props?.children ?? [], 0);
-            if (!innerPatch) {
+            if (!innerPatch && !stopped) {
                 innerPatch = DFL.afterPatch(menu, "type", (_typeArgs, rendered) => {
                     const bodyPrototype = rendered?.type?.prototype;
-                    if (!bodyPrototype || patchedBodies.has(bodyPrototype))
+                    if (stopped || !bodyPrototype || patchedBodies.has(bodyPrototype))
                         return rendered;
                     patchedBodies.add(bodyPrototype);
                     // First render of the menu body.
                     bodyPatches.push(DFL.afterPatch(bodyPrototype, "render", (_args, output) => {
                         const items = output?.props?.children?.[0];
                         try {
-                            syncOurEntry("first-render", items, currentOwnerAppId, currentFallbackAppId);
+                            syncEntry("first-render", items);
                         }
                         catch (_error) {
                             // Steam reshapes this tree often; skip on mismatch.
@@ -61244,7 +61662,7 @@ const contextMenuPatch = (LibraryContextMenuClass) => {
                     bodyPatches.push(DFL.afterPatch(bodyPrototype, "shouldComponentUpdate", ([nextProps], shouldUpdate) => {
                         try {
                             if (shouldUpdate === true) {
-                                syncOurEntry("should-update", nextProps.children, currentOwnerAppId, currentFallbackAppId);
+                                syncEntry("should-update", nextProps.children);
                             }
                             else {
                                 removeOurEntry(nextProps.children);
@@ -61260,7 +61678,7 @@ const contextMenuPatch = (LibraryContextMenuClass) => {
             }
             else if (Array.isArray(menu?.props?.children)) {
                 try {
-                    syncOurEntry("outer-rerender", menu.props.children, currentOwnerAppId, currentFallbackAppId);
+                    syncEntry("outer-rerender", menu.props.children);
                 }
                 catch (_error) {
                     // Ignore non-matching menus.
@@ -61277,10 +61695,15 @@ const contextMenuPatch = (LibraryContextMenuClass) => {
     }
     return {
         unpatch: () => {
-            bodyPatches.splice(0).reverse().forEach((patch) => patch.unpatch());
-            patchedBodies.clear();
-            outerPatch?.unpatch();
-            innerPatch?.unpatch();
+            stopped = true;
+            for (const patch of [...bodyPatches.splice(0).reverse(), outerPatch, innerPatch]) {
+                try {
+                    patch?.unpatch();
+                }
+                catch (error) {
+                    warn("patch", "context menu unpatch failed", error);
+                }
+            }
         },
     };
 };
@@ -61451,19 +61874,7 @@ const fallbackLabel = (token, fallback) => {
         default: return fallback;
     }
 };
-const localizeSteamToken = (token, fallback) => {
-    try {
-        const manager = globalThis?.LocalizationManager;
-        const localized = manager?.LocalizeString?.(token);
-        if (typeof localized === "string" && localized && localized !== token) {
-            return localized;
-        }
-    }
-    catch (_error) {
-        // Deterministic English labels remain valid when localization is unavailable.
-    }
-    return fallbackLabel(token, fallback);
-};
+const localizeSteamToken = (token, fallback) => steamText(token) ?? fallbackLabel(token, fallback);
 const resolveQuickLinkResources = () => ({
     buildDlcUrl: (steamAppid) => {
         try {
@@ -62913,6 +63324,7 @@ const installSteamPatches = () => {
         // Activity news use Steam's own AppActivityStore and native Activity renderer.
         safeInstallStep("nativeActivityStorePatch", () => installNativeActivityStorePatch(unpatchers));
         safeInstallStep("nativePartnerEventStorePatch", () => installNativePartnerEventStorePatch(unpatchers));
+        safeInstallStep("newsVoteBlock", () => installNewsVoteBlock(unpatchers));
         safeInstallStep("steamNavigationRedirect", () => installSteamNavigationRedirect(unpatchers));
         safeInstallStep("mainWindowHistoryRedirect", () => installMainWindowHistoryRedirect(unpatchers));
         void getDebugLogging()
@@ -64293,6 +64705,7 @@ const MetadataPage = () => {
     const [metadataHydratedEntry, setMetadataHydratedEntry] = SP_REACT.useState(null);
     const [compatibilityDefault, setCompatibilityDefault] = SP_REACT.useState(compatibilityDefaultSnapshot());
     const [compatibilityDefaultScope, setCompatibilityDefaultScope] = SP_REACT.useState(compatibilityDefaultScopeSnapshot());
+    const compatibilityStatusShown = SP_REACT.useSyncExternalStore(subscribeCompatibilityRevision, compatibilityStatusShownSnapshot);
     const steamNameBackfillEntryRef = SP_REACT.useRef(null);
     const editorEntryRef = SP_REACT.useRef({ appId, token: 0 });
     // The editor can visit A, B, then A again while an async operation from the
@@ -65178,6 +65591,7 @@ const MetadataPage = () => {
                     has_points_shop: false,
                 };
                 delete cleared.steam_store_state;
+                delete cleared.steam_news_check;
                 reconcileMetadataResponse(cleared, metadataRef.current, formTextSnapshot());
                 return;
             }
@@ -65198,8 +65612,10 @@ const MetadataPage = () => {
                 steam_dlc_appids: changed ? [] : normalizedMetadata.steam_dlc_appids,
                 has_points_shop: changed ? false : normalizedMetadata.has_points_shop,
             };
-            if (changed)
+            if (changed) {
                 delete draft.steam_store_state;
+                delete draft.steam_news_check;
+            }
             const requestedText = steamAppIdTextRef.current;
             if (await previewSteamDraft(requestedEntry, draft, parsed, undefined, review)) {
                 if (steamAppIdTextRef.current === requestedText)
@@ -65608,7 +66024,7 @@ const MetadataPage = () => {
                                         }, style: { ...fieldStyle, width: "100%" } }) }), SP_JSX.jsx(FocusableButton, { className: editorFocusTargetClassName, disabled: entryBusy, onClick: () => applyHltbGameId(), style: editorSearchButtonStyle, children: t("editor.hltbApply") })] }) }) })] }));
     }
     function renderCompatibilityPage() {
-        return (SP_JSX.jsx(DFL.DialogControlsSection, { children: SP_JSX.jsx(DFL.DropdownItem, { label: markedLabel("compatibility", "editor.compat.statusLabel"), description: SP_JSX.jsxs(SP_JSX.Fragment, { children: [t("editor.compatibilityHelp"), SP_JSX.jsx("br", {}), t("editor.compatibilityChoices")] }), bottomSeparator: "standard", rgOptions: compatibilityStatusOptions.map((data) => ({
+        return (SP_JSX.jsx(DFL.DialogControlsSection, { children: SP_JSX.jsx(DFL.DropdownItem, { label: markedLabel("compatibility", "editor.compat.statusLabel"), description: SP_JSX.jsxs(SP_JSX.Fragment, { children: [!compatibilityStatusShown && SP_JSX.jsxs(SP_JSX.Fragment, { children: [t("editor.compat.statusOff"), SP_JSX.jsx("br", {})] }), t("editor.compatibilityHelp"), SP_JSX.jsx("br", {}), t("editor.compatibilityChoices")] }), bottomSeparator: "standard", rgOptions: compatibilityStatusOptions.map((data) => ({
                     data,
                     label: compatibilityStatusOptionLabel(data, t),
                 })), selectedOption: compatibilityStatusValue(metadata.deck_compat_override), onChange: (option) => updateMetadata((prev) => ({
@@ -65807,7 +66223,7 @@ function ArtworkBody({ snapshot, listReady, onSettingsChange, onFillMissing, onR
 const compatibilityDefaultData = [null, 3, 2, 1, 0];
 const compatibilityDefaultScopeData = ["steam", "no-steam", "metadata", "all"];
 const dropdownValueStyle$3 = { whiteSpace: "normal" };
-function CompatibilityBody({ compatibilityDefault, compatibilityDefaultLoaded, compatibilityDefaultBusy, compatibilityDefaultError, compatibilityDefaultScope, compatibilityDefaultScopeBusy, onCompatibilityDefaultChange, onCompatibilityDefaultScopeChange, }) {
+function CompatibilityBody({ compatibilityDefault, compatibilityDefaultLoaded, compatibilityDefaultBusy, compatibilityDefaultError, compatibilityDefaultScope, compatibilityDefaultScopeBusy, compatibilityStatusShown, compatibilityStatusShownBusy, onCompatibilityDefaultChange, onCompatibilityDefaultScopeChange, onCompatibilityStatusShownChange, }) {
     const t = useT();
     const categoryLabel = (category) => {
         switch (category) {
@@ -65856,9 +66272,18 @@ function CompatibilityBody({ compatibilityDefault, compatibilityDefaultLoaded, c
         label: scopeLabel(data),
     }));
     const scopeHelpDescription = `${scopeDescription(compatibilityDefaultScope)} ${t("qam.compat.perGameNote")}`;
-    return (SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.compat.defaultStatus"), rgOptions: compatibilityDefaultOptions, selectedOption: compatibilityDefault, disabled: !compatibilityDefaultLoaded || compatibilityDefaultBusy || compatibilityDefaultScopeBusy, onChange: (option) => onCompatibilityDefaultChange(option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle$3, children: compatibilityDefaultOptions.find((option) => option.data === compatibilityDefault)?.label })) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.compat.applyDefaultTo"), description: scopeHelpDescription, rgOptions: compatibilityDefaultScopeOptions, selectedOption: compatibilityDefaultScope, disabled: !compatibilityDefaultLoaded ||
+    return (SP_JSX.jsxs(DFL.DialogControlsSection, { children: [SP_JSX.jsx(DFL.ToggleField, { label: t("qam.compat.showStatus"), description: t("qam.compat.showStatusDescription"), checked: compatibilityStatusShown, disabled: !compatibilityDefaultLoaded ||
                     compatibilityDefaultBusy ||
                     compatibilityDefaultScopeBusy ||
+                    compatibilityStatusShownBusy, onChange: onCompatibilityStatusShownChange }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.compat.defaultStatus"), rgOptions: compatibilityDefaultOptions, selectedOption: compatibilityDefault, disabled: !compatibilityDefaultLoaded ||
+                    compatibilityDefaultBusy ||
+                    compatibilityDefaultScopeBusy ||
+                    compatibilityStatusShownBusy ||
+                    !compatibilityStatusShown, onChange: (option) => onCompatibilityDefaultChange(option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle$3, children: compatibilityDefaultOptions.find((option) => option.data === compatibilityDefault)?.label })) }), SP_JSX.jsx(DFL.DropdownItem, { label: t("qam.compat.applyDefaultTo"), description: scopeHelpDescription, rgOptions: compatibilityDefaultScopeOptions, selectedOption: compatibilityDefaultScope, disabled: !compatibilityDefaultLoaded ||
+                    compatibilityDefaultBusy ||
+                    compatibilityDefaultScopeBusy ||
+                    compatibilityStatusShownBusy ||
+                    !compatibilityStatusShown ||
                     compatibilityDefault === null, onChange: (option) => onCompatibilityDefaultScopeChange(option.data), renderButtonValue: () => (SP_JSX.jsx("span", { style: dropdownValueStyle$3, children: compatibilityDefaultScopeOptions.find((option) => option.data === compatibilityDefaultScope)?.label })) }), compatibilityDefaultError ? (SP_JSX.jsx(DFL.Field, { focusable: false, childrenLayout: "below", children: SP_JSX.jsx("div", { style: inlineStatusStyle("error"), children: translateBackendError(compatibilityDefaultError) }) })) : null] }));
 }
 
@@ -69581,7 +70006,7 @@ const subscribeCompatibilityPolicySave = (listener) => {
     return () => runtime.policySaveListeners.delete(listener);
 };
 const hasPendingCompatibilityPolicySave = () => runtime.policySave !== null && runtime.policySave.pendingKind !== null;
-const beginCompatibilityPolicySave = (kind, lifecycleGeneration, category, scope) => {
+const beginCompatibilityPolicySave = (kind, lifecycleGeneration, category, scope, shown) => {
     const id = runtime.policySaveId + 1;
     runtime.policySaveId = id;
     runtime.policySave = {
@@ -69589,6 +70014,7 @@ const beginCompatibilityPolicySave = (kind, lifecycleGeneration, category, scope
         lifecycleGeneration,
         category,
         scope,
+        shown,
         pendingKind: kind,
         error: "",
     };
@@ -69596,7 +70022,7 @@ const beginCompatibilityPolicySave = (kind, lifecycleGeneration, category, scope
     return id;
 };
 /** Complete only the transaction from the current plugin lifetime. */
-const settleCompatibilityPolicySave = (id, lifecycleGeneration, category, scope, error = "") => {
+const settleCompatibilityPolicySave = (id, lifecycleGeneration, category, scope, shown, error = "") => {
     if (!runtime.policySave
         || runtime.policySave.id !== id
         || runtime.policySave.lifecycleGeneration !== lifecycleGeneration) {
@@ -69607,6 +70033,7 @@ const settleCompatibilityPolicySave = (id, lifecycleGeneration, category, scope,
         lifecycleGeneration,
         category,
         scope,
+        shown,
         pendingKind: null,
         error,
     };
@@ -69634,23 +70061,29 @@ function useCompatibilityPolicy() {
     const [compatibilityDefaultError, setCompatibilityDefaultError] = SP_REACT.useState(initialSave?.error ?? "");
     const [compatibilityDefaultScope, setCompatibilityDefaultScope$1] = SP_REACT.useState(initialPendingSave ? initialPendingSave.scope : compatibilityDefaultScopeSnapshot());
     const [compatibilityDefaultScopeBusy, setCompatibilityDefaultScopeBusy] = SP_REACT.useState(initialPendingSave?.pendingKind === "scope");
+    const [compatibilityStatusShown, setCompatibilityStatusShownState] = SP_REACT.useState(initialPendingSave ? initialPendingSave.shown : compatibilityStatusShownSnapshot());
+    const [compatibilityStatusShownBusy, setCompatibilityStatusShownBusy] = SP_REACT.useState(initialPendingSave?.pendingKind === "shown");
     const compatibilityDefaultLoadVersion = SP_REACT.useRef(0);
-    const synchronizePolicySave = SP_REACT.useCallback((fallbackCategory = compatibilityDefaultSnapshot(), fallbackScope = compatibilityDefaultScopeSnapshot()) => {
+    const synchronizePolicySave = SP_REACT.useCallback((fallbackCategory = compatibilityDefaultSnapshot(), fallbackScope = compatibilityDefaultScopeSnapshot(), fallbackShown = compatibilityStatusShownSnapshot()) => {
         const shared = compatibilityPolicySaveSnapshot();
         if (shared
             && shared.lifecycleGeneration === compatibilityLifecycleSnapshot()
             && shared.pendingKind !== null) {
             setCompatibilityDefault$1(shared.category);
             setCompatibilityDefaultScope$1(shared.scope);
+            setCompatibilityStatusShownState(shared.shown);
             setCompatibilityDefaultBusy(shared.pendingKind === "category");
             setCompatibilityDefaultScopeBusy(shared.pendingKind === "scope");
+            setCompatibilityStatusShownBusy(shared.pendingKind === "shown");
             setCompatibilityDefaultError(shared.error);
             return;
         }
         setCompatibilityDefault$1(fallbackCategory);
         setCompatibilityDefaultScope$1(fallbackScope);
+        setCompatibilityStatusShownState(fallbackShown);
         setCompatibilityDefaultBusy(false);
         setCompatibilityDefaultScopeBusy(false);
+        setCompatibilityStatusShownBusy(false);
         setCompatibilityDefaultError(shared?.lifecycleGeneration === compatibilityLifecycleSnapshot() ? shared.error : "");
     }, []);
     SP_REACT.useEffect(() => {
@@ -69699,7 +70132,7 @@ function useCompatibilityPolicy() {
             return;
         const previous = compatibilityDefault;
         const lifecycleGeneration = compatibilityLifecycleSnapshot();
-        const saveId = beginCompatibilityPolicySave("category", lifecycleGeneration, previous, compatibilityDefaultScope);
+        const saveId = beginCompatibilityPolicySave("category", lifecycleGeneration, previous, compatibilityDefaultScope, compatibilityStatusShown);
         compatibilityDefaultLoadVersion.current += 1;
         try {
             const saved = await setCompatibilityDefault(category);
@@ -69708,7 +70141,7 @@ function useCompatibilityPolicy() {
             const confirmed = setConfirmedCompatibilityDefault(saved, lifecycleGeneration);
             if (!isCompatibilityLifecycleCurrent(lifecycleGeneration))
                 return;
-            settleCompatibilityPolicySave(saveId, lifecycleGeneration, confirmed, compatibilityDefaultScope);
+            settleCompatibilityPolicySave(saveId, lifecycleGeneration, confirmed, compatibilityDefaultScope, compatibilityStatusShown);
             toastSuccess(t("panel.toast.compatibility"), t("panel.compatibilitySaved"));
         }
         catch (error) {
@@ -69717,7 +70150,7 @@ function useCompatibilityPolicy() {
             const message = t("panel.compatibilitySaveError", {
                 error: translateBackendError(error),
             });
-            settleCompatibilityPolicySave(saveId, lifecycleGeneration, previous, compatibilityDefaultScope, message);
+            settleCompatibilityPolicySave(saveId, lifecycleGeneration, previous, compatibilityDefaultScope, compatibilityStatusShown, message);
             toastError(t("panel.toast.compatibility"), message);
             warn("bridge", "compatibility default save failed", error);
         }
@@ -69729,7 +70162,7 @@ function useCompatibilityPolicy() {
             return;
         const previous = compatibilityDefaultScope;
         const lifecycleGeneration = compatibilityLifecycleSnapshot();
-        const saveId = beginCompatibilityPolicySave("scope", lifecycleGeneration, compatibilityDefault, scope);
+        const saveId = beginCompatibilityPolicySave("scope", lifecycleGeneration, compatibilityDefault, scope, compatibilityStatusShown);
         compatibilityDefaultLoadVersion.current += 1;
         try {
             const saved = await setCompatibilityDefaultScope(scope);
@@ -69738,7 +70171,7 @@ function useCompatibilityPolicy() {
             const confirmed = setConfirmedCompatibilityDefaultScope(saved, lifecycleGeneration);
             if (!isCompatibilityLifecycleCurrent(lifecycleGeneration))
                 return;
-            settleCompatibilityPolicySave(saveId, lifecycleGeneration, compatibilityDefault, confirmed);
+            settleCompatibilityPolicySave(saveId, lifecycleGeneration, compatibilityDefault, confirmed, compatibilityStatusShown);
             toastSuccess(t("panel.toast.compatibility"), t("panel.compatibilityScopeSaved"));
         }
         catch (error) {
@@ -69747,9 +70180,36 @@ function useCompatibilityPolicy() {
             const message = t("panel.compatibilityScopeSaveError", {
                 error: translateBackendError(error),
             });
-            settleCompatibilityPolicySave(saveId, lifecycleGeneration, compatibilityDefault, previous, message);
+            settleCompatibilityPolicySave(saveId, lifecycleGeneration, compatibilityDefault, previous, compatibilityStatusShown, message);
             toastError(t("panel.toast.compatibility"), message);
             warn("bridge", "compatibility default scope save failed", error);
+        }
+    };
+    const onCompatibilityStatusShownChange = async (shown) => {
+        if (hasPendingCompatibilityPolicySave() || !compatibilityDefaultLoaded)
+            return;
+        const previous = compatibilityStatusShown;
+        const lifecycleGeneration = compatibilityLifecycleSnapshot();
+        const saveId = beginCompatibilityPolicySave("shown", lifecycleGeneration, compatibilityDefault, compatibilityDefaultScope, shown);
+        compatibilityDefaultLoadVersion.current += 1;
+        try {
+            const saved = await setCompatibilityStatusShown(shown);
+            if (!isCompatibilityLifecycleCurrent(lifecycleGeneration))
+                return;
+            const confirmed = setConfirmedCompatibilityStatusShown(saved, lifecycleGeneration);
+            if (!isCompatibilityLifecycleCurrent(lifecycleGeneration))
+                return;
+            settleCompatibilityPolicySave(saveId, lifecycleGeneration, compatibilityDefault, compatibilityDefaultScope, confirmed);
+        }
+        catch (error) {
+            if (!isCompatibilityLifecycleCurrent(lifecycleGeneration))
+                return;
+            const message = t("panel.compatibilityShownSaveError", {
+                error: translateBackendError(error),
+            });
+            settleCompatibilityPolicySave(saveId, lifecycleGeneration, compatibilityDefault, compatibilityDefaultScope, previous, message);
+            toastError(t("panel.toast.compatibility"), message);
+            warn("bridge", "compatibility status switch save failed", error);
         }
     };
     return {
@@ -69759,8 +70219,11 @@ function useCompatibilityPolicy() {
         compatibilityDefaultError,
         compatibilityDefaultScope,
         compatibilityDefaultScopeBusy,
+        compatibilityStatusShown,
+        compatibilityStatusShownBusy,
         onCompatibilityDefaultChange,
         onCompatibilityDefaultScopeChange,
+        onCompatibilityStatusShownChange,
     };
 }
 
@@ -70105,7 +70568,8 @@ function SettingsLayout({ pages, page, onPageRequested }) {
 // Shows Steam's own mini achievement stat beside Play Time. The Gaming Mode game
 // page passes no onSeek, and Valve's MiniAchievements row renders nothing without
 // it (ValveSoftware/steam-for-linux#13540), so one is supplied here. See NOTICE.
-const CAPTURE_RETRY_DELAYS_MS = [0, 50, 250, 1000];
+// No gap above 250 ms while a slow first page can still mount its stats section.
+const CAPTURE_RETRY_DELAYS_MS = [0, 50, 250, 250, 250, 250, 250, 500, 500, 1000];
 const MAX_FIBER_DEPTH = 12;
 const MAX_ROOT_ASCENT = 64;
 const MAX_CHILD_DOM_DEPTH = 8;
@@ -70950,6 +71414,11 @@ function deckyMetadataTrailerRuntimeFactory(nextSettings, ownerId, settingsRevis
             return true;
         return Boolean(nativeStatusRowClass && element.classList?.contains(nativeStatusRowClass));
     };
+    const statusBandSelector = () => {
+        isStatusBand(document.body); // resolves Steam's class names
+        return '[data-sdh-ludusavi-status-row="true"],[data-sdh-ludusavi-artwork-band="true"]' +
+            (nativeStatusRowClass ? ",." + nativeStatusRowClass : "");
+    };
     const clipsOverflow = (value) => value === "hidden" || value === "clip" || value === "auto" || value === "scroll";
     const isPaintedStatusBand = (element, target) => {
         if (element.getAttribute?.("aria-hidden") === "true")
@@ -71232,7 +71701,10 @@ function deckyMetadataTrailerRuntimeFactory(nextSettings, ownerId, settingsRevis
             "[style*='steam/apps']", "[style*='store_item_assets']", "[style*='/assets/']", "[style*='/clientassets/']", "[style*='/customimages/']", "[style*='library_hero']",
             "img[src*='steam/apps']", "img[src*='store_item_assets']", "img[src*='/assets/']", "img[src*='/clientassets/']", "img[src*='/customimages/']", "img[src*='library_hero']", "a[href*='/app/']"
         ].join(",");
-        const nodes = Array.from(document.querySelectorAll(selector)).slice(0, 900);
+        // Only elements inside `within` can win, so do not read the styles of the rest of the page.
+        const nodes = (within
+            ? Array.from(document.querySelectorAll(within)).flatMap((root) => [...(root.matches(selector) ? [root] : []), ...root.querySelectorAll(selector)])
+            : Array.from(document.querySelectorAll(selector))).slice(0, 900);
         let best;
         for (const node of nodes) {
             const assetText = getElementAssetText(node);
@@ -71743,6 +72215,7 @@ function deckyMetadataTrailerRuntimeFactory(nextSettings, ownerId, settingsRevis
                 queueMicrotask(this.homeFocusTask);
             };
             this.scanQueued = false;
+            this.pendingMutations = [];
             this.launchHeld = false;
             this.statusBackdrop = undefined;
             this.rootRouteKey = readRootRouteKey();
@@ -72070,6 +72543,9 @@ function deckyMetadataTrailerRuntimeFactory(nextSettings, ownerId, settingsRevis
                 this.restoreStatusBackdrop();
             if (!target?.style || typeof document.elementFromPoint !== "function")
                 return;
+            // Without a band there is nothing to measure, and measuring makes Steam lay out the entering page again.
+            if (!this.statusBackdrop && !this.reservationBackground && !document.querySelector(statusBandSelector()))
+                return;
             const layoutHeight = target.offsetHeight;
             if (layoutHeight <= 0) {
                 this.restoreStatusBackdrop();
@@ -72167,6 +72643,9 @@ function deckyMetadataTrailerRuntimeFactory(nextSettings, ownerId, settingsRevis
         }
         // The queued scan lands after Steam's entry animation; size the art while the page is still entering.
         syncEarlyBackdrop() {
+            const bands = statusBandSelector();
+            if (!document.querySelector(bands))
+                return;
             const appId = detectLocationAppId();
             const now = Date.now();
             if (this.earlyBackdrop?.appId !== appId)
@@ -72176,11 +72655,19 @@ function deckyMetadataTrailerRuntimeFactory(nextSettings, ownerId, settingsRevis
             // The same stops as scan(): a held launch, a hidden page, or TrailerHero owning the art.
             if (this.launchHeld || document.hidden || otherTrailerPluginActive())
                 return;
-            isStatusBand(document.body); // resolves Steam's class names
+            // Steam's default page keeps its row below the Play bar. After one full look, wait until a row reaches the art.
+            const seen = this.earlyBackdrop.hero;
+            if (seen?.isConnected) {
+                const edge = seen.getBoundingClientRect().bottom + 1;
+                if (Array.from(document.querySelectorAll(bands)).every((band) => band.getBoundingClientRect().top > edge))
+                    return;
+            }
             // Library Home's background can show the same hero while it leaves; only the game page's header art counts.
             const hero = this.routeHero(nativeBackgroundClass && "." + nativeBackgroundClass);
-            if (hero && this.statusBackdrop?.target !== hero.element)
+            if (hero && this.statusBackdrop?.target !== hero.element) {
+                this.earlyBackdrop.hero = hero.element;
                 this.syncStatusBackdrop(hero.element);
+            }
         }
         mount() {
             this.mounted = true;
@@ -72203,10 +72690,31 @@ function deckyMetadataTrailerRuntimeFactory(nextSettings, ownerId, settingsRevis
                         return;
                     if (this.settings.homeEnabled && mutations.some((mutation) => mutation.type === "childList" || mutation.attributeName === "class"))
                         this.refreshHomeSelection();
-                    if (mutations.some((mutation) => this.shouldQueueScanForMutation(mutation))) {
-                        this.queueScan();
-                        this.syncEarlyBackdrop();
+                    // Added nodes queue the scan at once. Attribute checks and the early art size read styles, so they
+                    // wait for a new resize observation: it reports once after the next layout, before that is painted.
+                    // It starts in a frame callback: from inside another observation the browser reports a loop error.
+                    // Frames pause while a game covers Steam; a full list queues the scan instead of growing.
+                    if (!this.scanQueued) {
+                        this.pendingMutations.push(...mutations);
+                        if (this.pendingMutations.length > 500 || mutations.some((mutation) => mutation.type === "childList" &&
+                            this.shouldQueueScanForMutation(mutation))) {
+                            this.pendingMutations.length = 0;
+                            this.queueScan();
+                        }
                     }
+                    this.mutationFrame ?? (this.mutationFrame = window.requestAnimationFrame(() => {
+                        this.mutationFrame = undefined;
+                        this.afterLayout.observe(document.documentElement);
+                    }));
+                });
+                this.afterLayout = new window.ResizeObserver(() => {
+                    this.afterLayout.disconnect();
+                    const pending = this.pendingMutations.splice(0);
+                    if (!isCurrent())
+                        return;
+                    if (!this.scanQueued && pending.some((mutation) => this.shouldQueueScanForMutation(mutation)))
+                        this.queueScan();
+                    this.syncEarlyBackdrop();
                 });
                 this.observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "src", "href", "class"] });
                 if (document.head) {
@@ -72370,6 +72878,11 @@ function deckyMetadataTrailerRuntimeFactory(nextSettings, ownerId, settingsRevis
                 window.clearInterval(this.scanTimer);
             if (this.queuedScanTimer)
                 window.clearTimeout(this.queuedScanTimer);
+            if (this.mutationFrame !== undefined)
+                window.cancelAnimationFrame(this.mutationFrame);
+            this.mutationFrame = undefined;
+            this.afterLayout?.disconnect();
+            this.pendingMutations.length = 0;
             this.scanTimer = undefined;
             this.queuedScanTimer = undefined;
             this.scanQueued = false;
@@ -76050,9 +76563,14 @@ const installProtonDbCoverBadges = () => {
 };
 
 function useBadgeSnapshot(displayedAppId) {
-    const [, update] = SP_REACT.useState(0);
+    // The compared values keep an unchanged badge from rendering twice while its page opens.
+    const [, setSnapshot] = SP_REACT.useState(protonDbBadgeController.getSnapshot());
+    const [, setMatchRevision] = SP_REACT.useState(metadataMatchRevisionSnapshot());
     SP_REACT.useEffect(() => {
-        const refresh = () => update(value => value + 1);
+        const refresh = () => {
+            setSnapshot(protonDbBadgeController.getSnapshot());
+            setMatchRevision(metadataMatchRevisionSnapshot());
+        };
         const unsubscribe = protonDbBadgeController.subscribe(refresh);
         const unsubscribeMatch = subscribeMetadataMatchChanges(appId => {
             if (appId === displayedAppId)
@@ -76086,16 +76604,17 @@ function useSourceAppId(displayedAppId, overview, active) {
     return resolved?.displayedAppId === displayedAppId && resolved.name === name && resolved.savedId === savedId ? resolved.id : null;
 }
 function useBadgeTier(sourceAppId, active) {
-    const [, update] = SP_REACT.useState(0);
+    const tier = active && sourceAppId !== null ? protonDbBadgeController.getRating(sourceAppId).tier : null;
+    const [, setTier] = SP_REACT.useState(tier);
     SP_REACT.useEffect(() => {
         if (!active || sourceAppId === null)
             return;
-        const refresh = () => update(value => value + 1);
+        const refresh = () => setTier(protonDbBadgeController.getRating(sourceAppId).tier);
         const unsubscribe = protonDbBadgeController.subscribeRating(sourceAppId, refresh);
         refresh();
         return unsubscribe;
     }, [sourceAppId, active]);
-    return active && sourceAppId !== null ? protonDbBadgeController.getRating(sourceAppId).tier : null;
+    return tier;
 }
 function ProtonDbGameButton({ displayedAppId, overview, Button, className }) {
     const t = useT();
@@ -76185,7 +76704,7 @@ function installProtonDbGameView() {
     let enabled = protonDbBadgeController.getSnapshot().effectiveEnabled;
     let targets;
     const observers = new Map();
-    let captureQueued = false;
+    let cancelFrame;
     let generation = 0;
     const captureTimers = new Set();
     const patches = new Map();
@@ -76205,13 +76724,15 @@ function installProtonDbGameView() {
         for (const document of documents) {
             const body = document.querySelector("body");
             const owner = body?.ownerDocument;
-            if (!owner || observers.has(owner))
+            // Watching the whole page slows every game page. It is only needed until the first row is found: from then
+            // on Steam renders the button itself, and the route timers still find a replaced row.
+            if (!owner || observers.has(owner) || patches.size > 0)
                 continue;
             const observer = new MutationObserver(() => {
-                if (stopped || !enabled || captureQueued)
+                if (stopped || !enabled || cancelFrame)
                     return;
-                captureQueued = true;
-                queueMicrotask(() => { captureQueued = false; capture(); });
+                // One look per frame, before it paints, not one per DOM change.
+                cancelFrame = scheduleCoverFrame(owner, () => { cancelFrame = undefined; capture(); });
             });
             observer.observe(body, { childList: true, subtree: true });
             observers.set(owner, observer);
@@ -76258,6 +76779,9 @@ function installProtonDbGameView() {
                     return prependBadge(rendered, resolved.appButtons, button);
                 });
                 patches.set(foundType, patch);
+                for (const observer of observers.values())
+                    observer.disconnect();
+                observers.clear();
                 if (parentToRefresh) {
                     refreshTargets.add(parentToRefresh);
                     const refresh = parentToRefresh.forceUpdate;
@@ -76295,6 +76819,8 @@ function installProtonDbGameView() {
         for (const timer of captureTimers)
             clearTimeout(timer);
         captureTimers.clear();
+        cancelFrame?.();
+        cancelFrame = undefined;
         for (const observer of observers.values())
             observer.disconnect();
         observers.clear();
@@ -76332,8 +76858,15 @@ function installProtonDbGameView() {
         clearCapture();
         for (const dispose of routeCleanups)
             dispose();
-        for (const patch of patches.values())
-            patch.unpatch();
+        for (const patch of patches.values()) {
+            // Decky's unpatch throws when another plugin wrapped this render; `stopped` already makes ours inert.
+            try {
+                patch.unpatch();
+            }
+            catch (error) {
+                warn("protondb", "game button unpatch failed", error);
+            }
+        }
         patches.clear();
         for (const target of refreshTargets) {
             const refresh = target.forceUpdate;
@@ -85105,98 +85638,55 @@ var index = DFL.definePlugin(() => {
         content: SP_JSX.jsx(Content, {}),
         icon: SP_JSX.jsx(FaTags, {}),
         onDismount() {
-            cancelSettingsRefresh();
-            rememberSettingsTabForReload();
-            stopTrailerController();
-            stopMiniAchievementsController();
-            stopNativeCssClasses();
-            stopProtonDbCovers();
-            stopFinishedCovers();
-            stopStoreInfoRow();
-            stopProtonDbGameView();
-            try {
-                stopExtrasUpdates();
-            }
-            catch (error$1) {
-                error("patch", "decky-extras runtime stop failed", error$1);
-            }
-            protonDbBadgeController.stop();
-            finishedBadgeController.stop();
-            artworkController.stop();
-            hltbController.stop();
-            playtimeController.stop();
-            stopPluginConflicts();
-            resetProtonDbAppIdResolution();
-            try {
-                metadataScanStore.dispose();
-            }
-            catch (error$1) {
-                error("patch", "metadata scan stop failed", error$1);
-            }
-            try {
-                pluginUpdateController.dispose();
-            }
-            catch (error$1) {
-                error("patch", "plugin update controller stop failed", error$1);
-            }
+            // Decky stops the whole teardown when this throws, which left the menu entry and pages behind (#129).
+            const cleanup = (name, run) => {
+                try {
+                    run();
+                }
+                catch (error$1) {
+                    error("patch", `${name} failed`, error$1);
+                }
+            };
+            cleanup("settings refresh cancel", cancelSettingsRefresh);
+            cleanup("settings tab save", rememberSettingsTabForReload);
+            cleanup("trailer stop", stopTrailerController);
+            cleanup("mini-achievements stop", stopMiniAchievementsController);
+            cleanup("native CSS classes stop", stopNativeCssClasses);
+            cleanup("ProtonDB covers stop", stopProtonDbCovers);
+            cleanup("finished covers stop", stopFinishedCovers);
+            cleanup("store row stop", stopStoreInfoRow);
+            cleanup("ProtonDB game view stop", stopProtonDbGameView);
+            cleanup("decky-extras runtime stop", stopExtrasUpdates);
+            cleanup("ProtonDB controller stop", () => protonDbBadgeController.stop());
+            cleanup("finished controller stop", () => finishedBadgeController.stop());
+            cleanup("artwork controller stop", () => artworkController.stop());
+            cleanup("HLTB controller stop", () => hltbController.stop());
+            cleanup("PlayTime controller stop", () => playtimeController.stop());
+            cleanup("plugin conflicts stop", stopPluginConflicts);
+            cleanup("ProtonDB app ID reset", resetProtonDbAppIdResolution);
+            cleanup("metadata scan stop", () => metadataScanStore.dispose());
+            cleanup("plugin update controller stop", () => pluginUpdateController.dispose());
             const reloading = reloadGuard.isPending();
             // The bootstrap stopper invalidates the compatibility lifecycle. Retain
             // the held Game Info intent before it does so during an in-place import.
-            try {
-                if (reloading) {
-                    retainCompatibilityBaselinesForReload();
-                    retainedReloadBaselines = true;
-                }
-            }
-            catch (error$1) {
-                error("patch", "compatibility reload state retain failed", error$1);
-            }
-            try {
-                menuPatch?.unpatch?.();
-            }
-            catch (error$1) {
-                error("patch", "context menu unpatch failed", error$1);
-            }
-            try {
-                stopMetadataBootstrap?.();
-            }
-            catch (error$1) {
-                error("patch", "metadata bootstrap stop failed", error$1);
-            }
-            try {
-                if (!reloading) {
+            cleanup("compatibility reload state retain", () => {
+                if (!reloading)
+                    return;
+                retainCompatibilityBaselinesForReload();
+                retainedReloadBaselines = true;
+            });
+            cleanup("context menu unpatch", () => menuPatch?.unpatch());
+            cleanup("metadata bootstrap stop", stopMetadataBootstrap);
+            cleanup("compatibility baseline restore", () => {
+                if (!reloading)
                     restoreAllCompatibilityBaselines();
-                }
-            }
-            catch (error$1) {
-                error("patch", "compatibility baseline restore failed", error$1);
-            }
-            try {
-                cancelCompatibilityDefaultLoad();
-            }
-            catch (error$1) {
-                error("patch", "compatibility default load stop failed", error$1);
-            }
-            try {
-                unpatchSteam?.();
-            }
-            catch (error$1) {
-                error("patch", "Steam unpatch failed", error$1);
-            }
-            reloadGuard.unpatch();
-            try {
-                routerHook.removeRoute(METADATA_ROUTE);
-            }
-            catch (error$1) {
-                error("patch", "route remove failed", error$1);
-            }
-            try {
-                routerHook.removeRoute(SETTINGS_ROUTE);
-            }
-            catch (error$1) {
-                error("patch", "settings route remove failed", error$1);
-            }
-            removePlaytimeRoutes();
+            });
+            cleanup("compatibility default load stop", cancelCompatibilityDefaultLoad);
+            cleanup("Steam unpatch", () => unpatchSteam?.());
+            cleanup("reload guard unpatch", reloadGuard.unpatch);
+            cleanup("metadata route remove", () => routerHook.removeRoute(METADATA_ROUTE));
+            cleanup("settings route remove", () => routerHook.removeRoute(SETTINGS_ROUTE));
+            cleanup("PlayTime routes remove", removePlaytimeRoutes);
         },
     };
 });

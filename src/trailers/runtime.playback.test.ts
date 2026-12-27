@@ -48,6 +48,8 @@ function setup({ width = 1280, height = 800, dpr = 1, quality = 'auto', hideLogo
     setInterval: clock?.setInterval.bind(clock) ?? setInterval,
     clearInterval: clock?.clearInterval.bind(clock) ?? clearInterval,
     addEventListener() {}, removeEventListener() {},
+    requestAnimationFrame: () => 1, cancelAnimationFrame() {},
+    ResizeObserver: class { observe() {} disconnect() {} },
     __deckyMetadataTrailerOwner: { ownerId: 'test-owner', active: true, settingsRevision: 0,
       settings },
   };
@@ -327,6 +329,7 @@ test('A visible status band reveals the hero behind it without moving the band o
   // Steam's footer can cover the middle of the row at the default scroll position.
   h.document.elementFromPoint = (x, y) =>
     visible && x === 500 * scale && y >= statusTop * scale && y < (statusTop + 6) * scale ? label : null;
+  h.document.querySelector = selector => selector.includes('status-row') ? band : null;
 
   await h.runtime.scan();
   assert.equal(h.hero.offsetHeight, 400, 'no status band leaves the hero unchanged');
@@ -417,6 +420,7 @@ test('An early theme reservation is adopted before trailer attachment and never 
     appDetailsHeaderClasses: { HeaderBackgroundImage: 'native-background' } };
   h.hero.closest = selector => selector === '.native-background' ? h.hero : null;
   h.document.elementFromPoint = (x, y) => x === 500 && y >= naturalHeight && y < naturalHeight + 6 ? label : null;
+  h.document.querySelector = selector => selector.includes('status-row') ? band : null;
   const computedStyle = h.context.getComputedStyle;
   h.context.getComputedStyle = element => element === h.hero ? {
     ...computedStyle(element),
@@ -476,6 +480,7 @@ function bandHeroHarness() {
   });
   h.hero.insertBefore = video => { video.isConnected = true; video.parentElement = h.hero; };
   h.document.elementFromPoint = (x, y) => x === 500 && y >= naturalHeight && y < naturalHeight + 6 ? label : null;
+  h.document.querySelector = selector => selector.includes('status-row') ? band : null;
   h.document.createElement = tag => tag === 'video' ? {
     isConnected: false, paused: true, currentTime: 0, dataset: {},
     classList: { add() {}, remove() {}, contains: () => false },
@@ -621,14 +626,29 @@ test('A page mutation sizes the header art before the queued scan, only while th
   const home = Object.assign(new h.hero.constructor(), { closest: () => null });
   home.getBoundingClientRect = () => ({ width: 1100, height: 700, top: 0, left: 0, right: 1100, bottom: 700 });
   const query = h.document.querySelectorAll;
-  h.document.querySelectorAll = selector => selector.includes('steam/apps') ? [home, h.hero] : query(selector);
+  h.document.querySelectorAll = selector => selector === '.native-background' ? [h.hero]
+    : selector.includes('steam/apps') ? [home, h.hero] : query(selector);
+  h.hero.matches = selector => selector.includes('steam/apps');
+  h.hero.querySelectorAll = () => [];
   let now = 1_000_000;
   h.context.Date = class extends Date { static now() { return now; } };
   let observe;
   h.context.MutationObserver = class { constructor(callback) { observe ??= callback; } observe() {} disconnect() {} };
+  const frames = [];
+  h.window.requestAnimationFrame = callback => frames.push(callback);
+  h.window.ResizeObserver = class {
+    constructor(callback) { this.callback = callback; }
+    observe() { frames.push(this.callback); }
+    disconnect() {}
+  };
   h.runtime.mounted = true;
   h.runtime.startMonitoring();
-  const mutate = () => observe([{ type: 'childList', target: h.document.body }]);
+  const mutate = () => {
+    observe([{ type: 'childList', target: h.document.body }]);
+    observe([{ type: 'childList', target: h.document.body }]);
+    assert.equal(frames.length, 1, 'mutations share one measurement per frame');
+    while (frames.length) frames.shift()();
+  };
   mutate();
   assert.equal(h.hero.style.height, '452px', 'the first mutation extends the art; the scan is still queued');
 
@@ -651,6 +671,14 @@ test('A page mutation sizes the header art before the queued scan, only while th
   h.document.getElementById = id => id === 'trailerhero-style' ? {} : null;
   mutate();
   assert.equal(h.hero.style.height, '400px', 'TrailerHero owns the art while it is active');
+
+  // A game covers Steam: no frame runs, while Steam keeps changing attributes.
+  h.runtime.scanQueued = false;
+  for (let index = 0; index < 2000; index += 1) {
+    observe([{ type: 'attributes', target: h.document.body }]);
+    h.runtime.scanQueued = false;
+  }
+  assert.ok(h.runtime.pendingMutations.length <= 500, 'pending changes stay bounded without frames');
   h.runtime.destroy();
 });
 

@@ -381,6 +381,13 @@ const contextMenuPatch = (LibraryContextMenuClass: any) => {
   let currentOwnerAppId = 0;
   let currentFallbackAppId = 0;
 
+  // Another plugin's wrapper can keep these patches reachable after unpatch, so they must turn inert.
+  let stopped = false;
+  const syncEntry = (phase: "first-render" | "should-update" | "outer-rerender", items: any[]) => {
+    if (stopped) removeOurEntry(items);
+    else syncOurEntry(phase, items, currentOwnerAppId, currentFallbackAppId);
+  };
+
   try {
     outerPatch = afterPatch(
       LibraryContextMenuClass.prototype,
@@ -391,10 +398,10 @@ const contextMenuPatch = (LibraryContextMenuClass: any) => {
       );
       currentFallbackAppId = resolveAppId(menu?.props?.children ?? [], 0);
 
-      if (!innerPatch) {
+      if (!innerPatch && !stopped) {
         innerPatch = afterPatch(menu, "type", (_typeArgs: any[], rendered: any) => {
           const bodyPrototype = rendered?.type?.prototype;
-          if (!bodyPrototype || patchedBodies.has(bodyPrototype)) return rendered;
+          if (stopped || !bodyPrototype || patchedBodies.has(bodyPrototype)) return rendered;
           patchedBodies.add(bodyPrototype);
           // First render of the menu body.
           bodyPatches.push(afterPatch(
@@ -403,7 +410,7 @@ const contextMenuPatch = (LibraryContextMenuClass: any) => {
             (_args: any[], output: any) => {
               const items = output?.props?.children?.[0];
               try {
-                syncOurEntry("first-render", items, currentOwnerAppId, currentFallbackAppId);
+                syncEntry("first-render", items);
               } catch (_error) {
                 // Steam reshapes this tree often; skip on mismatch.
               }
@@ -418,7 +425,7 @@ const contextMenuPatch = (LibraryContextMenuClass: any) => {
             ([nextProps]: any[], shouldUpdate: boolean) => {
               try {
                 if (shouldUpdate === true) {
-                  syncOurEntry("should-update", nextProps.children, currentOwnerAppId, currentFallbackAppId);
+                  syncEntry("should-update", nextProps.children);
                 } else {
                   removeOurEntry(nextProps.children);
                 }
@@ -433,7 +440,7 @@ const contextMenuPatch = (LibraryContextMenuClass: any) => {
         });
       } else if (Array.isArray(menu?.props?.children)) {
         try {
-          syncOurEntry("outer-rerender", menu.props.children, currentOwnerAppId, currentFallbackAppId);
+          syncEntry("outer-rerender", menu.props.children);
         } catch (_error) {
           // Ignore non-matching menus.
         }
@@ -451,10 +458,14 @@ const contextMenuPatch = (LibraryContextMenuClass: any) => {
 
   return {
     unpatch: () => {
-      bodyPatches.splice(0).reverse().forEach((patch) => patch.unpatch());
-      patchedBodies.clear();
-      outerPatch?.unpatch();
-      innerPatch?.unpatch();
+      stopped = true;
+      for (const patch of [...bodyPatches.splice(0).reverse(), outerPatch, innerPatch]) {
+        try {
+          patch?.unpatch();
+        } catch (error) {
+          log.warn("patch", "context menu unpatch failed", error);
+        }
+      }
     },
   };
 };

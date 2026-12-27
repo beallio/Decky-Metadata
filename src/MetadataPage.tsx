@@ -12,7 +12,7 @@ import {
   showModal,
 } from "@decky/ui";
 import type { ComponentProps, ComponentType, CSSProperties, ReactNode } from "react";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { FaChartBar, FaClock, FaCog, FaImage, FaInfoCircle, FaPencilAlt, FaSteam } from "react-icons/fa";
 import { SiSteamdeck } from "react-icons/si";
 import { artworkController } from "./artwork/controller";
@@ -40,6 +40,7 @@ import {
   applyMetadata,
   compatibilityDefaultSnapshot,
   compatibilityDefaultScopeSnapshot,
+  compatibilityStatusShownSnapshot,
   cleanTitle,
   classifyShortcutNameState,
   currentRoutePath,
@@ -341,6 +342,7 @@ export const MetadataPage = () => {
   const [compatibilityDefaultScope, setCompatibilityDefaultScope] = useState<CompatibilityDefaultScope>(
     compatibilityDefaultScopeSnapshot(),
   );
+  const compatibilityStatusShown = useSyncExternalStore(subscribeCompatibilityRevision, compatibilityStatusShownSnapshot);
   const steamNameBackfillEntryRef = useRef<number | null>(null);
   const editorEntryRef = useRef({ appId, token: 0 });
   // The editor can visit A, B, then A again while an async operation from the
@@ -1299,6 +1301,7 @@ export const MetadataPage = () => {
           has_points_shop: false,
         };
         delete cleared.steam_store_state;
+        delete cleared.steam_news_check;
         reconcileMetadataResponse(cleared, metadataRef.current, formTextSnapshot());
         return;
       }
@@ -1319,7 +1322,10 @@ export const MetadataPage = () => {
         steam_dlc_appids: changed ? [] : normalizedMetadata.steam_dlc_appids,
         has_points_shop: changed ? false : normalizedMetadata.has_points_shop,
       };
-      if (changed) delete draft.steam_store_state;
+      if (changed) {
+        delete draft.steam_store_state;
+        delete draft.steam_news_check;
+      }
       const requestedText = steamAppIdTextRef.current;
       if (await previewSteamDraft(requestedEntry, draft, parsed, undefined, review)) {
         if (steamAppIdTextRef.current === requestedText) setSteamAppIdInput(String(parsed));
@@ -2040,6 +2046,7 @@ export const MetadataPage = () => {
           label={markedLabel("compatibility", "editor.compat.statusLabel")}
           description={
             <>
+              {!compatibilityStatusShown && <>{t("editor.compat.statusOff")}<br /></>}
               {t("editor.compatibilityHelp")}
               <br />
               {t("editor.compatibilityChoices")}

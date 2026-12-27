@@ -11,21 +11,24 @@ const harness = vi.hoisted(() => ({
   pendingEffects: [] as Array<{ index: number; callback: () => void | (() => void) }>,
   cleanups: new Set<() => void>(),
 }));
-const state = vi.hoisted(() => ({ category: 3 as 0 | 1 | 2 | 3 | null, scope: "all" as "steam" | "no-steam" | "metadata" | "all", loaded: false, lifecycle: 1, current: true }));
+const state = vi.hoisted(() => ({ category: 3 as 0 | 1 | 2 | 3 | null, scope: "all" as "steam" | "no-steam" | "metadata" | "all", shown: true, loaded: false, lifecycle: 1, current: true }));
 const revisionListeners = vi.hoisted(() => new Set<() => void>());
 const backend = vi.hoisted(() => ({
   setCompatibilityDefault: vi.fn(),
   setCompatibilityDefaultScope: vi.fn(),
+  setCompatibilityStatusShown: vi.fn(),
 }));
 const steam = vi.hoisted(() => ({
   compatibilityDefaultSnapshot: vi.fn(),
   compatibilityDefaultScopeSnapshot: vi.fn(),
   compatibilityDefaultLoadedSnapshot: vi.fn(),
   compatibilityLifecycleSnapshot: vi.fn(),
+  compatibilityStatusShownSnapshot: vi.fn(),
   ensureCompatibilityDefault: vi.fn(),
   isCompatibilityLifecycleCurrent: vi.fn(),
   setConfirmedCompatibilityDefault: vi.fn(),
   setConfirmedCompatibilityDefaultScope: vi.fn(),
+  setConfirmedCompatibilityStatusShown: vi.fn(),
   subscribeCompatibilityRevision: vi.fn(),
 }));
 const ui = vi.hoisted(() => ({ toastError: vi.fn(), toastSuccess: vi.fn() }));
@@ -128,6 +131,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   state.category = 3;
   state.scope = "all";
+  state.shown = true;
   state.loaded = false;
   state.lifecycle = 1;
   state.current = true;
@@ -139,6 +143,7 @@ beforeEach(() => {
   harness.cleanups.clear();
   steam.compatibilityDefaultSnapshot.mockImplementation(() => state.category);
   steam.compatibilityDefaultScopeSnapshot.mockImplementation(() => state.scope);
+  steam.compatibilityStatusShownSnapshot.mockImplementation(() => state.shown);
   steam.compatibilityDefaultLoadedSnapshot.mockImplementation(() => state.loaded);
   steam.compatibilityLifecycleSnapshot.mockImplementation(() => state.lifecycle);
   steam.ensureCompatibilityDefault.mockImplementation(async () => {
@@ -155,12 +160,17 @@ beforeEach(() => {
     state.scope = scope;
     return scope;
   });
+  steam.setConfirmedCompatibilityStatusShown.mockImplementation((shown: boolean) => {
+    state.shown = shown;
+    return shown;
+  });
   steam.subscribeCompatibilityRevision.mockImplementation((listener: () => void) => {
     revisionListeners.add(listener);
     return () => revisionListeners.delete(listener);
   });
   backend.setCompatibilityDefault.mockImplementation(async (category: typeof state.category) => category);
   backend.setCompatibilityDefaultScope.mockImplementation(async (scope: typeof state.scope) => scope);
+  backend.setCompatibilityStatusShown.mockImplementation(async (shown: boolean) => shown);
   clearCompatibilityPolicySave();
 });
 
@@ -326,6 +336,69 @@ describe("useCompatibilityPolicy", () => {
     expect(failed.compatibilityDefaultScopeBusy).toBe(false);
     expect(failed.compatibilityDefaultScope).toBe("metadata");
     expect(failed.compatibilityDefaultError).toContain("disk unavailable");
+  });
+
+  it("publishes the compatibility status switch only after the backend confirms the save", async () => {
+    backend.setCompatibilityStatusShown.mockResolvedValue(false);
+    const loaded = await mountLoaded();
+
+    loaded.onCompatibilityStatusShownChange(false);
+    expect(render().compatibilityStatusShown).toBe(false);
+    expect(render().compatibilityStatusShownBusy).toBe(true);
+    await flushPromises();
+
+    const saved = render();
+    expect(backend.setCompatibilityStatusShown).toHaveBeenCalledWith(false);
+    expect(steam.setConfirmedCompatibilityStatusShown).toHaveBeenCalledWith(false, 1);
+    expect(saved.compatibilityStatusShown).toBe(false);
+    expect(saved.compatibilityStatusShownBusy).toBe(false);
+    expect(ui.toastSuccess).not.toHaveBeenCalled();
+  });
+
+  it("saves the compatibility status switch when the default is Automatic", async () => {
+    state.category = null;
+    backend.setCompatibilityStatusShown.mockResolvedValue(false);
+    const loaded = await mountLoaded();
+
+    loaded.onCompatibilityStatusShownChange(false);
+    await flushPromises();
+
+    expect(backend.setCompatibilityStatusShown).toHaveBeenCalledWith(false);
+    expect(steam.setConfirmedCompatibilityStatusShown).toHaveBeenCalledWith(false, 1);
+    expect(render().compatibilityStatusShown).toBe(false);
+  });
+
+  it("restores the compatibility status switch and reports a failed save", async () => {
+    backend.setCompatibilityStatusShown.mockRejectedValue(new Error("disk unavailable"));
+    const loaded = await mountLoaded();
+
+    loaded.onCompatibilityStatusShownChange(false);
+    expect(render().compatibilityStatusShown).toBe(false);
+    await flushPromises();
+
+    const failed = render();
+    expect(failed.compatibilityStatusShown).toBe(true);
+    expect(failed.compatibilityStatusShownBusy).toBe(false);
+    expect(failed.compatibilityDefaultError).toContain("disk unavailable");
+    expect(steam.setConfirmedCompatibilityStatusShown).not.toHaveBeenCalled();
+    expect(ui.toastError).toHaveBeenCalledOnce();
+    expect(logs.warn).toHaveBeenCalledOnce();
+  });
+
+  it("ignores another compatibility status switch change during a pending save", async () => {
+    const save = deferred<boolean>();
+    backend.setCompatibilityStatusShown.mockReturnValue(save.promise);
+    const loaded = await mountLoaded();
+
+    loaded.onCompatibilityStatusShownChange(false);
+    loaded.onCompatibilityStatusShownChange(true);
+    expect(backend.setCompatibilityStatusShown).toHaveBeenCalledTimes(1);
+    expect(backend.setCompatibilityStatusShown).toHaveBeenCalledWith(false);
+
+    save.resolve(false);
+    await flushPromises();
+    expect(render().compatibilityStatusShown).toBe(false);
+    expect(render().compatibilityStatusShownBusy).toBe(false);
   });
 
   it("shares a policy transaction across reloaded bundles", async () => {

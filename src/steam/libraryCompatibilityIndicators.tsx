@@ -1209,7 +1209,7 @@ export const installLibraryCompatibilityIndicators = (
       const existing = mountedHomeCarouselWrappers.get(carousel);
       if (existing) return existing;
       const render = homeCarouselRendererFor(carousel);
-      const wrapper = (props: any) => {
+      const Decorated = (props: any) => {
         const output = render ? render(props) : null;
         if (!active) return output;
         // Steam's live Home renderer passes the shortcut overview as `app`.
@@ -1235,6 +1235,10 @@ export const installLibraryCompatibilityIndicators = (
           },
         );
       };
+      // Keep Steam's memo: without it every Home card renders again on each Home update, also while a game page opens.
+      const wrapper = carousel?.$$typeof === Symbol.for("react.memo")
+        ? memo(Decorated, carousel.compare ?? undefined)
+        : Decorated;
       mountedHomeCarouselWrappers.set(carousel, wrapper);
       return wrapper;
     };
@@ -1296,6 +1300,17 @@ export const installLibraryCompatibilityIndicators = (
       }
       return false;
     };
+    // One wrapper per Steam renderer. A new function on each render is a changed prop to Steam's
+    // virtual grid, which then lays out all Home cards again, also while Home closes for a game page.
+    const rendererWrappers = new WeakMap<object, (...args: unknown[]) => unknown>();
+    const wrapRenderer = (renderer: (...args: unknown[]) => unknown) => {
+      let wrapper = rendererWrappers.get(renderer);
+      if (!wrapper) {
+        wrapper = (...args) => wrapCarouselElement(renderer(...args), isMountedHomeCarousel, carouselWrapperFor);
+        rendererWrappers.set(renderer, wrapper);
+      }
+      return wrapper;
+    };
     const installCachedHomeCellRenderer = (grid: any, discovered = false) => {
       if (!active) return "unavailable";
       const original = grid?.props?.cellRenderer;
@@ -1314,8 +1329,6 @@ export const installLibraryCompatibilityIndicators = (
         }
         return "intact";
       }
-      const wrapRenderer = (renderer: any) => (...args: any[]) =>
-        wrapCarouselElement(renderer(...args), isMountedHomeCarousel, carouselWrapperFor);
       const descriptor = Object.getOwnPropertyDescriptor(grid.props, "cellRenderer");
       try {
         // Steam can inherit this renderer through the props prototype rather
@@ -1383,7 +1396,8 @@ export const installLibraryCompatibilityIndicators = (
               set: (nextProps) => {
                 currentProps = nextProps;
                 if (!active || nextProps?.cellRenderer === record.wrapper) return;
-                if (retainRenderer(nextProps)) record.needsRecompute = true;
+                const previousOriginal = record.original;
+                if (retainRenderer(nextProps) && record.original !== previousOriginal) record.needsRecompute = true;
               },
             });
           }
@@ -1517,7 +1531,10 @@ export const installLibraryCompatibilityIndicators = (
     };
     const refreshMountedHomeCarousels = (refreshExisting = true) => {
       if (!active) return false;
+      const knownTypes = mountedHomeCarouselTypes.size;
       const discoveredGrids = discoverMountedHomeCarousels();
+      // Cards drawn before their type was known have no icon yet.
+      const foundTypes = mountedHomeCarouselTypes.size > knownTypes;
       const grids = new Set<any>();
       mountedHomeCarousels.forEach((carousel) => {
         const grid = carousel?.m_refGrid;
@@ -1535,7 +1552,7 @@ export const installLibraryCompatibilityIndicators = (
           grid,
           discoveredGrids.has(grid) || previous?.discovered === true,
         );
-        if (refreshExisting || outcome === "wrapped") gridsToRecompute.add(grid);
+        if (refreshExisting || foundTypes || outcome === "wrapped") gridsToRecompute.add(grid);
       });
       gridsToRecompute.forEach((grid) => {
         try {
@@ -1600,8 +1617,7 @@ export const installLibraryCompatibilityIndicators = (
             const originalRenderer = homeProps.fnItemRenderer;
             return cloneElement(homeOutput as any, {
               ref: homeRefFor((homeOutput as any).ref),
-              fnItemRenderer: (...itemArgs: any[]) =>
-                wrapCarouselElement(originalRenderer(...itemArgs), isMountedHomeCarousel, carouselWrapperFor),
+              fnItemRenderer: wrapRenderer(originalRenderer),
             });
           },
         );

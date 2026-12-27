@@ -7,6 +7,7 @@ import {
   getMetadataIfChanged,
   getCompatibilityDefault,
   getCompatibilityDefaultScope,
+  getCompatibilityStatusShown,
   getMetadata,
   saveMetadataIfUnchanged,
 } from "../backend";
@@ -77,9 +78,9 @@ const traceBIsModDecision = (
   isCurrentMatchedRenderRoute: boolean
 ) => {
   if (!bypassTraceEnabled) return;
-  // Steam asks this for every app in the library; each line is a backend call. Only a matched
-  // shortcut or a changed answer helps debugging (a full library otherwise floods hundreds per QAM open).
-  if (!hasCache && finalRet === Boolean(originalRet)) return;
+  // Steam asks this for every app in the library; each line is a backend call. Only a changed
+  // answer or the open game page helps debugging (2,600 matched games otherwise flood the log, #129).
+  if (finalRet === Boolean(originalRet) && gameDetailAppIdFromPath(path) !== appId) return;
   const now = Date.now();
   const key = `${appId}-${reason}`;
   if (now - (bIsModTraceAt[key] || 0) < 1000) return;
@@ -253,6 +254,7 @@ const resolvedCompatibilityCategory = (
   globalDefault: DeckCompatibilityCategory | null,
   scope: CompatibilityDefaultScope,
 ): { category: DeckCompatibilityCategory; fromValve: boolean } | null => {
+  if (!metadataState.compatibilityStatusShown) return null;
   const userChoice = resolvedUserCompatibilityCategory(metadata, globalDefault, scope);
   if (userChoice !== null) return { category: userChoice, fromValve: false };
   if (isCompatibilityCategory(metadata?.deck_compat_category)) {
@@ -270,8 +272,9 @@ export const effectiveCompatibilityCategory = (
 
 /**
  * Packed bits 0-9 for the effective policy, else null to keep Steam's value.
- * A Valve number wins. An explicit null means Valve has no rating, so Steam's
- * own bits stay. A legacy record without the SteamOS key uses the mapped Deck
+ * A hidden status disables the whole policy. A Valve number wins. An
+ * explicit null means Valve has no rating, so Steam's own bits stay. A legacy
+ * record without the SteamOS key uses the mapped Deck
  * category, but a missing Steam Machine or Frame key keeps Steam's own bits:
  * Valve can rate those devices below Deck, so inferring Deck claims a false
  * Verified. A user choice applies only to the Deck field; SteamOS, Machine and
@@ -283,6 +286,7 @@ const effectiveCompatibilityPacked = (
   scope: CompatibilityDefaultScope = metadataState.compatibilityDefaultScope,
   baselinePacked = 0,
 ): number | null => {
+  if (!metadataState.compatibilityStatusShown) return null;
   const userChoice = resolvedUserCompatibilityCategory(metadata, globalDefault, scope);
   if (userChoice !== null) {
     return userChoice | (userChoice << 2) | (baselinePacked & 0x3f0);
@@ -802,6 +806,22 @@ export const setConfirmedCompatibilityDefaultScope = (
   return scope;
 };
 
+/** Commit only a backend-confirmed status visibility, using the same one-pass policy path. */
+export const setConfirmedCompatibilityStatusShown = (
+  shown: boolean,
+  lifecycleGeneration = metadataState.compatibilityLifecycleGeneration,
+) => {
+  if (lifecycleGeneration !== metadataState.compatibilityLifecycleGeneration) {
+    return metadataState.compatibilityStatusShown;
+  }
+  const changedPolicy = metadataState.compatibilityStatusShown !== shown;
+  metadataState.compatibilityDefaultGeneration += 1;
+  metadataState.compatibilityStatusShown = shown;
+  const compatibilityChanged = applyCompatibilityDefault();
+  if (changedPolicy || compatibilityChanged) notifyCompatibilityRevision();
+  return shown;
+};
+
 /** Start a new plugin lifetime and make unfinished work from the old one inert. */
 export const beginCompatibilityLifecycle = () => {
   metadataState.compatibilityLifecycleGeneration += 1;
@@ -819,6 +839,7 @@ export const beginCompatibilityLifecycle = () => {
   metadataState.compatibilityDefault = null;
   metadataState.compatibilityDefaultLoaded = false;
   metadataState.compatibilityDefaultScope = "all";
+  // Keep the last confirmed value so a reload does not flash badges while the new load runs.
   metadataState.compatibilityDefaultLoadPromise = null;
   metadataState.deferredCompatibilityUpdates.clear();
   metadataState.deferredEditorCompatibilityPublications.clear();
@@ -838,10 +859,14 @@ export const ensureCompatibilityDefault = async (): Promise<DeckCompatibilityCat
     const request = Promise.all([
       getCompatibilityDefault(),
       getCompatibilityDefaultScope(),
-    ]).then(([value, scope]) => {
+      getCompatibilityStatusShown(),
+    ]).then(([value, scope, shown]) => {
       const category = isCompatibilityCategory(value) ? value : null;
       if (scope !== "steam" && scope !== "no-steam" && scope !== "metadata" && scope !== "all") {
         throw new Error("invalid compatibility default scope response");
+      }
+      if (typeof shown !== "boolean") {
+        throw new Error("invalid compatibility status response");
       }
       if (
         requestGeneration !== metadataState.compatibilityDefaultGeneration ||
@@ -851,6 +876,7 @@ export const ensureCompatibilityDefault = async (): Promise<DeckCompatibilityCat
       }
       metadataState.compatibilityDefault = category;
       metadataState.compatibilityDefaultScope = scope;
+      metadataState.compatibilityStatusShown = shown;
       metadataState.compatibilityDefaultLoaded = true;
       applyCompatibilityDefault();
       notifyCompatibilityRevision();
@@ -952,7 +978,12 @@ let cachedMetadataRevision: string | null = null;
 export const refreshMetadataCache = async () => {
   const lifecycleGeneration = metadataState.compatibilityLifecycleGeneration;
   const wasLoaded = metadataState.metadataLoaded;
-  const { revision, records: all } = await getMetadataIfChanged(cachedMetadataRevision);
+  // A saved "off" must be known before metadata is applied; a failed settings
+  // load must not block metadata, and bootstrap logs and retries it.
+  const [{ revision, records: all }] = await Promise.all([
+    getMetadataIfChanged(cachedMetadataRevision),
+    ensureCompatibilityDefault().catch(() => undefined),
+  ]);
   if (lifecycleGeneration !== metadataState.compatibilityLifecycleGeneration) return;
   if (all === null) {
     // Nothing to load, but still retry a baseline that Steam refused to restore earlier.
@@ -1641,8 +1672,10 @@ export const installMetadataPatches = (unpatchers: Unpatch[]) => {
     unpatchers.push(
       safeAfterPatch(overviewProto, "BIsModOrShortcut", function (this: any, _args: any[], ret: any) {
         const appId = Number(this?.appid);
-        const path = currentRoutePath();
         const hasCache = !!metadataCache[String(appId)];
+        // Steam asks this many times per render. These cases keep Steam's answer on every route, so skip reading it.
+        if (!bypassTraceEnabled && (ret !== true || !hasCache || metadataState.bypassCounter === -1)) return ret;
+        const path = currentRoutePath();
         const isCurrentMatchedRender = isCurrentMatchedRenderRoute(path, appId);
         const bypassCounterBefore = metadataState.bypassCounter;
         const shieldBefore = metadataState.routeShield ? { ...metadataState.routeShield } : null;
@@ -1655,7 +1688,7 @@ export const installMetadataPatches = (unpatchers: Unpatch[]) => {
           bypassCounter: metadataState.bypassCounter,
           hasCache,
           isCurrentMatchedRenderRoute: isCurrentMatchedRender,
-          canRecoverStaleRoute: canRecoverStaleGameDetailRoute(path, appId),
+          canRecoverStaleRoute: !isCurrentMatchedRender && canRecoverStaleGameDetailRoute(path, appId),
           consumeShield: () => consumeRouteShield(appId),
         });
         metadataState.bypassCounter = decision.nextBypassCounter;

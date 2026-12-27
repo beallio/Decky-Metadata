@@ -18,7 +18,8 @@ const mocks = vi.hoisted(() => ({
     const unpatch = vi.fn(() => {
       if (Reflect.get(target, method) === patched) Reflect.set(target, method, original);
     });
-    return { unpatch };
+    // safeAfterPatch wraps `unpatch`, so keep the spy under its own name.
+    return { unpatch, deckyUnpatch: unpatch };
   }),
 }));
 
@@ -277,6 +278,14 @@ describe("mini achievements onSeek supply", () => {
     expect(typeof (instance.props as Record<string, unknown>).onSeek).toBe("function");
   });
 
+  it.each([320, 500, 800, 1400])("patches a section that appears %i ms after the last route render within 500 ms", (delay) => {
+    install();
+    vi.advanceTimersByTime(delay);
+    const { instance } = mountSection();
+    vi.advanceTimersByTime(500);
+    expect(instance.props).toHaveProperty("onSeek");
+  });
+
   it("keeps one route render patch and releases it when its route target changes", () => {
     install();
     const first = { renderFunc: () => null };
@@ -289,12 +298,12 @@ describe("mini achievements onSeek supply", () => {
     const second = { renderFunc: () => null };
     applyDetailPatch(second);
     expect(mocks.afterPatch).toHaveBeenCalledTimes(2);
-    expect(firstPatch.value.unpatch).toHaveBeenCalledTimes(1);
+    expect(firstPatch.value.deckyUnpatch).toHaveBeenCalledTimes(1);
     const secondPatch = mocks.afterPatch.mock.results[1];
     if (secondPatch?.type !== "return") throw new Error("missing second render patch");
 
     (dispose as () => void)();
-    expect(secondPatch.value.unpatch).toHaveBeenCalledTimes(1);
+    expect(secondPatch.value.deckyUnpatch).toHaveBeenCalledTimes(1);
   });
 
   it("restores the latest raw props on dispose and tolerates a second call", () => {

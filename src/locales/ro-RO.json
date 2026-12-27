@@ -295,6 +295,8 @@
     },
     "compat": {
       "title": "Starea de compatibilitate",
+      "showStatus": "Afișează starea de compatibilitate pentru jocurile non-Steam",
+      "showStatusDescription": "Când este dezactivată, pluginul nu adaugă insigne de compatibilitate, iar Steam afișează propria stare. Alegerile tale sunt păstrate.",
       "defaultStatus": "Starea de compatibilitate implicită",
       "applyDefaultTo": "Aplică implicit la",
       "categoryAutomatic": "Automat",
@@ -989,6 +991,7 @@
     "compatibilityScopeSaveError": "Domeniul de aplicare al compatibilității implicite nu a putut fi salvat: {{error}}",
     "compatibilitySaved": "Starea de compatibilitate implicită a fost salvată",
     "compatibilityScopeSaved": "Domeniul de aplicare al compatibilității implicite a fost salvat",
+    "compatibilityShownSaveError": "Setarea stării de compatibilitate nu a putut fi salvată: {{error}}",
     "updateChannelSaveError": "Canalul de actualizare nu a putut fi salvat",
     "automaticUpdateSaveError": "Setarea de actualizare automată nu a putut fi salvată",
     "cacheCleared": "Memoria cache de metadate a fost golită",
@@ -1262,6 +1265,7 @@
       "finishedDescription": "Show a finished indicator on this game's cover in Home and Library."
     },
     "compat": {
+      "statusOff": "Starea de compatibilitate este dezactivată în setări. Alegerea ta este salvată, dar nu este afișată.",
       "statusLabel": "Stare",
       "useGlobalDefault": "Folosește valoarea implicită globală",
       "followValve": "Urmărește Valve",

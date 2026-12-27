@@ -1,4 +1,4 @@
-import { findModuleChild } from "@decky/ui";
+import { callOriginal, findModuleChild, replacePatch } from "@decky/ui";
 import { findSteamVar } from "./steamUiModules";
 import { frontendLog, getCommunityFallbackPage, getMetadata, refreshSteamActivityForApp } from "../backend";
 import { requestedCommunityPage, resolveCommunityRequest } from "../communityFeed";
@@ -8,6 +8,7 @@ import * as log from "../log";
 import { t } from "../i18n";
 import { effectiveSteamTextLanguage, steamTextArgs } from "../settings/steamTextLanguage";
 import { createActivityRefreshGate } from "./activityRefreshGate";
+import { steamText } from "./steamText";
 import {
   DECKY_NATIVE_PARTNER_STORE_WINDOW_KEY,
   DECKY_NATIVE_ACTIVITY_WINDOW_KEY,
@@ -98,6 +99,8 @@ const maybeRefreshSteamNewsForApp = (appId: number) => {
           item.gid,
           item.title,
           item.date,
+          item.event_type,
+          item.clan_account_id,
           item.summary,
           item.body,
           item.raw_body,
@@ -202,94 +205,102 @@ const uniqueSteamNewsForActivity = (metadata: MetadataData) => {
     .slice(0, 12);
 };
 
+const steamActivityNewsItemFromMetadata = (
+  appId: number,
+  metadata: MetadataData,
+  news: NonNullable<MetadataData["steam_news"]>[number],
+  index: number,
+  date = Number(news.date || 0) || Math.floor(Date.now() / 1000) - index * 60,
+) => {
+  const imageCandidates = steamNewsImageCandidatesForMetadata(metadata, news);
+  const imageUrl = imageCandidates[0] || "";
+  const fallbackImageUrl = steamAppHeaderImage(metadata.steam_appid);
+  const displayImageUrl = imageUrl || fallbackImageUrl;
+  const eventType = normalizeDeckySteamActivityType(news.event_type || news.type);
+  const eventTags = deckySteamActivityTypeTags(eventType);
+  const eventLabel = deckySteamActivityTypeLabel(eventType);
+  const rawBody = steamNewsRawBodyForModal(news.raw_body || news.body || news.summary || "");
+  const summary = eventType === 12 ? "" : cleanSteamNewsDisplayText(news.summary || news.title || "");
+  const title = cleanSteamNewsDisplayText(news.title || metadata.title || "Steam news");
+  const url = news.url || metadata.steam_store_url || "";
+  const id = deckyActivityId(appId, index, date);
+  const steamGid = numericSteamNewsGid(news.gid || news.news_id || news.announcement_gid || news.event_gid || news.id || news.url);
+  const eventGid = numericSteamNewsGid(news.event_gid || news.gid || news.news_id || news.announcement_gid || news.id || news.url);
+  // Only a post whose ID is a real announcement ID can get votes.
+  const canVote = !!steamGid && steamGid === news.announcement_gid;
+  const jsondata = JSON.stringify({
+    localized_title_image: displayImageUrl,
+    localized_capsule_image: displayImageUrl,
+    localized_spotlight_image: displayImageUrl,
+    localized_summary: summary,
+    localized_body: rawBody,
+    store_url: url,
+  });
+  return {
+    appid: appId,
+    gid: steamGid || id,
+    id,
+    news_id: steamGid || id,
+    announcement_gid: steamGid || id,
+    clan_account_id: canVote ? news.clan_account_id : 0,
+    event_name: title,
+    event_type: eventType,
+    type: eventType,
+    title,
+    headline: title,
+    description: summary,
+    summary,
+    body: cleanSteamNewsDisplayText(news.body || summary),
+    raw_body: rawBody,
+    contents: summary,
+    url,
+    external_url: url,
+    link: url,
+    image: displayImageUrl,
+    image_url: displayImageUrl,
+    event_image_url: imageUrl,
+    image_sources: imageCandidates,
+    fallback_image_url: fallbackImageUrl,
+    header_image_url: fallbackImageUrl,
+    capsule: displayImageUrl,
+    capsule_image: displayImageUrl,
+    preview_image_url: displayImageUrl,
+    full_image_url: displayImageUrl || url,
+    rtime32_start_time: date,
+    rtime32_end_time: date,
+    rtime32_last_modified: date,
+    posttime: date,
+    published: date,
+    time_created: date,
+    date,
+    feedlabel: news.feedLabel || news.author || eventLabel,
+    author: news.author || news.feedLabel || eventLabel,
+    comment_count: 0,
+    upvotes: news.upvotes || 0,
+    downvotes: news.downvotes || 0,
+    jsondata,
+    announcement_body: {
+      gid: steamGid || id,
+      clanid: "0",
+      posterid: "0",
+      headline: title,
+      posttime: date,
+      updatetime: date,
+      body: rawBody || summary,
+      commentcount: 0,
+      tags: eventTags,
+      language: 0,
+      hidden: 0,
+      forum_topic_id: "0",
+      event_gid: eventGid || steamGid || id,
+      voteupcount: 0,
+      votedowncount: 0,
+    },
+  };
+};
+
 const steamActivityNewsItemsFromMetadata = (appId: number, metadata: MetadataData) =>
-  uniqueSteamNewsForActivity(metadata)
-    .map((news, index) => {
-      const date = Number(news.date || 0) || Math.floor(Date.now() / 1000) - index * 60;
-      const imageCandidates = steamNewsImageCandidatesForMetadata(metadata, news);
-      const imageUrl = imageCandidates[0] || "";
-      const fallbackImageUrl = steamAppHeaderImage(metadata.steam_appid);
-      const displayImageUrl = imageUrl || fallbackImageUrl;
-      const eventType = normalizeDeckySteamActivityType(news.event_type || news.type);
-      const eventTags = deckySteamActivityTypeTags(eventType);
-      const eventLabel = deckySteamActivityTypeLabel(eventType);
-      const rawBody = steamNewsRawBodyForModal(news.raw_body || news.body || news.summary || "");
-      const summary = eventType === 12 ? "" : cleanSteamNewsDisplayText(news.summary || news.title || "");
-      const title = cleanSteamNewsDisplayText(news.title || metadata.title || "Steam news");
-      const url = news.url || metadata.steam_store_url || "";
-      const id = deckyActivityId(appId, index, date);
-      const steamGid = numericSteamNewsGid(news.gid || news.news_id || news.announcement_gid || news.event_gid || news.id || news.url);
-      const eventGid = numericSteamNewsGid(news.event_gid || news.gid || news.news_id || news.announcement_gid || news.id || news.url);
-      const jsondata = JSON.stringify({
-        localized_title_image: displayImageUrl,
-        localized_capsule_image: displayImageUrl,
-        localized_spotlight_image: displayImageUrl,
-        localized_summary: summary,
-        localized_body: rawBody,
-        store_url: url,
-      });
-      return {
-        appid: appId,
-        gid: steamGid || id,
-        id,
-        news_id: steamGid || id,
-        announcement_gid: steamGid || id,
-        clan_steamid: "103582791429521412",
-        event_name: title,
-        event_type: eventType,
-        type: eventType,
-        title,
-        headline: title,
-        description: summary,
-        summary,
-        body: cleanSteamNewsDisplayText(news.body || summary),
-        raw_body: rawBody,
-        contents: summary,
-        url,
-        external_url: url,
-        link: url,
-        image: displayImageUrl,
-        image_url: displayImageUrl,
-        event_image_url: imageUrl,
-        image_sources: imageCandidates,
-        fallback_image_url: fallbackImageUrl,
-        header_image_url: fallbackImageUrl,
-        capsule: displayImageUrl,
-        capsule_image: displayImageUrl,
-        preview_image_url: displayImageUrl,
-        full_image_url: displayImageUrl || url,
-        rtime32_start_time: date,
-        rtime32_end_time: date,
-        rtime32_last_modified: date,
-        posttime: date,
-        published: date,
-        time_created: date,
-        date,
-        feedlabel: news.feedLabel || news.author || eventLabel,
-        author: news.author || news.feedLabel || eventLabel,
-        comment_count: 0,
-        upvotes: 0,
-        downvotes: 0,
-        jsondata,
-        announcement_body: {
-          gid: steamGid || id,
-          clanid: "0",
-          posterid: "0",
-          headline: title,
-          posttime: date,
-          updatetime: date,
-          body: rawBody || summary,
-          commentcount: 0,
-          tags: eventTags,
-          language: 0,
-          hidden: 0,
-          forum_topic_id: "0",
-          event_gid: eventGid || steamGid || id,
-          voteupcount: 0,
-          votedowncount: 0,
-        },
-      };
-    });
+  uniqueSteamNewsForActivity(metadata).map((news, index) => steamActivityNewsItemFromMetadata(appId, metadata, news, index));
 
 export const steamActivityPayloadForApp = async (appId: number) => {
   const lifecycleGeneration = compatibilityLifecycleSnapshot();
@@ -326,7 +337,6 @@ export const steamActivityPayloadForApp = async (appId: number) => {
 
 const STEAM_POSTED_ANNOUNCEMENT_EVENT_TYPE = 1002;
 const STEAM_PARTNER_EVENT_TYPE_NEWS = 28;
-const DECKY_SUPPORTED_STEAM_ACTIVITY_TYPES = new Set([12, 13, 14, 15, 23, 24, 25, 28, 35]);
 /** Resolved per call so the feed follows the current language. */
 const deckySteamActivityTypeLabel = (type: number): string => {
   switch (type) {
@@ -339,26 +349,39 @@ const deckySteamActivityTypeLabel = (type: number): string => {
     case 25: return t("activity.eventChallenge");
     case 28: return t("activity.news");
     case 35: return t("activity.inGameEvent");
-    default: return t("activity.news");
+    // Steam already has a translated name for every other type.
+    default: return steamText(`#PartnerEvent_${type}`) ?? t("activity.news");
   }
 };
+/** Its keys are the supported types; keep them the same as STEAM_ACTIVITY_EVENT_TYPES in the backend. */
 const DECKY_STEAM_ACTIVITY_TYPE_TAGS: Record<number, string[]> = {
+  10: ["release", "decky_metadata"],
+  11: ["broadcast", "decky_metadata"],
   12: ["patchnotes", "update", "decky_metadata"],
   13: ["update", "decky_metadata"],
   14: ["majorupdate", "update", "decky_metadata"],
   15: ["dlc", "release", "decky_metadata"],
+  16: ["release", "decky_metadata"],
+  21: ["discount", "decky_metadata"],
+  22: ["xp", "event", "decky_metadata"],
   23: ["loot", "event", "decky_metadata"],
   24: ["perks", "event", "decky_metadata"],
   25: ["challenge", "event", "decky_metadata"],
+  26: ["contest", "event", "decky_metadata"],
+  27: ["event", "decky_metadata"],
   28: ["news", "decky_metadata"],
+  29: ["beta", "release", "decky_metadata"],
+  30: ["update", "decky_metadata"],
+  31: ["freetrial", "decky_metadata"],
+  32: ["season", "release", "decky_metadata"],
+  33: ["season", "update", "decky_metadata"],
   35: ["ingame", "event", "decky_metadata"],
 };
 const normalizeDeckySteamActivityType = (value: unknown) => {
   const type = Number(value || 0) || STEAM_PARTNER_EVENT_TYPE_NEWS;
-  return DECKY_SUPPORTED_STEAM_ACTIVITY_TYPES.has(type) ? type : STEAM_PARTNER_EVENT_TYPE_NEWS;
+  return DECKY_STEAM_ACTIVITY_TYPE_TAGS[type] ? type : STEAM_PARTNER_EVENT_TYPE_NEWS;
 };
 const deckySteamActivityTypeTags = (type: number) => DECKY_STEAM_ACTIVITY_TYPE_TAGS[type] || DECKY_STEAM_ACTIVITY_TYPE_TAGS[28];
-const isDeckyPatchNoteActivity = (item: any) => normalizeDeckySteamActivityType(item?.event_type || item?.type) === 12;
 type DeckyNativeActivityDay = {
   isValid: boolean;
   events: any[];
@@ -430,6 +453,15 @@ const deckyNativePartnerEventIdsByApp = () => {
     host[DECKY_NATIVE_PARTNER_EVENT_IDS_WINDOW_KEY] = idsByApp;
   }
   return idsByApp;
+};
+
+/** A post that nothing has read yet; `event` keeps the one built copy for its card and for lookups. */
+type PendingDeckyNativePartnerEvent = { appId: number; steamAppId: number; build: () => any; event?: any };
+const PENDING_DECKY_NATIVE_PARTNER_EVENTS_WINDOW_KEY = "__deckyNativePendingPartnerEvents";
+/** On the window like the built posts, so a page left open from before a plugin reload clears both. */
+const pendingDeckyNativePartnerEvents = () => {
+  const host = globalThis as Record<string, unknown>;
+  return (host[PENDING_DECKY_NATIVE_PARTNER_EVENTS_WINDOW_KEY] ??= new Map()) as Map<string, PendingDeckyNativePartnerEvent>;
 };
 
 const deckyNativePartnerEventKeys = (event: any) => {
@@ -524,8 +556,6 @@ const registerDeckyNativePartnerEventInSteamStore = (event: any, partnerStore?: 
     };
     appendToMapList(store.m_mapAppIDToGIDs, event.appid, canonicalEventGid);
     appendToMapList(store.m_mapAppIDToGIDs, event.reference_appid || event.steam_appid, canonicalEventGid);
-    const clanAccountId = event.clanSteamID?.GetAccountID?.();
-    appendToMapList(store.m_mapClanToGIDs, clanAccountId, canonicalEventGid);
     if (canonicalEventGid && typeof store.GetPartnerEventChangeCallback === "function") {
       store.GetPartnerEventChangeCallback(canonicalEventGid)?.Dispatch?.(event);
     }
@@ -535,6 +565,10 @@ const registerDeckyNativePartnerEventInSteamStore = (event: any, partnerStore?: 
 };
 
 const clearDeckyNativePartnerEventsForApp = (appId: number) => {
+  const pendingEvents = pendingDeckyNativePartnerEvents();
+  for (const [gid, pending] of pendingEvents) {
+    if (pending.appId === appId) pendingEvents.delete(gid);
+  }
   const idsByApp = deckyNativePartnerEventIdsByApp();
   const ids = new Set(idsByApp.get(appId) || []);
   const eventGids = new Set<string>();
@@ -586,7 +620,6 @@ const clearDeckyNativePartnerEventsForApp = (appId: number) => {
         if (ids.has(key) || ids.has(eventId)) store.m_mapAnnouncementBodyToEvent?.delete(key);
       });
       removeFromListMap(store.m_mapAppIDToGIDs);
-      removeFromListMap(store.m_mapClanToGIDs);
     } catch (error) {
       log.warn("patch", "unable to clear native PartnerEvent", error);
     }
@@ -605,9 +638,31 @@ const rememberDeckyNativePartnerEvent = (event: any) => {
   }
   const cache = deckyNativePartnerEventCache();
   keys.forEach((key) => cache.set(String(key), event));
-  const stores = collectNativePartnerEventStores();
-  if (stores.length) stores.forEach((store) => registerDeckyNativePartnerEventInSteamStore(event, store));
-  else registerDeckyNativePartnerEventInSteamStore(event);
+};
+
+const buildDeckyNativePartnerEvent = (gid: string, pending: PendingDeckyNativePartnerEvent) => {
+  const event = (pending.event ??= pending.build());
+  // The activity may have been cleared or replaced while this lazy post was still unread.
+  const pendingEvents = pendingDeckyNativePartnerEvents();
+  if (pendingEvents.get(gid) !== pending) return event;
+  pendingEvents.delete(gid);
+  rememberDeckyNativePartnerEvent(event);
+  const cache = deckyNativePartnerEventCache();
+  queueMicrotask(() => {
+    if (cache.get(String(event.GID)) !== event) return;
+    const stores = collectNativePartnerEventStores();
+    if (stores.length) stores.forEach((store) => registerDeckyNativePartnerEventInSteamStore(event, store));
+    else registerDeckyNativePartnerEventInSteamStore(event);
+  });
+  return event;
+};
+
+/** Every post, or the posts of one app; builds the ones that nothing has read yet. */
+const deckyNativePartnerEventsForApp = (appId = 0) => {
+  for (const [gid, pending] of pendingDeckyNativePartnerEvents()) {
+    if (!appId || pending.appId === appId || pending.steamAppId === appId) buildDeckyNativePartnerEvent(gid, pending);
+  }
+  return Array.from(deckyNativePartnerEventCache().values());
 };
 
 const cloneDeckyNativePartnerEventForRoute = (event: any, requestedKey?: unknown) => {
@@ -617,24 +672,18 @@ const cloneDeckyNativePartnerEventForRoute = (event: any, requestedKey?: unknown
   // Steam's event overlay validates with a strict `event.GID == initialEventID` check.
   // Activity cards, old announcements and Store News routes may pass either the numeric
   // announcement id or the `old_announce_<gid>` event id, so return a route-local
-  // clone whose GID matches the key Steam asked for while keeping AnnouncementGID
-  // numeric for the real announcement data.
+  // clone whose GID matches the key Steam asked for. The clone keeps the real
+  // AnnouncementGID, because Steam sends votes to it, and shares the vote counts.
   const routeGid = raw || String(event?.GID || (numericGid ? `old_announce_${numericGid}` : "0"));
-  return {
-    ...event,
-    GID: routeGid,
-    gid: routeGid,
-    event_gid: routeGid,
-    AnnouncementGID: numericGid || event?.AnnouncementGID || event?.announcement_gid || "0",
-    announcement_gid: numericGid || event?.announcement_gid || event?.AnnouncementGID || "0",
-    announcementGID: numericGid || event?.announcementGID || event?.AnnouncementGID || "0",
-    GetAnnouncementGID: () => numericGid || event?.AnnouncementGID || event?.announcement_gid || "0",
-  };
+  const clone = Object.create(Object.getPrototypeOf(event), Object.getOwnPropertyDescriptors(event));
+  return Object.assign(clone, { GID: routeGid, gid: routeGid, event_gid: routeGid });
 };
 
 export const deckyNativePartnerEventForGid = (value: unknown, cloneForRoute = false) => {
   const raw = String(value || "").trim();
   const gid = numericSteamNewsGid(raw);
+  const pending = gid ? pendingDeckyNativePartnerEvents().get(gid) : undefined;
+  if (pending) buildDeckyNativePartnerEvent(gid, pending);
   const cache = deckyNativePartnerEventCache();
   const event = (raw && cache.get(raw)) || (gid && (cache.get(String(gid)) || cache.get(`old_announce_${gid}`))) || null;
   return cloneForRoute ? cloneDeckyNativePartnerEventForRoute(event, raw || gid) : event;
@@ -650,6 +699,65 @@ export const deckyNativePartnerEventDiscussionUrl = (steamAppId: number, gid: st
     ? `https://steamcommunity.com/games/${steamAppId}/announcements/detail/${gid}`
     : fallbackUrl || "";
 
+type NewsVoteService = { RateClanAnnouncement: (...args: any[]) => any };
+
+const findNewsVoteService = (): NewsVoteService | undefined =>
+  findModuleChild((module: any) => {
+    if (!module || typeof module !== "object") return undefined;
+    for (const prop in module) {
+      const candidate = module[prop];
+      if (
+        candidate &&
+        typeof candidate === "object" &&
+        typeof candidate.RateClanAnnouncement === "function" &&
+        typeof candidate.GetClanAnnouncementVoteForUser === "function"
+      ) return candidate;
+    }
+    return undefined;
+  });
+
+let newsVotesBlocked = false;
+const STEAM_RESULT_FAIL = 2;
+
+/** A post without its Steam group cannot get a vote, so a vote on it must not be sent. */
+export const installNewsVoteBlock = (unpatchers: Unpatch[], service = findNewsVoteService()) => {
+  if (!service) {
+    log.warn("patch", "news vote service not found");
+    return;
+  }
+  const unpatch = patchMethod(service, "RateClanAnnouncement", (_thisValue, original, args) => {
+    const request = args[1];
+    const clanAccountId = request?.clan_accountid ?? request?.Body?.()?.clan_accountid?.();
+    // Only our posts without a group have group 0; a real group never does.
+    return clanAccountId === 0 ? Promise.resolve({ GetEResult: () => STEAM_RESULT_FAIL }) : original(...args);
+  });
+  newsVotesBlocked = true;
+  unpatchers.push(() => {
+    newsVotesBlocked = false;
+    unpatch();
+  });
+};
+
+/** Steam's own map type is observable, so the shown count changes when the user votes. */
+const newVoteCounts = (up: number, down: number): Map<"up" | "down", number> => {
+  const counts: Array<["up" | "down", number]> = [["up", up], ["down", down]];
+  try {
+    const store = (deckyNativePartnerEventStore() || collectNativePartnerEventStores()[0]) as NativePartnerEventStore | undefined;
+    const votes = new (store?.m_mapExistingEvents?.constructor as MapConstructor)(counts);
+    if (votes.get("up") === up) return votes;
+  } catch {
+    // Without Steam's map type, the shown count changes only when the post is opened again.
+  }
+  return new Map(counts);
+};
+
+/** The 64-bit Steam ID of a group is this number plus the group's account ID. */
+const STEAM_GROUP_ID_BASE = 103582791429521408n;
+
+// Steam's event maps are MobX maps: they deep-copy a plain object on every set, once per event key.
+// Any other prototype makes them keep the reference.
+const PARTNER_EVENT_PROTOTYPE = {};
+
 const makeDeckyNativePartnerEvent = (appId: number, steamAppId: number, item: any, index: number) => {
   const date = Number(item.date || item.posttime || item.published || 0) || Math.floor(Date.now() / 1000) - index * 60;
   const announcementGid = numericSteamNewsGid(item.announcement_gid || item.news_id || item.gid || item.id || item.url);
@@ -662,7 +770,9 @@ const makeDeckyNativePartnerEvent = (appId: number, steamAppId: number, item: an
   const body = cleanSteamNewsDisplayText(item.body || item.content || item.description || item.summary || title);
   const images = collectSteamNewsImages(steamAppId, item);
   const primaryImage = images[0] || "";
-  const clanSteamID = fakeSteamId(0, String(item.clan_steamid || "103582791429521412"));
+  const clanAccountId = Number(item.clan_account_id) || 0;
+  const clanSteamID = fakeSteamId(clanAccountId, String(STEAM_GROUP_ID_BASE + BigInt(clanAccountId || 4)));
+  const votes = newVoteCounts(Number(item.upvotes) || 0, Number(item.downvotes) || 0);
   const type = normalizeDeckySteamActivityType(item.event_type || item.type);
   const isPatchNote = type === 12;
   const eventLabel = deckySteamActivityTypeLabel(type);
@@ -710,8 +820,12 @@ const makeDeckyNativePartnerEvent = (appId: number, steamAppId: number, item: an
     rtime32_start_time: date,
     rtime32_end_time: date,
     rtime32_last_modified: date,
-    nVotesUp: Number(item.upvotes || 0) || 0,
-    nVotesDown: Number(item.downvotes || 0) || 0,
+    get nVotesUp() {
+      return votes.get("up") ?? 0;
+    },
+    get nVotesDown() {
+      return votes.get("down") ?? 0;
+    },
     nCommentCount: Number(item.comment_count || 0) || 0,
     forumTopicGID: item.forumTopicGID || item.forum_topic_id || "0",
     clanSteamID,
@@ -763,6 +877,11 @@ const makeDeckyNativePartnerEvent = (appId: number, steamAppId: number, item: an
     GetEndTimeAndDateUnixSeconds: () => date,
     GetPostTimeAndDateUnixSeconds: () => date,
     GetAnnouncementGID: () => announcementGid || gid || "0",
+    // Steam calls this before it sends a vote. Without a group, the error stops the vote when nothing blocks it.
+    UpdateVoteCount: (vote, change) => {
+      if (clanAccountId) votes.set(vote, Math.max(0, (votes.get(vote) ?? 0) + change));
+      else if (!newsVotesBlocked) throw new Error("Voting is not available for this post");
+    },
     BHasAnnouncementGID: () => !!(announcementGid || gid),
     GetAppID: () => appId,
     GetReferenceAppID: () => steamAppId || appId,
@@ -850,32 +969,48 @@ const makeDeckyNativePartnerEvent = (appId: number, steamAppId: number, item: an
     GetStoreNewsURL: () => steamAppId && (announcementGid || eventGid || gid) ? `https://store.steampowered.com/news/app/${steamAppId}/view/${announcementGid || eventGid || gid}` : announcementUrl,
     url: announcementUrl,
   };
-  rememberDeckyNativePartnerEvent(partnerEvent);
+  Object.setPrototypeOf(partnerEvent, PARTNER_EVENT_PROTOTYPE);
   return partnerEvent;
 };
 
-const makeDeckyNativeActivityEvent = (appId: number, metadata: MetadataData, item: any, index: number) => {
-  const steamAppId = Number(metadata.steam_appid || item.appid || appId) || appId;
-  const partnerEvent = makeDeckyNativePartnerEvent(appId, steamAppId, item, index);
-  const date = Number(partnerEvent.postTime || 0) || Math.floor(Date.now() / 1000) - index * 60;
-  const gid = numericSteamNewsGid(partnerEvent.GID || item.url) || String(date);
-  const actor = fakeSteamId(0, String(item.clan_steamid || "103582791429521412"));
-  // Steam's Nov 11 posted-announcement card reads `event.preview` for its body and
-  // gates on `BCanRender()`; both derive from the partner event we already hold.
-  const preview = {
-    gid: partnerEvent.GID,
-    gidAnnouncement: partnerEvent.AnnouncementGID,
-    unTimeLastMod: date,
-    appid: partnerEvent.appid,
-    clanAccountID: partnerEvent.clanSteamID.GetAccountID(),
-    eType: partnerEvent.type,
-    strCategory: partnerEvent.GetCategoryAsString(),
-    strTitle: partnerEvent.GetNameWithFallback(),
-    strSummary: partnerEvent.GetSummaryWithFallback(),
-    strSubTitle: partnerEvent.GetSubTitleWithLanguageFallback() ?? "",
-    rtPostTime: partnerEvent.postTime ?? 0,
-    rgCapsuleImages: partnerEvent.GetImgArray(),
+type DeckyNativeActivityNewsEntry = {
+  news: any;
+  sourceIndex: number;
+  date: number;
+  gid: string;
+  steamAppId: number;
+};
+
+const makeDeckyNativeActivityEvent = (appId: number, metadata: MetadataData, entry: DeckyNativeActivityNewsEntry, index: number) => {
+  const { news, sourceIndex, date, gid, steamAppId } = entry;
+  const actor = fakeSteamId(0, "103582791429521412");
+  const pending: PendingDeckyNativePartnerEvent = {
+    appId,
+    steamAppId,
+    build: () => makeDeckyNativePartnerEvent(appId, steamAppId, steamActivityNewsItemFromMetadata(appId, metadata, news, sourceIndex, date), index),
   };
+  pendingDeckyNativePartnerEvents().set(gid, pending);
+  let preview: any;
+  const getPartnerEvent = () => pending.event ?? buildDeckyNativePartnerEvent(gid, pending);
+  // Steam's Nov 11 posted-announcement card reads `event.preview` for its body and
+  // gates on `BCanRender()`; both derive from the partner event.
+  const getPreview = () => (preview ||= (() => {
+    const event = getPartnerEvent();
+    return {
+      gid: event.GID,
+      gidAnnouncement: event.AnnouncementGID,
+      unTimeLastMod: date,
+      appid: event.appid,
+      clanAccountID: event.clanSteamID.GetAccountID(),
+      eType: event.type,
+      strCategory: event.GetCategoryAsString(),
+      strTitle: event.GetNameWithFallback(),
+      strSummary: event.GetSummaryWithFallback(),
+      strSubTitle: event.GetSubTitleWithLanguageFallback() ?? "",
+      rtPostTime: event.postTime ?? 0,
+      rgCapsuleImages: event.GetImgArray(),
+    };
+  })());
   return {
     __deckyNativeActivityEvent: true,
     gameid: String(appId),
@@ -902,29 +1037,29 @@ const makeDeckyNativeActivityEvent = (appId: number, metadata: MetadataData, ite
       return gid;
     },
     get eventModel() {
-      return partnerEvent;
+      return getPartnerEvent();
     },
     get preview() {
-      return preview;
+      return getPreview();
     },
     get forumTopicGID() {
-      return partnerEvent.forumTopicGID;
+      return getPartnerEvent().forumTopicGID;
     },
     get upvotes() {
-      return partnerEvent.nVotesUp;
+      return getPartnerEvent().nVotesUp;
     },
     get downvotes() {
-      return partnerEvent.nVotesDown;
+      return getPartnerEvent().nVotesDown;
     },
     get comment_count() {
-      return partnerEvent.nCommentCount;
+      return getPartnerEvent().nCommentCount;
     },
-    // Native PostedAnnouncement BCanRender() is `preview !== undefined`; ours is built above.
+    // Native PostedAnnouncement BCanRender() is `preview !== undefined`; ours is built on read.
     BCanRender: () => true,
     BIsValid: () => true,
     IsEventLoaded: () => true,
-    GetEvent: async () => partnerEvent,
-    ReloadEvent: async () => partnerEvent,
+    GetEvent: async () => getPartnerEvent(),
+    ReloadEvent: async () => getPartnerEvent(),
     GetParentalFeature: () => 0,
     BUserCanDelete: () => false,
     BSupportsCommentThreads: () => false,
@@ -934,12 +1069,24 @@ const makeDeckyNativeActivityEvent = (appId: number, metadata: MetadataData, ite
 };
 
 const makeDeckyNativeActivity = (appId: number, metadata: MetadataData) => {
-  const items = steamActivityNewsItemsFromMetadata(appId, metadata)
-    .filter((item: any) => numericSteamNewsGid(item.gid || item.news_id || item.announcement_gid || item.id || item.url));
+  const entries = uniqueSteamNewsForActivity(metadata)
+    .map((news, index): DeckyNativeActivityNewsEntry => {
+      const date = Number(news.date || 0) || Math.floor(Date.now() / 1000) - index * 60;
+      const id = deckyActivityId(appId, index, date);
+      const steamGid = numericSteamNewsGid(news.gid || news.news_id || news.announcement_gid || news.event_gid || news.id || news.url);
+      return {
+        news,
+        sourceIndex: index,
+        date,
+        gid: steamGid || numericSteamNewsGid(id),
+        steamAppId: Number(metadata.steam_appid || appId) || appId,
+      };
+    })
+    .filter((entry) => entry.gid);
   clearDeckyNativePartnerEventsForApp(appId);
-  if (!items.length) return null;
-  const events = items
-    .map((item, index) => makeDeckyNativeActivityEvent(appId, metadata, item, index))
+  if (!entries.length) return null;
+  const events = entries
+    .map((entry, index) => makeDeckyNativeActivityEvent(appId, metadata, entry, index))
     .sort((a, b) => Number(b.rtEventTime || 0) - Number(a.rtEventTime || 0));
   const grouped = new Map<number, any[]>();
   for (const event of events) {
@@ -1007,6 +1154,7 @@ export const clearDeckyNativeActivityForApp = (appId: number, store?: any) => {
 
 const clearAllDeckyNativeActivity = () => {
   const appIds = new Set(deckyNativePartnerEventIdsByApp().keys());
+  deckyNativeActivityCache().forEach((_activity, appId) => appIds.add(appId));
   deckyNativePartnerEventCache().forEach((event) => {
     if (event?.__deckyNativePartnerEvent && Number(event.appid) > 0) appIds.add(Number(event.appid));
   });
@@ -1172,9 +1320,9 @@ export const installNativePartnerEventStorePatch = (unpatchers: Unpatch[]) => {
     });
     maybePatch("GetClanEventGIDs", (original, args) => {
       const originalResult = original(...args) || [];
-      const accountId = args[0]?.GetAccountID?.();
-      const deckyGids = Array.from(deckyNativePartnerEventCache().values())
-        .filter((event: any) => !accountId || event?.clanSteamID?.GetAccountID?.() === accountId)
+      // The group is for votes only: our posts stay out of the group's own lists.
+      if (args[0]?.GetAccountID?.()) return originalResult;
+      const deckyGids = deckyNativePartnerEventsForApp()
         .map((event: any) => event?.GID)
         .filter(Boolean);
       return Array.from(new Set([...originalResult, ...deckyGids]));
@@ -1182,7 +1330,8 @@ export const installNativePartnerEventStorePatch = (unpatchers: Unpatch[]) => {
     maybePatch("GetClanEventGIDsForApp", (original, args) => {
       const appId = Number(args[0]);
       const originalResult = original(...args) || [];
-      const deckyGids = Array.from(deckyNativePartnerEventCache().values())
+      if (!appId) return originalResult;
+      const deckyGids = deckyNativePartnerEventsForApp(appId)
         .filter((event: any) => Number(event?.appid) === appId || Number(event?.reference_appid || event?.steam_appid) === appId)
         .map((event: any) => event?.GID)
         .filter(Boolean);
@@ -1190,13 +1339,10 @@ export const installNativePartnerEventStorePatch = (unpatchers: Unpatch[]) => {
     });
     maybePatch("GetRankedClanEvents", (original, args) => {
       const originalResult = original(...args) || [];
-      const clanAccountId = args[0]?.GetAccountID?.();
+      if (args[0]?.GetAccountID?.()) return originalResult;
       const appId = Number(args[1] || 0);
-      const deckyEvents = Array.from(deckyNativePartnerEventCache().values()).filter((event: any) => {
-        const clanMatches = !clanAccountId || event?.clanSteamID?.GetAccountID?.() === clanAccountId;
-        const appMatches = !appId || Number(event?.appid) === appId || Number(event?.reference_appid || event?.steam_appid) === appId;
-        return clanMatches && appMatches;
-      });
+      const deckyEvents = deckyNativePartnerEventsForApp(appId).filter((event: any) =>
+        !appId || Number(event?.appid) === appId || Number(event?.reference_appid || event?.steam_appid) === appId);
       return Array.from(new Map([...originalResult, ...deckyEvents].map((event: any) => [String(event?.GID || event?.AnnouncementGID), event])).values());
     });
     maybePatch("LoadPartnerEventFromAnnoucementGID", (original, args) => {
@@ -1241,8 +1387,9 @@ export const installNativePartnerEventStorePatch = (unpatchers: Unpatch[]) => {
       const appId = Number(args[2] || 0);
       const direct = deckyNativePartnerEventForGid(requestedId, true);
       if (direct) return Promise.resolve([direct]);
-      const appEvents = Array.from(deckyNativePartnerEventCache().values()).filter((event: any) => {
-        return appId && (Number(event?.appid) === appId || Number(event?.reference_appid || event?.steam_appid) === appId);
+      if (!appId) return original(...args);
+      const appEvents = deckyNativePartnerEventsForApp(appId).filter((event: any) => {
+        return Number(event?.appid) === appId || Number(event?.reference_appid || event?.steam_appid) === appId;
       });
       if (appEvents.length) return Promise.resolve(appEvents);
       return original(...args);
@@ -1475,11 +1622,12 @@ export const installNativeNewsHistoryRedirects = (unpatchers: Unpatch[]) => {
   try {
     const browserHistory = historyWindow.history;
     for (const methodName of ["pushState", "replaceState"] as const) {
-      const original = browserHistory?.[methodName];
-      if (typeof original !== "function") continue;
+      if (typeof browserHistory?.[methodName] !== "function") continue;
       let active = true;
-      const patched = function (this: History, ...args: any[]) {
-        if (!active) return original.apply(this, args as any);
+      // Decky's patch calls the browser from its own script. The same call from this bundle took
+      // about 10 ms once per game page on SteamOS, right before Play gets focus.
+      const patch = replacePatch(browserHistory, methodName, (args) => {
+        if (!active) return callOriginal;
         const target = String(args[2] || "");
         const state = historyStateFromArgs(args);
         if (methodName === "pushState" && shouldReplaceDeckyNativeNewsPush(target, state)) {
@@ -1503,32 +1651,26 @@ export const installNativeNewsHistoryRedirects = (unpatchers: Unpatch[]) => {
           }
         }
 
-        const navigation = deckyNativeNewsNavigation;
-        const navigationChanged = deckyNativeNewsNavigationChanges(target, state);
-        let callArgs = args;
+        if (clearNavigationAfterReplace || deckyNativeNewsNavigationChanges(target, state)) {
+          deckyNativeNewsNavigation = null;
+        }
         try {
           if (target.toLowerCase().includes("steamweb")) {
             const { state: newState, rewrote } = rewriteSteamwebNavState(args[0]);
-            if (rewrote) callArgs = [newState, args[1], args[2]];
+            if (rewrote) args[0] = newState;
           }
         } catch {
           // Steam navigation must continue even if the redirect probe fails.
         }
-        try {
-          return original.apply(this, callArgs as any);
-        } finally {
-          if (
-            deckyNativeNewsNavigation === navigation &&
-            (clearNavigationAfterReplace || navigationChanged)
-          ) {
-            deckyNativeNewsNavigation = null;
-          }
-        }
-      };
-      (browserHistory as any)[methodName] = patched;
+        return callOriginal;
+      });
       unpatchers.push(() => {
-        if ((browserHistory as any)[methodName] === patched) (browserHistory as any)[methodName] = original;
-        else active = false;
+        active = false;
+        try {
+          patch.unpatch();
+        } catch {
+          // Another plugin's wrapper hides Decky's patch chain; the handler is already off.
+        }
       });
     }
   } catch (error) {

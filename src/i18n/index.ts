@@ -214,13 +214,23 @@ export const formatDate = (value: Date | number, options?: Intl.DateTimeFormatOp
 export const formatTime = (value: Date | number, options?: Intl.DateTimeFormatOptions): string =>
   new Intl.DateTimeFormat(currentLocale(), options ?? DEFAULT_TIME).format(value);
 
+// Hours show on every game page, and creating a formatter takes longer than drawing the row.
+let hoursFormat: { locale: string; format: Intl.NumberFormat } | undefined;
+const formatHoursValue = (hours: number): string => {
+  const locale = currentLocale();
+  if (hoursFormat?.locale !== locale) {
+    hoursFormat = { locale, format: new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) };
+  }
+  return hoursFormat.format.format(hours);
+};
+
 export const formatHours = (hours: number): string =>
   t("common.hours", {
     count: hours,
-    value: formatNumber(hours, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+    value: formatHoursValue(hours),
   });
 
 export const formatHoursShort = (hours: number): string =>
   t("common.hoursShort", {
-    value: formatNumber(hours, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+    value: formatHoursValue(hours),
   });

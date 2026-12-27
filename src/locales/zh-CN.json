@@ -293,6 +293,8 @@
     },
     "compat": {
       "title": "兼容性状态",
+      "showStatus": "在非 Steam 游戏上显示兼容性状态",
+      "showStatusDescription": "关闭后，插件不会添加兼容性徽章，Steam 会显示其自身状态。你的选择会被保留。",
       "defaultStatus": "默认兼容性状态",
       "applyDefaultTo": "应用默认值到",
       "categoryAutomatic": "自动",
@@ -987,6 +989,7 @@
     "compatibilityScopeSaveError": "无法保存默认兼容性范围：{{error}}",
     "compatibilitySaved": "已保存默认兼容性状态",
     "compatibilityScopeSaved": "已保存默认兼容性范围",
+    "compatibilityShownSaveError": "无法保存兼容性状态设置：{{error}}",
     "updateChannelSaveError": "无法保存更新通道",
     "automaticUpdateSaveError": "无法保存自动更新设置",
     "cacheCleared": "元数据缓存已清除",
@@ -1244,6 +1247,7 @@
       "finishedDescription": "Show a finished indicator on this game's cover in Home and Library."
     },
     "compat": {
+      "statusOff": "兼容性状态已在设置中关闭。你的选择会被保存，但不会显示。",
       "statusLabel": "状态",
       "useGlobalDefault": "使用全局默认值",
       "followValve": "跟随 Valve",

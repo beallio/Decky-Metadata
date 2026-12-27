@@ -4,6 +4,45 @@ All notable changes to this project are documented here in Keep a Changelog form
 
 ## [Unreleased]
 
+## [0.9.2] - 2026-12-27
+
+Faster game pages, more Steam news and ratings, and a compatibility status switch
+
+### Added
+
+- **Show compatibility status on non-Steam games** in **Settings → Compatibility
+  status**. Turn it off to let Steam show its own status. Your choices stay
+  saved and come back when you turn it on again.
+- Rate Steam news posts for non-Steam games with **Rate Up** or the thumbs-down
+  button. Ratings are public and come from your Steam account. You can switch
+  between up and down, but Steam has no way to remove a rating.
+- More kinds of Steam news post for non-Steam games, such as game releases, beta
+  releases, contests, livestreams, and discounts on DLC or items. For games with
+  news saved by an older version, new kinds of post and ratings can take about a
+  day to appear.
+
+### Changed
+
+- Game pages open faster and **Play** turns green sooner. HowLongToBeat times,
+  the ProtonDB button, and trailers slow the page much less.
+- Non-Steam games with Steam news open much faster the first time after Steam
+  starts, even with all badges off.
+- News downloads less data. It gets the full list only when there is a new post,
+  and once a day to pick up edits.
+
+### Fixed
+
+- The first game page after Steam starts no longer freezes for about half a
+  second, so mini achievements appear sooner. The freeze came from loading the
+  ProtonDB button.
+- Mini achievements no longer appear up to a second late, or not at all, when a
+  game page loads slowly.
+- Disabling the plugin removes **Edit Metadata...**, its pages, and its changes
+  to game pages, even when another plugin changes the same parts of Steam.
+  (#129)
+- **Debug Logging** no longer writes thousands of lines at once with large
+  libraries. This slowed Steam and pushed useful lines out of the log. (#129)
+
 ## [0.9.1] - 2026-12-23
 
 Faster Steam with large libraries, and better PlayTime sync

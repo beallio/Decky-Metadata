@@ -1,12 +1,13 @@
 import type { CompatibilityDefaultScope, DeckCompatibilityCategory } from "./types";
 
-type CompatibilityPolicySaveKind = "category" | "scope";
+type CompatibilityPolicySaveKind = "category" | "scope" | "shown";
 
 type CompatibilityPolicySave = {
   id: number;
   lifecycleGeneration: number;
   category: DeckCompatibilityCategory | null;
   scope: CompatibilityDefaultScope;
+  shown: boolean;
   pendingKind: CompatibilityPolicySaveKind | null;
   error: string;
 };
@@ -64,6 +65,7 @@ export const beginCompatibilityPolicySave = (
   lifecycleGeneration: number,
   category: DeckCompatibilityCategory | null,
   scope: CompatibilityDefaultScope,
+  shown: boolean,
 ) => {
   const id = runtime.policySaveId + 1;
   runtime.policySaveId = id;
@@ -72,6 +74,7 @@ export const beginCompatibilityPolicySave = (
     lifecycleGeneration,
     category,
     scope,
+    shown,
     pendingKind: kind,
     error: "",
   };
@@ -85,6 +88,7 @@ export const settleCompatibilityPolicySave = (
   lifecycleGeneration: number,
   category: DeckCompatibilityCategory | null,
   scope: CompatibilityDefaultScope,
+  shown: boolean,
   error = "",
 ) => {
   if (
@@ -99,6 +103,7 @@ export const settleCompatibilityPolicySave = (
     lifecycleGeneration,
     category,
     scope,
+    shown,
     pendingKind: null,
     error,
   };

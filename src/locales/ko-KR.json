@@ -293,6 +293,8 @@
     },
     "compat": {
       "title": "호환성 상태",
+      "showStatus": "비Steam 게임에 호환성 상태 표시",
+      "showStatusDescription": "끄면 플러그인이 호환성 배지를 추가하지 않으며 Steam이 자체 상태를 표시합니다. 선택한 내용은 유지됩니다.",
       "defaultStatus": "기본 호환성 상태",
       "applyDefaultTo": "기본값 적용 대상",
       "categoryAutomatic": "자동",
@@ -987,6 +989,7 @@
     "compatibilityScopeSaveError": "호환성 기본값 적용 범위를 저장할 수 없습니다: {{error}}",
     "compatibilitySaved": "기본 호환성 상태를 저장했습니다",
     "compatibilityScopeSaved": "기본 호환성 적용 범위를 저장했습니다",
+    "compatibilityShownSaveError": "호환성 상태 설정을 저장할 수 없습니다: {{error}}",
     "updateChannelSaveError": "업데이트 채널을 저장할 수 없습니다",
     "automaticUpdateSaveError": "자동 업데이트 설정을 저장할 수 없습니다",
     "cacheCleared": "메타데이터 캐시를 지웠습니다",
@@ -1244,6 +1247,7 @@
       "finishedDescription": "Show a finished indicator on this game's cover in Home and Library."
     },
     "compat": {
+      "statusOff": "설정에서 호환성 상태가 꺼져 있습니다. 선택한 내용은 저장되지만 표시되지 않습니다.",
       "statusLabel": "상태",
       "useGlobalDefault": "전역 기본값 사용",
       "followValve": "Valve 따르기",

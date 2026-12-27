@@ -5,6 +5,7 @@ vi.mock("@decky/ui", () => ({
   DialogControlsSectionHeader: "DialogControlsSectionHeader",
   DropdownItem: "DropdownItem",
   Field: "Field",
+  ToggleField: "ToggleField",
 }));
 vi.mock("../../styles", () => ({
   compactTextStyle: {},
@@ -31,6 +32,7 @@ const nodes = (node: unknown): Node[] => {
 
 
 const onCompatibilityDefaultScopeChange = vi.fn();
+const onCompatibilityStatusShownChange = vi.fn();
 
 const render = (overrides: {
   compatibilityDefault?: DeckCompatibilityCategory | null;
@@ -38,6 +40,8 @@ const render = (overrides: {
   compatibilityDefaultBusy?: boolean;
   compatibilityDefaultScope?: CompatibilityDefaultScope;
   compatibilityDefaultScopeBusy?: boolean;
+  compatibilityStatusShown?: boolean;
+  compatibilityStatusShownBusy?: boolean;
 } = {}) => CompatibilityBody({
   compatibilityDefault: 3,
   compatibilityDefaultLoaded: true,
@@ -45,8 +49,11 @@ const render = (overrides: {
   compatibilityDefaultError: "",
   compatibilityDefaultScope: "all",
   compatibilityDefaultScopeBusy: false,
+  compatibilityStatusShown: true,
+  compatibilityStatusShownBusy: false,
   onCompatibilityDefaultChange: vi.fn(),
   onCompatibilityDefaultScopeChange,
+  onCompatibilityStatusShownChange,
   ...overrides,
 });
 
@@ -57,6 +64,28 @@ const scopeDropdown = (overrides: Parameters<typeof render>[0] = {}) => {
   if (!found?.props) throw new Error("compatibility scope dropdown is missing");
   return found.props;
 };
+
+describe("CompatibilityBody status switch", () => {
+  it("disables both dropdowns while status badges are off and keeps the switch usable", () => {
+    const off = render({ compatibilityStatusShown: false });
+    const dropdowns = nodes(off).filter((node) => node.type === "DropdownItem");
+    expect(dropdowns).toHaveLength(2);
+    expect(dropdowns.every((node) => node.props?.disabled === true)).toBe(true);
+    expect(dropdowns.map((node) => node.props?.selectedOption)).toEqual([3, "all"]);
+    const statusSwitch = nodes(off).find((node) => node.type === "ToggleField");
+    expect(statusSwitch?.props?.checked).toBe(false);
+    expect(statusSwitch?.props?.disabled).toBe(false);
+    expect(statusSwitch?.props?.onChange).toBe(onCompatibilityStatusShownChange);
+  });
+
+  it("disables the status switch while its save is pending", () => {
+    const busy = render({ compatibilityStatusShownBusy: true });
+    const statusSwitch = nodes(busy).find((node) => node.type === "ToggleField");
+    expect(statusSwitch?.props?.disabled).toBe(true);
+    const dropdowns = nodes(busy).filter((node) => node.type === "DropdownItem");
+    expect(dropdowns.every((node) => node.props?.disabled === true)).toBe(true);
+  });
+});
 
 describe("CompatibilityBody default scope", () => {
   it("disables the scope while it cannot be applied or saved", () => {

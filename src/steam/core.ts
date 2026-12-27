@@ -81,6 +81,7 @@ type CompatibilityMetadataState = {
   compatibilityDefaultLoaded: boolean;
   /** Which native non-Steam shortcuts inherit the numeric global default. */
   compatibilityDefaultScope: CompatibilityDefaultScope;
+  compatibilityStatusShown: boolean;
   /** Invalidates stale backend loads after a confirmed save or dismount. */
   compatibilityDefaultGeneration: number;
   /** Distinguishes one plugin mount from async work left by an older mount. */
@@ -128,6 +129,7 @@ const newCompatibilityMetadataState = (): CompatibilityMetadataState => ({
   compatibilityDefault: null,
   compatibilityDefaultLoaded: false,
   compatibilityDefaultScope: "all",
+  compatibilityStatusShown: true,
   compatibilityDefaultGeneration: 0,
   compatibilityLifecycleGeneration: 0,
   compatibilityDefaultLoadPromise: null,
@@ -174,6 +176,7 @@ const compatibilityRuntime = (): CompatibilityRuntime => {
       state.compatibilityPendingLegacyBits = new Set<number>();
     }
     if (typeof state.metadataMatchRevision !== "number") state.metadataMatchRevision = 0;
+    if (typeof state.compatibilityStatusShown !== "boolean") state.compatibilityStatusShown = true;
     if (!(existing.matchRevisionListeners instanceof Set)) {
       existing.matchRevisionListeners = new Set();
     }
@@ -304,6 +307,8 @@ export const compatibilityDefaultSnapshot = () => metadataState.compatibilityDef
 export const compatibilityDefaultLoadedSnapshot = () => metadataState.compatibilityDefaultLoaded;
 
 export const compatibilityDefaultScopeSnapshot = () => metadataState.compatibilityDefaultScope;
+
+export const compatibilityStatusShownSnapshot = () => metadataState.compatibilityStatusShown;
 
 export const compatibilityLifecycleSnapshot = () =>
   metadataState.compatibilityLifecycleGeneration;
@@ -777,8 +782,18 @@ export const isCurrentMetadataEditorRoute = (routeContext: string, appId: number
  * exact plugin editor is part of its selected app's still-mounted detail tree;
  * ordinary Game Info protection remains limited to `isCurrentGameInfoRoute`.
  */
-export const isCurrentMatchedRenderRoute = (routeContext: string, appId: number): boolean =>
-  isCurrentGameDetailRoute(routeContext, appId) || isCurrentMetadataEditorRoute(routeContext, appId);
+export const isCurrentMatchedRenderRoute = (routeContext: string, appId: number): boolean => {
+  // One page render asks this many times for the same app and route.
+  if (matchedRenderRoute?.routeContext !== routeContext || matchedRenderRoute.appId !== appId) {
+    matchedRenderRoute = {
+      routeContext,
+      appId,
+      matched: isCurrentGameDetailRoute(routeContext, appId) || isCurrentMetadataEditorRoute(routeContext, appId),
+    };
+  }
+  return matchedRenderRoute.matched;
+};
+let matchedRenderRoute: { routeContext: string; appId: number; matched: boolean } | undefined;
 
 /**
  * True only for the exact Game Info tab of this app. Other detail tabs share
@@ -947,8 +962,10 @@ export const safeAfterPatch = (
   target: any,
   methodName: string,
   handler: (args: any[], ret: any) => any
-) =>
-  afterPatch(target, methodName, function patchedAfter(this: any, args: any[], ret: any) {
+) => {
+  let active = true;
+  const patch = afterPatch(target, methodName, function patchedAfter(this: any, args: any[], ret: any) {
+    if (!active) return ret;
     try {
       return handler.call(this, args, ret);
     } catch (_error) {
@@ -956,6 +973,17 @@ export const safeAfterPatch = (
       return ret;
     }
   });
+  const unpatch = patch.unpatch;
+  patch.unpatch = () => {
+    active = false;
+    try {
+      unpatch();
+    } catch (_error) {
+      // Another plugin's wrapper hides Decky's patch chain; the handler is already off.
+    }
+  };
+  return patch;
+};
 
 type RouteRenderTarget = { renderFunc?: unknown };
 type RouteRenderPatch = { object: unknown; original: unknown; patchedFunction: unknown; unpatch: Unpatch };

@@ -298,6 +298,8 @@
     },
     "compat": {
       "title": "حالة التوافق",
+      "showStatus": "إظهار حالة التوافق على الألعاب غير التابعة لـ Steam",
+      "showStatusDescription": "عند الإيقاف، لا تضيف الإضافة أي شارات توافق وتعرض Steam حالتها الخاصة. يتم الاحتفاظ باختياراتك.",
       "defaultStatus": "حالة التوافق الافتراضية",
       "applyDefaultTo": "تطبيق الافتراضي على",
       "categoryAutomatic": "تلقائي",
@@ -992,6 +994,7 @@
     "compatibilityScopeSaveError": "تعذّر حفظ نطاق التوافق الافتراضي: {{error}}",
     "compatibilitySaved": "تم حفظ حالة التوافق الافتراضية",
     "compatibilityScopeSaved": "تم حفظ نطاق التوافق الافتراضي",
+    "compatibilityShownSaveError": "تعذّر حفظ إعداد حالة التوافق: {{error}}",
     "updateChannelSaveError": "تعذّر حفظ قناة التحديثات",
     "automaticUpdateSaveError": "تعذّر حفظ إعداد التحديث التلقائي",
     "cacheCleared": "تم مسح ذاكرة البيانات الوصفية المؤقتة",
@@ -1289,6 +1292,7 @@
       "finishedDescription": "Show a finished indicator on this game's cover in Home and Library."
     },
     "compat": {
+      "statusOff": "حالة التوافق متوقفة في الإعدادات. يتم حفظ اختيارك، لكنه لا يظهر.",
       "statusLabel": "الحالة",
       "useGlobalDefault": "استخدام الافتراضي العام",
       "followValve": "اتّباع Valve",

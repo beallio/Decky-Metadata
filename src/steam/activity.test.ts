@@ -1,3 +1,4 @@
+import { autorun, observable } from "mobx";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { MetadataData, NativePartnerEvent } from "../types";
 
@@ -8,7 +9,10 @@ const mocks = vi.hoisted(() => ({
   refreshSteamActivityForApp: vi.fn(),
 }));
 
-vi.mock("@decky/ui", () => ({ findModuleChild: vi.fn() }));
+vi.mock("@decky/ui", async () => ({
+  findModuleChild: vi.fn(),
+  ...await import("../../node_modules/@decky/ui/dist/utils/patcher.js"),
+}));
 vi.mock("./storeCountry", () => ({ accountStoreCountry: mocks.accountStoreCountry }));
 vi.mock("../i18n", () => ({
   currentSteamLanguage: mocks.currentSteamLanguage,
@@ -26,10 +30,12 @@ import {
   clearDeckyNativeActivityForApp,
   configureActivityMetadataLoader,
   deckyNativePartnerEventDiscussionUrl,
+  deckyNativePartnerEventForGid,
   installNativeActivityStorePatch,
   installCommunityFeedPatch,
   installNativeNewsHistoryRedirects,
   installNativePartnerEventStorePatch,
+  installNewsVoteBlock,
   isPublishedFileVoteService,
   refreshDeckyNativeActivityForApp,
   steamHttpHelperFromModule,
@@ -99,6 +105,7 @@ afterEach(() => {
   const host = globalThis as Record<string, unknown>;
   const eventIdsByApp = host.__deckyNativePartnerEventIdsByApp as Map<number, Set<string>> | undefined;
   eventIdsByApp?.forEach((_ids, appId) => clearDeckyNativeActivityForApp(appId));
+  Array.from(deckyNativeActivityCache().keys()).forEach((appId) => clearDeckyNativeActivityForApp(appId));
   Object.keys(metadataCache).forEach((key) => delete metadataCache[key]);
   deckyNativeActivityCache().clear();
   deckyNativePartnerEventCache().clear();
@@ -188,6 +195,22 @@ describe("activity compatibility refresh", () => {
     await vi.waitFor(() => {
       const activity = deckyNativeActivityCache().get(appId) as RepaintActivity | undefined;
       expect(activity?.appActivityByDay?.[0]?.events?.[0]?.preview?.strSummary).toBe("Corps traduit");
+    });
+  });
+
+  it("rebuilds native Activity when only the Steam group arrived", async () => {
+    const appId = 9835;
+    const gid = "12345678901234569";
+    installShortcut(appId);
+    metadataCache[String(appId)] = makeNewsMetadata("Same post", gid);
+    metadataCache[String(appId)].steam_news![0].announcement_gid = gid;
+    const refreshed = makeNewsMetadata("Same post", gid);
+    Object.assign(refreshed.steam_news![0], { announcement_gid: gid, clan_account_id: 37678930 });
+    mocks.refreshSteamActivityForApp.mockResolvedValue(refreshed);
+
+    await steamActivityPayloadForApp(appId);
+    await vi.waitFor(() => {
+      expect(deckyNativePartnerEventForGid(gid)?.clanSteamID.GetAccountID()).toBe(37678930);
     });
   });
 
@@ -657,6 +680,26 @@ describe("native news history navigation", () => {
 });
 
 describe("synthetic PartnerEvent lifecycle", () => {
+  it("is stored by reference in Steam's MobX event map, not deep-copied per key", async () => {
+    const appId = 9711;
+    const gid = "42345678901234567";
+    const events = observable.map<string, unknown>();
+    const host = globalThis as Record<string, unknown>;
+    host.appStore = { GetAppOverviewByAppID: () => ({ appid: appId, app_type: 1073741824, BIsShortcut: () => true }) };
+    host.partnerEventStore = { m_mapExistingEvents: events };
+    metadataCache[String(appId)] = makeNewsMetadata("One post", gid);
+
+    const activity = await refreshDeckyNativeActivityForApp(appId) as {
+      appActivityByDay?: Array<{ events?: Array<{ eventModel?: unknown }> }>;
+    } | null;
+    const event = activity?.appActivityByDay?.[0]?.events?.[0]?.eventModel;
+    expect(event).toBeDefined();
+    expect(deckyNativePartnerEventCache().get(`old_announce_${gid}`)).toBe(event);
+    await Promise.resolve();
+    expect(events.size).toBeGreaterThan(1);
+    for (const stored of events.values()) expect(stored).toBe(event);
+    clearDeckyNativeActivityForApp(appId);
+  });
   it("drops superseded and cleared app events from Steam indexes and unload", async () => {
     const appId = 9701;
     const otherAppId = 9702;
@@ -679,15 +722,26 @@ describe("synthetic PartnerEvent lifecycle", () => {
     metadataCache[String(appId)] = makeNewsMetadata("First old", oldGid);
     metadataCache[String(otherAppId)] = makeNewsMetadata("Other", otherGid);
 
-    await refreshDeckyNativeActivityForApp(appId);
-    await refreshDeckyNativeActivityForApp(otherAppId);
+    const firstActivity = await refreshDeckyNativeActivityForApp(appId) as {
+      appActivityByDay?: Array<{ events?: Array<{ eventModel?: unknown }> }>;
+    } | null;
+    const otherActivity = await refreshDeckyNativeActivityForApp(otherAppId) as {
+      appActivityByDay?: Array<{ events?: Array<{ eventModel?: unknown }> }>;
+    } | null;
+    expect(firstActivity?.appActivityByDay?.[0]?.events?.[0]?.eventModel).toBeDefined();
+    expect(otherActivity?.appActivityByDay?.[0]?.events?.[0]?.eventModel).toBeDefined();
+    await Promise.resolve();
     expect(partnerStore.m_mapExistingEvents.has(`old_announce_${oldGid}`)).toBe(true);
     expect(partnerStore.m_mapAppIDToGIDs.get(55150)).toEqual(
       expect.arrayContaining([`old_announce_${oldGid}`, `old_announce_${otherGid}`]),
     );
 
     metadataCache[String(appId)] = makeNewsMetadata("First replacement", replacementGid);
-    await refreshDeckyNativeActivityForApp(appId);
+    const replacementActivity = await refreshDeckyNativeActivityForApp(appId) as {
+      appActivityByDay?: Array<{ events?: Array<{ eventModel?: unknown }> }>;
+    } | null;
+    expect(replacementActivity?.appActivityByDay?.[0]?.events?.[0]?.eventModel).toBeDefined();
+    await Promise.resolve();
     expect(deckyNativePartnerEventCache().has(`old_announce_${oldGid}`)).toBe(false);
     expect(partnerStore.m_mapExistingEvents.has(`old_announce_${oldGid}`)).toBe(false);
     expect(partnerStore.m_mapAnnouncementBodyToEvent.has(`old_announce_${oldGid}`)).toBe(false);
@@ -713,6 +767,195 @@ describe("synthetic PartnerEvent lifecycle", () => {
     expect(partnerStore.m_mapAnnouncementBodyToEvent.size).toBe(0);
     expect(partnerStore.m_mapAppIDToGIDs.size).toBe(0);
     expect(partnerStore.m_mapClanToGIDs.size).toBe(0);
+  });
+});
+
+describe("lazy native PartnerEvent posts", () => {
+  const makeMultiNewsMetadata = (gids: string[]): MetadataData => ({
+    ...makeMetadata(null, null),
+    steam_appid: 55150,
+    steam_news: gids.map((gid, index) => ({
+      id: gid,
+      gid,
+      title: `Post ${gid}`,
+      summary: `Summary ${gid}`,
+      date: 1700000000 - index * 86400,
+      url: `https://store.steampowered.com/news/app/55150/view/${gid}`,
+    })),
+  });
+  const activityEvents = (activity: unknown) => ((activity as {
+    appActivityByDay?: Array<{ events?: any[] }>;
+  } | null)?.appActivityByDay ?? []).flatMap((day) => day.events ?? []);
+
+  it("builds one post on first read and memoizes eventModel and preview", async () => {
+    const appId = 9820;
+    const gids = ["11111111111111111", "22222222222222222", "33333333333333333"];
+    const events = new Map<string, unknown>();
+    const host = globalThis as Record<string, unknown>;
+    installShortcut(appId);
+    host.partnerEventStore = { m_mapExistingEvents: events };
+    metadataCache[String(appId)] = makeMultiNewsMetadata(gids);
+
+    const activity = await refreshDeckyNativeActivityForApp(appId);
+    const cards = activityEvents(activity);
+    expect(cards).toHaveLength(3);
+    expect(deckyNativePartnerEventCache().size).toBe(0);
+    expect(events.size).toBe(0);
+
+    const preview = cards[0].preview;
+    const model = cards[0].eventModel;
+    expect(model.GID).toBe(`old_announce_${gids[0]}`);
+    expect(deckyNativePartnerEventCache().has(`old_announce_${gids[0]}`)).toBe(true);
+    expect(deckyNativePartnerEventCache().has(`old_announce_${gids[1]}`)).toBe(false);
+    expect(new Set(deckyNativePartnerEventCache().values()).size).toBe(1);
+    expect(cards[0].eventModel).toBe(model);
+    expect(cards[0].preview).toBe(preview);
+    expect(events.size).toBe(0);
+  });
+
+  it("registers a built post in Steam's store only after a microtask", async () => {
+    const appId = 9821;
+    const gid = "12345678901234570";
+    const events = new Map<string, unknown>();
+    const host = globalThis as Record<string, unknown>;
+    installShortcut(appId);
+    host.partnerEventStore = { m_mapExistingEvents: events };
+    metadataCache[String(appId)] = makeNewsMetadata("Deferred post", gid);
+
+    const activity = await refreshDeckyNativeActivityForApp(appId);
+    const event = activityEvents(activity)[0].eventModel;
+    expect(event).toBeDefined();
+    expect(events.size).toBe(0);
+    await Promise.resolve();
+    expect(events.get(`old_announce_${gid}`)).toBe(event);
+  });
+
+  it("returns unbuilt posts by numeric and old-announce gids", async () => {
+    const appId = 9822;
+    const gids = ["21111111111111111", "22222222222222223"];
+    installShortcut(appId);
+    metadataCache[String(appId)] = makeMultiNewsMetadata(gids);
+    const cards = activityEvents(await refreshDeckyNativeActivityForApp(appId));
+    expect(deckyNativePartnerEventCache().size).toBe(0);
+
+    const byNumeric = deckyNativePartnerEventForGid(gids[0]);
+    expect(cards[0].eventModel).toBe(byNumeric);
+    expect(byNumeric?.appid).toBe(appId);
+    expect(byNumeric?.GID).toBe(`old_announce_${gids[0]}`);
+    const byOldAnnounce = deckyNativePartnerEventForGid(`old_announce_${gids[1]}`);
+    expect(byOldAnnounce?.appid).toBe(appId);
+    expect(byOldAnnounce?.GID).toBe(`old_announce_${gids[1]}`);
+  });
+
+  it("lists unbuilt posts from GetClanEventGIDsForApp", async () => {
+    const appId = 9823;
+    const gids = ["31111111111111111", "32222222222222222", "33333333333333333"];
+    const host = globalThis as Record<string, unknown>;
+    const partnerStore = {
+      GetClanEventGIDsForApp: (_appId: number) => ["native-gid"],
+      m_mapExistingEvents: new Map<string, unknown>(),
+    };
+    installShortcut(appId);
+    host.partnerEventStore = partnerStore;
+    host.SteamClient = {};
+    host.appDetailsStore = {};
+    metadataCache[String(appId)] = makeMultiNewsMetadata(gids);
+    await refreshDeckyNativeActivityForApp(appId);
+    expect(deckyNativePartnerEventCache().size).toBe(0);
+
+    const unpatchers: Array<() => void> = [];
+    try {
+      installNativePartnerEventStorePatch(unpatchers);
+      const listed = partnerStore.GetClanEventGIDsForApp(appId);
+      expect(listed).toEqual(expect.arrayContaining(["native-gid", ...gids.map((gid) => `old_announce_${gid}`)]));
+    } finally {
+      unpatchers.splice(0).reverse().forEach((unpatch) => unpatch());
+    }
+  });
+
+  it("keeps the latest shortcut's pending posts when the other shortcut clears", async () => {
+    const firstAppId = 9824;
+    const secondAppId = 9825;
+    const sharedGid = "44444444444444444";
+    const secondGid = "55555555555555555";
+    const host = globalThis as Record<string, unknown>;
+    host.appStore = {
+      GetAppOverviewByAppID: (candidate: number) =>
+        candidate === firstAppId || candidate === secondAppId
+          ? { appid: candidate, app_type: 1073741824, BIsShortcut: () => true }
+          : null,
+    };
+    metadataCache[String(firstAppId)] = makeMultiNewsMetadata([sharedGid]);
+    metadataCache[String(secondAppId)] = makeMultiNewsMetadata([sharedGid, secondGid]);
+
+    await refreshDeckyNativeActivityForApp(firstAppId);
+    await refreshDeckyNativeActivityForApp(secondAppId);
+    clearDeckyNativeActivityForApp(firstAppId);
+    const shared = deckyNativePartnerEventForGid(sharedGid);
+    expect(shared?.appid).toBe(secondAppId);
+    const second = deckyNativePartnerEventForGid(secondGid);
+    expect(second?.appid).toBe(secondAppId);
+  });
+
+  it("returns an old post after its activity cleared without caching it", async () => {
+    const appId = 9826;
+    const gid = "66666666666666666";
+    const partnerStore = { m_mapExistingEvents: new Map<string, unknown>() };
+    const host = globalThis as Record<string, unknown>;
+    installShortcut(appId);
+    host.partnerEventStore = partnerStore;
+    metadataCache[String(appId)] = makeNewsMetadata("Cleared post", gid);
+
+    const activity = await refreshDeckyNativeActivityForApp(appId);
+    const event = activityEvents(activity)[0];
+    clearDeckyNativeActivityForApp(appId);
+    const model = event.eventModel;
+    expect(model.GID).toBe(`old_announce_${gid}`);
+    await Promise.resolve();
+    expect(deckyNativePartnerEventCache().size).toBe(0);
+    const idsByApp = host.__deckyNativePartnerEventIdsByApp as Map<number, Set<string>> | undefined;
+    expect(idsByApp?.get(appId)).toBeUndefined();
+    expect(idsByApp?.size ?? 0).toBe(0);
+    expect(partnerStore.m_mapExistingEvents.size).toBe(0);
+  });
+
+  it("does not register a post that was cleared before the microtask ran", async () => {
+    const appId = 9828;
+    const partnerStore = { m_mapExistingEvents: new Map<string, unknown>() };
+    installShortcut(appId);
+    (globalThis as Record<string, unknown>).partnerEventStore = partnerStore;
+    metadataCache[String(appId)] = makeNewsMetadata("Cleared at once", "88888888888888888");
+
+    const card = activityEvents(await refreshDeckyNativeActivityForApp(appId))[0];
+    expect(card.eventModel).toBeDefined();
+    clearDeckyNativeActivityForApp(appId);
+    await Promise.resolve();
+    expect(partnerStore.m_mapExistingEvents.size).toBe(0);
+  });
+
+  it("unload removes an activity whose posts were never built from Steam's activity store", async () => {
+    const appId = 9827;
+    const steamAppId = 55150;
+    const nativeActivity = { nativeSteamActivity: true };
+    const store = { m_mapAppActivity: new Map<number, unknown>([[steamAppId, nativeActivity]]) };
+    const host = globalThis as Record<string, unknown>;
+    installShortcut(appId);
+    host.appActivityStore = store;
+    host.partnerEventStore = { m_mapExistingEvents: new Map<string, unknown>() };
+    host.SteamClient = {};
+    host.appDetailsStore = {};
+    metadataCache[String(appId)] = makeNewsMetadata("Unread post", "77777777777777777");
+    await refreshDeckyNativeActivityForApp(appId, store);
+    expect(store.m_mapAppActivity.has(appId)).toBe(true);
+
+    const unpatchers: Array<() => void> = [];
+    try {
+      installNativePartnerEventStorePatch(unpatchers);
+    } finally {
+      unpatchers.splice(0).reverse().forEach((unpatch) => unpatch());
+    }
+    expect(store.m_mapAppActivity.has(appId)).toBe(false);
+    expect(store.m_mapAppActivity.get(steamAppId)).toBe(nativeActivity);
   });
 });
 
@@ -790,6 +1033,203 @@ describe("steamHttpHelperFromModule", () => {
     const axiosLike = { get: () => undefined, post: () => undefined, request: () => undefined };
     expect(steamHttpHelperFromModule({ g: plain, v: axiosLike })).toBeUndefined();
     expect(steamHttpHelperFromModule(null)).toBeUndefined();
+  });
+});
+
+describe("post types", () => {
+  const host = globalThis as Record<string, unknown>;
+  const postOfType = async (type: number) => {
+    const appId = 9830;
+    const gid = `101010101010101${String(type).padStart(2, "0")}`;
+    installShortcut(appId);
+    metadataCache[String(appId)] = makeNewsMetadata(`Post ${type}`, gid);
+    metadataCache[String(appId)].steam_news![0].event_type = type;
+    await refreshDeckyNativeActivityForApp(appId);
+    return deckyNativePartnerEventForGid(gid);
+  };
+  afterEach(() => {
+    delete host.LocalizationManager;
+  });
+
+  it.each([10, 11, 16, 21, 22, 26, 27, 29, 30, 31, 32, 33])("type %i keeps its type and gets Steam's name", async (type) => {
+    host.LocalizationManager = { LocalizeString: (token: string) => `Steam ${token}` };
+    const post = await postOfType(type);
+    expect(post.GetEventType()).toBe(type);
+    expect(post.GetCategoryAsString()).toBe(`Steam #PartnerEvent_${type}`);
+  });
+
+  it.each([12, 13, 14, 15, 23, 24, 25, 35])("type %i keeps the plugin's own name", async (type) => {
+    host.LocalizationManager = { LocalizeString: (token: string) => `Steam ${token}` };
+    const post = await postOfType(type);
+    expect(post.GetEventType()).toBe(type);
+    expect(post.GetCategoryAsString()).toMatch(/^activity\.(?!news)/);
+  });
+
+  it.each([20, 34, 99])("type %i becomes news", async (type) => {
+    expect((await postOfType(type)).GetEventType()).toBe(28);
+  });
+
+  it.each([
+    ["is missing", undefined],
+    ["fails", { LocalizeString: () => { throw new Error("not ready"); } }],
+    ["returns the token", { LocalizeString: (token: string) => token }],
+  ])("falls back to News when Steam's text %s", async (_case, manager) => {
+    host.LocalizationManager = manager;
+    const post = await postOfType(29);
+    expect(post.GetEventType()).toBe(29);
+    expect(post.GetCategoryAsString()).toBe("activity.news");
+  });
+});
+
+describe("votes on plugin news posts", () => {
+  it("go to the group that posted them and change the shown count", async () => {
+    const appId = 9831;
+    const gid = "99999999999999998";
+    installShortcut(appId);
+    const metadata = makeNewsMetadata("Post with a group", gid);
+    Object.assign(metadata.steam_news![0], {
+      announcement_gid: gid, clan_account_id: 37678930, upvotes: 880, downvotes: 0,
+    });
+    metadataCache[String(appId)] = metadata;
+    await refreshDeckyNativeActivityForApp(appId);
+    const post = deckyNativePartnerEventForGid(gid);
+    expect(post.clanSteamID.ConvertTo64BitString()).toBe("103582791467200338");
+    const send = vi.fn(async () => ({ GetEResult: () => 1 }));
+    const service = { RateClanAnnouncement: send };
+    const unpatchers: Array<() => void> = [];
+    installNewsVoteBlock(unpatchers, service);
+    try {
+      post.UpdateVoteCount("up", 1);
+      const request = { announcementid: post.AnnouncementGID, vote_up: true, clan_accountid: post.clanSteamID.GetAccountID() };
+      expect((await (service.RateClanAnnouncement as any)({}, request)).GetEResult()).toBe(1);
+      expect(send).toHaveBeenCalledExactlyOnceWith({}, { announcementid: gid, vote_up: true, clan_accountid: 37678930 });
+      expect([post.nVotesUp, post.nVotesDown]).toEqual([881, 0]);
+      // Steam switches a vote by taking back the old one first.
+      post.UpdateVoteCount("up", -1);
+      post.UpdateVoteCount("down", 1);
+      expect([post.nVotesUp, post.nVotesDown]).toEqual([880, 1]);
+      // The opened post is a copy; its vote must name the same announcement and change the same count.
+      const opened = deckyNativePartnerEventForGid(`old_announce_${gid}`, true);
+      expect(opened).not.toBe(post);
+      expect([opened.AnnouncementGID, opened.announcement_gid, opened.GetAnnouncementGID()]).toEqual([gid, gid, gid]);
+      opened.UpdateVoteCount("up", 1);
+      expect([opened.nVotesUp, post.nVotesUp]).toEqual([881, 881]);
+    } finally {
+      unpatchers.splice(0).reverse().forEach((unpatch) => unpatch());
+    }
+  });
+
+  it("tell Steam's page when the count changes", async () => {
+    const appId = 9833;
+    const gid = "99999999999999995";
+    installShortcut(appId);
+    (globalThis as Record<string, unknown>).__deckyNativePartnerEventStore = { m_mapExistingEvents: observable.map() };
+    const metadata = makeNewsMetadata("Post with a group", gid);
+    Object.assign(metadata.steam_news![0], { announcement_gid: gid, clan_account_id: 37678930, upvotes: 5 });
+    metadataCache[String(appId)] = metadata;
+    await refreshDeckyNativeActivityForApp(appId);
+    const post = deckyNativePartnerEventForGid(gid);
+    const shown: number[] = [];
+    const stop = autorun(() => shown.push(post.nVotesUp));
+    post.UpdateVoteCount("up", 1);
+    stop();
+    expect(shown).toEqual([5, 6]);
+  });
+
+  it.each([
+    ["a plain object", { set: () => undefined }],
+    ["not constructible", { set: () => undefined, constructor: () => undefined }],
+  ])("still count when Steam's event list is %s", async (_case, events) => {
+    const appId = 9836;
+    const gid = "99999999999999992";
+    installShortcut(appId);
+    (globalThis as Record<string, unknown>).__deckyNativePartnerEventStore = { m_mapExistingEvents: events };
+    const metadata = makeNewsMetadata("Post with a group", gid);
+    Object.assign(metadata.steam_news![0], { announcement_gid: gid, clan_account_id: 37678930, upvotes: 5 });
+    metadataCache[String(appId)] = metadata;
+    await refreshDeckyNativeActivityForApp(appId);
+    const post = deckyNativePartnerEventForGid(gid);
+    post.UpdateVoteCount("up", 1);
+    expect(post.nVotesUp).toBe(6);
+  });
+
+  it.each([undefined, "0", "99999999999999993"])("have no group when the announcement ID is %s", async (announcementGid) => {
+    const appId = 9834;
+    const gid = "99999999999999994";
+    installShortcut(appId);
+    const metadata = makeNewsMetadata("Post without an announcement", gid);
+    Object.assign(metadata.steam_news![0], { announcement_gid: announcementGid, clan_account_id: 37678930 });
+    metadataCache[String(appId)] = metadata;
+    await refreshDeckyNativeActivityForApp(appId);
+    expect(deckyNativePartnerEventForGid(gid).clanSteamID.GetAccountID()).toBe(0);
+  });
+
+  it("do not add our posts to the group's own lists", async () => {
+    const appId = 9832;
+    const gid = "99999999999999997";
+    const host = globalThis as Record<string, unknown>;
+    const group = { GetAccountID: () => 37678930 };
+    const partnerStore = {
+      GetClanEventGIDs: (_clan: unknown) => ["native-gid"],
+      GetRankedClanEvents: (_clan: unknown, _appId?: number) => [{ GID: "native-gid" }],
+      m_mapExistingEvents: new Map<string, unknown>(),
+      m_mapClanToGIDs: new Map<number, string[]>(),
+    };
+    installShortcut(appId);
+    host.partnerEventStore = partnerStore;
+    host.SteamClient = {};
+    host.appDetailsStore = {};
+    const metadata = makeNewsMetadata("Post with a group", gid);
+    Object.assign(metadata.steam_news![0], { announcement_gid: gid, clan_account_id: 37678930 });
+    metadataCache[String(appId)] = metadata;
+    await refreshDeckyNativeActivityForApp(appId);
+    expect(deckyNativePartnerEventForGid(gid).clanSteamID.GetAccountID()).toBe(37678930);
+    await Promise.resolve();
+    const unpatchers: Array<() => void> = [];
+    try {
+      installNativePartnerEventStorePatch(unpatchers);
+      expect(partnerStore.m_mapExistingEvents.has(`old_announce_${gid}`)).toBe(true);
+      expect(partnerStore.m_mapClanToGIDs.size).toBe(0);
+      expect(partnerStore.GetClanEventGIDs(group)).toEqual(["native-gid"]);
+      expect(partnerStore.GetRankedClanEvents(group, 55150)).toEqual([{ GID: "native-gid" }]);
+    } finally {
+      unpatchers.splice(0).reverse().forEach((unpatch) => unpatch());
+    }
+  });
+
+  it("are never sent without a group, and Steam's own votes still are", async () => {
+    const appId = 9829;
+    const gid = "99999999999999999";
+    installShortcut(appId);
+    metadataCache[String(appId)] = makeNewsMetadata("Rated post", gid);
+    await refreshDeckyNativeActivityForApp(appId);
+    const post = deckyNativePartnerEventForGid(gid);
+    const send = vi.fn(async (_transport: unknown, _request: unknown) => ({ GetEResult: () => 1 }));
+    const service = { RateClanAnnouncement: send };
+    // Steam updates the count first and then sends the vote.
+    const vote = async () => {
+      post.UpdateVoteCount("up", 1);
+      return (await service.RateClanAnnouncement({}, {
+        announcementid: post.AnnouncementGID,
+        vote_up: true,
+        clan_accountid: post.clanSteamID.GetAccountID(),
+      })).GetEResult();
+    };
+    const unpatchers: Array<() => void> = [];
+    await expect(vote()).rejects.toThrow();
+    installNewsVoteBlock(unpatchers, service);
+    try {
+      expect(await vote()).not.toBe(1);
+      expect(post.nVotesUp).toBe(0);
+      expect(send).not.toHaveBeenCalled();
+      const real = { announcementid: gid, vote_up: true, clan_accountid: 37678930 };
+      expect((await service.RateClanAnnouncement({}, real)).GetEResult()).toBe(1);
+      expect(send).toHaveBeenCalledExactlyOnceWith({}, real);
+    } finally {
+      unpatchers.splice(0).reverse().forEach((unpatch) => unpatch());
+    }
+    await expect(vote()).rejects.toThrow();
+    expect(send).toHaveBeenCalledOnce();
   });
 });
 

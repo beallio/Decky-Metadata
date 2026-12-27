@@ -173,87 +173,52 @@ export default definePlugin(() => {
     content: <Content />,
     icon: <FaTags />,
     onDismount() {
-      cancelSettingsRefresh();
-      rememberSettingsTabForReload();
-      stopTrailerController();
-      stopMiniAchievementsController();
-      stopNativeCssClasses();
-      stopProtonDbCovers();
-      stopFinishedCovers();
-      stopStoreInfoRow();
-      stopProtonDbGameView();
-      try {
-        stopExtrasUpdates();
-      } catch (error) {
-        log.error("patch", "decky-extras runtime stop failed", error);
-      }
-      protonDbBadgeController.stop();
-      finishedBadgeController.stop();
-      artworkController.stop();
-      hltbController.stop();
-      playtimeController.stop();
-      stopPluginConflicts();
-      resetProtonDbAppIdResolution();
-      try {
-        metadataScanStore.dispose();
-      } catch (error) {
-        log.error("patch", "metadata scan stop failed", error);
-      }
-      try {
-        pluginUpdateController.dispose();
-      } catch (error) {
-        log.error("patch", "plugin update controller stop failed", error);
-      }
+      // Decky stops the whole teardown when this throws, which left the menu entry and pages behind (#129).
+      const cleanup = (name: string, run: () => void) => {
+        try {
+          run();
+        } catch (error) {
+          log.error("patch", `${name} failed`, error);
+        }
+      };
+      cleanup("settings refresh cancel", cancelSettingsRefresh);
+      cleanup("settings tab save", rememberSettingsTabForReload);
+      cleanup("trailer stop", stopTrailerController);
+      cleanup("mini-achievements stop", stopMiniAchievementsController);
+      cleanup("native CSS classes stop", stopNativeCssClasses);
+      cleanup("ProtonDB covers stop", stopProtonDbCovers);
+      cleanup("finished covers stop", stopFinishedCovers);
+      cleanup("store row stop", stopStoreInfoRow);
+      cleanup("ProtonDB game view stop", stopProtonDbGameView);
+      cleanup("decky-extras runtime stop", stopExtrasUpdates);
+      cleanup("ProtonDB controller stop", () => protonDbBadgeController.stop());
+      cleanup("finished controller stop", () => finishedBadgeController.stop());
+      cleanup("artwork controller stop", () => artworkController.stop());
+      cleanup("HLTB controller stop", () => hltbController.stop());
+      cleanup("PlayTime controller stop", () => playtimeController.stop());
+      cleanup("plugin conflicts stop", stopPluginConflicts);
+      cleanup("ProtonDB app ID reset", resetProtonDbAppIdResolution);
+      cleanup("metadata scan stop", () => metadataScanStore.dispose());
+      cleanup("plugin update controller stop", () => pluginUpdateController.dispose());
       const reloading = reloadGuard.isPending();
       // The bootstrap stopper invalidates the compatibility lifecycle. Retain
       // the held Game Info intent before it does so during an in-place import.
-      try {
-        if (reloading) {
-          retainCompatibilityBaselinesForReload();
-          retainedReloadBaselines = true;
-        }
-      } catch (error) {
-        log.error("patch", "compatibility reload state retain failed", error);
-      }
-      try {
-        menuPatch?.unpatch?.();
-      } catch (error) {
-        log.error("patch", "context menu unpatch failed", error);
-      }
-      try {
-        stopMetadataBootstrap?.();
-      } catch (error) {
-        log.error("patch", "metadata bootstrap stop failed", error);
-      }
-      try {
-        if (!reloading) {
-          restoreAllCompatibilityBaselines();
-        }
-      } catch (error) {
-        log.error("patch", "compatibility baseline restore failed", error);
-      }
-      try {
-        cancelCompatibilityDefaultLoad();
-      } catch (error) {
-        log.error("patch", "compatibility default load stop failed", error);
-      }
-      try {
-        unpatchSteam?.();
-      } catch (error) {
-        log.error("patch", "Steam unpatch failed", error);
-      }
-      reloadGuard.unpatch();
-      try {
-        routerHook.removeRoute(METADATA_ROUTE);
-      } catch (error) {
-        log.error("patch", "route remove failed", error);
-      }
-      try {
-        routerHook.removeRoute(SETTINGS_ROUTE);
-      } catch (error) {
-        log.error("patch", "settings route remove failed", error);
-      }
-      removePlaytimeRoutes();
+      cleanup("compatibility reload state retain", () => {
+        if (!reloading) return;
+        retainCompatibilityBaselinesForReload();
+        retainedReloadBaselines = true;
+      });
+      cleanup("context menu unpatch", () => menuPatch?.unpatch());
+      cleanup("metadata bootstrap stop", stopMetadataBootstrap);
+      cleanup("compatibility baseline restore", () => {
+        if (!reloading) restoreAllCompatibilityBaselines();
+      });
+      cleanup("compatibility default load stop", cancelCompatibilityDefaultLoad);
+      cleanup("Steam unpatch", () => unpatchSteam?.());
+      cleanup("reload guard unpatch", reloadGuard.unpatch);
+      cleanup("metadata route remove", () => routerHook.removeRoute(METADATA_ROUTE));
+      cleanup("settings route remove", () => routerHook.removeRoute(SETTINGS_ROUTE));
+      cleanup("PlayTime routes remove", removePlaytimeRoutes);
     },
   };
 });

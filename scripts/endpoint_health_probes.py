@@ -105,7 +105,8 @@ def steam_events(client: Client) -> None:
     params = urllib.parse.urlencode({"appid": HADES_APP_ID, "offset": 0, "count": 30, "l": "english", "origin": STORE_BASE})
     payload = client.json(f"{STORE_BASE}/events/ajaxgetpartnereventspageable/?{params}")
     require(isinstance(payload, dict) and isinstance(payload.get("events"), list), "Steam partner events is not an array")
-    allowed = {12, 13, 14, 15, 23, 24, 25, 28, 35}
+    # The same types as STEAM_ACTIVITY_EVENT_TYPES in backend-rust/src/providers/steam.rs.
+    allowed = {10, 11, 12, 13, 14, 15, 16, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35}
     for row in payload["events"]:
         if not isinstance(row, dict) or row.get("event_type") not in allowed:
             continue

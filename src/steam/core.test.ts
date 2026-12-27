@@ -42,6 +42,29 @@ describe("patchMethod ownership", () => {
   });
 });
 
+describe("safeAfterPatch", () => {
+  it("stops its handler when another plugin's wrapper blocks the unpatch", () => {
+    mocks.afterPatch.mockImplementation((
+      target: Record<string, (...args: unknown[]) => unknown>,
+      method: string,
+      handler: (args: unknown[], ret: unknown) => unknown,
+    ) => {
+      const original = target[method];
+      target[method] = (...args: unknown[]) => handler(args, original(...args));
+      return { unpatch: () => { throw new TypeError("broken patch chain"); } };
+    });
+    try {
+      const target = { read: () => "native" };
+      const { unpatch } = core.safeAfterPatch(target, "read", () => "plugin");
+      expect(target.read()).toBe("plugin");
+      expect(unpatch).not.toThrow();
+      expect(target.read()).toBe("native");
+    } finally {
+      mocks.afterPatch.mockReset();
+    }
+  });
+});
+
 describe("route render patch lifecycle", () => {
   it("patches three hook callbacks once across cloned targets and tolerates a foreign wrapper", () => {
     const unpatches: Array<() => void> = [];

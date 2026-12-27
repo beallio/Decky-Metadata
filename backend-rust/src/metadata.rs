@@ -172,6 +172,43 @@ const COMPAT_FIELDS: [(&str, i64); 4] = [
     ("steam_frame_compat_category", 3),
 ];
 
+fn valid_news_check(value: &Value) -> Option<Value> {
+    let appid = safe_int(&value["appid"]).filter(|id| *id > 0)?;
+    let language = value["language"]
+        .as_str()
+        .and_then(crate::providers::steam::known_steam_language)?;
+    let newest = value["newest"].as_str().filter(|newest| {
+        (1..=32).contains(&newest.len()) && newest.bytes().all(|byte| byte.is_ascii_digit())
+    })?;
+    let full_at = safe_int(&value["full_at"]).filter(|at| *at > 0)?;
+    Some(json!({"appid":appid,"language":language,"newest":newest,"full_at":full_at}))
+}
+
+/// Whether the saved news is still current: a full download within the last day for the same
+/// app and language, and Steam's newest event is still the same.
+async fn saved_news_is_current(
+    http: &crate::http::Http,
+    value: &Value,
+    appid: i64,
+    language: &str,
+) -> Result<bool, String> {
+    let Some(check) = valid_news_check(&value["steam_news_check"]) else {
+        return Ok(false);
+    };
+    // Posts can be edited, so a day-old list is downloaded again.
+    let age = now() - check["full_at"].as_i64().unwrap_or_default();
+    if check["appid"] != json!(appid)
+        || check["language"] != json!(language)
+        || !(0..86400).contains(&age)
+        || safe_int(&value["steam_news_enriched_at"]).unwrap_or_default() <= 0
+        || sanitize_news(&value["steam_news"])?.is_empty()
+    {
+        return Ok(false);
+    }
+    let newest = crate::providers::steam::newest_partner_event_gid(http, appid, language).await;
+    Ok(newest.as_deref() == check["newest"].as_str())
+}
+
 pub fn sanitize(value: &Value, index: &Value) -> Result<Value, String> {
     if !value.is_object() {
         return Err("metadata must be an object".into());
@@ -275,6 +312,9 @@ pub fn sanitize(value: &Value, index: &Value) -> Result<Value, String> {
     if value.get("finished").and_then(Value::as_bool) == Some(true) {
         result["finished"] = Value::Bool(true);
     }
+    if let Some(check) = valid_news_check(&value["steam_news_check"]) {
+        result["steam_news_check"] = check;
+    }
     Ok(result)
 }
 
@@ -318,6 +358,7 @@ pub fn merge_fetched(existing: &Value, fetched: Value) -> Value {
             "steam_frame_compat_category",
             "steam_news",
             "steam_news_enriched_at",
+            "steam_news_check",
         ] {
             if let Some(value) = existing.get(key) {
                 merged[key] = value.clone();
@@ -385,6 +426,7 @@ pub fn prepare_save(
                 "steam_store_state",
                 "steam_news",
                 "steam_news_enriched_at",
+                "steam_news_check",
                 "steam_dlc_appids",
                 "has_points_shop",
             ] {
@@ -509,6 +551,15 @@ pub fn sanitize_news(value: &Value) -> Result<Vec<Value>, String> {
             "raw_body":raw_body,"image":sources.first().cloned().unwrap_or_default(),"image_sources":sources,
             "author":clean_html_text(&text(&item["author"])),"feedLabel":clean_html_text(if feed.is_empty() {"Steam News"} else {&feed}),
             "date":number_integer(&item["date"],0.0)?}));
+        // Without the Steam group that posted it, a post cannot get votes.
+        if let (Some(clan @ 1..=0xffff_ffff), Some(row)) =
+            (item["clan_account_id"].as_u64(), result.last_mut())
+        {
+            row["clan_account_id"] = json!(clan);
+            for key in ["upvotes", "downvotes"] {
+                row[key] = json!(item[key].as_u64().unwrap_or(0));
+            }
+        }
         if result.len() == 12 {
             break;
         }
@@ -1007,11 +1058,16 @@ pub async fn with_steam_news(
         )
         .await;
     }
-    let news = if let Some(id) = appid {
-        steam::steam_news_for_appid(&state.http, id, &clean_title, limit, language).await?
-    } else {
-        Vec::new()
-    };
+    let mut news_is_current = false;
+    let mut news = steam::SteamNews::default();
+    if let Some(id) = appid {
+        news_is_current =
+            !include_details && saved_news_is_current(&state.http, &value, id, language).await?;
+        if !news_is_current {
+            news =
+                steam::steam_news_for_appid(&state.http, id, &clean_title, limit, language).await?;
+        }
+    }
     if let Some(id) = appid {
         let previous_id = safe_int(&value["steam_appid"]);
         value["steam_appid"] = id.into();
@@ -1097,12 +1153,19 @@ pub async fn with_steam_news(
     if !store_url.is_empty() {
         value["steam_store_url"] = store_url.into();
     }
-    if !news.is_empty() {
-        value["steam_news"] = json!(news);
+    if news_is_current {
         value["steam_news_enriched_at"] = now().into();
+    } else if !news.rows.is_empty() {
+        value["steam_news"] = json!(news.rows);
+        value["steam_news_enriched_at"] = now().into();
+        // `sanitize` drops the null written when the rows came from the older news source.
+        value["steam_news_check"] = news.newest_event.map_or(Value::Null, |newest| {
+            json!({"appid":appid,"language":language,"newest":newest,"full_at":now()})
+        });
     } else {
         value["steam_news"] = json!(sanitize_news(&value["steam_news"])?);
         value["steam_news_enriched_at"] = number_integer(&value["steam_news_enriched_at"], 0.0)?;
+        value["steam_news_check"] = Value::Null;
     }
     sanitize_for(state, &value).await
 }
@@ -1463,6 +1526,60 @@ mod tests {
         assert_eq!(trusted["steam_store_state"], "delisted");
         assert_eq!(trusted["steam_news"][0]["id"], "a");
     }
+    #[test]
+    fn news_keeps_votes_only_with_a_valid_steam_group() {
+        let post = |clan: Value| {
+            let news = json!([{"id":"1","title":"Post","url":"https://store.steampowered.com/news/1",
+                "clan_account_id":clan,"upvotes":97,"downvotes":-3}]);
+            sanitize_news(&news).unwrap().remove(0)
+        };
+        let saved = post(json!(37_678_930));
+        assert_eq!(saved["clan_account_id"], 37_678_930);
+        assert_eq!(saved["upvotes"], 97);
+        assert_eq!(saved["downvotes"], 0);
+        for clan in [Value::Null, json!(true), json!(1.5), json!(0), json!(-1), json!(4_294_967_296_i64)] {
+            let row = post(clan);
+            assert!(row.get("clan_account_id").is_none());
+            assert!(row.get("upvotes").is_none());
+        }
+    }
+
+    #[test]
+    fn steam_news_check_is_validated_copied_and_cleared_with_the_match() {
+        let valid = json!({"appid":400,"language":"english","newest":"1234567890","full_at":1700000000});
+        let saved = sanitize(&json!({"title":"Game","steam_news_check":valid}), &Value::Null).unwrap();
+        assert_eq!(saved["steam_news_check"], valid);
+        for invalid in [
+            json!(null),
+            json!({"appid":0,"language":"english","newest":"1","full_at":1}),
+            json!({"appid":-4,"language":"english","newest":"1","full_at":1}),
+            json!({"appid":400,"language":"klingon","newest":"1","full_at":1}),
+            json!({"appid":400,"language":"english","newest":"","full_at":1}),
+            json!({"appid":400,"language":"english","newest":"12a","full_at":1}),
+            json!({"appid":400,"language":"english","newest":"123456789012345678901234567890123","full_at":1}),
+            json!({"appid":400,"language":"english","newest":"1","full_at":0}),
+            json!({"appid":400,"language":"english","newest":"1"}),
+        ] {
+            let dropped = sanitize(&json!({"title":"Game","steam_news_check":invalid}), &Value::Null).unwrap();
+            assert!(dropped.get("steam_news_check").is_none(), "{invalid}");
+        }
+        let merged = merge_fetched(
+            &json!({"steam_appid":400,"steam_news":[],"steam_news_check":valid}),
+            json!({"title":"Fetched"}),
+        );
+        assert_eq!(merged["steam_news_check"], valid);
+        let old = json!({"title":"Game","steam_appid":400,"steam_news_check":valid});
+        let rematch = prepare_save(
+            &old,
+            json!({"title":"Game","steam_appid":401}),
+            false,
+            None,
+            &Value::Null,
+        )
+        .unwrap();
+        assert!(rematch.get("steam_news_check").is_none());
+    }
+
     #[test]
     fn dates_preserve_absence_null_and_literal_manual_description() {
         let input = json!({"title":"A","description":"&amp; <b>literal</b>\r\nline"});
