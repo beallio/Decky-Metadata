@@ -8,6 +8,7 @@ import * as log from "../log";
 import { t } from "../i18n";
 import { effectiveSteamTextLanguage, steamTextArgs } from "../settings/steamTextLanguage";
 import { createActivityRefreshGate } from "./activityRefreshGate";
+import { steamText } from "./steamText";
 import {
   DECKY_NATIVE_PARTNER_STORE_WINDOW_KEY,
   DECKY_NATIVE_ACTIVITY_WINDOW_KEY,
@@ -98,6 +99,7 @@ const maybeRefreshSteamNewsForApp = (appId: number) => {
           item.gid,
           item.title,
           item.date,
+          item.event_type,
           item.summary,
           item.body,
           item.raw_body,
@@ -332,7 +334,6 @@ export const steamActivityPayloadForApp = async (appId: number) => {
 
 const STEAM_POSTED_ANNOUNCEMENT_EVENT_TYPE = 1002;
 const STEAM_PARTNER_EVENT_TYPE_NEWS = 28;
-const DECKY_SUPPORTED_STEAM_ACTIVITY_TYPES = new Set([12, 13, 14, 15, 23, 24, 25, 28, 35]);
 /** Resolved per call so the feed follows the current language. */
 const deckySteamActivityTypeLabel = (type: number): string => {
   switch (type) {
@@ -345,26 +346,39 @@ const deckySteamActivityTypeLabel = (type: number): string => {
     case 25: return t("activity.eventChallenge");
     case 28: return t("activity.news");
     case 35: return t("activity.inGameEvent");
-    default: return t("activity.news");
+    // Steam already has a translated name for every other type.
+    default: return steamText(`#PartnerEvent_${type}`) ?? t("activity.news");
   }
 };
+/** Its keys are the supported types; keep them the same as STEAM_ACTIVITY_EVENT_TYPES in the backend. */
 const DECKY_STEAM_ACTIVITY_TYPE_TAGS: Record<number, string[]> = {
+  10: ["release", "decky_metadata"],
+  11: ["broadcast", "decky_metadata"],
   12: ["patchnotes", "update", "decky_metadata"],
   13: ["update", "decky_metadata"],
   14: ["majorupdate", "update", "decky_metadata"],
   15: ["dlc", "release", "decky_metadata"],
+  16: ["release", "decky_metadata"],
+  21: ["discount", "decky_metadata"],
+  22: ["xp", "event", "decky_metadata"],
   23: ["loot", "event", "decky_metadata"],
   24: ["perks", "event", "decky_metadata"],
   25: ["challenge", "event", "decky_metadata"],
+  26: ["contest", "event", "decky_metadata"],
+  27: ["event", "decky_metadata"],
   28: ["news", "decky_metadata"],
+  29: ["beta", "release", "decky_metadata"],
+  30: ["update", "decky_metadata"],
+  31: ["freetrial", "decky_metadata"],
+  32: ["season", "release", "decky_metadata"],
+  33: ["season", "update", "decky_metadata"],
   35: ["ingame", "event", "decky_metadata"],
 };
 const normalizeDeckySteamActivityType = (value: unknown) => {
   const type = Number(value || 0) || STEAM_PARTNER_EVENT_TYPE_NEWS;
-  return DECKY_SUPPORTED_STEAM_ACTIVITY_TYPES.has(type) ? type : STEAM_PARTNER_EVENT_TYPE_NEWS;
+  return DECKY_STEAM_ACTIVITY_TYPE_TAGS[type] ? type : STEAM_PARTNER_EVENT_TYPE_NEWS;
 };
 const deckySteamActivityTypeTags = (type: number) => DECKY_STEAM_ACTIVITY_TYPE_TAGS[type] || DECKY_STEAM_ACTIVITY_TYPE_TAGS[28];
-const isDeckyPatchNoteActivity = (item: any) => normalizeDeckySteamActivityType(item?.event_type || item?.type) === 12;
 type DeckyNativeActivityDay = {
   isValid: boolean;
   events: any[];

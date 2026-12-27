@@ -9,6 +9,10 @@ All notable changes to this project are documented here in Keep a Changelog form
 - You can now turn off the compatibility status on non-Steam games: use **Show
   compatibility status on non-Steam games** in **Settings > Compatibility
   status**. Your choices are kept for when you turn it on again.
+- Steam news for non-Steam games now includes the same kinds of post that Steam
+  shows for its own games, such as game releases, beta releases, contests,
+  livestreams and discounts on DLC or items. Saved news picks up the new kinds
+  within about a day.
 
 ### Fixed
 
