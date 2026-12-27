@@ -5,7 +5,7 @@
 
 Decky Metadata brings Steam game details, artwork tools, finished game badges, and play-time tracking to SteamOS Gaming Mode. For non-Steam games, it adds descriptions, release dates, news, community posts, compatibility badges, and controller layouts from the matching Steam game without touching your existing artwork. For both Steam and non-Steam games, it adds a built-in SteamGridDB & Official Steam artwork browser (with cropping and logo positioning), finished game indicators, ProtonDB ratings, HowLongToBeat times, play-time tracking, game trailers, and Steam's mini achievement progress bar.
 
-![Decky Metadata Settings page on the Metadata tab showing automatic matching and Steam text language controls](assets/decky-metadata-settings.png?cacheBuster=2026122102)
+![Decky Metadata Settings page on the Metadata tab showing automatic matching and Steam text language controls](assets/decky-metadata-settings.png?cacheBuster=20261227)
 
 ## Install
 
@@ -28,7 +28,7 @@ Under **Settings → Metadata**, **Match games automatically** is on by default.
 
 Use **Refresh metadata** to fill missing details without changing saved Steam App IDs. For games without an ID, Refresh and automatic news matching try your **Steam text language**, then English. They check the US store first, then your account's store if needed. To update a complete entry, use **Edit Metadata... → Game Match**. Its name search uses the US store in English. See [matching and editing games](docs/help/editing-games.md).
 
-![Decky Metadata editor on Game Match for a non-Steam game with the action to load Steam text in another language](assets/decky-metadata-editor.png?cacheBuster=2026122102)
+![Decky Metadata editor on Game Match for a non-Steam game with the action to load Steam text in another language](assets/decky-metadata-editor.png?cacheBuster=20261227)
 
 ## Features
 
@@ -57,7 +57,7 @@ Customize artwork settings (matching recents capsule, optional SteamGridDB API k
 
 ### Compatibility status
 
-Show the matching Steam game's compatibility rating on non-Steam games, or choose a default or per-game label. Custom labels are for personal organization and do not reflect Valve testing. You can turn it off under **Settings → Compatibility status** to stop adding compatibility badges and let Steam show its own status. See [choosing a compatibility status](docs/help/compatibility-status.md).
+Show the matching Steam game's compatibility rating on non-Steam games, or choose a default or per-game label. Custom labels are for personal organization and do not reflect Valve testing. To let Steam show its own status instead, turn this off under **Settings → Compatibility status**. See [choosing a compatibility status](docs/help/compatibility-status.md).
 
 ### ProtonDB ratings
 
@@ -103,7 +103,7 @@ Turn on **Enable mini achievements** under **Settings → Mini achievements** (o
 
 ### Community posts, news, and controller layouts
 
-Matched non-Steam games can show Steam Community posts (with IGN screenshots as a fallback), Steam Activity news (falling back to English when a translation is not available), and recommended, official, and community controller layouts alongside your own templates. See [community posts and news](docs/help/community-and-news.md) and [using controller layouts](docs/help/controller-layouts.md).
+Matched non-Steam games can show Steam Community posts (with IGN screenshots as a fallback), Steam Activity news (falling back to English when a translation is not available), and recommended, official, and community controller layouts alongside your own templates. You can rate news posts up or down with your Steam account. See [community posts and news](docs/help/community-and-news.md) and [using controller layouts](docs/help/controller-layouts.md).
 
 ![Steam Community content for Warhammer 40,000: Space Marine](assets/decky-metadata-community.png?cacheBuster=202610011846)
 
