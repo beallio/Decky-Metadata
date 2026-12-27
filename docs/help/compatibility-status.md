@@ -4,9 +4,16 @@ Decky Metadata lets you choose a Steam Deck compatibility status for non-Steam g
 
 ## Turn the status off
 
-Open **Decky Metadata** from the Quick Access Menu, open the **Compatibility status** tab, and turn off **Show compatibility status on non-Steam games**.
+Open **Decky Metadata** from the Quick Access Menu. Open the **Compatibility status** tab and turn off **Show compatibility status on non-Steam games**. This switch is on by default.
 
-While it is off, Decky Metadata does not add compatibility badges to non-Steam game covers, and Steam shows its own status for those games. Steam can still show a **?** next to **Game Info**. Your default, group, and per-game choices are kept and work again when you turn the setting on. The **Default compatibility status** and **Apply default to** controls are unavailable while it is off. Steam games are not affected. Steam's own compatibility filters also use Steam's own status for these games while it is off.
+![Compatibility status settings with the switch at the top](../../assets/decky-metadata-compatibility-settings.png?cacheBuster=20261226)
+
+When it is off:
+
+- Decky Metadata adds no compatibility badges to non-Steam games. Steam shows its own status, which can be a **?** next to **Game Info**. Steam games do not change.
+- Steam's compatibility filters and lists use Steam's own status. Some games can leave a list such as **SteamOS Compatible**.
+- **Default compatibility status** and **Apply default to** are unavailable. **Edit Metadata... → Compatibility** says your choice is saved but not shown.
+- Your choices stay saved and come back when you turn the switch on again.
 
 ## Choose a default
 

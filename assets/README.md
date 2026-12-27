@@ -6,6 +6,7 @@ in the footer via `scripts/deck/screenshot.sh`, visually verified under
 README links remain reproducible.
 
 - `decky-metadata-settings.png` — Settings page on the **Metadata** tab showing the automatic matching and Steam text language controls, the modern sidebar (including **Artwork**, **Finished badges**, and **PlayTime**), and the footer. Captured in a SteamOS VM.
+- `decky-metadata-compatibility-settings.png` — **Settings → Compatibility status** tab showing the **Show compatibility status on non-Steam games** switch, **Default compatibility status**, and **Apply default to**. Captured in a SteamOS VM.
 - `decky-metadata-editor.png` — metadata editor on the **Game Match** tab showing the action to load Steam text in another language, with the modern sidebar (including **PlayTime**). Captured in a SteamOS VM.
 - `decky-metadata-editor-details.png` — **Details** tab in Edit Metadata scrolled to **Store Categories** and the **Completion → Finished game** subsection.
 - `decky-metadata-gameinfo-top.png` — the **Game Info** page for Wobbly Life showing cover art, description, developer/publisher/release date, categories, SteamOS Compatibility, and quick-link buttons.
@@ -25,6 +26,7 @@ README links remain reproducible.
 - `decky-metadata-trailers.webp` — animated: a Hades trailer plays in the header above the HLTB times and Play button.
 - `decky-metadata-mini-achievements.png` — Steam's native `ACHIEVEMENTS` progress row (`80/179`) beside Play Time on Brotato.
 - `decky-metadata-activity-news.png` — Steam Activity news for a matched shortcut.
+- `decky-metadata-news-rating.png` — bottom of a Steam news post showing the **Rate Up** and thumbs-down buttons. Captured in a SteamOS VM.
 - `decky-metadata-community.png` — Steam Community Content cards (video and screenshot) for a matched shortcut.
 - `decky-metadata-controller-layouts.png` — the Load new Layout screen on the **Community Layouts** tab for a matched shortcut.
 - `decky-metadata-protondb-badges.png` — community tier icons on the Library cover grid.
