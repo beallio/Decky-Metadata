@@ -100,6 +100,7 @@ const maybeRefreshSteamNewsForApp = (appId: number) => {
           item.title,
           item.date,
           item.event_type,
+          item.clan_account_id,
           item.summary,
           item.body,
           item.raw_body,
@@ -225,6 +226,8 @@ const steamActivityNewsItemFromMetadata = (
   const id = deckyActivityId(appId, index, date);
   const steamGid = numericSteamNewsGid(news.gid || news.news_id || news.announcement_gid || news.event_gid || news.id || news.url);
   const eventGid = numericSteamNewsGid(news.event_gid || news.gid || news.news_id || news.announcement_gid || news.id || news.url);
+  // Only a post whose ID is a real announcement ID can get votes.
+  const canVote = !!steamGid && steamGid === news.announcement_gid;
   const jsondata = JSON.stringify({
     localized_title_image: displayImageUrl,
     localized_capsule_image: displayImageUrl,
@@ -239,7 +242,7 @@ const steamActivityNewsItemFromMetadata = (
     id,
     news_id: steamGid || id,
     announcement_gid: steamGid || id,
-    clan_steamid: "103582791429521412",
+    clan_account_id: canVote ? news.clan_account_id : 0,
     event_name: title,
     event_type: eventType,
     type: eventType,
@@ -273,8 +276,8 @@ const steamActivityNewsItemFromMetadata = (
     feedlabel: news.feedLabel || news.author || eventLabel,
     author: news.author || news.feedLabel || eventLabel,
     comment_count: 0,
-    upvotes: 0,
-    downvotes: 0,
+    upvotes: news.upvotes || 0,
+    downvotes: news.downvotes || 0,
     jsondata,
     announcement_body: {
       gid: steamGid || id,
@@ -553,8 +556,6 @@ const registerDeckyNativePartnerEventInSteamStore = (event: any, partnerStore?: 
     };
     appendToMapList(store.m_mapAppIDToGIDs, event.appid, canonicalEventGid);
     appendToMapList(store.m_mapAppIDToGIDs, event.reference_appid || event.steam_appid, canonicalEventGid);
-    const clanAccountId = event.clanSteamID?.GetAccountID?.();
-    appendToMapList(store.m_mapClanToGIDs, clanAccountId, canonicalEventGid);
     if (canonicalEventGid && typeof store.GetPartnerEventChangeCallback === "function") {
       store.GetPartnerEventChangeCallback(canonicalEventGid)?.Dispatch?.(event);
     }
@@ -619,7 +620,6 @@ const clearDeckyNativePartnerEventsForApp = (appId: number) => {
         if (ids.has(key) || ids.has(eventId)) store.m_mapAnnouncementBodyToEvent?.delete(key);
       });
       removeFromListMap(store.m_mapAppIDToGIDs);
-      removeFromListMap(store.m_mapClanToGIDs);
     } catch (error) {
       log.warn("patch", "unable to clear native PartnerEvent", error);
     }
@@ -672,19 +672,11 @@ const cloneDeckyNativePartnerEventForRoute = (event: any, requestedKey?: unknown
   // Steam's event overlay validates with a strict `event.GID == initialEventID` check.
   // Activity cards, old announcements and Store News routes may pass either the numeric
   // announcement id or the `old_announce_<gid>` event id, so return a route-local
-  // clone whose GID matches the key Steam asked for while keeping AnnouncementGID
-  // numeric for the real announcement data.
+  // clone whose GID matches the key Steam asked for. The clone keeps the real
+  // AnnouncementGID, because Steam sends votes to it, and shares the vote counts.
   const routeGid = raw || String(event?.GID || (numericGid ? `old_announce_${numericGid}` : "0"));
-  return {
-    ...event,
-    GID: routeGid,
-    gid: routeGid,
-    event_gid: routeGid,
-    AnnouncementGID: numericGid || event?.AnnouncementGID || event?.announcement_gid || "0",
-    announcement_gid: numericGid || event?.announcement_gid || event?.AnnouncementGID || "0",
-    announcementGID: numericGid || event?.announcementGID || event?.AnnouncementGID || "0",
-    GetAnnouncementGID: () => numericGid || event?.AnnouncementGID || event?.announcement_gid || "0",
-  };
+  const clone = Object.create(Object.getPrototypeOf(event), Object.getOwnPropertyDescriptors(event));
+  return Object.assign(clone, { GID: routeGid, gid: routeGid, event_gid: routeGid });
 };
 
 export const deckyNativePartnerEventForGid = (value: unknown, cloneForRoute = false) => {
@@ -727,7 +719,7 @@ const findNewsVoteService = (): NewsVoteService | undefined =>
 let newsVotesBlocked = false;
 const STEAM_RESULT_FAIL = 2;
 
-/** Our posts do not know the developer's Steam group, so a vote on them must not be sent. */
+/** A post without its Steam group cannot get a vote, so a vote on it must not be sent. */
 export const installNewsVoteBlock = (unpatchers: Unpatch[], service = findNewsVoteService()) => {
   if (!service) {
     log.warn("patch", "news vote service not found");
@@ -736,7 +728,7 @@ export const installNewsVoteBlock = (unpatchers: Unpatch[], service = findNewsVo
   const unpatch = patchMethod(service, "RateClanAnnouncement", (_thisValue, original, args) => {
     const request = args[1];
     const clanAccountId = request?.clan_accountid ?? request?.Body?.()?.clan_accountid?.();
-    // Only our posts have group 0; a real group never does.
+    // Only our posts without a group have group 0; a real group never does.
     return clanAccountId === 0 ? Promise.resolve({ GetEResult: () => STEAM_RESULT_FAIL }) : original(...args);
   });
   newsVotesBlocked = true;
@@ -745,6 +737,22 @@ export const installNewsVoteBlock = (unpatchers: Unpatch[], service = findNewsVo
     unpatch();
   });
 };
+
+/** Steam's own map type is observable, so the shown count changes when the user votes. */
+const newVoteCounts = (up: number, down: number): Map<"up" | "down", number> => {
+  const counts: Array<["up" | "down", number]> = [["up", up], ["down", down]];
+  try {
+    const store = (deckyNativePartnerEventStore() || collectNativePartnerEventStores()[0]) as NativePartnerEventStore | undefined;
+    const votes = new (store?.m_mapExistingEvents?.constructor as MapConstructor)(counts);
+    if (votes.get("up") === up) return votes;
+  } catch {
+    // Without Steam's map type, the shown count changes only when the post is opened again.
+  }
+  return new Map(counts);
+};
+
+/** The 64-bit Steam ID of a group is this number plus the group's account ID. */
+const STEAM_GROUP_ID_BASE = 103582791429521408n;
 
 // Steam's event maps are MobX maps: they deep-copy a plain object on every set, once per event key.
 // Any other prototype makes them keep the reference.
@@ -762,7 +770,9 @@ const makeDeckyNativePartnerEvent = (appId: number, steamAppId: number, item: an
   const body = cleanSteamNewsDisplayText(item.body || item.content || item.description || item.summary || title);
   const images = collectSteamNewsImages(steamAppId, item);
   const primaryImage = images[0] || "";
-  const clanSteamID = fakeSteamId(0, String(item.clan_steamid || "103582791429521412"));
+  const clanAccountId = Number(item.clan_account_id) || 0;
+  const clanSteamID = fakeSteamId(clanAccountId, String(STEAM_GROUP_ID_BASE + BigInt(clanAccountId || 4)));
+  const votes = newVoteCounts(Number(item.upvotes) || 0, Number(item.downvotes) || 0);
   const type = normalizeDeckySteamActivityType(item.event_type || item.type);
   const isPatchNote = type === 12;
   const eventLabel = deckySteamActivityTypeLabel(type);
@@ -810,8 +820,12 @@ const makeDeckyNativePartnerEvent = (appId: number, steamAppId: number, item: an
     rtime32_start_time: date,
     rtime32_end_time: date,
     rtime32_last_modified: date,
-    nVotesUp: Number(item.upvotes || 0) || 0,
-    nVotesDown: Number(item.downvotes || 0) || 0,
+    get nVotesUp() {
+      return votes.get("up") ?? 0;
+    },
+    get nVotesDown() {
+      return votes.get("down") ?? 0;
+    },
     nCommentCount: Number(item.comment_count || 0) || 0,
     forumTopicGID: item.forumTopicGID || item.forum_topic_id || "0",
     clanSteamID,
@@ -863,9 +877,10 @@ const makeDeckyNativePartnerEvent = (appId: number, steamAppId: number, item: an
     GetEndTimeAndDateUnixSeconds: () => date,
     GetPostTimeAndDateUnixSeconds: () => date,
     GetAnnouncementGID: () => announcementGid || gid || "0",
-    // Steam calls this before it sends a vote; the error stops the vote when nothing blocks it.
-    UpdateVoteCount: () => {
-      if (!newsVotesBlocked) throw new Error("Voting is not available for this post");
+    // Steam calls this before it sends a vote. Without a group, the error stops the vote when nothing blocks it.
+    UpdateVoteCount: (vote, change) => {
+      if (clanAccountId) votes.set(vote, Math.max(0, (votes.get(vote) ?? 0) + change));
+      else if (!newsVotesBlocked) throw new Error("Voting is not available for this post");
     },
     BHasAnnouncementGID: () => !!(announcementGid || gid),
     GetAppID: () => appId,
@@ -1305,9 +1320,9 @@ export const installNativePartnerEventStorePatch = (unpatchers: Unpatch[]) => {
     });
     maybePatch("GetClanEventGIDs", (original, args) => {
       const originalResult = original(...args) || [];
-      const accountId = args[0]?.GetAccountID?.();
+      // The group is for votes only: our posts stay out of the group's own lists.
+      if (args[0]?.GetAccountID?.()) return originalResult;
       const deckyGids = deckyNativePartnerEventsForApp()
-        .filter((event: any) => !accountId || event?.clanSteamID?.GetAccountID?.() === accountId)
         .map((event: any) => event?.GID)
         .filter(Boolean);
       return Array.from(new Set([...originalResult, ...deckyGids]));
@@ -1324,13 +1339,10 @@ export const installNativePartnerEventStorePatch = (unpatchers: Unpatch[]) => {
     });
     maybePatch("GetRankedClanEvents", (original, args) => {
       const originalResult = original(...args) || [];
-      const clanAccountId = args[0]?.GetAccountID?.();
+      if (args[0]?.GetAccountID?.()) return originalResult;
       const appId = Number(args[1] || 0);
-      const deckyEvents = deckyNativePartnerEventsForApp(appId).filter((event: any) => {
-        const clanMatches = !clanAccountId || event?.clanSteamID?.GetAccountID?.() === clanAccountId;
-        const appMatches = !appId || Number(event?.appid) === appId || Number(event?.reference_appid || event?.steam_appid) === appId;
-        return clanMatches && appMatches;
-      });
+      const deckyEvents = deckyNativePartnerEventsForApp(appId).filter((event: any) =>
+        !appId || Number(event?.appid) === appId || Number(event?.reference_appid || event?.steam_appid) === appId);
       return Array.from(new Map([...originalResult, ...deckyEvents].map((event: any) => [String(event?.GID || event?.AnnouncementGID), event])).values());
     });
     maybePatch("LoadPartnerEventFromAnnoucementGID", (original, args) => {

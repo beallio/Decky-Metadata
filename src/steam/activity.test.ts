@@ -1,4 +1,4 @@
-import { observable } from "mobx";
+import { autorun, observable } from "mobx";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { MetadataData, NativePartnerEvent } from "../types";
 
@@ -195,6 +195,22 @@ describe("activity compatibility refresh", () => {
     await vi.waitFor(() => {
       const activity = deckyNativeActivityCache().get(appId) as RepaintActivity | undefined;
       expect(activity?.appActivityByDay?.[0]?.events?.[0]?.preview?.strSummary).toBe("Corps traduit");
+    });
+  });
+
+  it("rebuilds native Activity when only the Steam group arrived", async () => {
+    const appId = 9835;
+    const gid = "12345678901234569";
+    installShortcut(appId);
+    metadataCache[String(appId)] = makeNewsMetadata("Same post", gid);
+    metadataCache[String(appId)].steam_news![0].announcement_gid = gid;
+    const refreshed = makeNewsMetadata("Same post", gid);
+    Object.assign(refreshed.steam_news![0], { announcement_gid: gid, clan_account_id: 37678930 });
+    mocks.refreshSteamActivityForApp.mockResolvedValue(refreshed);
+
+    await steamActivityPayloadForApp(appId);
+    await vi.waitFor(() => {
+      expect(deckyNativePartnerEventForGid(gid)?.clanSteamID.GetAccountID()).toBe(37678930);
     });
   });
 
@@ -1066,7 +1082,122 @@ describe("post types", () => {
 });
 
 describe("votes on plugin news posts", () => {
-  it("are never sent, and Steam's own votes still are", async () => {
+  it("go to the group that posted them and change the shown count", async () => {
+    const appId = 9831;
+    const gid = "99999999999999998";
+    installShortcut(appId);
+    const metadata = makeNewsMetadata("Post with a group", gid);
+    Object.assign(metadata.steam_news![0], {
+      announcement_gid: gid, clan_account_id: 37678930, upvotes: 880, downvotes: 0,
+    });
+    metadataCache[String(appId)] = metadata;
+    await refreshDeckyNativeActivityForApp(appId);
+    const post = deckyNativePartnerEventForGid(gid);
+    expect(post.clanSteamID.ConvertTo64BitString()).toBe("103582791467200338");
+    const send = vi.fn(async () => ({ GetEResult: () => 1 }));
+    const service = { RateClanAnnouncement: send };
+    const unpatchers: Array<() => void> = [];
+    installNewsVoteBlock(unpatchers, service);
+    try {
+      post.UpdateVoteCount("up", 1);
+      const request = { announcementid: post.AnnouncementGID, vote_up: true, clan_accountid: post.clanSteamID.GetAccountID() };
+      expect((await (service.RateClanAnnouncement as any)({}, request)).GetEResult()).toBe(1);
+      expect(send).toHaveBeenCalledExactlyOnceWith({}, { announcementid: gid, vote_up: true, clan_accountid: 37678930 });
+      expect([post.nVotesUp, post.nVotesDown]).toEqual([881, 0]);
+      // Steam switches a vote by taking back the old one first.
+      post.UpdateVoteCount("up", -1);
+      post.UpdateVoteCount("down", 1);
+      expect([post.nVotesUp, post.nVotesDown]).toEqual([880, 1]);
+      // The opened post is a copy; its vote must name the same announcement and change the same count.
+      const opened = deckyNativePartnerEventForGid(`old_announce_${gid}`, true);
+      expect(opened).not.toBe(post);
+      expect([opened.AnnouncementGID, opened.announcement_gid, opened.GetAnnouncementGID()]).toEqual([gid, gid, gid]);
+      opened.UpdateVoteCount("up", 1);
+      expect([opened.nVotesUp, post.nVotesUp]).toEqual([881, 881]);
+    } finally {
+      unpatchers.splice(0).reverse().forEach((unpatch) => unpatch());
+    }
+  });
+
+  it("tell Steam's page when the count changes", async () => {
+    const appId = 9833;
+    const gid = "99999999999999995";
+    installShortcut(appId);
+    (globalThis as Record<string, unknown>).__deckyNativePartnerEventStore = { m_mapExistingEvents: observable.map() };
+    const metadata = makeNewsMetadata("Post with a group", gid);
+    Object.assign(metadata.steam_news![0], { announcement_gid: gid, clan_account_id: 37678930, upvotes: 5 });
+    metadataCache[String(appId)] = metadata;
+    await refreshDeckyNativeActivityForApp(appId);
+    const post = deckyNativePartnerEventForGid(gid);
+    const shown: number[] = [];
+    const stop = autorun(() => shown.push(post.nVotesUp));
+    post.UpdateVoteCount("up", 1);
+    stop();
+    expect(shown).toEqual([5, 6]);
+  });
+
+  it.each([
+    ["a plain object", { set: () => undefined }],
+    ["not constructible", { set: () => undefined, constructor: () => undefined }],
+  ])("still count when Steam's event list is %s", async (_case, events) => {
+    const appId = 9836;
+    const gid = "99999999999999992";
+    installShortcut(appId);
+    (globalThis as Record<string, unknown>).__deckyNativePartnerEventStore = { m_mapExistingEvents: events };
+    const metadata = makeNewsMetadata("Post with a group", gid);
+    Object.assign(metadata.steam_news![0], { announcement_gid: gid, clan_account_id: 37678930, upvotes: 5 });
+    metadataCache[String(appId)] = metadata;
+    await refreshDeckyNativeActivityForApp(appId);
+    const post = deckyNativePartnerEventForGid(gid);
+    post.UpdateVoteCount("up", 1);
+    expect(post.nVotesUp).toBe(6);
+  });
+
+  it.each([undefined, "0", "99999999999999993"])("have no group when the announcement ID is %s", async (announcementGid) => {
+    const appId = 9834;
+    const gid = "99999999999999994";
+    installShortcut(appId);
+    const metadata = makeNewsMetadata("Post without an announcement", gid);
+    Object.assign(metadata.steam_news![0], { announcement_gid: announcementGid, clan_account_id: 37678930 });
+    metadataCache[String(appId)] = metadata;
+    await refreshDeckyNativeActivityForApp(appId);
+    expect(deckyNativePartnerEventForGid(gid).clanSteamID.GetAccountID()).toBe(0);
+  });
+
+  it("do not add our posts to the group's own lists", async () => {
+    const appId = 9832;
+    const gid = "99999999999999997";
+    const host = globalThis as Record<string, unknown>;
+    const group = { GetAccountID: () => 37678930 };
+    const partnerStore = {
+      GetClanEventGIDs: (_clan: unknown) => ["native-gid"],
+      GetRankedClanEvents: (_clan: unknown, _appId?: number) => [{ GID: "native-gid" }],
+      m_mapExistingEvents: new Map<string, unknown>(),
+      m_mapClanToGIDs: new Map<number, string[]>(),
+    };
+    installShortcut(appId);
+    host.partnerEventStore = partnerStore;
+    host.SteamClient = {};
+    host.appDetailsStore = {};
+    const metadata = makeNewsMetadata("Post with a group", gid);
+    Object.assign(metadata.steam_news![0], { announcement_gid: gid, clan_account_id: 37678930 });
+    metadataCache[String(appId)] = metadata;
+    await refreshDeckyNativeActivityForApp(appId);
+    expect(deckyNativePartnerEventForGid(gid).clanSteamID.GetAccountID()).toBe(37678930);
+    await Promise.resolve();
+    const unpatchers: Array<() => void> = [];
+    try {
+      installNativePartnerEventStorePatch(unpatchers);
+      expect(partnerStore.m_mapExistingEvents.has(`old_announce_${gid}`)).toBe(true);
+      expect(partnerStore.m_mapClanToGIDs.size).toBe(0);
+      expect(partnerStore.GetClanEventGIDs(group)).toEqual(["native-gid"]);
+      expect(partnerStore.GetRankedClanEvents(group, 55150)).toEqual([{ GID: "native-gid" }]);
+    } finally {
+      unpatchers.splice(0).reverse().forEach((unpatch) => unpatch());
+    }
+  });
+
+  it("are never sent without a group, and Steam's own votes still are", async () => {
     const appId = 9829;
     const gid = "99999999999999999";
     installShortcut(appId);

@@ -551,6 +551,15 @@ pub fn sanitize_news(value: &Value) -> Result<Vec<Value>, String> {
             "raw_body":raw_body,"image":sources.first().cloned().unwrap_or_default(),"image_sources":sources,
             "author":clean_html_text(&text(&item["author"])),"feedLabel":clean_html_text(if feed.is_empty() {"Steam News"} else {&feed}),
             "date":number_integer(&item["date"],0.0)?}));
+        // Without the Steam group that posted it, a post cannot get votes.
+        if let (Some(clan @ 1..=0xffff_ffff), Some(row)) =
+            (item["clan_account_id"].as_u64(), result.last_mut())
+        {
+            row["clan_account_id"] = json!(clan);
+            for key in ["upvotes", "downvotes"] {
+                row[key] = json!(item[key].as_u64().unwrap_or(0));
+            }
+        }
         if result.len() == 12 {
             break;
         }
@@ -1517,6 +1526,24 @@ mod tests {
         assert_eq!(trusted["steam_store_state"], "delisted");
         assert_eq!(trusted["steam_news"][0]["id"], "a");
     }
+    #[test]
+    fn news_keeps_votes_only_with_a_valid_steam_group() {
+        let post = |clan: Value| {
+            let news = json!([{"id":"1","title":"Post","url":"https://store.steampowered.com/news/1",
+                "clan_account_id":clan,"upvotes":97,"downvotes":-3}]);
+            sanitize_news(&news).unwrap().remove(0)
+        };
+        let saved = post(json!(37_678_930));
+        assert_eq!(saved["clan_account_id"], 37_678_930);
+        assert_eq!(saved["upvotes"], 97);
+        assert_eq!(saved["downvotes"], 0);
+        for clan in [Value::Null, json!(true), json!(1.5), json!(0), json!(-1), json!(4_294_967_296_i64)] {
+            let row = post(clan);
+            assert!(row.get("clan_account_id").is_none());
+            assert!(row.get("upvotes").is_none());
+        }
+    }
+
     #[test]
     fn steam_news_check_is_validated_copied_and_cleared_with_the_match() {
         let valid = json!({"appid":400,"language":"english","newest":"1234567890","full_at":1700000000});

@@ -13,6 +13,10 @@ All notable changes to this project are documented here in Keep a Changelog form
   shows for its own games, such as beta releases, season updates, contests,
   livestreams and discounts on DLC or items. Saved news picks up the new kinds
   within about a day.
+- You can now rate Steam news posts of non-Steam games up or down. The vote is
+  public and comes from your Steam account, as with Steam's own news. You can
+  change it later, but Steam has no way to remove it. Saved news gets this within
+  about a day.
 
 ### Fixed
 
