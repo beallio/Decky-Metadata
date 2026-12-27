@@ -14,6 +14,8 @@ All notable changes to this project are documented here in Keep a Changelog form
 
 - Non-Steam games with Steam news open much faster the first time after Steam
   starts, even with all badges off.
+- Opening a non-Steam game downloads its Steam news again only when there is a
+  new post, and once a day to pick up edited posts.
 - Game pages open faster, and **Play** turns green sooner. HowLongToBeat times,
   the ProtonDB button and trailers now slow the page down much less.
 - The first game page after Steam starts no longer freezes for about half a

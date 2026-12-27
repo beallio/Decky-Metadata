@@ -888,15 +888,29 @@ mod tests {
         steam_events_in(app_id, events, "english")
     }
 
-    fn steam_events_in(app_id: i64, events: Value, language: &str) -> Fixture {
+    fn steam_events_url(app_id: i64, count: i64, language: &str) -> String {
         let mut url = Url::parse(steam::STEAM_EVENTS_URL).unwrap();
         url.query_pairs_mut()
             .append_pair("appid", &app_id.to_string())
             .append_pair("offset", "0")
-            .append_pair("count", "30")
+            .append_pair("count", &count.to_string())
             .append_pair("l", language)
             .append_pair("origin", "https://store.steampowered.com");
-        Fixture::json(url.to_string(), json!({"events": events}))
+        url.to_string()
+    }
+
+    fn steam_events_in(app_id: i64, events: Value, language: &str) -> Fixture {
+        Fixture::json(
+            steam_events_url(app_id, 30, language),
+            json!({"events": events}),
+        )
+    }
+
+    fn steam_newest_event(app_id: i64, gid: &str, language: &str) -> Fixture {
+        Fixture::json(
+            steam_events_url(app_id, 1, language),
+            json!({"events": [event_with_gid(app_id, gid, 28)]}),
+        )
     }
 
     fn steam_news_url(app_id: i64) -> String {
@@ -941,12 +955,16 @@ mod tests {
     }
 
     fn event(app_id: i64) -> Value {
+        event_with_gid(app_id, &format!("event-{app_id}"), 28)
+    }
+
+    fn event_with_gid(app_id: i64, gid: &str, event_type: i64) -> Value {
         json!({
-            "event_type": 28,
-            "gid": format!("event-{app_id}"),
+            "event_type": event_type,
+            "gid": gid,
             "rtime_created": 1_700_000_000,
             "announcement_body": {
-                "gid": format!("announcement-{app_id}"),
+                "gid": format!("announcement-{gid}"),
                 "headline": format!("Update {app_id}"),
                 "body": "Patch notes",
             },
@@ -1665,6 +1683,368 @@ mod tests {
         assert_eq!(record["metadata_language"], "schinese");
         assert_eq!(record["steam_news"][0]["title"], "更新 400");
         assert_eq!(get_activity_refresh_progress(&state).await["assigned"], 1);
+        state.http.assert_drained();
+        state.shutdown().await.unwrap();
+    }
+
+    #[tokio::test]
+    async fn activity_refresh_rechecks_the_newest_event_before_reusing_saved_news() {
+        let (_directory, state) = test_state(vec![
+            steam_events(400, json!([event_with_gid(400, "1001", 28)])),
+            steam_compatibility(
+                400,
+                Ok(json!({"success":1,"results":{"resolved_category":3}})),
+            ),
+            steam_newest_event(400, "1001", "english"),
+            steam_compatibility(
+                400,
+                Ok(json!({"success":1,"results":{"resolved_category":2}})),
+            ),
+        ])
+        .await;
+        set_record(
+            &state,
+            101,
+            json!({"title":"Space Marine","source":"Steam","steam_appid":400,
+                "description":"Steam text","short_description":"Steam text","genres":["Action"],
+                "metadata_language":"english","steam_news":[]}),
+        )
+        .await;
+        refresh_steam_activity_for_app(&state, &json!(101), "english", None)
+            .await
+            .unwrap();
+        let first = state.store().await.unwrap().data()["metadata"]["101"].clone();
+        assert_eq!(first["steam_news"][0]["title"], "Update 400");
+        assert_eq!(first["steam_news_check"]["appid"], 400);
+        assert_eq!(first["steam_news_check"]["language"], "english");
+        assert_eq!(first["steam_news_check"]["newest"], "1001");
+        let full_at = first["steam_news_check"]["full_at"].as_i64().unwrap();
+        assert!(full_at > 0);
+        assert_eq!(first["deck_compat_category"], 3);
+
+        let mut between = first.clone();
+        between["steam_news_enriched_at"] = json!(1);
+        set_record(&state, 101, between).await;
+        let second = refresh_steam_activity_for_app(&state, &json!(101), "english", None)
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(second["steam_news"], first["steam_news"]);
+        assert_eq!(second["steam_news_check"], first["steam_news_check"]);
+        assert!(second["steam_news_enriched_at"].as_i64().unwrap() > 1);
+        assert_eq!(second["deck_compat_category"], 2);
+        state.http.assert_drained();
+        state.shutdown().await.unwrap();
+    }
+
+    #[tokio::test]
+    async fn activity_refresh_downloads_all_news_when_a_newer_event_arrives() {
+        let now_stamp = metadata::now();
+        let (_directory, state) = test_state(vec![
+            steam_newest_event(400, "1002", "english"),
+            steam_events(
+                400,
+                json!([
+                    event_with_gid(400, "1002", 28),
+                    event_with_gid(400, "1001", 28),
+                ]),
+            ),
+            steam_compatibility(
+                400,
+                Ok(json!({"success":1,"results":{"resolved_category":3}})),
+            ),
+        ])
+        .await;
+        set_record(
+            &state,
+            101,
+            json!({"title":"Space Marine","source":"Steam","steam_appid":400,
+                "description":"Steam text","steam_news":[{
+                    "id":"1001","gid":"1001","title":"Old",
+                    "url":"https://store.steampowered.com/news/app/400/view/1001"
+                }],
+                "steam_news_enriched_at":now_stamp-100,
+                "steam_news_check":{"appid":400,"language":"english","newest":"1001",
+                    "full_at":now_stamp-100}}),
+        )
+        .await;
+        let refreshed = refresh_steam_activity_for_app(&state, &json!(101), "english", None)
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(refreshed["steam_news"].as_array().unwrap().len(), 2);
+        assert_eq!(refreshed["steam_news_check"]["newest"], "1002");
+        assert!(refreshed["steam_news_check"]["full_at"].as_i64().unwrap() > now_stamp - 100);
+        state.http.assert_drained();
+        state.shutdown().await.unwrap();
+    }
+
+    #[tokio::test]
+    async fn a_fetch_with_details_downloads_all_news_even_with_a_fresh_check() {
+        let now_stamp = metadata::now();
+        let (_directory, state) = test_state(vec![
+            steam_events(400, json!([event_with_gid(400, "1001", 28)])),
+            steam_compatibility(
+                400,
+                Ok(json!({"success":1,"results":{"resolved_category":3}})),
+            ),
+        ])
+        .await;
+        let record = json!({"title":"Space Marine","source":"Steam","steam_appid":400,
+            "steam_news":[{"id":"1001","gid":"1001","title":"Old",
+                "url":"https://store.steampowered.com/news/app/400/view/1001"}],
+            "steam_news_enriched_at":now_stamp-10,
+            "steam_news_check":{"appid":400,"language":"english","newest":"1001",
+                "full_at":now_stamp-10}});
+        // The details request has no fixture and fails; only the news requests matter here.
+        let fetched =
+            metadata::with_steam_news(&state, record, "Space Marine", 10, true, "english", None)
+                .await
+                .unwrap();
+        assert_eq!(fetched["steam_news"][0]["title"], "Update 400");
+        assert!(fetched["steam_news_check"]["full_at"].as_i64().unwrap() >= now_stamp);
+        state.shutdown().await.unwrap();
+    }
+
+    #[tokio::test]
+    async fn activity_refresh_tracks_a_hidden_newest_event_type() {
+        let (_directory, state) = test_state(vec![
+            steam_events(
+                400,
+                json!([
+                    event_with_gid(400, "2001", 21),
+                    event_with_gid(400, "2000", 28),
+                ]),
+            ),
+            steam_compatibility(
+                400,
+                Ok(json!({"success":1,"results":{"resolved_category":3}})),
+            ),
+            Fixture::json(
+                steam_events_url(400, 1, "english"),
+                json!({"events": [event_with_gid(400, "2001", 21)]}),
+            ),
+            steam_compatibility(
+                400,
+                Ok(json!({"success":1,"results":{"resolved_category":3}})),
+            ),
+        ])
+        .await;
+        set_record(
+            &state,
+            101,
+            json!({"title":"Space Marine","source":"Steam","steam_appid":400,
+                "description":"Steam text","metadata_language":"english","steam_news":[]}),
+        )
+        .await;
+        let first = refresh_steam_activity_for_app(&state, &json!(101), "english", None)
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(first["steam_news"].as_array().unwrap().len(), 1);
+        assert_eq!(first["steam_news"][0]["id"], "announcement-2000");
+        assert_eq!(first["steam_news_check"]["newest"], "2001");
+        let second = refresh_steam_activity_for_app(&state, &json!(101), "english", None)
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(second["steam_news"], first["steam_news"]);
+        assert_eq!(second["steam_news_check"], first["steam_news_check"]);
+        state.http.assert_drained();
+        state.shutdown().await.unwrap();
+    }
+
+    #[tokio::test]
+    async fn activity_refresh_downloads_all_news_without_a_probe_when_the_check_does_not_fit() {
+        let now_stamp = metadata::now();
+        let old_news = json!([{
+            "id":"1001","gid":"1001","title":"Old news",
+            "url":"https://store.steampowered.com/news/app/400/view/1001"
+        }]);
+        let record = |appid: i64,
+                      check_appid: i64,
+                      check_language: &str,
+                      full_at: i64,
+                      enriched_at: i64,
+                      news: &Value| {
+            json!({"title":"Activity Game","source":"Steam","description":"Text",
+                "steam_appid":appid,"steam_news":news,"steam_news_enriched_at":enriched_at,
+                "steam_news_check":{"appid":check_appid,"language":check_language,
+                    "newest":"1001","full_at":full_at}})
+        };
+        let cases: Vec<(&str, i64, &'static str, Value)> = vec![
+            (
+                "other language",
+                400,
+                "schinese",
+                record(400, 400, "english", now_stamp - 10, now_stamp - 10, &old_news),
+            ),
+            (
+                "old full_at",
+                400,
+                "english",
+                record(400, 400, "english", now_stamp - 86401, now_stamp - 10, &old_news),
+            ),
+            (
+                "zero enriched_at",
+                400,
+                "english",
+                record(400, 400, "english", now_stamp - 10, 0, &old_news),
+            ),
+            (
+                "empty saved news",
+                400,
+                "english",
+                record(400, 400, "english", now_stamp - 10, now_stamp - 10, &json!([])),
+            ),
+            (
+                "other appid",
+                401,
+                "english",
+                record(401, 400, "english", now_stamp - 10, now_stamp - 10, &old_news),
+            ),
+        ];
+        for (label, appid, language, record) in cases {
+            let gid = format!("{appid}99");
+            let (_directory, state) = test_state(vec![
+                steam_events_in(appid, json!([event_with_gid(appid, &gid, 28)]), language),
+                steam_compatibility(
+                    appid,
+                    Ok(json!({"success":1,"results":{"resolved_category":2}})),
+                ),
+            ])
+            .await;
+            set_record(&state, 101, record).await;
+            let refreshed = refresh_steam_activity_for_app(&state, &json!(101), language, None)
+                .await
+                .unwrap()
+                .unwrap();
+            assert_eq!(
+                refreshed["steam_news"][0]["title"],
+                json!(format!("Update {appid}")),
+                "{label}"
+            );
+            assert_eq!(refreshed["steam_news_check"]["language"], language, "{label}");
+            assert_eq!(refreshed["steam_news_check"]["newest"], gid, "{label}");
+            assert!(
+                refreshed["steam_news_check"]["full_at"].as_i64().unwrap() >= now_stamp,
+                "{label}"
+            );
+            state.http.assert_drained();
+            state.shutdown().await.unwrap();
+        }
+    }
+
+    #[tokio::test]
+    async fn activity_refresh_falls_back_to_all_news_when_the_newest_probe_is_empty_or_fails() {
+        let now_stamp = metadata::now();
+        let record = || {
+            json!({"title":"Space Marine","source":"Steam","steam_appid":400,
+                "description":"Steam text","steam_news":[{
+                    "id":"1001","gid":"1001","title":"Old news",
+                    "url":"https://store.steampowered.com/news/app/400/view/1001"
+                }],
+                "steam_news_enriched_at":now_stamp-10,
+                "steam_news_check":{"appid":400,"language":"english","newest":"1001",
+                    "full_at":now_stamp-10}})
+        };
+        for probe in [
+            Fixture::failure(steam_events_url(400, 1, "english")),
+            Fixture::json(
+                steam_events_url(400, 1, "english"),
+                json!({"events": []}),
+            ),
+        ] {
+            let (_directory, state) = test_state(vec![
+                probe,
+                steam_events(400, json!([event_with_gid(400, "1002", 28)])),
+                steam_compatibility(
+                    400,
+                    Ok(json!({"success":1,"results":{"resolved_category":3}})),
+                ),
+            ])
+            .await;
+            set_record(&state, 101, record()).await;
+            let refreshed = refresh_steam_activity_for_app(&state, &json!(101), "english", None)
+                .await
+                .unwrap()
+                .unwrap();
+            assert_eq!(refreshed["steam_news"][0]["title"], "Update 400");
+            assert_eq!(refreshed["steam_news_check"]["newest"], "1002");
+            state.http.assert_drained();
+            state.shutdown().await.unwrap();
+        }
+    }
+
+    #[tokio::test]
+    async fn activity_refresh_from_the_older_news_source_saves_no_check() {
+        let (_directory, state) = test_state(vec![
+            steam_events(400, json!([])),
+            Fixture::json(
+                steam_news_url(400),
+                json!({"appnews":{"appid":400,"newsitems":[{
+                    "gid":"1","title":"Legacy update",
+                    "url":"https://store.steampowered.com/news/app/400/view/1",
+                    "contents":"[img]https://cdn.example.com/body.jpg[/img]Notes",
+                    "author":"Studio","feedlabel":"Announcements","date":1700000000
+                }]}}),
+            ),
+            steam_compatibility(
+                400,
+                Ok(json!({"success":1,"results":{"resolved_category":3}})),
+            ),
+        ])
+        .await;
+        set_record(
+            &state,
+            101,
+            json!({"title":"Space Marine","source":"Steam","steam_appid":400,
+                "description":"Steam text","metadata_language":"english","steam_news":[]}),
+        )
+        .await;
+        let refreshed = refresh_steam_activity_for_app(&state, &json!(101), "english", None)
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(refreshed["steam_news"][0]["title"], "Legacy update");
+        assert!(refreshed.get("steam_news_check").is_none());
+        state.http.assert_drained();
+        state.shutdown().await.unwrap();
+    }
+
+    #[tokio::test]
+    async fn activity_refresh_with_no_news_rows_keeps_saved_news_and_drops_the_check() {
+        let now_stamp = metadata::now();
+        let (_directory, state) = test_state(vec![
+            steam_events(400, json!([])),
+            Fixture::failure(steam_news_url(400)),
+            steam_compatibility(400, Err(())),
+        ])
+        .await;
+        set_record(
+            &state,
+            101,
+            json!({"title":"Space Marine","source":"Steam","steam_appid":400,
+                "description":"Steam text","steam_news":[{
+                    "id":"1001","gid":"1001","title":"Old news",
+                    "url":"https://store.steampowered.com/news/app/400/view/1001"
+                }],
+                "steam_news_enriched_at":0,
+                "steam_news_check":{"appid":400,"language":"english","newest":"1001",
+                    "full_at":now_stamp-10}}),
+        )
+        .await;
+        let refreshed = refresh_steam_activity_for_app(&state, &json!(101), "english", None)
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(refreshed["steam_news"][0]["title"], "Old news");
+        assert!(refreshed.get("steam_news_check").is_none());
+        assert_eq!(refreshed["steam_news_enriched_at"], 0);
+        let record = state.store().await.unwrap().data()["metadata"]["101"].clone();
+        assert_eq!(record["steam_news"][0]["title"], "Old news");
+        assert!(record.get("steam_news_check").is_none());
+        assert_eq!(record["steam_news_enriched_at"], 0);
         state.http.assert_drained();
         state.shutdown().await.unwrap();
     }

@@ -385,6 +385,8 @@ export type MetadataData = {
   steam_store_url?: string;
   steam_news?: MetadataNews[];
   steam_news_enriched_at?: number;
+  /** Backend-owned: what the saved news was downloaded for, so an unchanged list is not downloaded again. */
+  steam_news_check?: { appid: number; language: string; newest: string; full_at: number };
   updated_at?: number;
 };
 
@@ -702,6 +704,7 @@ export type NativePartnerEvent = {
   GetAppID: () => number;
   GetReferenceAppID: () => number;
   GetStoreAppID: () => number;
+  UpdateVoteCount: () => void;
   BIsPartnerEvent: () => boolean;
   BIsOGGEvent: () => boolean;
   BIsEventInFuture: () => boolean;

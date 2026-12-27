@@ -1301,6 +1301,7 @@ export const MetadataPage = () => {
           has_points_shop: false,
         };
         delete cleared.steam_store_state;
+        delete cleared.steam_news_check;
         reconcileMetadataResponse(cleared, metadataRef.current, formTextSnapshot());
         return;
       }
@@ -1321,7 +1322,10 @@ export const MetadataPage = () => {
         steam_dlc_appids: changed ? [] : normalizedMetadata.steam_dlc_appids,
         has_points_shop: changed ? false : normalizedMetadata.has_points_shop,
       };
-      if (changed) delete draft.steam_store_state;
+      if (changed) {
+        delete draft.steam_store_state;
+        delete draft.steam_news_check;
+      }
       const requestedText = steamAppIdTextRef.current;
       if (await previewSteamDraft(requestedEntry, draft, parsed, undefined, review)) {
         if (steamAppIdTextRef.current === requestedText) setSteamAppIdInput(String(parsed));

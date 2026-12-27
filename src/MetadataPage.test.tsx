@@ -717,6 +717,7 @@ describe("MetadataPage compatibility status", () => {
         steam_frame_compat_category: 0,
         steam_news: oldNews,
         steam_news_enriched_at: 7,
+        steam_news_check: { appid: 15100, language: "english", newest: "1", full_at: 7 },
         steam_dlc_appids: [10],
         has_points_shop: true,
         steam_store_state: "available",
@@ -759,6 +760,7 @@ describe("MetadataPage compatibility status", () => {
     // Absence means "never looked up" for the per-device categories;
     // the old match's store state must not survive either.
     expect(sentDraft.steam_store_state).toBeUndefined();
+    expect(sentDraft.steam_news_check).toBeUndefined();
     expect(backend.previewSteamMetadata.mock.calls[0][1]).toBe("english");
     expect(backend.saveMetadata).not.toHaveBeenCalled();
     expect(backend.savePreviewedMetadata).not.toHaveBeenCalled();
@@ -1754,6 +1756,7 @@ describe("MetadataPage compatibility status", () => {
         steam_frame_compat_category: 1,
         steam_news: [{ title: "Old news" }],
         steam_news_enriched_at: 1700000000,
+        steam_news_check: { appid: 15100, language: "english", newest: "1", full_at: 1700000000 },
         steam_dlc_appids: [123],
         has_points_shop: true,
         steam_store_state: "available",
@@ -1782,6 +1785,7 @@ describe("MetadataPage compatibility status", () => {
       steam_store_url: "",
     }));
     expect(state.values[0].steam_store_state).toBeUndefined();
+    expect(state.values[0].steam_news_check).toBeUndefined();
     expect(state.values[8]).toBe("");
     expect(steam.metadataCache["100"]).toBeUndefined();
     expect(steam.applyMetadata).not.toHaveBeenCalled();

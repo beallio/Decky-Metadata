@@ -1049,16 +1049,15 @@ pub async fn steam_localized_details_for_appid(
     (!details.is_empty()).then(|| Value::Object(details))
 }
 
-pub async fn steam_partner_events_for_appid(
-    http: &Http,
-    appid: i64,
-    limit: i64,
-    language: &str,
-) -> Vec<Value> {
-    let language = known_steam_language(language).unwrap_or("english");
-    let requested_limit = if limit == 0 { 10 } else { limit };
-    let count = requested_limit.saturating_mul(3).clamp(10, 50);
-    let url = query_url(
+#[derive(Default)]
+pub struct SteamNews {
+    pub rows: Vec<Value>,
+    /// Steam's newest event, also when its type is hidden; `None` for the older news source.
+    pub newest_event: Option<String>,
+}
+
+fn partner_events_url(appid: i64, count: i64, language: &str) -> String {
+    query_url(
         STEAM_EVENTS_URL,
         &[
             ("appid", appid.to_string()),
@@ -1067,7 +1066,39 @@ pub async fn steam_partner_events_for_appid(
             ("l", language.into()),
             ("origin", "https://store.steampowered.com".into()),
         ],
-    );
+    )
+}
+
+fn first_event_gid(events: &[Value]) -> Option<String> {
+    let gid = events
+        .iter()
+        .find(|event| event.is_object())
+        .map(|event| python_or_string(&event["gid"]).trim().to_owned())
+        .unwrap_or_default();
+    (!gid.is_empty()).then_some(gid)
+}
+
+pub async fn newest_partner_event_gid(http: &Http, appid: i64, language: &str) -> Option<String> {
+    let language = known_steam_language(language).unwrap_or("english");
+    let url = partner_events_url(appid, 1, language);
+    let payload = http
+        .json(&url, Duration::from_secs(12), STEAM_EVENTS_RESPONSE_LIMIT)
+        .await
+        .ok()?;
+    let events = payload.get("events").and_then(Value::as_array)?;
+    first_event_gid(events)
+}
+
+pub async fn steam_partner_events_for_appid(
+    http: &Http,
+    appid: i64,
+    limit: i64,
+    language: &str,
+) -> SteamNews {
+    let language = known_steam_language(language).unwrap_or("english");
+    let requested_limit = if limit == 0 { 10 } else { limit };
+    let count = requested_limit.saturating_mul(3).clamp(10, 50);
+    let url = partner_events_url(appid, count, language);
     let payload = match http
         .json(&url, Duration::from_secs(12), STEAM_EVENTS_RESPONSE_LIMIT)
         .await
@@ -1080,12 +1111,13 @@ pub async fn steam_partner_events_for_appid(
                 Some(&error),
                 Level::Error,
             );
-            return Vec::new();
+            return SteamNews::default();
         }
     };
     let Some(events) = payload.get("events").and_then(Value::as_array) else {
-        return Vec::new();
+        return SteamNews::default();
     };
+    let newest_event = first_event_gid(events);
     let row_limit = requested_limit.clamp(1, 12) as usize;
     let mut rows = Vec::new();
     for event in events {
@@ -1177,7 +1209,7 @@ pub async fn steam_partner_events_for_appid(
         }
     }
     match crate::metadata::sanitize_news(&Value::Array(rows)) {
-        Ok(rows) => rows,
+        Ok(rows) => SteamNews { rows, newest_event },
         Err(error) => {
             log_provider_error(
                 "partner events sanitization failed",
@@ -1185,7 +1217,7 @@ pub async fn steam_partner_events_for_appid(
                 Some(&error),
                 Level::Warn,
             );
-            Vec::new()
+            SteamNews::default()
         }
     }
 }
@@ -1196,10 +1228,10 @@ pub async fn steam_news_for_appid(
     _title: &str,
     limit: i64,
     language: &str,
-) -> Result<Vec<Value>, String> {
+) -> Result<SteamNews, String> {
     let partner_limit = if limit == 0 { 6 } else { limit }.max(10);
     let partner_events = steam_partner_events_for_appid(http, appid, partner_limit, language).await;
-    if !partner_events.is_empty() {
+    if !partner_events.rows.is_empty() {
         return Ok(partner_events);
     }
     let news_limit = if limit == 0 { 6 } else { limit }.clamp(1, 10);
@@ -1220,7 +1252,7 @@ pub async fn steam_news_for_appid(
         Ok(payload) => payload,
         Err(error) => {
             log_provider_error("news fetch failed", Some(appid), Some(&error), Level::Error);
-            return Ok(Vec::new());
+            return Ok(SteamNews::default());
         }
     };
     let Some(items) = payload
@@ -1228,7 +1260,7 @@ pub async fn steam_news_for_appid(
         .and_then(|appnews| appnews.get("newsitems"))
         .and_then(Value::as_array)
     else {
-        return Ok(Vec::new());
+        return Ok(SteamNews::default());
     };
     let mut rows = Vec::new();
     for item in items {
@@ -1278,7 +1310,8 @@ pub async fn steam_news_for_appid(
             "date": date,
         }));
     }
-    crate::metadata::sanitize_news(&Value::Array(rows))
+    let rows = crate::metadata::sanitize_news(&Value::Array(rows))?;
+    Ok(SteamNews { rows, newest_event: None })
 }
 
 pub async fn resolve_steam_appid_for_title(
@@ -2270,7 +2303,9 @@ mod tests {
                 supported[4].clone(),supported[5].clone(),supported[6].clone(),supported[7].clone(),supported[8].clone()
             ]}),
         )]);
-        let rows = steam_partner_events_for_appid(&events, 400, 10, "english").await;
+        let news = steam_partner_events_for_appid(&events, 400, 10, "english").await;
+        assert_eq!(news.newest_event.as_deref(), Some("ignored"));
+        let rows = news.rows;
         assert_eq!(rows.len(), 10);
         assert_eq!(rows[0]["title"], "Localized title");
         assert_eq!(
@@ -2301,7 +2336,9 @@ mod tests {
                 }
             }]}),
         )]);
-        let rows = steam_partner_events_for_appid(&http, 400, 10, "schinese").await;
+        let news = steam_partner_events_for_appid(&http, 400, 10, "schinese").await;
+        assert_eq!(news.newest_event.as_deref(), Some("event-cn"));
+        let rows = news.rows;
         assert_eq!(rows[0]["title"], "大型更新");
         assert_eq!(rows[0]["feedLabel"], "大型更新");
         assert_eq!(rows[0]["body"], "更新内容");
@@ -2312,6 +2349,7 @@ mod tests {
         assert_eq!(
             steam_partner_events_for_appid(&fallback, 400, 10, "klingon")
                 .await
+                .rows
                 .len(),
             1
         );
@@ -2356,7 +2394,9 @@ mod tests {
             ),
             Fixture::text(page_url, page),
         ]);
-        let rows = steam_news_for_appid(&http, 400, "Portal", 6, "english").await.unwrap();
+        let news = steam_news_for_appid(&http, 400, "Portal", 6, "english").await.unwrap();
+        assert_eq!(news.newest_event, None);
+        let rows = news.rows;
         assert_eq!(rows.len(), 2);
         assert_eq!(rows[0]["title"], "Update one");
         assert_eq!(rows[0]["event_type"], 28);
@@ -2371,9 +2411,11 @@ mod tests {
     #[tokio::test]
     async fn steam_news_prefers_partner_activity_and_swallows_news_failures() {
         let partner = Http::fixtures(vec![json_fixture(EVENTS_URL, event_fixture())]);
-        let rows = steam_news_for_appid(&partner, 400, "Example", 6, "english")
+        let news = steam_news_for_appid(&partner, 400, "Example", 6, "english")
             .await
             .unwrap();
+        assert_eq!(news.newest_event.as_deref(), Some("ignored-event"));
+        let rows = news.rows;
         assert_eq!(rows.len(), 1);
         assert_eq!(rows[0]["event_type"], 28);
         assert_eq!(rows[0]["announcement_gid"], "announcement-1");
@@ -2383,12 +2425,11 @@ mod tests {
             json_fixture(EVENTS_URL, json!({"events":[]})),
             Fixture::failure(NEWS_URL),
         ]);
-        assert_eq!(
-            steam_news_for_appid(&failure, 400, "Example", 6, "english")
-                .await
-                .unwrap(),
-            Vec::<Value>::new()
-        );
+        let failed = steam_news_for_appid(&failure, 400, "Example", 6, "english")
+            .await
+            .unwrap();
+        assert!(failed.rows.is_empty());
+        assert_eq!(failed.newest_event, None);
         failure.assert_drained();
     }
 
