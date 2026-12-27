@@ -1,6 +1,7 @@
 import { findSteamValue } from "@beallio/decky-extras";
 import { t } from "../i18n";
 import type { QuickLinkResources } from "./quickLinkPolicy";
+import { steamText } from "./steamText";
 
 type SteamUrlBuilder = {
   BuildStoreAppDlcURL: (steamAppid: number, tracking?: string | null) => string;
@@ -56,18 +57,8 @@ const fallbackLabel = (token: string, fallback: string): string => {
   }
 };
 
-const localizeSteamToken = (token: string, fallback: string): string => {
-  try {
-    const manager = (globalThis as any)?.LocalizationManager;
-    const localized = manager?.LocalizeString?.(token);
-    if (typeof localized === "string" && localized && localized !== token) {
-      return localized;
-    }
-  } catch (_error) {
-    // Deterministic English labels remain valid when localization is unavailable.
-  }
-  return fallbackLabel(token, fallback);
-};
+const localizeSteamToken = (token: string, fallback: string): string =>
+  steamText(token) ?? fallbackLabel(token, fallback);
 
 export const resolveQuickLinkResources = (): QuickLinkResources => ({
   buildDlcUrl: (steamAppid) => {

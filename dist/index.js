@@ -53942,6 +53942,17 @@ const createActivityRefreshGate = (intervalMs = ACTIVITY_REFRESH_INTERVAL_MS) =>
     };
 };
 
+/** Steam's own text for a token in Steam's language, or undefined when Steam does not have it. */
+const steamText = (token) => {
+    try {
+        const text = globalThis?.LocalizationManager?.LocalizeString?.(token);
+        return typeof text === "string" && text && text !== token ? text : undefined;
+    }
+    catch {
+        return undefined;
+    }
+};
+
 let ensureMetadataCacheFn = async () => undefined;
 let applyMetadataFn = () => false;
 const configureActivityMetadataLoader = (ensureMetadataCache, applyMetadata) => {
@@ -54001,6 +54012,7 @@ const maybeRefreshSteamNewsForApp = (appId) => {
                 item.gid,
                 item.title,
                 item.date,
+                item.event_type,
                 item.summary,
                 item.body,
                 item.raw_body,
@@ -54216,7 +54228,6 @@ const steamActivityPayloadForApp = async (appId) => {
 };
 const STEAM_POSTED_ANNOUNCEMENT_EVENT_TYPE = 1002;
 const STEAM_PARTNER_EVENT_TYPE_NEWS = 28;
-const DECKY_SUPPORTED_STEAM_ACTIVITY_TYPES = new Set([12, 13, 14, 15, 23, 24, 25, 28, 35]);
 /** Resolved per call so the feed follows the current language. */
 const deckySteamActivityTypeLabel = (type) => {
     switch (type) {
@@ -54229,23 +54240,37 @@ const deckySteamActivityTypeLabel = (type) => {
         case 25: return t("activity.eventChallenge");
         case 28: return t("activity.news");
         case 35: return t("activity.inGameEvent");
-        default: return t("activity.news");
+        // Steam already has a translated name for every other type.
+        default: return steamText(`#PartnerEvent_${type}`) ?? t("activity.news");
     }
 };
+/** Its keys are the supported types; keep them the same as STEAM_ACTIVITY_EVENT_TYPES in the backend. */
 const DECKY_STEAM_ACTIVITY_TYPE_TAGS = {
+    10: ["release", "decky_metadata"],
+    11: ["broadcast", "decky_metadata"],
     12: ["patchnotes", "update", "decky_metadata"],
     13: ["update", "decky_metadata"],
     14: ["majorupdate", "update", "decky_metadata"],
     15: ["dlc", "release", "decky_metadata"],
+    16: ["release", "decky_metadata"],
+    21: ["discount", "decky_metadata"],
+    22: ["xp", "event", "decky_metadata"],
     23: ["loot", "event", "decky_metadata"],
     24: ["perks", "event", "decky_metadata"],
     25: ["challenge", "event", "decky_metadata"],
+    26: ["contest", "event", "decky_metadata"],
+    27: ["event", "decky_metadata"],
     28: ["news", "decky_metadata"],
+    29: ["beta", "release", "decky_metadata"],
+    30: ["update", "decky_metadata"],
+    31: ["freetrial", "decky_metadata"],
+    32: ["season", "release", "decky_metadata"],
+    33: ["season", "update", "decky_metadata"],
     35: ["ingame", "event", "decky_metadata"],
 };
 const normalizeDeckySteamActivityType = (value) => {
     const type = Number(value || 0) || STEAM_PARTNER_EVENT_TYPE_NEWS;
-    return DECKY_SUPPORTED_STEAM_ACTIVITY_TYPES.has(type) ? type : STEAM_PARTNER_EVENT_TYPE_NEWS;
+    return DECKY_STEAM_ACTIVITY_TYPE_TAGS[type] ? type : STEAM_PARTNER_EVENT_TYPE_NEWS;
 };
 const deckySteamActivityTypeTags = (type) => DECKY_STEAM_ACTIVITY_TYPE_TAGS[type] || DECKY_STEAM_ACTIVITY_TYPE_TAGS[28];
 const fakeSteamId = (accountId = 0, steamId64 = "76561197960287930") => ({
@@ -61835,19 +61860,7 @@ const fallbackLabel = (token, fallback) => {
         default: return fallback;
     }
 };
-const localizeSteamToken = (token, fallback) => {
-    try {
-        const manager = globalThis?.LocalizationManager;
-        const localized = manager?.LocalizeString?.(token);
-        if (typeof localized === "string" && localized && localized !== token) {
-            return localized;
-        }
-    }
-    catch (_error) {
-        // Deterministic English labels remain valid when localization is unavailable.
-    }
-    return fallbackLabel(token, fallback);
-};
+const localizeSteamToken = (token, fallback) => steamText(token) ?? fallbackLabel(token, fallback);
 const resolveQuickLinkResources = () => ({
     buildDlcUrl: (steamAppid) => {
         try {

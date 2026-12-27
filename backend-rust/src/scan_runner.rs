@@ -1812,7 +1812,7 @@ mod tests {
             steam_events(
                 400,
                 json!([
-                    event_with_gid(400, "2001", 21),
+                    event_with_gid(400, "2001", 20),
                     event_with_gid(400, "2000", 28),
                 ]),
             ),
@@ -1822,7 +1822,7 @@ mod tests {
             ),
             Fixture::json(
                 steam_events_url(400, 1, "english"),
-                json!({"events": [event_with_gid(400, "2001", 21)]}),
+                json!({"events": [event_with_gid(400, "2001", 20)]}),
             ),
             steam_compatibility(
                 400,

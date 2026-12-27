@@ -19,7 +19,11 @@ pub const STEAM_DECK_COMPAT_URL: &str =
 pub const STEAM_STORE_APP_URL: &str = "https://store.steampowered.com/app/{appid}/";
 
 const STEAM_NEWS_FEEDS: &str = "steam_community_announcements,steam_community_announcements_koreana,steam_community_announcements_japanese,steam_community_announcements_schinese,steam_community_announcements_tchinese,steam_community_announcements_french,steam_community_announcements_german,steam_community_announcements_spanish,steam_community_announcements_italian,steam_community_announcements_polish,steam_community_announcements_portuguese,steam_community_announcements_russian";
-const STEAM_ACTIVITY_EVENT_TYPES: [i64; 9] = [12, 13, 14, 15, 23, 24, 25, 28, 35];
+/// Steam's Activity for its own games lists every post type that we compared, except game discounts
+/// (20) and cross promotions (34). We saw no listed post of types 22, 27, 30, 31 and 33.
+const STEAM_ACTIVITY_EVENT_TYPES: [i64; 21] = [
+    10, 11, 12, 13, 14, 15, 16, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35,
+];
 const STEAM_API_RESPONSE_LIMIT: usize = 2 * 1024 * 1024;
 const STEAM_APP_DETAILS_RESPONSE_LIMIT: usize = 16 * 1024 * 1024;
 const STEAM_EVENTS_RESPONSE_LIMIT: usize = 16 * 1024 * 1024;
@@ -2282,7 +2286,7 @@ mod tests {
 
     #[tokio::test]
     async fn steam_partner_events_keep_supported_types_localized_titles_and_images() {
-        let supported = [12, 13, 14, 15, 23, 24, 25, 28, 35]
+        let supported = [10, 11, 16, 21, 26, 29, 30, 31, 33]
             .into_iter()
             .enumerate()
             .map(|(index, event_type)| json!({
@@ -2294,7 +2298,8 @@ mod tests {
         let events = Http::fixtures(vec![json_fixture(
             EVENTS_URL,
             json!({"events": [
-                {"gid":"ignored","event_type":11,"event_name":"Not supported"},
+                {"gid":"ignored","event_type":20,"event_name":"Game discount"},
+                {"gid":"ignored-too","event_type":34,"event_name":"Cross promotion"},
                 {"gid":"localized","event_type":28,"jsondata":"{}","announcement_body":{
                     "gid":"localized-announcement","headline":"Localized title","body":"[img]{STEAM_CLAN_IMAGE}/12345/roadmap.jpg[/img]",
                     "clanid":"12345"
@@ -2312,8 +2317,8 @@ mod tests {
             rows[0]["image"],
             "https://clan.cloudflare.steamstatic.com/images/12345/roadmap.jpg"
         );
-        assert_eq!(rows[1]["event_type"], 12);
-        assert_eq!(rows.last().unwrap()["event_type"], 35);
+        assert_eq!(rows[1]["event_type"], 10);
+        assert_eq!(rows.last().unwrap()["event_type"], 33);
         assert!(rows.iter().all(|row| {
             row["url"]
                 .as_str()
@@ -2321,6 +2326,19 @@ mod tests {
                 .contains("steamcommunity.com/games/400/announcements/detail/")
         }));
         events.assert_drained();
+    }
+
+    #[tokio::test]
+    async fn steam_partner_events_keep_every_type_that_steam_lists() {
+        for event_type in 1..=36 {
+            let http = Http::fixtures(vec![json_fixture(
+                EVENTS_URL,
+                json!({"events": [{"gid":"1","event_type":event_type,"event_name":"Post"}]}),
+            )]);
+            let news = steam_partner_events_for_appid(&http, 400, 10, "english").await;
+            let listed = matches!(event_type, 10..=16 | 21..=33 | 35);
+            assert_eq!(!news.rows.is_empty(), listed, "type {event_type}");
+        }
     }
 
     #[tokio::test]

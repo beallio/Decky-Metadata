@@ -1020,6 +1020,51 @@ describe("steamHttpHelperFromModule", () => {
   });
 });
 
+describe("post types", () => {
+  const host = globalThis as Record<string, unknown>;
+  const postOfType = async (type: number) => {
+    const appId = 9830;
+    const gid = `101010101010101${String(type).padStart(2, "0")}`;
+    installShortcut(appId);
+    metadataCache[String(appId)] = makeNewsMetadata(`Post ${type}`, gid);
+    metadataCache[String(appId)].steam_news![0].event_type = type;
+    await refreshDeckyNativeActivityForApp(appId);
+    return deckyNativePartnerEventForGid(gid);
+  };
+  afterEach(() => {
+    delete host.LocalizationManager;
+  });
+
+  it.each([10, 11, 16, 21, 22, 26, 27, 29, 30, 31, 32, 33])("type %i keeps its type and gets Steam's name", async (type) => {
+    host.LocalizationManager = { LocalizeString: (token: string) => `Steam ${token}` };
+    const post = await postOfType(type);
+    expect(post.GetEventType()).toBe(type);
+    expect(post.GetCategoryAsString()).toBe(`Steam #PartnerEvent_${type}`);
+  });
+
+  it.each([12, 13, 14, 15, 23, 24, 25, 35])("type %i keeps the plugin's own name", async (type) => {
+    host.LocalizationManager = { LocalizeString: (token: string) => `Steam ${token}` };
+    const post = await postOfType(type);
+    expect(post.GetEventType()).toBe(type);
+    expect(post.GetCategoryAsString()).toMatch(/^activity\.(?!news)/);
+  });
+
+  it.each([20, 34, 99])("type %i becomes news", async (type) => {
+    expect((await postOfType(type)).GetEventType()).toBe(28);
+  });
+
+  it.each([
+    ["is missing", undefined],
+    ["fails", { LocalizeString: () => { throw new Error("not ready"); } }],
+    ["returns the token", { LocalizeString: (token: string) => token }],
+  ])("falls back to News when Steam's text %s", async (_case, manager) => {
+    host.LocalizationManager = manager;
+    const post = await postOfType(29);
+    expect(post.GetEventType()).toBe(29);
+    expect(post.GetCategoryAsString()).toBe("activity.news");
+  });
+});
+
 describe("votes on plugin news posts", () => {
   it("are never sent, and Steam's own votes still are", async () => {
     const appId = 9829;
