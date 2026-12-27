@@ -4,6 +4,8 @@ All notable changes to this project are documented here in Keep a Changelog form
 
 ## [Unreleased]
 
+## [0.9.2] - 2026-12-27
+
 Faster game pages, more Steam news and ratings, and a compatibility status switch
 
 ### Added
